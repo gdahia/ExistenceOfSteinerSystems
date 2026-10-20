@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfSteinerSystems.DesignCorollaries
+public import ExistenceOfDesigns.DesignCorollaries
 
 /-!
 # Proof of the existence conjecture and its clique-decomposition corollary
@@ -24,7 +24,7 @@ namespace Hypergraph
 large admissible order admits a simple design of the prescribed parameters. -/
 theorem eventually_exists_isDesign_of_admissible'
     (r k ℓ : ℕ) (hr : 2 ≤ r) (hrk : r < k) (hℓ : 0 < ℓ) :
-    ∀ᶠ n : ℕ in atTop, SteinerSystems.Uniform.IsMultiplicityAdmissible r k ℓ n →
+    ∀ᶠ n : ℕ in atTop, ExistenceOfDesigns.Uniform.IsMultiplicityAdmissible r k ℓ n →
       ∃ H : Hypergraph (Fin n), H.vertexSet = Set.univ ∧ H.IsDesign r k ℓ :=
   eventually_exists_isDesign_of_admissible r k ℓ hr hrk hℓ
 

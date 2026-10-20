@@ -35,13 +35,13 @@ def IsDesign {α : Type*} (H : Hypergraph α) (r k ℓ : ℕ) : Prop :=
 
 end Hypergraph
 
-namespace SteinerSystems.Uniform
+namespace ExistenceOfDesigns.Uniform
 
 /-- The necessary binomial conditions for a design of index `ℓ`. -/
 def IsMultiplicityAdmissible (r k ℓ n : ℕ) : Prop :=
   ∀ i < r, (k - i).choose (r - i) ∣ ℓ * (n - i).choose (r - i)
 
-end SteinerSystems.Uniform
+end ExistenceOfDesigns.Uniform
 
 namespace Hypergraph
 
@@ -49,7 +49,7 @@ namespace Hypergraph
 large admissible order admits a simple design of the prescribed parameters. -/
 theorem eventually_exists_isDesign_of_admissible'
     (r k ℓ : ℕ) (hr : 2 ≤ r) (hrk : r < k) (hℓ : 0 < ℓ) :
-    ∀ᶠ n : ℕ in atTop, SteinerSystems.Uniform.IsMultiplicityAdmissible r k ℓ n →
+    ∀ᶠ n : ℕ in atTop, ExistenceOfDesigns.Uniform.IsMultiplicityAdmissible r k ℓ n →
       ∃ H : Hypergraph (Fin n), H.vertexSet = Set.univ ∧ H.IsDesign r k ℓ :=
   sorry
 

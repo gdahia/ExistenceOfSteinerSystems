@@ -101,6 +101,6 @@
    "inputRev": "v4.35.0",
    "inherited": true,
    "configFile": "lakefile.toml"}],
- "name": "ExistenceOfSteinerSystems",
+ "name": "ExistenceOfDesigns",
  "lakeDir": ".lake",
  "fixedToolchain": false}

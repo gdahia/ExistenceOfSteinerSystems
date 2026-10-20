@@ -1,9 +1,9 @@
-name = "ExistenceOfSteinerSystems"
+name = "ExistenceOfDesigns"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["ExistenceOfSteinerSystems", "Challenge", "Solution"]
+defaultTargets = ["ExistenceOfDesigns", "Challenge", "Solution"]
 lintDriver = "batteries/runLinter"
-lintDriverArgs = ["ExistenceOfSteinerSystems"]
+lintDriverArgs = ["ExistenceOfDesigns"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -23,7 +23,7 @@ rev = "v4.35.0"
 
 # The proof development; `Solution.lean` imports it.
 [[lean_lib]]
-name = "ExistenceOfSteinerSystems"
+name = "ExistenceOfDesigns"
 
 # The statement-only surface a reader audits.
 [[lean_lib]]
