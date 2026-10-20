@@ -16,16 +16,19 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+/-- Finite extension labels together with indexed auxiliary edges of local refinement pieces. -/
 abbrev LocalExtensionAux (α ι : Type*) (m M : ℕ) :=
   Fin m ⊕ ((Finset (ι ⊕ Fin m) × Finset α) × Fin (M + 1))
 
 noncomputable instance localExtensionAuxDecidableEq (m M : ℕ) :
     DecidableEq (LocalExtensionAux α ι m M) := Classical.decEq _
 
+/-- Reassociate the local refiner labels as original labels plus auxiliary extension labels. -/
 def localExtensionEmbedding (α ι : Type*) (m M : ℕ) :
     LocalRefinerLabel α (ι ⊕ Fin m) M ↪ (ι ⊕ LocalExtensionAux α ι m M) :=
   (Equiv.sumAssoc _ _ _).toEmbedding
 
+/-- The support map on original labels and local auxiliary extension labels. -/
 def localExtensionSupport (S : Finset α) (p : ι → Finset α)
     {m : ℕ} (q : ι ⊕ Fin m → Finset α) (M : ℕ) :
     ι ⊕ LocalExtensionAux α ι m M → Finset α
@@ -33,6 +36,7 @@ def localExtensionSupport (S : Finset α) (p : ι → Finset α)
   | Sum.inr (Sum.inl j) => S ∪ q (Sum.inr j)
   | Sum.inr (Sum.inr a) => a.1.2
 
+omit [DecidableEq α] [DecidableEq ι] in
 lemma localExtensionEmbedding_input (X : Finset ι) (m M : ℕ) :
     ((X.map (Function.Embedding.inl : ι ↪ ι ⊕ Fin m)).map Function.Embedding.inl).map
       (localExtensionEmbedding α ι m M) = X.map Function.Embedding.inl := by

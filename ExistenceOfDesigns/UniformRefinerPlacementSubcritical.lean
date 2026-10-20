@@ -48,7 +48,7 @@ lemma placement_subcritical_mean_le (V Y Z s : Finset α)
       (r - i - 1) D (fun q hq => (htZ S hSI q hq).trans hZV)
       (htsize S hSI) (hD S hSI) hAS
       (inter_subset_left.trans hsV) (by dsimp [A]; omega)
-    rw [← placement_fixed_part s Y Z hYZ] at hp
+    rw [← placement_fixed_part s Y Z] at hp
     exact_mod_cast (hp.trans_eq (Nat.mul_comm _ _))
   have hz (S : Finset α) (hSI : S ∈ I) (hS : S ∉ I.filter (J ⊆ ·)) : P S = 0 := by
     apply card_eq_zero.mpr

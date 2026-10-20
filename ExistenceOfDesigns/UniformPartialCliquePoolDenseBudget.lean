@@ -14,7 +14,7 @@ public import Mathlib.Data.Nat.Cast.Order.Field
 namespace ExistenceOfDesigns.Uniform
 open Filter
 
-lemma exists_sparse_layer_budget (b : ℕ) (A γ : ℝ) (hA : 0 < A) (hγ : 0 < γ) :
+lemma exists_sparse_layer_budget (b : ℕ) (A γ : ℝ) (hγ : 0 < γ) :
     ∃ L q : ℕ, 0 < L ∧ 0 < q ∧ ∀ᶠ n : ℕ in atTop, ∀ D : ℕ,
       0 < D → (D : ℝ) ≤ A*n →
       0 < D/L+1 ∧ ((D/L+1 : ℕ) : ℝ) ≤ γ*n ∧

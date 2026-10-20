@@ -25,9 +25,11 @@ open Finset Pseudorandom
 
 variable {α : Type} [DecidableEq α]
 
+/-- Pairs of a template and a distinguished edge in that template. -/
 abbrev TemplateIndices (r : ℕ) (𝒯 : Finset (Finset α)) :=
   (T : 𝒯) × ↥(T.val.powersetCard r)
 
+/-- The template edges remaining after removing the distinguished pair of vertices. -/
 def templateLabel (r : ℕ) (𝒯 : Finset (Finset α)) (i : TemplateIndices r 𝒯) :
     Finset (Finset α) := (i.1.val \ i.2.val).powersetCard r
 

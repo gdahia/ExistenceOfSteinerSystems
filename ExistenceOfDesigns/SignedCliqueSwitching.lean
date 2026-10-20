@@ -41,6 +41,7 @@ lemma IsCliqueHinge.left_integral_incidence {k : ℕ} (hk : 2 ≤ k)
   rw [hB.integral_incidence hk, integerIndicator_union hd, integerIndicator_erase he]
   abel
 
+omit [Fintype α] in
 lemma nonnegative_selected_remainder
     (B : I → Finset (Finset α))
     (f : J ↪ (Σ i : I, {b : Finset α // b ∈ B i})) (b : Finset α) :

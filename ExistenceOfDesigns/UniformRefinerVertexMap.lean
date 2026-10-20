@@ -14,6 +14,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α β ι : Type*} [DecidableEq α] [DecidableEq β] [DecidableEq ι]
 
+omit [DecidableEq α] [DecidableEq β] in
 lemma map_equiv_symm_cancel (f : α ≃ β) (s : Finset α) :
     (s.map f.toEmbedding).map f.symm.toEmbedding = s := by
   rw [map_map]
@@ -22,6 +23,7 @@ lemma map_equiv_symm_cancel (f : α ≃ β) (s : Finset α) :
     exact f.symm_apply_apply a
   rw [hf, map_refl]
 
+omit [DecidableEq ι] in
 lemma labeledSubsetDegree_map_vertices (p : ι → Finset α) (E : Finset ι)
     (f : α ↪ β) (s : Finset α) :
     labeledSubsetDegree (fun i => (p i).map f) E (s.map f) = labeledSubsetDegree p E s := by
@@ -31,6 +33,7 @@ lemma labeledSubsetDegree_map_vertices (p : ι → Finset α) (E : Finset ι)
   intro i hi
   exact map_subset_map
 
+omit [DecidableEq ι] in
 lemma IsLabeledDivisible.equiv_vertices {r k : ℕ} {p : ι → Finset α} {E : Finset ι}
     (h : IsLabeledDivisible r k p E) (f : α ≃ β) :
     IsLabeledDivisible r k (fun i => (p i).map f.toEmbedding) E := by
@@ -43,6 +46,7 @@ lemma IsLabeledDivisible.equiv_vertices {r k : ℕ} {p : ι → Finset α} {E : 
   rw [heq] at hdegree
   simpa only [hcard, hdegree] using hd
 
+omit [DecidableEq ι] in
 lemma labeledDivisible_equiv_vertices_iff (r k : ℕ) (p : ι → Finset α)
     (E : Finset ι) (f : α ≃ β) :
     IsLabeledDivisible r k (fun i => (p i).map f.toEmbedding) E ↔

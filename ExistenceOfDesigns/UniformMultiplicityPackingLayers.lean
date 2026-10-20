@@ -74,6 +74,7 @@ lemma exists_disjoint_layer_packings (r k C : ℕ) (hr : 0 < r) (hrk : r ≤ k)
           exact ((disjoint_union_right.mp hBj).2).mono_right (subset_biUnion_of_mem B hi)
   exact aux I Subset.rfl
 
+omit [DecidableEq ι] in
 lemma layered_packing_union_properties {r k : ℕ}
     (I : Finset ι) (E Z : Finset (Finset α)) (F P B : ι → Finset (Finset α))
     (hPB : ∀ i ∈ I, P i ⊆ E \ F i ∧ IsDecomposition r k (P i) (B i) ∧ Disjoint (B i) Z) :

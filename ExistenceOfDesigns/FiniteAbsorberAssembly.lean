@@ -53,7 +53,8 @@ lemma integerPushforward_indicator (f : α ↪ β) (E : Finset (Finset α)) :
   intro e he
   exact integerPushforward_single f e
 
-lemma integerIndicator_biUnion [DecidableEq ι] (I : Finset ι)
+omit [Fintype α] in
+lemma integerIndicator_biUnion  (I : Finset ι)
     (E : ι → Finset α) (hd : (I : Set ι).PairwiseDisjoint E) :
     integerIndicator (I.biUnion E) = ∑ i ∈ I, integerIndicator (E i) := by
   rw [integerIndicator_eq_sum_single, sum_biUnion hd]
@@ -70,6 +71,7 @@ def indexedPortEmbedding {I : Type*} {r : I → Finset α}
   Function.Embedding.sigmaMap (Function.Embedding.refl I) (fun i =>
     ⟨fun e => ⟨port i e, hmem i e⟩, fun e f h => hinj i (congrArg Subtype.val h)⟩)
 
+omit [DecidableEq α] [DecidableEq β] [Fintype α] in
 lemma map_graph_map {δ : Type*} (E : Finset (Finset α)) (f : α ↪ β) (g : β ↪ δ) :
     (E.map (mapEmbedding f).toEmbedding).map (mapEmbedding g).toEmbedding =
       E.map (mapEmbedding (f.trans g)).toEmbedding := by
@@ -79,7 +81,8 @@ lemma map_graph_map {δ : Type*} (E : Finset (Finset α)) (f : α ↪ β) (g : �
   intro e
   exact map_map f g e
 
-lemma fresh_graph_disjoint_old {δ : Type*} [DecidableEq δ]
+omit [DecidableEq α] [Fintype α] in
+lemma fresh_graph_disjoint_old {δ : Type*}
     (H : Finset (Finset (α ⊕ δ))) (F : Finset (Finset α))
     (hfresh : ∀ q ∈ H, ∃ v, Sum.inr v ∈ q) :
     Disjoint H (F.map (mapEmbedding Function.Embedding.inl).toEmbedding) := by

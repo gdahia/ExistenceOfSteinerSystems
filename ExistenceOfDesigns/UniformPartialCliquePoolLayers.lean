@@ -36,6 +36,7 @@ lemma layered_partialClique_incidence {r q : ℕ} (I : Finset ι) (root : ι →
     _ ≤ Fintype.card (Fin q) := card_le_univ _
     _ = q := Fintype.card_fin q
 
+omit [DecidableEq ι] in
 lemma layered_partialClique_degree {r q T : ℕ} (I : Finset ι) (root : ι → Finset α)
     (color : ι → Fin q) (fresh : Fin q → ι → Finset α)
     (hdegree : ∀ a s, s.card = r - 1 →

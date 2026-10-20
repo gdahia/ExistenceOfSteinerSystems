@@ -25,6 +25,7 @@ lemma IsLabeledCliqueDecomposition.uniform_edges {r k : ℕ} {p : ι → Finset 
   obtain ⟨t, ht⟩ := h.cliques Q hQ
   exact ht.uniform i hiQ
 
+omit [DecidableEq α] in
 lemma exists_root_fresh_embedding (R S : Finset α) (hRS : Disjoint R S)
     (N : ℕ) (hN : N ≤ S.card) :
     ∃ f : R ⊕ Fin N ↪ α,
@@ -52,7 +53,9 @@ lemma exists_root_fresh_embedding (R S : Finset α) (hRS : Disjoint R S)
 /-- A local absorber after its fresh vertices have been embedded. -/
 structure PlacedPieceAbsorber (r k : ℕ) (p : ι → Finset α) (Q : Finset ι)
     (S : Finset α) (m : ℕ) where
+  /-- The vertex set represented by each label. -/
   support : (Q ⊕ Fin m) → Finset α
+  /-- The reserve labels used by the construction. -/
   reserve : Finset (Q ⊕ Fin m)
   roots : ∀ i : Q, support (Sum.inl i) = p i.val
   new_labels : ∀ a ∈ reserve, ∃ j, a = Sum.inr j

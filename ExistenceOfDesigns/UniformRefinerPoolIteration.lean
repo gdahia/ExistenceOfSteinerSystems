@@ -17,6 +17,7 @@ open Finset
 
 variable {α ι : Type} [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq ι]
 
+omit [Fintype α] [Fintype ι] in
 lemma RefinedRefinerCertificate.enlarge {r k C C' M M' m : ℕ}
     {p : ι → Finset α} {X : Finset ι} {S P : Finset α} {D D' : ℝ}
     {p' : ι ⊕ Fin m → Finset α} {R : Finset (ι ⊕ Fin m)}
@@ -31,6 +32,7 @@ lemma RefinedRefinerCertificate.enlarge {r k C C' M M' m : ℕ}
     reserve_degree := fun s hs => (h.reserve_degree s hs).trans hD
     family_degree := fun s hs => (h.family_degree s hs).trans hD }
 
+omit [Fintype α] [Fintype ι] in
 /-- After one step into the prescribed pool, the rest of the iteration stays
 inside that pool. Its bounded remainder can be closed without old labels. -/
 theorem WeakRefinementCertificate.finish_with_tail {r k C μ B M N m : ℕ}

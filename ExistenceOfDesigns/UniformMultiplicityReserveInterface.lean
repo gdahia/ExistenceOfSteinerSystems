@@ -13,6 +13,8 @@ public import ExistenceOfDesigns.UniformMultiplicityLayers
 namespace ExistenceOfDesigns.Uniform
 open Finset Filter
 
+/-- Existence of sparse reserves completing bounded multiplicity demands while avoiding prescribed
+blocks. -/
 def HasMultiplicitySparseReserves (r k ℓ C : ℕ) : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ η : ℝ, 0 < η ∧ ∀ᶠ n : ℕ in atTop,
     ∃ R : Finset (Finset (Fin n)), R ⊆ univ.powersetCard r ∧

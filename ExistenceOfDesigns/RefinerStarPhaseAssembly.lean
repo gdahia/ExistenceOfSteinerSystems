@@ -22,6 +22,7 @@ open Finset
 
 variable {α ι κ : Type} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
+omit [DecidableEq κ] in
 lemma IsLabeledPairDivisible.indexed_biUnion {k : ℕ} {p : ι → Finset α}
     (I : Finset κ) (E : κ → Finset ι)
     (hE : ∀ i ∈ I, IsLabeledPairDivisible k p (E i))

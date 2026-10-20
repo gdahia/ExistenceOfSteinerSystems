@@ -17,6 +17,7 @@ open Finset
 
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
+omit [DecidableEq κ] in
 lemma labeledPairDegree_biUnion_le_sum (p : ι → Finset α) (I : Finset κ)
     (E : κ → Finset ι) (v : α) :
     labeledPairDegree p (I.biUnion E) v ≤ ∑ i ∈ I, labeledPairDegree p (E i) v := by
@@ -55,6 +56,7 @@ lemma globalEdgePushReserve_degree_le {k M : ℕ} (p S : ι → Finset α) (I : 
       rw [← sum_filter]
       simp [Nat.mul_comm]
 
+omit [DecidableEq ι] in
 lemma globalEdgePushClique_support_subset {M : ℕ} (hM : 0 < M)
     (p S : ι → Finset α) (i : ι) (he : p i ∈ (S i).powersetCard 2) :
     (globalEdgePushClique hM p S i).biUnion (globalEdgePushSupport p M) ⊆ S i := by

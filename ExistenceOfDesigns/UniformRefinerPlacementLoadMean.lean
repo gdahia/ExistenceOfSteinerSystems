@@ -15,6 +15,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α κ : Type*} [DecidableEq α] [DecidableEq κ]
 
+omit [DecidableEq κ] in
 lemma sum_filter_card_swap {β : Type*} [Fintype β] (E : Finset κ)
     (R : β → κ → Prop) [DecidableRel R] :
     (∑ b : β, ((E.filter (R b)).card : ℝ)) =
@@ -22,6 +23,7 @@ lemma sum_filter_card_swap {β : Type*} [Fintype β] (E : Finset κ)
   simp only [card_eq_sum_ones, Nat.cast_sum, Nat.cast_one, sum_filter]
   exact sum_comm
 
+omit [DecidableEq κ] in
 lemma pool_permutation_load_mean_le (W s : Finset α) (E : Finset κ)
     (root : κ → Finset α) (K : ℕ) (hK : ∀ q ∈ E, (root q).card ≤ K)
     (hW : W.Nonempty) (hs : 2 * (s.subtype (· ∈ W)).card ≤ W.card) :

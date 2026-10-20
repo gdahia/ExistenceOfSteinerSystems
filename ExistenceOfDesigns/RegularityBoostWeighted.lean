@@ -24,9 +24,11 @@ open Finset Pseudorandom
 
 variable {I V : Type} [Fintype I] [DecidableEq I] [DecidableEq V]
 
+/-- Copies of each index, with multiplicity given by its scaled weight rounded down. -/
 abbrev WeightedCopies (w : I → ℝ) (Δ : ℝ) :=
   (i : I) × Fin ⌊Δ * w i⌋₊
 
+/-- The support of the original index underlying a weighted copy. -/
 def weightedCopyLabel (L : I → Finset V) (w : I → ℝ) (Δ : ℝ) :
     WeightedCopies w Δ → Finset V := fun i => L i.1
 
@@ -42,6 +44,7 @@ lemma weightedCopy_filter_card (L : I → Finset V) (w : I → ℝ) (Δ : ℝ)
   intro i _
   by_cases hi : p (L i) <;> simp [hi]
 
+omit [DecidableEq I] [DecidableEq V] in
 lemma weightedCopy_filter_upper (L : I → Finset V) (w : I → ℝ) {Δ : ℝ}
     (hΔ : 0 ≤ Δ) (hw : ∀ i, 0 ≤ w i)
     (p : Finset V → Prop) [DecidablePred p] :
@@ -56,6 +59,7 @@ lemma weightedCopy_filter_upper (L : I → Finset V) (w : I → ℝ) {Δ : ℝ}
     exact Nat.floor_le (mul_nonneg hΔ (hw i))
   · simp [hi]
 
+omit [DecidableEq I] [DecidableEq V] in
 lemma weightedCopy_filter_lower (L : I → Finset V) (w : I → ℝ) (Δ : ℝ)
     (p : Finset V → Prop) [DecidablePred p] :
     Δ * (∑ i : I, if p (L i) then w i else 0) -

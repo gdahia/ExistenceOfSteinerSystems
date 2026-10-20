@@ -15,6 +15,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+/-- Embed the first `M` auxiliary edge copies into the local refiner label space. -/
 def localRefinerBaseEmbedding (M : ℕ) :
     ((Finset ι × Finset α) × Fin M) ↪ LocalRefinerLabel α ι M where
   toFun a := Sum.inr (a.1, a.2.castSucc)
@@ -23,15 +24,18 @@ def localRefinerBaseEmbedding (M : ℕ) :
     have h' : a = b ∧ i = j := by simpa using h
     exact Prod.ext h'.1 h'.2
 
+/-- The first `M` copies of the prescribed auxiliary piece-edge pairs. -/
 def localRefinerBase (M : ℕ) (G : Finset (Finset ι × Finset α)) :
     Finset (LocalRefinerLabel α ι M) :=
   (G ×ˢ (univ : Finset (Fin M))).map (localRefinerBaseEmbedding M)
 
+omit [DecidableEq α] [DecidableEq ι] in
 @[simp] lemma inl_notMem_localRefinerBase (M : ℕ)
     (G : Finset (Finset ι × Finset α)) (i : ι) :
     Sum.inl i ∉ localRefinerBase M G := by
   simp [localRefinerBase, localRefinerBaseEmbedding]
 
+omit [DecidableEq α] [DecidableEq ι] in
 @[simp] lemma inr_mem_localRefinerBase (M : ℕ)
     (G : Finset (Finset ι × Finset α)) (a : Finset ι × Finset α) (j : Fin (M+1)) :
     Sum.inr (a, j) ∈ localRefinerBase M G ↔ a ∈ G ∧ j.val < M := by
@@ -47,6 +51,7 @@ def localRefinerBase (M : ℕ) (G : Finset (Finset ι × Finset α)) :
     change Sum.inr (a, (⟨j.val, hj⟩ : Fin M).castSucc) = Sum.inr (a, j)
     congr 2
 
+omit [DecidableEq ι] in
 lemma localRefinerBase_degree (M : ℕ) (G : Finset (Finset ι × Finset α))
     (S : Finset α) (p : ι → Finset α) (s : Finset α) :
     labeledSubsetDegree (localRefinerSupport S p M) (localRefinerBase M G) s =
@@ -67,6 +72,7 @@ lemma localRefinerBase_degree (M : ℕ) (G : Finset (Finset ι × Finset α))
       exact mem_filter.mpr ⟨mem_product.mpr ⟨haG, mem_univ _⟩, has⟩
   rw [hf, card_product, card_univ, Fintype.card_fin]
 
+omit [DecidableEq ι] in
 lemma localRefinerBase_divisible (r k M : ℕ)
     (hmod : ∀ j < r, (k - j).choose (r - j) ∣ M)
     (G : Finset (Finset ι × Finset α)) (S : Finset α) (p : ι → Finset α) :
@@ -75,6 +81,7 @@ lemma localRefinerBase_divisible (r k M : ℕ)
   rw [localRefinerBase_degree]
   exact dvd_mul_of_dvd_right (hmod s.card hs) _
 
+/-- All pairs of a refinement piece and one of its missing edges. -/
 def localRefinerAuxiliary (r : ℕ) (S : Finset α) (t : Finset ι → Finset α)
     (H : Finset (Finset ι)) : Finset (Finset ι × Finset α) :=
   H.biUnion (fun Q => (localRefinerMissing r S (t Q)).map
@@ -110,6 +117,7 @@ lemma localRefinerBase_disjoint_last (r M : ℕ) (S : Finset α)
     rw [hj] at haM
     exact Nat.lt_irrefl _ haM.2
 
+/-- The base auxiliary edges together with the final copies of the selected pieces. -/
 def localRefinerReserve (r M : ℕ) (S : Finset α) (t : Finset ι → Finset α)
     (H J₀ : Finset (Finset ι)) : Finset (LocalRefinerLabel α ι M) :=
   localRefinerBase M (localRefinerAuxiliary r S t H) ∪

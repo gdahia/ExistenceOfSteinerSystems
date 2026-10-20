@@ -43,9 +43,11 @@ private lemma biUnion_extend {β : Type*} [DecidableEq β] (g : H → Finset β)
     exact ⟨Q.val.map Function.Embedding.inl, ⟨Q.val, Q.property, rfl⟩,
       (F.extend_apply g Q).symm ▸ hb⟩
 
+/-- The original reserve together with all reserves added by the piece absorbers. -/
 noncomputable def totalReserve (R : Finset ι) : Finset (ι ⊕ F.NewLabel) :=
   R.map Function.Embedding.inl ∪ univ.biUnion F.reserve
 
+/-- All blocks used by the off and on decompositions of the piece absorbers. -/
 noncomputable def totalCliques : Finset (Finset (ι ⊕ F.NewLabel)) :=
   univ.biUnion (fun Q => F.off Q ∪ F.on Q)
 

@@ -26,6 +26,7 @@ lemma filter_biUnion_class_subset (I : Finset κ) (S : κ → Finset ι) (p : ι
   have hfe : f = e := (hS f hf i hif).symm.trans hpi
   exact hfe ▸ hif
 
+omit [DecidableEq κ] in
 lemma packet_participation_biUnion_class_le (I : Finset κ)
     (H : κ → Finset (Finset ι)) (p : ι → κ) (B : ℕ)
     (hH : ∀ e ∈ I, ∀ Q ∈ H e, ∀ i ∈ Q, p i = e)

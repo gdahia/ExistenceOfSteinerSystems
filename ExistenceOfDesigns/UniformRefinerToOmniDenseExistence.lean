@@ -15,9 +15,10 @@ namespace ExistenceOfDesigns.Uniform
 open Finset Filter
 universe u v
 
-/-- Linearly bounded piece incidence admits private absorber placements inside the prescribed pool. -/
+/-- Linearly bounded piece incidence admits private absorber placements inside the prescribed
+pool. -/
 theorem exists_dense_placed_absorber_family_constants (r k C : ℕ) (hr : 0 < r) (hrk : r ≤ k)
-    (A₀ : ℝ) (hA₀ : 0 < A₀) :
+    (A₀ : ℝ) :
     ∃ B L T : ℕ, 0 < B ∧ 0 < L ∧ 0 < T ∧ ∀ᶠ n : ℕ in atTop,
       ∀ (α : Type u) (ι : Type v) [DecidableEq α] [DecidableEq ι]
         (p : ι → Finset α) (H : Finset (Finset ι)) (V Y : Finset α) (D : ℕ),
@@ -33,7 +34,7 @@ theorem exists_dense_placed_absorber_family_constants (r k C : ℕ) (hr : 0 < r)
   classical
   obtain ⟨B, hB⟩ := exists_bounded_piece_absorber r k C hr hrk
   obtain ⟨L, T, hL, hT, hembed⟩ :=
-    exists_dense_partialClique_pool_embedding_constants r (r*C) (B+1) hr (by omega) A₀ hA₀
+    exists_dense_partialClique_pool_embedding_constants r (r*C) (B+1) hr (by omega) A₀
   refine ⟨B+1, L, T, by omega, hL, hT, ?_⟩
   filter_upwards [hembed] with n hn
   intro α ι _ _ p H V Y D hV hYV hY hD hDsmall hpieces hdegree

@@ -18,17 +18,21 @@ variable {r N T : ℕ} {I : Finset τ} {group : τ → Finset ι}
   {root : τ → Finset α} {roots : ι → Finset α} {Y : Finset α} {F : Finset (Finset α)}
   (E : GroupedPartialCliqueEmbedding r N T I group root roots Y F)
 
+/-- Enlarge each selected root by the fresh vertices assigned to its piece. -/
 def enlargedRoots (i : ι) : Finset α :=
   roots i ∪ if i ∈ I.biUnion group then E.pieceFresh i else ∅
 
+omit [DecidableEq τ] in
 lemma roots_subset_enlarged (i : ι) : roots i ⊆ E.enlargedRoots i := subset_union_left
 
+omit [DecidableEq τ] in
 lemma fresh_subset_enlarged (j : τ) (hj : j ∈ I) (i : ι) (hi : i ∈ group j) :
     E.fresh j ⊆ E.enlargedRoots i := by
   have hi' : i ∈ I.biUnion group := mem_biUnion.mpr ⟨j, hj, hi⟩
   simp only [enlargedRoots, hi', if_pos, E.shared j hj i hi]
   exact subset_union_right
 
+omit [DecidableEq τ] in
 lemma enlarged_subset (V : Finset α) (hY : Y ⊆ V) (i : ι) (hi : roots i ⊆ V) :
     E.enlargedRoots i ⊆ V := by
   apply union_subset hi
@@ -36,12 +40,14 @@ lemma enlarged_subset (V : Finset α) (hY : Y ⊆ V) (i : ι) (hi : roots i ⊆ 
   · exact E.pieceFresh_subset V hY i h
   · exact empty_subset _
 
+omit [DecidableEq τ] in
 lemma enlarged_card (i : ι) : (E.enlargedRoots i).card ≤ (roots i).card+N := by
   unfold enlargedRoots
   split_ifs with h
   · exact (card_union_le _ _).trans (by rw [E.pieceFresh_card i h])
   · simp
 
+omit [DecidableEq τ] in
 lemma enlarged_degree_le (J : Finset ι) (D : ℕ)
     (hD : ∀ s, s.card = r-1 → (J.filter (fun i => s ⊆ roots i)).card ≤ D)
     (s : Finset α) (hs : s.card = r-1) :

@@ -14,6 +14,7 @@ namespace ExistenceOfDesigns
 open Finset
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
+omit [DecidableEq ι] in
 lemma card_le_fiber_bound_mul_image (f : ι → κ) (X : Finset ι) (q : ℕ)
     (hq : ∀ e, (X.filter (f · = e)).card ≤ q) :
     X.card ≤ q * (X.image f).card := by
@@ -22,6 +23,7 @@ lemma card_le_fiber_bound_mul_image (f : ι → κ) (X : Finset ι) (q : ℕ)
     _ ≤ ∑ _e ∈ X.image f, q := sum_le_sum (fun e _ => hq e)
     _ = _ := by simp [Nat.mul_comm]
 
+omit [DecidableEq ι] in
 lemma labeled_pair_card_le_multiplicity (p : ι → Finset α) (X : Finset ι)
     (S : Finset α) (q : ℕ) (hs : ∀ i ∈ X, p i ∈ S.powersetCard 2)
     (hq : ∀ e, (X.filter (p · = e)).card ≤ q) :
@@ -33,6 +35,7 @@ lemma labeled_pair_card_le_multiplicity (p : ι → Finset α) (X : Finset ι)
   exact (card_le_fiber_bound_mul_image p X q hq).trans
     (Nat.mul_le_mul_left q ((card_le_card himage).trans_eq (card_powersetCard _ _)))
 
+omit [DecidableEq ι] in
 lemma labeled_pair_degree_le_multiplicity (p : ι → Finset α) (X : Finset ι)
     (S : Finset α) (q : ℕ) (hs : ∀ i ∈ X, p i ∈ S.powersetCard 2)
     (hq : ∀ e, (X.filter (p · = e)).card ≤ q) (v : α) :
@@ -52,6 +55,7 @@ lemma labeled_pair_degree_le_multiplicity (p : ι → Finset α) (X : Finset ι)
     split_ifs at h <;> omega
   exact (card_le_fiber_bound_mul_image p E q hEq).trans (Nat.mul_le_mul_left q hdeg)
 
+omit [DecidableEq ι] in
 lemma sum_labeledPairDegree (p : ι → Finset α) (X : Finset ι) (S : Finset α) :
     ∑ v ∈ S, labeledPairDegree p X v = ∑ i ∈ X, (S ∩ p i).card := by
   unfold labeledPairDegree
@@ -62,6 +66,7 @@ lemma sum_labeledPairDegree (p : ι → Finset α) (X : Finset ι) (S : Finset �
   rw [← card_filter]
   congr 1
 
+omit [DecidableEq ι] in
 lemma sum_labeledPairDegree_of_supported (p : ι → Finset α) (X : Finset ι)
     (S : Finset α) (hs : ∀ i ∈ X, p i ⊆ S) :
     ∑ v ∈ S, labeledPairDegree p X v = ∑ i ∈ X, (p i).card := by
@@ -70,6 +75,7 @@ lemma sum_labeledPairDegree_of_supported (p : ι → Finset α) (X : Finset ι)
   intro i hi
   rw [inter_eq_right.mpr (hs i hi)]
 
+omit [DecidableEq ι] in
 lemma sum_labeled_pair_degrees (p : ι → Finset α) (X : Finset ι)
     (S : Finset α) (hs : ∀ i ∈ X, p i ∈ S.powersetCard 2) :
     ∑ v ∈ S, labeledPairDegree p X v = X.card * 2 := by
@@ -78,6 +84,7 @@ lemma sum_labeled_pair_degrees (p : ι → Finset α) (X : Finset ι)
     _ = ∑ _i ∈ X, 2 := sum_congr rfl (fun i hi => (mem_powersetCard.mp (hs i hi)).2)
     _ = _ := by simp
 
+omit [DecidableEq ι] in
 lemma labeled_pair_card_le_degree (p : ι → Finset α) (X : Finset ι)
     (S : Finset α) (d : ℕ) (hs : ∀ i ∈ X, p i ∈ S.powersetCard 2)
     (hd : ∀ v ∈ S, labeledPairDegree p X v ≤ d) :
@@ -89,6 +96,7 @@ lemma labeled_pair_card_le_degree (p : ι → Finset α) (X : Finset ι)
       _ = _ := by simp
   omega
 
+omit [DecidableEq ι] in
 lemma labeled_pair_degree_eq_zero_of_not_supported (p : ι → Finset α) (X : Finset ι)
     (S : Finset α) (hs : ∀ i ∈ X, p i ⊆ S) {v : α} (hv : v ∉ S) :
     labeledPairDegree p X v = 0 := by

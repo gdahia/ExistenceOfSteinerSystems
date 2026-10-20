@@ -55,6 +55,7 @@ lemma map_poolPermutation_fresh (W T : Finset α) (π : Equiv.Perm ↥W)
     mem_inter.mpr ⟨mem_map.mpr ⟨v, (mem_inter.mp hv).1, rfl⟩,
       poolPermutation_mem W π (mem_inter.mp hv).2⟩⟩
 
+omit [DecidableEq ι] in
 lemma IsFlat.poolPermutation {p : ι → Finset α} {X : Finset ι} {Z W : Finset α}
     {i : ℕ} (h : IsFlat p X Z i) (π : Equiv.Perm ↥W) (hWZ : W ⊆ Z) :
     IsFlat (fun e => (p e).map (Equiv.Perm.ofSubtype π).toEmbedding) X Z i := by

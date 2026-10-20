@@ -13,12 +13,16 @@ public import ExistenceOfDesigns.UniformRefinerAmbientDegree
 namespace ExistenceOfDesigns.Uniform
 open Finset
 
+/-- The common mean bound used to control loads in a refinement phase. -/
 noncomputable def phasePlacementMean (r k b C₀ D DL : ℕ) : ℝ :=
   ((DL:ℝ)+D*C₀)*(max 1 (2*(k:ℝ)*b))^r
+/-- The logarithmic tail allowance for simultaneous phase placement bounds. -/
 noncomputable def phasePlacementTail (r U n : ℕ) : ℝ :=
   2*(max U 1:ℕ)*(Real.log ((n.choose (r-1)+n.choose r:ℕ)+1)+1)
+/-- The degree bound obtained from the initial load, mean, and tail allowance. -/
 noncomputable def phasePlacementDegree (r k b U C₀ D DL n : ℕ) : ℝ :=
   DL+2*phasePlacementMean r k b C₀ D DL+phasePlacementTail r U n
+/-- The multiplicity bound obtained from the initial load, scaled mean, and tail allowance. -/
 noncomputable def phasePlacementMultiplicity (r k b U C₀ D DL n : ℕ) : ℝ :=
   U+2*(phasePlacementMean r k b C₀ D DL/n)+phasePlacementTail r U n
 

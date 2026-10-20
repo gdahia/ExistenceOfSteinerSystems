@@ -74,6 +74,7 @@ theorem replacement_vertex_incidence_le (E : Finset ι) (H : Finset (Finset ι))
   · intro e he
     exact replacement_edge_participation_le E H G C hG hsub hpart he
 
+omit [DecidableEq ι] in
 lemma replacement_piece_support_le (Q : Finset ι) (G : ι → Finset (Finset α))
     (C V : ℕ) (hQ : Q.card ≤ C) (hG : ∀ i ∈ Q, ((G i).biUnion id).card ≤ V) :
     ((Q.biUnion G).biUnion id).card ≤ C * V := by

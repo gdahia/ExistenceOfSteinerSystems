@@ -30,7 +30,7 @@ lemma RefinedOmniCertificate.mono_bounds {α ι : Type*} [DecidableEq α] [Decid
 /-- A bounded full refiner becomes a refined omni-absorber with additive constant
 multiplicity loss and a constant factor in its degree budget. -/
 theorem exists_refiner_to_omni_constants (r k C : ℕ) (hr : 0 < r) (hrk : r ≤ k)
-    (A : ℝ) (hA : 0 < A) :
+    (A : ℝ) :
     ∃ K : ℕ, 0 < K ∧ ∀ᶠ n : ℕ in atTop,
       ∀ (α : Type u) (ι : Type v) [DecidableEq α] [DecidableEq ι]
         (p : ι → Finset α) (X : Finset ι) (S P : Finset α) (D : ℝ) (M m : ℕ)
@@ -42,7 +42,7 @@ theorem exists_refiner_to_omni_constants (r k C : ℕ) (hr : 0 < r) (hrk : r ≤
           RefinedOmniCertificate r k K (M+K) p X S P ((K:ℝ)*D) m' p' R' H' := by
   classical
   obtain ⟨B, L, T, hB, hL, hT, hplace⟩ :=
-    exists_dense_placed_absorber_family_constants r k C hr hrk (2*A) (by positivity)
+    exists_dense_placed_absorber_family_constants r k C hr hrk (2*A)
   let K := C+2+B*L+2*B*L*T
   refine ⟨K, by dsimp [K]; omega, ?_⟩
   filter_upwards [hplace] with n hn

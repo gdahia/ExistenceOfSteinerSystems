@@ -21,18 +21,22 @@ open scoped Classical
 variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
 variable {s q M : ℕ} {m : Fin s → ℕ}
 
+/-- The input labels of one component embedded in the star-phase label space. -/
 noncomputable def starPhaseLocalInput (input : StarPhaseInput m ↪ ι) (i : Fin s) :
     Finset (ι ⊕ StarPhaseNewLabel m q M) :=
   (starPhaseInputFiber input i).map Function.Embedding.inl
 
+/-- The reserve of one local star component embedded in the global label space. -/
 noncomputable def starPhaseLocalReserve (input : StarPhaseInput m ↪ ι)
     (H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))) (i : Fin s) :=
   (localStarReserve M (H i) (J i)).map (starPhaseLabelMap input i)
 
+/-- The remainder of one local star component embedded in the global label space. -/
 noncomputable def starPhaseLocalRemainder (input : StarPhaseInput m ↪ ι)
     (H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))) (i : Fin s) :=
   (localStarRemainder M (H i) (J i)).map (starPhaseLabelMap input i)
 
+/-- The refinement pieces of one local star component embedded in the global label space. -/
 noncomputable def starPhaseLocalFamily (input : StarPhaseInput m ↪ ι)
     (H : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))) (i : Fin s) :=
   (localStarFamily M (H i)).map (mapEmbedding (starPhaseLabelMap input i)).toEmbedding

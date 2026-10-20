@@ -44,9 +44,10 @@ lemma card_high_degree_le {G : Finset (Finset α)}
   rw [htotal] at hsum
   exact Nat.le_of_mul_le_mul_left (hsum.trans hsize) hT
 
+omit [Fintype α] in
 /-- Adding a gadget outside the high-degree vertices increases the load only
 at its prescribed roots. -/
-lemma degree_union_le_root_load {β : Type*} [DecidableEq β] [Fintype β]
+lemma degree_union_le_root_load {β : Type*} [Fintype β]
     (f : β ↪ α) {t M T : ℕ}
     (G : Finset (Finset α)) (A : Finset (Finset (β ⊕ Fin t)))
     (g : β ⊕ Fin t ↪ α) (hroot : ∀ a, g (Sum.inl a) = f a)

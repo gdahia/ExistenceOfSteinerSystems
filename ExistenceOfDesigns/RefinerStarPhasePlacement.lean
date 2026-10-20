@@ -20,6 +20,7 @@ open scoped Classical
 
 variable {α : Type} [DecidableEq α] {U W : Finset α} {s : ℕ}
 
+/-- Embed disjoint old and fresh vertex pools into the ambient vertex type. -/
 noncomputable def starPhasePoolEmbedding (hUW : Disjoint U W) : U ⊕ Fin W.card ↪ α where
   toFun x := match x with
     | Sum.inl x => x.val
@@ -47,11 +48,13 @@ lemma starPhasePoolEmbedding_mem (hUW : Disjoint U W) (x : U ⊕ Fin W.card) :
   | inl x => exact mem_union_left _ x.property
   | inr x => exact mem_union_right _ ((W.equivFin).symm x).property
 
+/-- Place a component's matching template in the old and fresh vertex pools. -/
 noncomputable def starPhasePlacement (hUW : Disjoint U W) (hW : 0 < W.card)
     (m : Fin s → ℕ) (q : ℕ) (old : ∀ i, Fin (m i) → U) (i : Fin s) :
     MatchingTemplateVertex (m i) q → α :=
   starPhasePoolEmbedding hUW ∘ matchingWindowMap hW m q old i
 
+omit [DecidableEq α] in
 lemma starPhasePlacement_injOn (hUW : Disjoint U W) (hW : 0 < W.card)
     (m : Fin s → ℕ) (q : ℕ) (old : ∀ i, Fin (m i) → U)
     (hpool : 2 * q ≤ W.card) (i : Fin s) (j : ℕ) :
@@ -73,11 +76,13 @@ lemma starPhasePlacement_ne_center (hUW : Disjoint U W) (hW : 0 < W.card)
   intro h
   exact hc i (h ▸ starPhasePlacement_mem hUW hW m q old i v)
 
+omit [DecidableEq α] in
 @[simp] lemma starPhasePlacement_old (hUW : Disjoint U W) (hW : 0 < W.card)
     (m : Fin s → ℕ) (q : ℕ) (old : ∀ i, Fin (m i) → U)
     (i : Fin s) (v : Fin (m i)) :
     starPhasePlacement hUW hW m q old i (Sum.inl v) = (old i v).val := rfl
 
+omit [DecidableEq α] in
 @[simp] lemma starPhasePlacement_fresh (hUW : Disjoint U W) (hW : 0 < W.card)
     (m : Fin s → ℕ) (q : ℕ) (old : ∀ i, Fin (m i) → U)
     (i : Fin s) (v : Fin (m i) × Fin q) :

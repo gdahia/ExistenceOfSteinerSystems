@@ -28,11 +28,13 @@ lemma mixedDegree_insert {I : Finset ι} {i : ι} (hi : i ∉ I)
   · rw [card_insert_of_notMem (fun hmem => hi (mem_filter.mp hmem).1)]
   · simp
 
+omit [DecidableEq ι] in
 lemma mixedDegree_mono {I K : Finset ι} (hIK : I ⊆ K)
     (root fresh : ι → Finset α) (J U : Finset α) :
     mixedDegree I root fresh J U ≤ mixedDegree K root fresh J U :=
   card_le_card (filter_subset_filter _ hIK)
 
+omit [DecidableEq ι] in
 /-- Double-count mixed incidences by their labeled copies. -/
 lemma sum_mixedDegree (V : Finset α) (I : Finset ι)
     (root fresh : ι → Finset α) (l : ℕ)
@@ -55,6 +57,7 @@ lemma sum_mixedDegree (V : Finset α) (I : Finset ι)
     simp
   · simp [hJ]
 
+omit [DecidableEq ι] in
 lemma sum_mixedDegree_le (V : Finset α) (I : Finset ι)
     (root fresh : ι → Finset α) (l N : ℕ)
     (hfresh : ∀ i ∈ I, fresh i ⊆ V)
@@ -71,6 +74,7 @@ lemma sum_mixedDegree_le (V : Finset α) (I : Finset ι)
       · rfl
     _ = _ := by rw [← sum_filter, sum_const, smul_eq_mul]
 
+omit [DecidableEq ι] in
 /-- Saturated mixed-incidence constraints occupy only a controlled number of subsets. -/
 lemma card_saturated_mixedDegree_mul_le (V : Finset α) (I : Finset ι)
     (root fresh : ι → Finset α) (l N T : ℕ)

@@ -14,6 +14,7 @@ namespace ExistenceOfDesigns
 open Finset
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
+omit [DecidableEq ι] [DecidableEq κ] in
 lemma disjoint_old_labels_of_no_inl {R : Finset (ι ⊕ κ)}
     (h : ∀ i, Sum.inl i ∉ R) (E : Finset ι) :
     Disjoint R (E.map Function.Embedding.inl) := by

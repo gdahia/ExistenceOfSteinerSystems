@@ -37,6 +37,7 @@ lemma input_fixed (σ : Finset α → Equiv.Perm ↥(F.placement.Z \ F.placement
   have hvS : v ∈ S := heq ▸ mem_sdiff.mpr ⟨hv, (mem_sdiff.mp hvW).2⟩
   exact disjoint_left.mp (F.placement.centers_outside S hS) hvS (mem_sdiff.mp hvW).1
 
+/-- The support map after applying each component's fresh-pool permutation. -/
 noncomputable def permutedSupport
     (σ : Finset α → Equiv.Perm ↥(F.placement.Z \ F.placement.Y)) : ι → Finset α :=
   componentVertexSupport F.placement.support F.placement.centers F.reserve
@@ -68,6 +69,7 @@ lemma permuted_local
   exact map_poolPermutation_of_disjoint _ S (σ S)
     ((F.placement.centers_outside S hS).mono_right sdiff_subset)
 
+/-- The input labels having fewer than `i` vertices outside the current pool. -/
 noncomputable def untouched : Finset ι :=
   F.placement.input.filter (fun e => (F.placement.support e \ F.placement.Z).card < i)
 

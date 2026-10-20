@@ -80,7 +80,7 @@ theorem HasDenseSparseWeakRefinement.toOmni {r k μ : ℕ} (hr : 0 < r) (hrk : r
     intro α ι _ _ _ _ p X S hs hμ
     exact exists_dense_bounded_refinement_with_multiplicity hr hA.le hbase hM hdense'
       S.card α ι p X S rfl hs hμ
-  obtain ⟨K, hK, hconvert⟩ := exists_refiner_to_omni_constants r k C₁ hr hrk (2*A+2) (by positivity)
+  obtain ⟨K, hK, hconvert⟩ := exists_refiner_to_omni_constants r k C₁ hr hrk (2*A+2)
   have hconvert' : ∀ᶠ n : ℕ in atTop, RefinerToOmniConversion r k C₁ K (2*A+2) n := hconvert
   obtain ⟨nconv, hnconv⟩ := eventually_atTop.mp hconvert'
   obtain ⟨J, hJ⟩ := exists_refinerLogBudget_iteration C L

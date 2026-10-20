@@ -20,10 +20,15 @@ open Finset
 /-- A finite extension carrying the accumulated refinement certificate. -/
 structure BoundedRefinement {α ι : Type} [DecidableEq α] [DecidableEq ι]
     (k C B : ℕ) (p : ι → Finset α) (X : Finset ι) (S : Finset α) (b : ℝ) where
+  /-- The number of auxiliary labels. -/
   m : ℕ
+  /-- The vertex set represented by each label. -/
   support : ι ⊕ Fin m → Finset α
+  /-- The reserve labels used by the construction. -/
   reserve : Finset (ι ⊕ Fin m)
+  /-- The labels left for a subsequent refinement step. -/
   remainder : Finset (ι ⊕ Fin m)
+  /-- The family of labeled refinement pieces. -/
   family : Finset (Finset (ι ⊕ Fin m))
   old_support : ∀ i, support (Sum.inl i) = p i
   fresh : ∀ i ∈ reserve, ∃ j, i = Sum.inr j
@@ -38,6 +43,7 @@ structure BoundedRefinement {α ι : Type} [DecidableEq α] [DecidableEq ι]
 
 variable {α ι : Type} [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq ι]
 
+/-- The trivial bounded refinement with no auxiliary labels or refinement pieces. -/
 noncomputable def BoundedRefinement.identity (k C B : ℕ) (p : ι → Finset α)
     (X : Finset ι) (S : Finset α) (b : ℝ) (hb : 0 ≤ b)
     (hs : ∀ i ∈ X, p i ∈ S.powersetCard 2) (hX : X.card ≤ B) :
@@ -53,6 +59,7 @@ noncomputable def BoundedRefinement.identity (k C B : ℕ) (p : ι → Finset α
   · intro v
     simpa [labeledPairDegree] using hb
 
+/-- Prepend a refinement step and combine its bounds with the subsequent refinement. -/
 noncomputable def BoundedRefinement.prepend {k C B m : ℕ}
     {p : ι → Finset α} {X : Finset ι} {S Z : Finset α} {a b : ℝ}
     (p₁ : ι ⊕ Fin m → Finset α) (R₁ Y₁ : Finset (ι ⊕ Fin m))
@@ -139,6 +146,7 @@ noncomputable def BoundedRefinement.prepend {k C B m : ℕ}
       Nat.cast_add]
     exact add_le_add (hd v) (r.degree_bound v)
 
+/-- Relax the numerical bound of a bounded refinement. -/
 noncomputable def BoundedRefinement.enlarge {k C B : ℕ} {p : ι → Finset α}
     {X : Finset ι} {S : Finset α} {a b : ℝ}
     (r : BoundedRefinement k C B p X S a) (hab : a ≤ b) :

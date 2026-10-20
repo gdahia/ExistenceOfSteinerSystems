@@ -17,7 +17,8 @@ variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
   {r k i C K U C₀ D DL : ℕ} {V Y Z : Finset α}
   {p : ι → Finset α} {X : Finset ι}
 
-lemma labeledLinkEdges_map_inl {β : Type} [DecidableEq β] (q : ι ⊕ β → Finset α)
+omit [DecidableEq ι] in
+lemma labeledLinkEdges_map_inl {β : Type}  (q : ι ⊕ β → Finset α)
     (hq : ∀ e, q (Sum.inl e) = p e) (S : Finset α) :
     labeledLinkEdges q (X.map Function.Embedding.inl) S =
       (labeledLinkEdges p X S).map Function.Embedding.inl := by
@@ -35,7 +36,7 @@ noncomputable def privatePreparedComponent
       PreparedLocalRefiner α ι (κ S) r k i C K U C₀ DL S Y Z p (labeledLinkEdges p X S))
     (S : ↥((V \ Z).powersetCard i)) :
     PreparedLocalRefiner α ι (Sigma κ) r k i C K U C₀ DL S Y Z p (labeledLinkEdges p X S) :=
-  (F S).map_aux (privateRefinerLabelEmbedding S)
+  (F S).mapAux (privateRefinerLabelEmbedding S)
     (privateRefinerSupport p (fun S => (F S).support)) (fun _ => rfl)
     (fun _ => rfl) (fun a => ⟨⟨S, a⟩, rfl⟩) (by
       intro a

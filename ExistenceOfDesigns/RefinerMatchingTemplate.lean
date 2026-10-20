@@ -22,11 +22,14 @@ namespace ExistenceOfDesigns
 
 open Finset Pseudorandom
 
+/-- Input vertices and reserve vertices indexed by input position and reserve slot. -/
 abbrev MatchingTemplateVertex (m q : ℕ) := Fin m ⊕ (Fin m × Fin q)
 
+/-- The input vertices of the matching template. -/
 def matchingInput (m q : ℕ) : Finset (MatchingTemplateVertex m q) :=
   (univ : Finset (Fin m)).map Function.Embedding.inl
 
+/-- The reserve vertices of the matching template. -/
 def matchingReserve (m q : ℕ) : Finset (MatchingTemplateVertex m q) :=
   (univ : Finset (Fin m × Fin q)).map Function.Embedding.inr
 
@@ -40,12 +43,15 @@ lemma matchingInput_disjoint_reserve (m q : ℕ) :
     Disjoint (matchingInput m q) (matchingReserve m q) :=
   disjoint_map_inl_map_inr _ _
 
+/-- The template indices whose natural value is the specified index. -/
 def matchingIndexFiber (m i : ℕ) : Finset (Fin m) :=
   univ.filter (fun j => j.val = i)
 
+/-- The input vertices at the specified template index. -/
 def matchingInputSlot (m q i : ℕ) : Finset (MatchingTemplateVertex m q) :=
   (matchingIndexFiber m i).map Function.Embedding.inl
 
+/-- The reserve vertices at the specified template index. -/
 def matchingReserveBin (m q i : ℕ) : Finset (MatchingTemplateVertex m q) :=
   ((matchingIndexFiber m i).product (univ : Finset (Fin q))).map Function.Embedding.inr
 
@@ -115,6 +121,7 @@ lemma matchingInputSlot_disjoint_bin (m q i : ℕ) :
     Disjoint (matchingInputSlot m q i) (matchingReserveBin m q i) :=
   disjoint_map_inl_map_inr _ _
 
+/-- The natural index of an input or reserve vertex. -/
 def matchingVertexIndex {m q : ℕ} (v : MatchingTemplateVertex m q) : ℕ :=
   v.elim Fin.val (fun j => j.1.val)
 
@@ -130,6 +137,7 @@ lemma matching_slot_union_disjoint {m q i j : ℕ} (hij : i ≠ j) :
   intro v hi hj
   exact hij ((mem_matching_slot_union.mp hi).symm.trans (mem_matching_slot_union.mp hj))
 
+/-- The chain windows of the matching template. -/
 def matchingTemplateWindow (m q : ℕ) : ℕ → Finset (MatchingTemplateVertex m q) :=
   chainWindow (matchingReserveBin m q) (matchingInputSlot m q)
 

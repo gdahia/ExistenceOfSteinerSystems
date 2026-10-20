@@ -15,10 +15,12 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma IsLabeledClique.card_labels {r k : ℕ} {p : ι → Finset α} {Q : Finset ι}
     {t : Finset α} (h : IsLabeledClique r k p Q t) : Q.card = k.choose r := by
   rw [← card_image_of_injOn h.injective, h.edges, card_powersetCard, h.card]
 
+omit [DecidableEq ι] in
 lemma IsLabeledClique.support {r k : ℕ} {p : ι → Finset α} {Q : Finset ι}
     {t : Finset α} (h : IsLabeledClique r k p Q t) (hr : 0 < r) (hrk : r ≤ k) :
     Q.biUnion p = t := by

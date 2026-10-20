@@ -19,6 +19,7 @@ Fresh labels are explicitly separated from every pre-existing label.
 namespace ExistenceOfDesigns
 open Finset
 
+/-- The weak pair refinement assertion above a prescribed pool-size threshold. -/
 def WeakPairRefineDownStep (k C s₀ : ℕ) : Prop :=
     ∀ (α ι : Type) [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq ι]
       (p : ι → Finset α) (X : Finset ι) (S : Finset α) (d : ℕ),
@@ -39,6 +40,7 @@ def WeakPairRefineDownStep (k C s₀ : ℕ) : Prop :=
         (∀ e, (Y.filter (p' · = e)).card ≤ multiplicityPacketSize k) ∧
         (∀ v, labeledPairDegree p' R v ≤ C * (d + 1))
 
+/-- Existence of positive constants for weak pair refinement. -/
 def HasWeakPairRefineDown (k : ℕ) : Prop :=
   ∃ C s₀ : ℕ, 0 < C ∧ 0 < s₀ ∧ WeakPairRefineDownStep k C s₀
 

@@ -76,7 +76,7 @@ lemma localRefinerReserve_fresh {r M : ℕ} (S Y Z : Finset α)
 
 lemma localRefinerRemainder_flat {r k M i : ℕ} (hi : 0 < i)
     (S Z : Finset α) (p : ι → Finset α) (t : Finset ι → Finset α)
-    (H J₀ : Finset (Finset ι)) (hS : S.card = i) (hSZ : Disjoint S Z)
+    (H J₀ : Finset (Finset ι)) (hS : S.card = i)
     (hSr : S.card ≤ r) (hSk : S.card ≤ k)
     (hclique : ∀ Q ∈ H, IsLabeledClique (r - S.card) (k - S.card) p Q (t Q))
     (hSt : ∀ Q ∈ H, Disjoint S (t Q)) (htZ : ∀ Q ∈ H, t Q ⊆ Z)
@@ -86,6 +86,6 @@ lemma localRefinerRemainder_flat {r k M i : ℕ} (hi : 0 < i)
   obtain ⟨haR, hmissing⟩ := mem_filter.mp ha
   exact flatness_decreases_of_missing_center hi hS
     (localRefinerReserve_uniform_ambient S Z p t H J₀ hSr hSk hclique hSt htZ hJ a haR).2
-    hSZ hmissing
+    hmissing
 
 end ExistenceOfDesigns.Uniform

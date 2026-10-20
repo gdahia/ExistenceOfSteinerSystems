@@ -72,6 +72,7 @@ lemma starPhase_participation {C : ℕ} (input : StarPhaseInput m ↪ ι)
   rw [starPhase_biUnion_input, ← map_union, ← union_comm B, ← hcover] at hp'
   simpa only [union_comm] using hp'
 
+omit [DecidableEq ι] in
 lemma starPhaseLocalReserve_pair_support (p : ι → Finset α)
     (input : StarPhaseInput m ↪ ι) (c : Fin s → α)
     (g : ∀ i, MatchingTemplateVertex (m i) q → α)
@@ -87,6 +88,7 @@ lemma starPhaseLocalReserve_pair_support (p : ι → Finset α)
   rw [card_image_of_injOn (localStarReserve_injOn (hJ i) (c i) (g i) (hg i) (hc i) hx)]
   exact localStarReserve_support_card hx
 
+omit [DecidableEq ι] in
 lemma starPhaseLocalRemainder_support (p : ι → Finset α)
     (input : StarPhaseInput m ↪ ι) (c : Fin s → α)
     (g : ∀ i, MatchingTemplateVertex (m i) q → α)
@@ -102,6 +104,7 @@ lemma starPhaseLocalRemainder_support (p : ι → Finset α)
   obtain ⟨w, rfl⟩ := localStarRemainder_mapped_support (c i) (g i) hx hv
   exact hg i w
 
+omit [DecidableEq ι] in
 lemma starPhaseLocalReserve_degree (p : ι → Finset α)
     (input : StarPhaseInput m ↪ ι) (c : Fin s → α)
     (g : ∀ i, MatchingTemplateVertex (m i) q → α)
@@ -124,6 +127,7 @@ lemma starPhaseLocalReserve_degree (p : ι → Finset α)
     (fun x hx => localStarReserve_injOn (hJ i) (c i) (g i) (hg i) (hc i) hx) _ _
     (localStarReserve_vertex_weight (hH i) (hJ i) (hD i) (hcard i)) v
 
+omit [DecidableEq ι] in
 lemma starPhaseLocalFamily_degree (p : ι → Finset α)
     (input : StarPhaseInput m ↪ ι) (c : Fin s → α)
     (g : ∀ i, MatchingTemplateVertex (m i) q → α)

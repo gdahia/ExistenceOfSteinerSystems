@@ -80,6 +80,7 @@ def insert (E : GroupedPartialCliqueEmbedding r N (T+C) I group root roots Y F)
     have hmix := E.mixed.shared_group S hgroup hC hdeg hcapacity
     simpa only [biUnion_insert, union_comm] using hmix
 
+omit [DecidableEq τ] in
 lemma used_subset (E : GroupedPartialCliqueEmbedding r N T I group root roots Y F)
     (V : Finset α) (hY : Y ⊆ V) (hroot : ∀ j ∈ I, root j ⊆ V) :
     I.biUnion (fun j => partialClique r (root j) (E.fresh j)) ⊆ V.powersetCard r := by

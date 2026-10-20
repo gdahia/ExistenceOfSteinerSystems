@@ -24,14 +24,18 @@ open scoped Classical
 variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
 variable {s q M : ℕ} {m : Fin s → ℕ}
 
+/-- Input positions indexed by a component and a position within that component. -/
 abbrev StarPhaseInput (m : Fin s → ℕ) := Σ i, Fin (m i)
 
+/-- The input labels belonging to the specified component. -/
 noncomputable def starPhaseInputFiber (input : StarPhaseInput m ↪ ι) (i : Fin s) : Finset ι :=
   univ.image (fun j => input ⟨i, j⟩)
 
+/-- Auxiliary local star labels tagged by their component. -/
 abbrev StarPhaseNewLabel (m : Fin s → ℕ) (q M : ℕ) :=
   Σ i, LocalStarLabel (MatchingTemplateVertex (m i) q) M
 
+/-- Embed a component's local star labels into the global star-phase label space. -/
 def starPhaseLabelMap (input : StarPhaseInput m ↪ ι) (i : Fin s) :
     LocalStarLabel (MatchingTemplateVertex (m i) q) M ↪ ι ⊕ StarPhaseNewLabel m q M where
   toFun x := match x with
@@ -56,11 +60,13 @@ def starPhaseLabelMap (input : StarPhaseInput m ↪ ι) (i : Fin s) :
     · have hxy := Sum.inr.inj h
       simpa using hxy
 
+omit [DecidableEq ι] in
 @[simp] lemma starPhaseLabelMap_old (input : StarPhaseInput m ↪ ι)
     (i : Fin s) (j : Fin (m i)) :
     starPhaseLabelMap (q := q) (M := M) input i (Sum.inl (Sum.inl j)) =
       Sum.inl (input ⟨i, j⟩) := rfl
 
+omit [DecidableEq ι] in
 lemma starPhaseLabelMap_input (input : StarPhaseInput m ↪ ι) (i : Fin s) :
     ((matchingInput (m i) q).map Function.Embedding.inl).map
       (starPhaseLabelMap (M := M) input i) =
@@ -77,6 +83,7 @@ lemma starPhaseLabelMap_input (input : StarPhaseInput m ↪ ι) (i : Fin s) :
     exact mem_map.mpr ⟨Sum.inl (Sum.inl j),
       mem_map.mpr ⟨Sum.inl j, mem_map.mpr ⟨j, mem_univ _, rfl⟩, rfl⟩, rfl⟩
 
+omit [DecidableEq ι] in
 /-- The local embeddings have disjoint ranges, including their original
 labels, because the input enumeration itself is injective. -/
 lemma starPhaseLabelMap_ranges_disjoint (input : StarPhaseInput m ↪ ι)
@@ -97,6 +104,7 @@ lemma starPhaseLabelMap_ranges_disjoint (input : StarPhaseInput m ↪ ι)
   · exact hij (congrArg Sigma.fst (Sum.inr.inj h))
   · exact hij (congrArg Sigma.fst (Sum.inr.inj h))
 
+omit [DecidableEq ι] in
 lemma starPhaseLabelMap_private (input : StarPhaseInput m ↪ ι)
     (E : ∀ i, Finset (LocalStarLabel (MatchingTemplateVertex (m i) q) M)) :
     (Set.univ : Set (Fin s)).PairwiseDisjoint
@@ -108,12 +116,14 @@ lemma starPhaseLabelMap_private (input : StarPhaseInput m ↪ ι)
   obtain ⟨y, _, hxy⟩ := mem_map.mp hej
   exact starPhaseLabelMap_ranges_disjoint input hij x y hxy.symm
 
+/-- The support of original and auxiliary star-phase labels. -/
 def starPhaseSupport (p : ι → Finset α)
     (f : ∀ i, Option (MatchingTemplateVertex (m i) q) → α) :
     ι ⊕ StarPhaseNewLabel m q M → Finset α
   | Sum.inl i => p i
   | Sum.inr ⟨i, x⟩ => (localStarSupport M x).image (f i)
 
+omit [DecidableEq ι] in
 lemma starPhaseSupport_labelMap (p : ι → Finset α)
     (f : ∀ i, Option (MatchingTemplateVertex (m i) q) → α)
     (input : StarPhaseInput m ↪ ι)
@@ -126,6 +136,7 @@ lemma starPhaseSupport_labelMap (p : ι → Finset α)
   · rfl
   · rfl
 
+omit [DecidableEq ι] in
 lemma starPhaseReserve_disjoint_old (input : StarPhaseInput m ↪ ι)
     (H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q)))
     (hJ : ∀ i, (J i).biUnion id = matchingReserve (m i) q) (i : Fin s)

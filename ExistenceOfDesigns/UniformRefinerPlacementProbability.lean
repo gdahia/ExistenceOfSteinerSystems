@@ -31,12 +31,14 @@ lemma placementHits_update (bad : ι → Finset α) (ω : ι → α) (i : ι) (a
     simp [Function.update_of_ne hji]
   · simp
 
+omit [Fintype α] in
 lemma placementHits_gap (bad : ι → Finset α) :
     CoordGap (placementHits bad) (fun _ => 1) := by
   intro i ω a b
   rw [placementHits_update]
   split_ifs <;> norm_num
 
+omit [Fintype α] in
 lemma placementHits_rare (bad : ι → Finset α) :
     CoordRare (placementHits bad) bad := by
   intro i ω a b ha hb

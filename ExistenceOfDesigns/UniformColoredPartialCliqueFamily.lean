@@ -14,11 +14,14 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι τ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq τ]
 
+/-- Fresh sets and working roots for a bounded colored partial-clique placement. -/
 structure ColoredPartialCliquePlacement (r N h D : ℕ)
     (V : Finset α) (I : Finset τ) (J : Finset ι)
     (group : τ → Finset ι) (root : τ → Finset α) (roots : ι → Finset α)
     (F : Finset (Finset α)) where
+  /-- The fresh vertex set assigned to each component. -/
   fresh : τ → Finset α
+  /-- The working root set assigned to each piece. -/
   workingRoots : ι → Finset α
   fresh_subset : ∀ j ∈ I, fresh j ⊆ V
   fresh_card : ∀ j ∈ I, (fresh j).card = N
@@ -38,6 +41,7 @@ variable {r N h D : ℕ} {V : Finset α} {I : Finset τ} {J : Finset ι}
   {group : τ → Finset ι} {root : τ → Finset α} {roots : ι → Finset α}
   {F : Finset (Finset α)}
 
+omit [DecidableEq ι] [DecidableEq τ] in
 lemma used_subset (E : ColoredPartialCliquePlacement r N h D V I J group root roots F)
     (hroot : ∀ j ∈ I, root j ⊆ V) :
     I.biUnion (fun j => partialClique r (root j) (E.fresh j)) ⊆ V.powersetCard r := by

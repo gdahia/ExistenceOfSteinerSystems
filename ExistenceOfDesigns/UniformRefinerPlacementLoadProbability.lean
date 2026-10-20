@@ -21,6 +21,7 @@ lemma exp_le_one_add_twice {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1 / 2) :
   apply (div_le_iff₀ (by linarith : 0 < 1 - x)).mpr
   nlinarith
 
+omit [DecidableEq α] in
 lemma bounded_load_mgf (P : ι → α → ℝ) (hP : IsPMF P)
     (load : ι → α → ℝ) (B : ℝ) (hB : 0 < B)
     (hload : ∀ i a, 0 ≤ load i a ∧ load i a ≤ B) :
@@ -54,6 +55,7 @@ lemma bounded_load_mgf (P : ι → α → ℝ) (hP : IsPMF P)
         exact hcoord i
     _ = _ := by rw [← Real.exp_sum, ← sum_div]
 
+omit [DecidableEq α] in
 lemma bounded_load_tail (P : ι → α → ℝ) (hP : IsPMF P)
     (load : ι → α → ℝ) (B : ℝ) (hB : 0 < B)
     (hload : ∀ i a, 0 ≤ load i a ∧ load i a ≤ B)
@@ -75,6 +77,7 @@ lemma bounded_load_tail (P : ι → α → ℝ) (hP : IsPMF P)
       exact Real.exp_le_exp.mpr (div_le_div_of_nonneg_right hmean hB.le)
     _ = Real.exp (-t) := by rw [← Real.exp_sub]; congr 1; ring
 
+omit [DecidableEq α] in
 theorem exists_bounded_load_choice
     (P : ι → α → ℝ) (hP : IsPMF P)
     (load : τ → ι → α → ℝ) (B : ℝ) (hB : 0 < B)

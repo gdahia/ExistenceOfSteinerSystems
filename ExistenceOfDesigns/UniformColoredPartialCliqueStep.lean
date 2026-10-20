@@ -14,6 +14,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι τ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq τ]
 
+/-- The requests whose color index is below the specified threshold. -/
 def coloredRequests (I : Finset τ) {q : ℕ} (color : τ → Fin q) (t : ℕ) : Finset τ :=
   I.filter (fun j => (color j : ℕ) < t)
 
@@ -26,6 +27,7 @@ lemma coloredRequests_succ (I : Finset τ) {q : ℕ} (color : τ → Fin q) (t :
     omega
   · simp [coloredRequests, hj]
 
+omit [DecidableEq τ] in
 lemma coloredRequests_disjoint (I : Finset τ) {q : ℕ} (color : τ → Fin q) (t : ℕ) :
     Disjoint (coloredRequests I color t) (I.filter (fun j => (color j : ℕ) = t)) := by
   apply disjoint_left.mpr

@@ -28,7 +28,7 @@ lemma placement_scale_bound {n w c K : ℝ} (hn : 0 < n) (hc : 0 < c)
 /-- Eligible centers and compatible patterns contribute complementary powers
 of the ambient order, cancelled by the probability of hitting a fixed fresh set. -/
 lemma placement_mean_le_of_pattern_counts
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {ι : Type*} [Fintype ι]
     (eligible : Finset ι) (patterns : ι → ℕ)
     (n w c K C D : ℝ) (a b : ℕ)
     (hn : 0 < n) (hc : 0 < c) (hK : 0 ≤ K)
@@ -58,7 +58,7 @@ lemma placement_mean_le_of_pattern_counts
       (mul_nonneg hC hD)
 
 lemma placement_mean_finset_le_of_pattern_counts
-    {ι : Type*} [DecidableEq ι] (I eligible : Finset ι) (heI : eligible ⊆ I)
+    {ι : Type*}  (I eligible : Finset ι) (heI : eligible ⊆ I)
     (patterns : ι → ℕ) (n w c K C D : ℝ) (a b : ℕ)
     (hn : 0 < n) (hc : 0 < c) (hK : 0 ≤ K)
     (hC : 0 ≤ C) (hD : 0 ≤ D) (hw : c * n ≤ w)
@@ -87,7 +87,7 @@ lemma placement_mean_finset_le_of_pattern_counts
       (mul_nonneg hC hD)
 
 lemma placement_mean_finset_le_scaled_counts
-    {ι : Type*} [DecidableEq ι] (I eligible : Finset ι) (heI : eligible ⊆ I)
+    {ι : Type*}  (I eligible : Finset ι) (heI : eligible ⊆ I)
     (patterns : ι → ℕ) (n w c K A B : ℝ) (a b : ℕ)
     (hn : 0 < n) (hc : 0 < c) (hK : 0 ≤ K)
     (hA : 0 ≤ A) (hB : 0 ≤ B) (hw : c * n ≤ w)
@@ -116,7 +116,7 @@ lemma placement_mean_finset_le_scaled_counts
       (mul_nonneg hA hB)
 
 lemma placement_mean_finset_le_scaled_counts_extra
-    {ι : Type*} [DecidableEq ι] (I eligible : Finset ι) (heI : eligible ⊆ I)
+    {ι : Type*}  (I eligible : Finset ι) (heI : eligible ⊆ I)
     (patterns : ι → ℕ) (n w c K A B : ℝ) (a b : ℕ)
     (hn : 0 < n) (hc : 0 < c) (hK : 0 ≤ K)
     (hA : 0 ≤ A) (hB : 0 ≤ B) (hw : c * n ≤ w)

@@ -37,7 +37,7 @@ lemma transversalPolynomial_degree_le (r : ℕ) (c : F) (a : Fin r → F) :
     (transversalPolynomial r c a).eval x = (Polynomial.ofFn r a).eval x + c * x ^ r := by
   simp [transversalPolynomial]
 
-lemma ofFn_toFn_of_degree_lt {r : ℕ} (hr : 0 < r) {p : F[X]} (hp : p.degree < r) :
+lemma ofFn_toFn_of_degree_lt {r : ℕ} {p : F[X]} (hp : p.degree < r) :
     Polynomial.ofFn r (Polynomial.toFn r p) = p := by
   by_cases hz : p = 0
   · simp [hz]
@@ -47,13 +47,13 @@ variable [DecidableEq ι]
 
 /-- Specifying values at `r` distinct nodes determines exactly one choice of
 lower coefficients when the degree-`r` coefficient is fixed. -/
-theorem existsUnique_transversal_interpolation {r : ℕ} (hr : 0 < r)
+theorem existsUnique_transversal_interpolation {r : ℕ}
     (S : Finset ι) (hS : S.card = r) (x : ι → F) (hx : Set.InjOn x S)
     (y : ι → F) (c : F) :
     ∃! a : Fin r → F, ∀ i ∈ S, (transversalPolynomial r c a).eval (x i) = y i := by
   let p := Lagrange.interpolate S x (fun i => y i - c * (x i) ^ r)
   have hp : p.degree < r := hS ▸ Lagrange.degree_interpolate_lt _ hx
-  have hrepr := ofFn_toFn_of_degree_lt hr hp
+  have hrepr := ofFn_toFn_of_degree_lt hp
   refine ⟨Polynomial.toFn r p, ?_, ?_⟩
   · intro i hi
     rw [transversalPolynomial_eval, hrepr]

@@ -30,6 +30,7 @@ def multiplicityThresholdLayer (r : ℕ) (V : Finset α) (m : Finset α → ℕ)
     {ℓ : ℕ} (i : Fin ℓ) : Finset (Finset α) :=
   (V.powersetCard r).filter (fun e => m e ≤ i.val)
 
+omit [DecidableEq α] in
 lemma multiplicityThresholdLayer_subset (r : ℕ) (V : Finset α) (m : Finset α → ℕ)
     {ℓ : ℕ} (i : Fin ℓ) : multiplicityThresholdLayer r V m i ⊆ V.powersetCard r :=
   filter_subset _ _

@@ -15,6 +15,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma labeled_full_degree_le_multiplicity (r μ : ℕ) (p : ι → Finset α)
     (X : Finset ι) (huni : ∀ i ∈ X, (p i).card = r)
     (hμ : ∀ e, (X.filter (p · = e)).card ≤ μ)

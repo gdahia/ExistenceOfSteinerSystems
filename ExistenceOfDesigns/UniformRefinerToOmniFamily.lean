@@ -14,21 +14,28 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+/-- A family of piece absorbers with chosen fresh sets and finite auxiliary label spaces. -/
 structure PlacedAbsorberFamily (r k : ℕ) (p : ι → Finset α) (H : Finset (Finset ι)) where
+  /-- The fresh vertex set assigned to each component. -/
   fresh : H → Finset α
+  /-- The number of auxiliary labels assigned to each piece absorber. -/
   size : H → ℕ
+  /-- The placed absorber assigned to each refinement piece. -/
   absorber : ∀ Q : H, PlacedPieceAbsorber r k p Q.val (fresh Q) (size Q)
 
 namespace PlacedAbsorberFamily
 variable {r k : ℕ} {p : ι → Finset α} {H : Finset (Finset ι)}
   (F : PlacedAbsorberFamily r k p H)
 
+/-- Auxiliary labels tagged by the piece absorber to which they belong. -/
 abbrev NewLabel := Σ Q : H, Fin (F.size Q)
 
+/-- The vertex set represented by each label. -/
 def support : (ι ⊕ F.NewLabel) → Finset α
   | Sum.inl i => p i
   | Sum.inr a => (F.absorber a.1).support (Sum.inr a.2)
 
+/-- Embed one piece absorber's labels into the shared global label space. -/
 def labelEmbedding (Q : H) : (Q.val ⊕ Fin (F.size Q)) ↪ (ι ⊕ F.NewLabel) :=
   Function.Embedding.sumMap (Function.Embedding.subtype (· ∈ Q.val))
     (Function.Embedding.sigmaMk (β := fun Q : H => Fin (F.size Q)) Q)
@@ -39,6 +46,7 @@ lemma support_labelEmbedding (Q : H) (a : Q.val ⊕ Fin (F.size Q)) :
   | inl i => exact ((F.absorber Q).roots i).symm
   | inr j => rfl
 
+/-- The reserve labels used by the construction. -/
 def reserve (Q : H) : Finset (ι ⊕ F.NewLabel) :=
   (F.absorber Q).reserve.map (F.labelEmbedding Q)
 
@@ -79,9 +87,11 @@ lemma reserve_card_le (Q : H) : (F.reserve Q).card ≤ F.size Q := by
     exact mem_map.mpr ⟨j, mem_univ _, rfl⟩
   simpa using card_le_card hsub
 
+/-- The chosen decomposition of a piece absorber's reserve without its input piece. -/
 noncomputable def off (Q : H) : Finset (Finset (ι ⊕ F.NewLabel)) :=
   (Classical.choose (F.absorber Q).off).map (mapEmbedding (F.labelEmbedding Q)).toEmbedding
 
+/-- The chosen decomposition of a piece absorber's reserve together with its input piece. -/
 noncomputable def on (Q : H) : Finset (Finset (ι ⊕ F.NewLabel)) :=
   (Classical.choose (F.absorber Q).on).map (mapEmbedding (F.labelEmbedding Q)).toEmbedding
 

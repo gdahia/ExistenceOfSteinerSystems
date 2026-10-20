@@ -23,17 +23,21 @@ open Finset
 
 variable {β : Type} [DecidableEq β]
 
+/-- Old star labels together with indexed copies of internal edges. -/
 abbrev LocalStarLabel (β : Type) (M : ℕ) := β ⊕ (Finset β × Fin (M + 1))
 
+/-- Tag an internal edge by its copy index. -/
 def localStarInternalEmbedding (M : ℕ) (j : Fin (M + 1)) :
     Finset β ↪ LocalStarLabel β M where
   toFun e := Sum.inr (e, j)
   inj' := by intro e f h; simpa using h
 
+/-- The support of an old star edge or a copied internal edge. -/
 def localStarSupport (M : ℕ) : LocalStarLabel β M → Finset (Option β)
   | Sum.inl v => {none, some v}
   | Sum.inr (e, _) => e.map ⟨some, Option.some_injective β⟩
 
+/-- The old star labels and copied internal edges forming one local piece. -/
 def localStarPiece (M : ℕ) (T : Finset β) (j : Fin (M + 1)) :
     Finset (LocalStarLabel β M) :=
   T.map Function.Embedding.inl ∪ (T.powersetCard 2).map (localStarInternalEmbedding M j)
@@ -62,6 +66,7 @@ def localStarPiece (M : ℕ) (T : Finset β) (j : Fin (M + 1)) :
     some v ∈ localStarSupport M (Sum.inr (e, j)) ↔ v ∈ e := by
   simp [localStarSupport]
 
+omit [DecidableEq β] in
 lemma localStarPiece_parts_disjoint (M : ℕ) (T : Finset β) (j : Fin (M + 1)) :
     Disjoint (T.map Function.Embedding.inl)
       ((T.powersetCard 2).map (localStarInternalEmbedding M j)) := by
@@ -76,8 +81,8 @@ lemma card_localStarPiece (M : ℕ) (T : Finset β) (j : Fin (M + 1)) :
     card_map, card_map, card_powersetCard]
   simpa using (Nat.choose_succ_succ T.card 1).symm
 
-lemma labeledPairDegree_map {α ι κ : Type*} [DecidableEq α] [DecidableEq ι]
-    [DecidableEq κ] (p : κ → Finset α) (E : Finset ι) (f : ι ↪ κ) (v : α) :
+lemma labeledPairDegree_map {α ι κ : Type*} [DecidableEq α]
+     (p : κ → Finset α) (E : Finset ι) (f : ι ↪ κ) (v : α) :
     labeledPairDegree p (E.map f) v = (E.filter (fun i => v ∈ p (f i))).card := by
   unfold labeledPairDegree
   rw [filter_map, card_map]

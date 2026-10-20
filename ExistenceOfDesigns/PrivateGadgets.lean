@@ -45,7 +45,7 @@ lemma map_old_privateEmbedding (i : ι) (s : Finset α) :
   rw [map_map]
   rfl
 
-@[simp] lemma mem_map_privateEmbedding_old (i : ι) (S : Finset (α ⊕ β i)) (a : α) :
+lemma mem_map_privateEmbedding_old (i : ι) (S : Finset (α ⊕ β i)) (a : α) :
     Sum.inl a ∈ S.map (privateEmbedding β i) ↔ Sum.inl a ∈ S := by
   constructor
   · intro h

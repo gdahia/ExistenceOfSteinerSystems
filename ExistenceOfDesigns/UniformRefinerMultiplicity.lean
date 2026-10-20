@@ -26,10 +26,12 @@ open Finset
 
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma labeledSubsetDegree_constant (e : Finset α) (E : Finset ι) (v : Finset α) :
     labeledSubsetDegree (fun _ : ι => e) E v = if v ⊆ e then E.card else 0 := by
   by_cases hv : v ⊆ e <;> simp [labeledSubsetDegree, hv]
 
+omit [DecidableEq ι] in
 /-- A packet of parallel edges is divisible if its cardinality is divisible
 by both clique moduli. -/
 lemma labeledDivisible_constant (r k q : ℕ) (e : Finset α) (E : Finset ι)

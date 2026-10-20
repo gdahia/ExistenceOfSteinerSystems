@@ -20,8 +20,11 @@ open Finset
 families share original input labels and have disjoint auxiliary labels. -/
 structure PreparedFlatPhase (α ι : Type) [DecidableEq α] [DecidableEq ι]
     (r k i C K U C₀ D DL : ℕ) where
+  /-- The pool placement system underlying the prepared phase. -/
   placement : PoolPlacementSystem α (Finset ι) ι r i k U D DL
+  /-- The reserve labels used by the construction. -/
   reserve : Finset α → Finset ι
+  /-- The labels left for a subsequent refinement step. -/
   remainder : Finset α → Finset ι
   rank_pos : 0 < i
   centers_eq : placement.centers = (placement.V \ placement.Z).powersetCard i

@@ -16,6 +16,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 /-- Enlarged piece roots directly control the incidence of replacement pieces. -/
 lemma replacement_subset_incidence_le (H : Finset (Finset ι))
     (G : ι → Finset (Finset α)) (root : Finset ι → Finset α)

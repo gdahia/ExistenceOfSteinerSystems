@@ -16,6 +16,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α : Type*} [DecidableEq α]
 
+/-- Labeled copies of each reserve edge, indexed by its multiplicity demand. -/
 abbrev ReserveDemandCopies (E : Finset (Finset α)) (l : Finset α → ℕ) :=
   (e : E) × Fin (l e.val)
 

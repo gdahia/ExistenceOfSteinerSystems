@@ -23,6 +23,7 @@ open Finset
 
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
+omit [DecidableEq ι] [DecidableEq κ] in
 lemma labeledSubsetDegree_map_preserving_support (p : ι → Finset α) (p' : κ → Finset α)
     (f : ι ↪ κ) (hf : ∀ i, p' (f i) = p i) (E : Finset ι) (v : Finset α) :
     labeledSubsetDegree p' (E.map f) v = labeledSubsetDegree p E v := by
@@ -30,6 +31,7 @@ lemma labeledSubsetDegree_map_preserving_support (p : ι → Finset α) (p' : κ
   rw [filter_map]
   simp only [Function.comp_apply, hf, card_map]
 
+omit [DecidableEq ι] [DecidableEq κ] in
 lemma labeledDivisible_map_iff (r k : ℕ) (p : ι → Finset α) (p' : κ → Finset α)
     (f : ι ↪ κ) (hf : ∀ i, p' (f i) = p i) (E : Finset ι) :
     IsLabeledDivisible r k p' (E.map f) ↔ IsLabeledDivisible r k p E := by

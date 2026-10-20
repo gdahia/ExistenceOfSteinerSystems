@@ -14,6 +14,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
 
+/-- Embed each prepared piece into its extended local refinement piece. -/
 def localPreparedPieceEmbedding (r m M : ℕ) (S : Finset α)
     (t : Finset (ι ⊕ Fin m) → Finset α) :
     Finset (ι ⊕ Fin m) ↪ Finset (ι ⊕ LocalExtensionAux α ι m M) :=
@@ -125,7 +126,7 @@ theorem prepare_local_refiner {r k i m M B U μ DX DA : ℕ}
     rw [hactive a (mem_union_right _ ha)]
     exact localRefinerReserve_fresh S Y Z q t H J₀ A hSr htZ
       (by simpa only [hS] using htflat) hJ hJcover hfresh a ha
-  · exact (localRefinerRemainder_flat hi S Z q t H J₀ hS hSZ hSr hSk ht' hSt htZ hJ).map_labels_on
+  · exact (localRefinerRemainder_flat hi S Z q t H J₀ hS hSr hSk ht' hSt htZ hJ).map_labels_on
       p' f (fun a ha => hactive a (mem_union_right _ (hraw.remainder_subset ha)))
   · intro Q hQ
     obtain ⟨Q, hQH, rfl⟩ := mem_map.mp hQ

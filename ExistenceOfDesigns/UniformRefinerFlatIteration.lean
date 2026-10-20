@@ -14,6 +14,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type} [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq ι]
 
+omit [Fintype α] [Fintype ι] in
 lemma BoundedRefinement.prepend_flat {r k C B m : ℕ}
     {p : ι → Finset α} {X : Finset ι} {S Z : Finset α} {a b : ℝ}
     (p₁ : ι ⊕ Fin m → Finset α) (R₁ Y₁ : Finset (ι ⊕ Fin m))
@@ -49,6 +50,7 @@ lemma BoundedRefinement.prepend_flat {r k C B m : ℕ}
     obtain ⟨v, hv⟩ := card_pos.mp (show 0 < (t.support j).card by omega)
     exact ⟨v, mem_inter.mpr ⟨hv, hZP (hsub hv)⟩⟩
 
+omit [Fintype α] [Fintype ι] in
 lemma BoundedRefinement.prepend_remainder_new {r k C B m : ℕ}
     {p : ι → Finset α} {X : Finset ι} {S Z : Finset α} {a b : ℝ}
     (p₁ : ι ⊕ Fin m → Finset α) (R₁ Y₁ : Finset (ι ⊕ Fin m))

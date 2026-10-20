@@ -48,7 +48,7 @@ lemma placement_full_rank_subcritical_mean_le (V Y Z s : Finset α)
       (r - i - 1) D (fun q hq => (htZ S hSI q hq).trans hZV)
       (htsize S hSI) (hD S hSI) hAS
       (inter_subset_left.trans hsV) (by dsimp [A]; omega)
-    rw [← placement_fixed_part s Y Z hYZ] at hp
+    rw [← placement_fixed_part s Y Z] at hp
     exact_mod_cast (hp.trans_eq (Nat.mul_comm _ _))
   have hz (S : Finset α) (hSI : S ∈ I) (hS : S ∉ I.filter (J ⊆ ·)) : P S = 0 := by
     apply card_eq_zero.mpr
@@ -64,16 +64,16 @@ lemma placement_full_rank_subcritical_mean_le (V Y Z s : Finset α)
   simpa only [hexp, one_mul, P] using h
 
 
+omit [DecidableEq κ] in
 lemma placement_full_rank_critical_mean_le (V Y Z s : Finset α)
     (I : Finset (Finset α)) (E : Finset α → Finset κ)
     (t : Finset α → κ → Finset α) (X : Finset η) (p : η → Finset α)
     (r i k C D : ℕ) (c : ℝ)
-    (hi : i < r) (hj : (s \ Z).card < i) (hYZ : Y ⊆ Z) (hZV : Z ⊆ V) (hsV : s ⊆ V)
+    (hi : i < r) (hj : (s \ Z).card < i) (hYZ : Y ⊆ Z) (hsV : s ⊆ V)
     (hs : s.card = r) (ha : (s ∩ Y).card = r - i)
     (hIZ : ∀ S ∈ I, Disjoint S Z)
     (htZ : ∀ S ∈ I, ∀ q ∈ E S, t S q ⊆ Z)
-    (htsize : ∀ S ∈ I, ∀ q ∈ E S, r - i ≤ (t S q).card)
-    (hC : ∀ S ∈ I, ∀ U ⊆ Y, U.card = r - i →
+        (hC : ∀ S ∈ I, ∀ U ⊆ Y, U.card = r - i →
       ((E S).filter (fun q => U ⊆ t S q)).card ≤ C)
     (hflat : ∀ S ∈ I, ∀ q ∈ E S, (t S q ∩ Y).card ≤ r - i)
     (hinput : ∀ S ∈ I, ∀ q ∈ E S, (t S q ∩ Y).card = r - i →
@@ -170,8 +170,8 @@ lemma full_rank_mean_le_with_old_bound (C₀ : ℕ)
         (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by positivity)) (by positivity)))
       (Nat.cast_nonneg _))
   · have h := placement_full_rank_critical_mean_le P.V P.Y P.Z s P.centers P.pieces P.root
-      P.input P.support r i k C₀ D c P.rank_lt hj P.old_subset P.pool_subset hsV hs ha
-      P.centers_outside P.root_subset hrootup
+      P.input P.support r i k C₀ D c P.rank_lt hj P.old_subset hsV hs ha
+      P.centers_outside P.root_subset
       hOld P.flat P.old_input P.input_subset
       (fun e he => by rw [P.input_card e he]; omega)
       (fun U _ hU => P.input_degree U hU) hn hc hW

@@ -45,6 +45,7 @@ theorem exists_uniform_bounded_load_choice {β : Type*} [Fintype β] [Nonempty �
       exact le_of_eq (by rw [div_eq_mul_inv, mul_comm])) placement_log_budget
   exact ⟨ω, hgood⟩
 
+omit [DecidableEq κ] in
 theorem exists_pool_permutations_with_expected_loads
     (W : Finset α) (s : τ → Finset α) (E : ι → Finset κ)
     (root : ι → κ → Finset α) (K B : ℕ)

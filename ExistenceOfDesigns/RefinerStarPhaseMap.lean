@@ -41,6 +41,7 @@ def starVertexMap (c : α) (f : β → α) : Option β → α
   | none => c
   | some v => f v
 
+omit [DecidableEq α] in
 lemma starVertexMap_injOn (c : α) (f : β → α) (S : Finset β)
     (hf : Set.InjOn f S) (hc : ∀ v ∈ S, f v ≠ c) :
     Set.InjOn (starVertexMap c f) (↑(insert none (S.map ⟨some, Option.some_injective β⟩)) : Set (Option β)) := by
@@ -87,6 +88,7 @@ lemma localStarReserve_support_locality {M : ℕ} {H J : Finset (Finset β)}
   · obtain ⟨T, hT, hiT⟩ := mem_biUnion.mp hi
     exact ⟨T, hJ hT, localStarSupport_subset_piece_vertices hiT⟩
 
+omit [DecidableEq α] in
 lemma localStarReserve_injOn {M : ℕ} {H J : Finset (Finset β)}
     (hJ : J ⊆ H) (c : α) (f : β → α)
     (hf : ∀ T ∈ H, Set.InjOn f T) (hc : ∀ v, f v ≠ c)
@@ -95,6 +97,7 @@ lemma localStarReserve_injOn {M : ℕ} {H J : Finset (Finset β)}
   obtain ⟨T, hT, hsub⟩ := localStarReserve_support_locality hJ hi
   exact (starVertexMap_injOn c f T (hf T hT) (fun v _ => hc v)).mono hsub
 
+omit [DecidableEq α] in
 lemma localStarInput_injOn (M : ℕ) (c : α) (f : β → α)
     (hc : ∀ v, f v ≠ c) (v : β) :
     Set.InjOn (starVertexMap c f) (localStarSupport M (Sum.inl v)) := by

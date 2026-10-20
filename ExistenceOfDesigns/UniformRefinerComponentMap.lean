@@ -23,6 +23,7 @@ noncomputable def componentVertexSupport (p : ι → Finset α) (I : Finset τ)
     (p a).map (f h.choose).toEmbedding
   else p a
 
+omit [DecidableEq α] in
 lemma componentVertexSupport_reserve (p : ι → Finset α) (I : Finset τ)
     (R : τ → Finset ι) (f : τ → Equiv.Perm α)
     (hprivate : (I : Set τ).PairwiseDisjoint R)
@@ -37,6 +38,7 @@ lemma componentVertexSupport_reserve (p : ι → Finset α) (I : Finset τ)
     exact disjoint_left.mp (hprivate hex.choose_spec.1 hi hne) hex.choose_spec.2 ha
   rw [heq]
 
+omit [DecidableEq α] [DecidableEq τ] in
 lemma componentVertexSupport_input (p : ι → Finset α) (I : Finset τ)
     (R : τ → Finset ι) (f : τ → Equiv.Perm α) (X : Finset ι)
     (hnew : Disjoint (I.biUnion R) X) {a : ι} (ha : a ∈ X) :
@@ -47,6 +49,7 @@ lemma componentVertexSupport_input (p : ι → Finset α) (I : Finset τ)
   rintro ⟨i, hi, hai⟩
   exact disjoint_left.mp hnew (mem_biUnion.mpr ⟨i, hi, hai⟩) ha
 
+omit [DecidableEq α] in
 lemma componentVertexSupport_component (p : ι → Finset α) (I : Finset τ)
     (R : τ → Finset ι) (f : τ → Equiv.Perm α) (X : Finset ι) (inputs : τ → Finset ι)
     (hnew : Disjoint (I.biUnion R) X) (hprivate : (I : Set τ).PairwiseDisjoint R)

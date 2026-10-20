@@ -16,6 +16,7 @@ namespace ExistenceOfDesigns
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma labeled_pair_degree_le_of_subset (p : ι → Finset α) {E F : Finset ι}
     (h : E ⊆ F) (v : α) : labeledPairDegree p E v ≤ labeledPairDegree p F v :=
   card_le_card (filter_subset_filter _ h)
@@ -30,6 +31,7 @@ lemma refiner_remainder_degree_le {k : ℕ} {p : ι → Finset α}
   exact (labeled_pair_degree_le_of_subset p h.remainder_subset v).trans
     ((labeledPairDegree_union_le _ _ _ _).trans (Nat.add_le_add (hd v) (hr v)))
 
+omit [DecidableEq ι] in
 lemma edge_push_degree_budget {p : ι → Finset α} {X : Finset ι}
     {S U : Finset α} {k M d : ℕ}
     (hs : ∀ i ∈ X, p i ∈ S.powersetCard 2)
@@ -46,6 +48,7 @@ lemma edge_push_degree_budget {p : ι → Finset α} {X : Finset ι}
       nlinarith
     _ = _ := by ring
 
+omit [DecidableEq ι] in
 lemma star_phase_degree_budget {p : ι → Finset α} {X : Finset ι}
     {S W : Finset α} {C d : ℕ}
     (hs : ∀ i ∈ X, p i ∈ S.powersetCard 2)

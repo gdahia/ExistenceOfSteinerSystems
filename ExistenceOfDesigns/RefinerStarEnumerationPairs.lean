@@ -40,12 +40,15 @@ lemma pair_outside_pool_unique {e U : Finset α} {c d : α}
   · exact hdc.symm
   · exact False.elim (hdU (hdv ▸ v.property))
 
+/-- Enumerate the labels in a finite set. -/
 noncomputable def starEnumerationEmbedding (E : Finset ι) : Fin E.card ↪ ι :=
   E.equivFin.symm.toEmbedding.trans (Function.Embedding.subtype (· ∈ E))
 
+omit [DecidableEq ι] in
 lemma starEnumerationEmbedding_mem (E : Finset ι) (j : Fin E.card) :
     starEnumerationEmbedding E j ∈ E := (E.equivFin.symm j).property
 
+omit [DecidableEq ι] in
 lemma starEnumerationEmbedding_surj (E : Finset ι) {i : ι} (hi : i ∈ E) :
     ∃ j, starEnumerationEmbedding E j = i := by
   exact ⟨E.equivFin ⟨i, hi⟩, by simp [starEnumerationEmbedding]⟩

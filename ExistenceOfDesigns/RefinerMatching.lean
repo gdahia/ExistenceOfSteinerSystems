@@ -99,6 +99,7 @@ lemma matching_remainder_empty_of_divisible {q : ℕ} {V T : Finset α}
     exact (Nat.dvd_add_right (dvd_mul_right q M.card)).mp hdiv
   exact card_eq_zero.mp (Nat.eq_zero_of_dvd_of_lt hd hsmall)
 
+omit [DecidableEq ι] in
 /-- A family of bounded windows gives a bounded-degree matching template.
 Only windows containing the given vertex contribute to its degree. -/
 theorem degree_window_template_le (I : Finset ι) (W : ι → Finset α) (q b d : ℕ)

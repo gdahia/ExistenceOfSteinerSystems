@@ -17,7 +17,8 @@ variable {α ι κ κ' : Type} [DecidableEq α] [DecidableEq ι]
   [DecidableEq κ] [DecidableEq κ'] {r k i C K U C₀ DL : ℕ}
   {S Y Z : Finset α} {p : ι → Finset α} {X : Finset ι}
 
-noncomputable def PreparedLocalRefiner.map_aux
+/-- Transport a prepared local refiner along a label embedding that fixes the original labels. -/
+noncomputable def PreparedLocalRefiner.mapAux
     (F : PreparedLocalRefiner α ι κ r k i C K U C₀ DL S Y Z p X)
     (f : ι ⊕ κ ↪ ι ⊕ κ') (q : ι ⊕ κ' → Finset α)
     (hroot : ∀ e, q (Sum.inl e) = p e)

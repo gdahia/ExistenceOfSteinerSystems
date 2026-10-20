@@ -68,6 +68,7 @@ theorem iterate_labeled_refiners (k C : ℕ) (p : ι → Finset α)
 def refinementVertexDegree (p : ι → Finset α) (H : Finset (Finset ι)) (v : α) : ℕ :=
   (H.filter (fun Q => v ∈ Q.biUnion p)).card
 
+omit [DecidableEq κ] in
 lemma refinementVertexDegree_biUnion_le (p : ι → Finset α) (I : Finset κ)
     (H : κ → Finset (Finset ι)) (v : α) :
     refinementVertexDegree p (I.biUnion H) v ≤ ∑ i ∈ I, refinementVertexDegree p (H i) v := by
@@ -80,6 +81,7 @@ lemma refinementVertexDegree_biUnion_le (p : ι → Finset α) (I : Finset κ)
   rw [heq]
   exact card_biUnion_le
 
+omit [DecidableEq ι] in
 lemma sum_refinementVertexDegree [Fintype α] (p : ι → Finset α)
     (H : Finset (Finset ι)) :
     ∑ v : α, refinementVertexDegree p H v = ∑ Q ∈ H, (Q.biUnion p).card := by
@@ -93,6 +95,7 @@ lemma sum_refinementVertexDegree [Fintype α] (p : ι → Finset α)
   ext v
   simp
 
+omit [DecidableEq ι] in
 /-- Nonempty pieces turn a vertex participation bound into a family-size bound. -/
 lemma card_le_sum_refinementVertexDegree [Fintype α] (p : ι → Finset α)
     (H : Finset (Finset ι)) (hne : ∀ Q ∈ H, (Q.biUnion p).Nonempty) :
@@ -102,6 +105,7 @@ lemma card_le_sum_refinementVertexDegree [Fintype α] (p : ι → Finset α)
     H.card = ∑ _Q ∈ H, 1 := by simp
     _ ≤ ∑ Q ∈ H, (Q.biUnion p).card := sum_le_sum (fun Q hQ => (hne Q hQ).card_pos)
 
+omit [DecidableEq ι] in
 lemma card_le_card_mul_refinementDegree [Fintype α] (p : ι → Finset α)
     (H : Finset (Finset ι)) (hne : ∀ Q ∈ H, (Q.biUnion p).Nonempty)
     (d : ℕ) (hd : ∀ v, refinementVertexDegree p H v ≤ d) :

@@ -19,6 +19,7 @@ variable {α : Type*} [DecidableEq α]
 def integralDegree (V : Finset α) (r : ℕ) (f : Finset α → ℤ) (s : Finset α) : ℤ :=
   ∑ e ∈ V.powersetCard r, if s ⊆ e then f e else 0
 
+/-- Binomial divisibility of all integral degrees through sets of size at most `r`. -/
 def IsIntegrallyDivisible (V : Finset α) (r k : ℕ) (f : Finset α → ℤ) : Prop :=
   ∀ s, s.card ≤ r → ((k - s.card).choose (r - s.card) : ℤ) ∣ integralDegree V r f s
 

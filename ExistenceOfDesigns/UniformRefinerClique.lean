@@ -21,6 +21,7 @@ structure IsLabeledClique (r k : ℕ) (p : ι → Finset α) (Q : Finset ι)
   injective : Set.InjOn p Q
   edges : Q.image p = t.powersetCard r
 
+omit [DecidableEq ι] in
 lemma IsLabeledClique.uniform {r k : ℕ} {p : ι → Finset α} {Q : Finset ι}
     {t : Finset α} (h : IsLabeledClique r k p Q t) :
     ∀ i ∈ Q, (p i).card = r := by
@@ -29,6 +30,7 @@ lemma IsLabeledClique.uniform {r k : ℕ} {p : ι → Finset α} {Q : Finset ι}
   rw [h.edges] at he
   exact (mem_powersetCard.mp he).2
 
+omit [DecidableEq ι] in
 lemma IsLabeledClique.support_subset {r k : ℕ} {p : ι → Finset α} {Q : Finset ι}
     {t : Finset α} (h : IsLabeledClique r k p Q t) :
     ∀ i ∈ Q, p i ⊆ t := by
@@ -48,12 +50,14 @@ lemma isDivisible_clique (r k : ℕ) (t : Finset α) (ht : t.card = k) :
       exact hst (hse.trans (mem_powersetCard.mp he).1)
     simp [subsetDegree, hz]
 
+omit [DecidableEq ι] in
 lemma IsLabeledClique.divisible {r k : ℕ} {p : ι → Finset α} {Q : Finset ι}
     {t : Finset α} (h : IsLabeledClique r k p Q t) : IsLabeledDivisible r k p Q := by
   apply (labeledDivisible_iff_image p Q h.injective).mpr
   rw [h.edges]
   exact isDivisible_clique r k t h.card
 
+omit [DecidableEq ι] in
 /-- Adjoining the center to every link edge gives exactly those full edges
 that contain the center. -/
 lemma cone_edges {r k : ℕ} {p : ι → Finset α} {Q : Finset ι} {t : Finset α}
@@ -84,6 +88,7 @@ lemma cone_edges {r k : ℕ} {p : ι → Finset α} {Q : Finset ι} {t : Finset 
     refine mem_image.mpr ⟨i, hi, ?_⟩
     rw [hpi, union_sdiff_of_subset hSe]
 
+omit [DecidableEq ι] in
 lemma cone_injective {r k : ℕ} {p : ι → Finset α} {Q : Finset ι} {t : Finset α}
     (S : Finset α) (hSt : Disjoint S t) (h : IsLabeledClique r k p Q t) :
     Set.InjOn (fun i => S ∪ p i) Q := by

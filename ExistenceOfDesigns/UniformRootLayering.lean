@@ -14,6 +14,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma sum_colored_root_incidence (I : Finset ι) (root : ι → Finset α)
     {q : ℕ} (color : ι → Fin q) (s : Finset α) :
     ∑ a : Fin q, (I.filter (fun i => color i = a ∧ s ⊆ root i)).card =
@@ -24,6 +25,7 @@ lemma sum_colored_root_incidence (I : Finset ι) (root : ι → Finset α)
   intro i hi
   by_cases hs : s ⊆ root i <;> simp [hs]
 
+omit [DecidableEq ι] in
 lemma exists_root_color (I : Finset ι) (root : ι → Finset α) (R : Finset α)
     (d D T q : ℕ) (color : ι → Fin q)
     (hD : ∀ s, s.card = d → (I.filter (fun i => s ⊆ root i)).card ≤ D)

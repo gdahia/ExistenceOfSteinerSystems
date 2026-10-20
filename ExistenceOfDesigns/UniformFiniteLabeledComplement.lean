@@ -14,9 +14,11 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+/-- Extend the original support map by interpreting new edge labels as their own supports. -/
 def extendedEdgeSupport (p : ι → Finset α) : (ι ⊕ Finset α) → Finset α :=
   Sum.elim p id
 
+/-- One original edge label together with the specified complementary edge labels. -/
 def complementPiece (i : ι) (G : Finset (Finset α)) : Finset (ι ⊕ Finset α) :=
   insert (Sum.inl i) (G.map Function.Embedding.inr)
 

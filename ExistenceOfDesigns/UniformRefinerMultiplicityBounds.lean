@@ -18,12 +18,14 @@ open Finset
 
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma degree_multiplicityInput (p : ι → Finset α) (X : Finset ι) (q : ℕ) (v : Finset α) :
     labeledSubsetDegree (multiplicitySupport p q) (multiplicityInput X q) v =
       labeledSubsetDegree p X v := by
   exact labeledSubsetDegree_map_preserving_support p (multiplicitySupport p q)
     Function.Embedding.inl (fun _ => rfl) X v
 
+omit [DecidableEq ι] in
 lemma degree_multiplicityReserve (p : ι → Finset α) (X : Finset ι) (q : ℕ) (v : Finset α) :
     labeledSubsetDegree (multiplicitySupport p q) (multiplicityReserve X q) v =
       q * labeledSubsetDegree p X v := by

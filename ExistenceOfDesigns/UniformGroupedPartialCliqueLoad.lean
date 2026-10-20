@@ -14,9 +14,11 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+/-- Replace the fresh sets of the selected indices by one shared set. -/
 def sharedFresh (A : Finset ι) (fresh : ι → Finset α) (S : Finset α) (i : ι) : Finset α :=
   if i ∈ A then S else fresh i
 
+omit [DecidableEq ι] in
 lemma mixedDegree_congr_fresh (I : Finset ι) (roots fresh fresh' : ι → Finset α)
     (h : ∀ i ∈ I, fresh' i = fresh i) (J U : Finset α) :
     mixedDegree I roots fresh' J U = mixedDegree I roots fresh J U := by

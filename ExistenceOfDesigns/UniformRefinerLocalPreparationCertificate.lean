@@ -15,6 +15,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma labeledLink_multiplicity {p : ι → Finset α} {X : Finset ι} {μ : ℕ}
     (h : HasSupportMultiplicity p X μ) (S : Finset α) :
     HasSupportMultiplicity (fun e => p e \ S) (labeledLinkEdges p X S) μ := by
@@ -27,6 +28,7 @@ lemma labeledLink_multiplicity {p : ι → Finset α} {X : Finset ι} {μ : ℕ}
   refine mem_filter.mpr ⟨heX, ?_⟩
   rw [← ht, union_sdiff_of_subset hSe]
 
+omit [DecidableEq ι] in
 lemma labeledLink_codegree {p : ι → Finset α} {X : Finset ι} {r i D : ℕ}
     (hir : i < r) (S : Finset α) (hS : S.card = i)
     (h : ∀ s, s.card = r - 1 → labeledSubsetDegree p X s ≤ D) :
@@ -44,7 +46,8 @@ lemma labeledLink_codegree {p : ι → Finset α} {X : Finset ι} {r i D : ℕ}
       exact hSs ((disjoint_sdiff_self_left : Disjoint (p e \ S) S).mono_left hse).symm
     simp only [labeledSubsetDegree, he, card_empty, Nat.zero_le]
 
-lemma supportMultiplicity_map_on {β : Type} [DecidableEq β]
+omit [DecidableEq ι] in
+lemma supportMultiplicity_map_on {β : Type}
     (p : ι → Finset α) (q : β → Finset α) (f : ι ↪ β) (E : Finset ι)
     (hf : ∀ e ∈ E, q (f e) = p e) {μ : ℕ} (h : HasSupportMultiplicity p E μ) :
     HasSupportMultiplicity q (E.map f) μ := by

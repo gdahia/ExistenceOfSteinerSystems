@@ -20,6 +20,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma multiplicityReserve_disjoint_old (X E : Finset ι) (q : ℕ) :
     Disjoint (multiplicityReserve X q) (E.map Function.Embedding.inl) := by
   apply disjoint_left.mpr
@@ -27,17 +28,20 @@ lemma multiplicityReserve_disjoint_old (X E : Finset ι) (q : ℕ) :
   obtain ⟨e, he, rfl⟩ := mem_map.mp haE
   simpa [multiplicityReserve] using haR
 
+omit [DecidableEq α] [DecidableEq ι] in
 lemma multiplicityReserve_support {p : ι → Finset α} {X : Finset ι} {q : ℕ}
     {a : MultiplicityLabel ι q} (ha : a ∈ multiplicityReserve X q) :
     ∃ e ∈ X, multiplicitySupport p q a = p e := by
   obtain ⟨⟨e, j⟩, he, rfl⟩ := mem_map.mp ha
   exact ⟨e, (mem_product.mp he).1, rfl⟩
 
+omit [DecidableEq ι] in
 lemma multiplicityReserve_new {X : Finset ι} {q : ℕ} {a : MultiplicityLabel ι q}
     (ha : a ∈ multiplicityReserve X q) : ∃ j, a = Sum.inr j := by
   obtain ⟨j, hj, rfl⟩ := mem_map.mp ha
   exact ⟨j, rfl⟩
 
+omit [DecidableEq ι] in
 /-- The multiplicity reduction preserves flatness since it leaves every edge
 support unchanged. -/
 lemma IsFlat.multiplicityReserve {p : ι → Finset α} {X : Finset ι} {Z : Finset α}

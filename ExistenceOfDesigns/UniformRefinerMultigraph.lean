@@ -48,6 +48,7 @@ lemma HasEdgeSignature.singleton (r k : ℕ) (e : Finset α) :
   intro s hs
   by_cases hse : s ⊆ e <;> simp [subsetDegree, filter_singleton, hse, Nat.ModEq]
 
+omit [DecidableEq ι] in
 /-- Private graphs have additive degrees at every set of vertices. -/
 lemma subsetDegree_biUnion_eq (I : Finset ι) (G : ι → Finset (Finset α))
     (hG : (I : Set ι).PairwiseDisjoint G) (s : Finset α) :
@@ -57,6 +58,7 @@ lemma subsetDegree_biUnion_eq (I : Finset ι) (G : ι → Finset (Finset α))
   exact card_biUnion (fun i hi j hj hij =>
     (hG hi hj hij).mono (filter_subset _ _) (filter_subset _ _))
 
+omit [DecidableEq ι] in
 /-- Replacing labels by private graphs preserves every divisibility condition. -/
 theorem IsLabeledDivisible.replace {r k : ℕ} {p : ι → Finset α} {E : Finset ι}
     (h : IsLabeledDivisible r k p E) (G : ι → Finset (Finset α))
@@ -80,6 +82,7 @@ structure IsLabeledRefiner (r k : ℕ) (p : ι → Finset α) (R X : Finset ι)
   refine : ∀ L ⊆ X, IsLabeledDivisible r k p L →
     ∃ J ⊆ H, (J : Set (Finset ι)).PairwiseDisjoint id ∧ J.biUnion id = R ∪ L
 
+omit [DecidableEq ι] in
 /-- Injective support maps identify labeled and ordinary divisibility. -/
 lemma labeledDivisible_iff_image {r k : ℕ} (p : ι → Finset α) (E : Finset ι)
     (hp : Set.InjOn p E) : IsLabeledDivisible r k p E ↔ IsDivisible r k (E.image p) := by

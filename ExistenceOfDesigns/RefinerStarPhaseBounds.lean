@@ -20,10 +20,12 @@ open Finset Pseudorandom
 variable {α β ι κ : Type} [DecidableEq α] [DecidableEq β]
   [DecidableEq ι] [DecidableEq κ]
 
+omit [DecidableEq ι] in
 lemma labeledPairDegree_mono (p : ι → Finset α) {E F : Finset ι}
     (h : E ⊆ F) (v : α) : labeledPairDegree p E v ≤ labeledPairDegree p F v :=
   card_le_card (filter_subset_filter _ h)
 
+omit [DecidableEq κ] in
 lemma labeledPairDegree_biUnion_le (p : ι → Finset α) (I : Finset κ)
     (E : κ → Finset ι) (v : α) :
     labeledPairDegree p (I.biUnion E) v ≤ ∑ i ∈ I, labeledPairDegree p (E i) v := by

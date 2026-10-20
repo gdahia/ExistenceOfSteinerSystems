@@ -15,6 +15,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι τ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq τ]
 
+omit [DecidableEq ι] in
 lemma labeledSubsetDegree_congr_on {p q : ι → Finset α} (E : Finset ι)
     (hp : ∀ a ∈ E, p a = q a) (s : Finset α) :
     labeledSubsetDegree p E s = labeledSubsetDegree q E s := by
@@ -22,6 +23,7 @@ lemma labeledSubsetDegree_congr_on {p q : ι → Finset α} (E : Finset ι)
   congr 1
   exact filter_congr (fun a ha => by rw [hp a ha])
 
+omit [DecidableEq α] in
 lemma subset_map_equiv_iff (s t : Finset α) (f : Equiv.Perm α) :
     s ⊆ t.map f.toEmbedding ↔ s.map f.symm.toEmbedding ⊆ t := by
   constructor

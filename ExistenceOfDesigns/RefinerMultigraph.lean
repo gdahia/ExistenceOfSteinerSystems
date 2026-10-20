@@ -45,6 +45,7 @@ lemma HasPairEdgeSignature.singleton (k : ℕ) (e : Finset α) :
   · intro v
     by_cases hv : v ∈ e <;> simp [Pseudorandom.degree, filter_singleton, hv, Nat.ModEq]
 
+omit [DecidableEq ι] in
 /-- Pairwise private graphs have exactly additive degrees. -/
 lemma degree_biUnion_eq (I : Finset ι) (G : ι → Finset (Finset α))
     (hG : (I : Set ι).PairwiseDisjoint G) (v : α) :
@@ -57,6 +58,7 @@ lemma degree_biUnion_eq (I : Finset ι) (G : ι → Finset (Finset α))
   rw [hfilter]
   exact card_biUnion (fun i hi j hj hij => (hG hi hj hij).mono (filter_subset _ _) (filter_subset _ _))
 
+omit [DecidableEq ι] in
 /-- Replacement preserves the two divisibility conditions. -/
 theorem IsLabeledPairDivisible.replace {k : ℕ} {p : ι → Finset α} {E : Finset ι}
     (h : IsLabeledPairDivisible k p E) (G : ι → Finset (Finset α))
@@ -75,6 +77,7 @@ theorem IsLabeledPairDivisible.replace {k : ℕ} {p : ι → Finset α} {E : Fin
     apply Nat.modEq_zero_iff_dvd.mp
     exact hm.trans (by simpa only [← card_filter, labeledPairDegree] using (h.2 v).modEq_zero_nat)
 
+omit [DecidableEq ι] in
 /-- Disjoint sets of labels give disjoint graphs when all replacements are private. -/
 lemma biUnion_disjoint_of_label_disjoint (E : Finset ι) (G : ι → Finset κ)
     (hG : (E : Set ι).PairwiseDisjoint G) {Q T : Finset ι}
@@ -104,6 +107,7 @@ lemma biUnion_image_biUnion (J : Finset (Finset ι)) (G : ι → Finset κ) :
   simp only [mem_biUnion, mem_image, id_eq]
   aesop
 
+omit [DecidableEq ι] in
 /-- Injective support maps identify labeled and ordinary divisibility. -/
 lemma labeledPairDivisible_iff_image {k : ℕ} (p : ι → Finset α) (E : Finset ι)
     (hp : Set.InjOn p E) : IsLabeledPairDivisible k p E ↔ IsPairDivisible k (E.image p) := by
@@ -114,6 +118,7 @@ lemma labeledPairDivisible_iff_image {k : ℕ} (p : ι → Finset α) (E : Finse
     exact card_image_of_injOn (hp.mono (filter_subset _ _))
   simp only [IsLabeledPairDivisible, IsPairDivisible, hc, hd]
 
+omit [DecidableEq ι] in
 /-- Every simple subgraph of the supported input graph is the image of a
 unique corresponding subset of input labels. -/
 lemma exists_labeled_subgraph (p : ι → Finset α) (X : Finset ι)

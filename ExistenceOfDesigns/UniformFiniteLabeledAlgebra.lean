@@ -16,6 +16,7 @@ open Finset
 variable {α β ι κ : Type*} [DecidableEq α] [DecidableEq β]
   [DecidableEq ι] [DecidableEq κ]
 
+omit [DecidableEq ι] in
 lemma IsLabeledClique.map_vertices {r k : ℕ} {p : ι → Finset α}
     {Q : Finset ι} {t : Finset α} (h : IsLabeledClique r k p Q t) (f : α ↪ β) :
     IsLabeledClique r k (fun i => (p i).map f) Q (t.map f) := by
@@ -25,6 +26,7 @@ lemma IsLabeledClique.map_vertices {r k : ℕ} {p : ι → Finset α}
   · rw [powersetCard_map, ← h.edges, map_eq_image, image_image]
     rfl
 
+omit [DecidableEq ι] in
 lemma IsLabeledClique.map_labels {r k : ℕ} {p : ι → Finset α}
     {Q : Finset ι} {t : Finset α} (h : IsLabeledClique r k p Q t)
     (q : κ → Finset α) (f : ι ↪ κ) (hf : ∀ i, q (f i) = p i) :
@@ -78,6 +80,7 @@ lemma IsLabeledCliqueDecomposition.union {r k : ℕ} {p : ι → Finset α}
     · exact hJ.disjoint hP hQ hne
   · rw [union_biUnion, hH.cover, hJ.cover]
 
+omit [DecidableEq κ] in
 lemma IsLabeledCliqueDecomposition.of_indexed {r k : ℕ} (I : Finset κ)
     (p : ι → Finset α) (Q : κ → Finset ι) (t : κ → Finset α)
     (hc : ∀ i ∈ I, IsLabeledClique r k p (Q i) (t i))
@@ -104,6 +107,7 @@ lemma IsDecomposition.toLabeled {r k : ℕ} {E B : Finset (Finset α)}
   · rw [image_biUnion]
     exact h.2.2
 
+omit [DecidableEq ι] in
 lemma IsLabeledDivisible.map_vertices [Fintype α] {r k : ℕ} {p : ι → Finset α}
     {E : Finset ι} (h : IsLabeledDivisible r k p E) (f : α ↪ β) :
     IsLabeledDivisible r k (fun i => (p i).map f) E := by

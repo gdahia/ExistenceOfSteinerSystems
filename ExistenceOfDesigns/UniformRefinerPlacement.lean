@@ -49,6 +49,7 @@ theorem exists_permutation_placements
   intro t
   simpa only [bad, mem_filter, mem_univ, true_and] using hgood t
 
+omit [Fintype β] [DecidableEq ι] in
 /-- Uniformly bounded local loads are at most the bound times the number
 of components whose patterns meet a constraint. -/
 lemma sum_local_load_le_hit_count

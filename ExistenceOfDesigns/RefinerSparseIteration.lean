@@ -16,7 +16,7 @@ namespace ExistenceOfDesigns
 open Finset Filter
 
 lemma labeled_pair_card_le_real_degree {α ι : Type*}
-    [DecidableEq α] [DecidableEq ι] (p : ι → Finset α)
+    [DecidableEq α]  (p : ι → Finset α)
     (X : Finset ι) (S : Finset α) (d : ℝ)
     (hs : ∀ i ∈ X, p i ∈ S.powersetCard 2)
     (hd : ∀ v ∈ S, (labeledPairDegree p X v : ℝ) ≤ d) :

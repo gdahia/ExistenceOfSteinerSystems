@@ -25,6 +25,7 @@ lemma HasSupportMultiplicity.union {p : ι → Finset α} {E F : Finset ι} {M N
   rw [filter_union]
   exact (card_union_le _ _).trans (Nat.add_le_add (hE e) (hF e))
 
+omit [DecidableEq ι] [DecidableEq κ] in
 lemma HasSupportMultiplicity.map_labels {p : ι → Finset α} {E : Finset ι} {M : ℕ}
     (h : HasSupportMultiplicity p E M) (q : κ → Finset α)
     (f : ι ↪ κ) (hf : ∀ i, q (f i) = p i) :
@@ -33,6 +34,7 @@ lemma HasSupportMultiplicity.map_labels {p : ι → Finset α} {E : Finset ι} {
   rw [filter_map, card_map]
   simpa only [Function.comp_apply, hf] using h e
 
+omit [DecidableEq ι] in
 lemma HasSupportMultiplicity.mono_bound {p : ι → Finset α} {E : Finset ι} {M N : ℕ}
     (h : HasSupportMultiplicity p E M) (hMN : M ≤ N) :
     HasSupportMultiplicity p E N := fun e => (h e).trans hMN
@@ -50,6 +52,7 @@ lemma refinementSubsetDegree_union_le (p : ι → Finset α)
   rw [filter_union]
   exact card_union_le _ _
 
+omit [DecidableEq ι] [DecidableEq κ] in
 lemma refinementSubsetDegree_map_labels (p : ι → Finset α) (q : κ → Finset α)
     (f : ι ↪ κ) (hf : ∀ i, q (f i) = p i) (H : Finset (Finset ι))
     (s : Finset α) :
@@ -71,10 +74,12 @@ lemma refinementSubsetDegree_map_labels (p : ι → Finset α) (q : κ → Finse
   change (s ⊆ (Q.map f).biUnion q) ↔ s ⊆ Q.biUnion p
   rw [heq]
 
+omit [DecidableEq ι] in
 lemma labeledSubsetDegree_mono (p : ι → Finset α) {E F : Finset ι}
     (hEF : E ⊆ F) (s : Finset α) : labeledSubsetDegree p E s ≤ labeledSubsetDegree p F s :=
   card_le_card (filter_subset_filter _ hEF)
 
+omit [DecidableEq κ] in
 lemma labeledSubsetDegree_biUnion_le (p : ι → Finset α) (I : Finset κ)
     (E : κ → Finset ι) (s : Finset α) :
     labeledSubsetDegree p (I.biUnion E) s ≤ ∑ i ∈ I, labeledSubsetDegree p (E i) s := by
@@ -82,6 +87,7 @@ lemma labeledSubsetDegree_biUnion_le (p : ι → Finset α) (I : Finset κ)
   rw [filter_biUnion]
   exact card_biUnion_le
 
+omit [DecidableEq κ] in
 lemma labeledSubsetDegree_biUnion_root_bound (p : ι → Finset α) (I : Finset κ)
     (E : κ → Finset ι) (root : κ → Finset α) (C : ℕ)
     (hcard : ∀ i ∈ I, (E i).card ≤ C)

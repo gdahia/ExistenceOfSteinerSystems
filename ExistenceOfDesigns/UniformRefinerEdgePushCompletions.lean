@@ -29,7 +29,7 @@ theorem exists_edgePush_pool_completion_fraction_constants (r k μ b : ℕ) (hb 
           (∀ s, s.card = r - 1 → (X.filter (fun i => s ⊆ S i)).card ≤ K * D) ∧
           (∀ s, s.card = r → (X.filter (fun i => s ⊆ S i)).card ≤ μ + q) := by
   obtain ⟨q, K, hq, hK, hembed⟩ := exists_dense_partialClique_pool_embedding_fraction_constants
-    r r (k - r) hr (by omega) b hb ((μ : ℝ) + 1) (by positivity)
+    r r (k - r) hr (by omega) b hb ((μ : ℝ) + 1)
   refine ⟨q, 1 + q * K, hq, by positivity, ?_⟩
   filter_upwards [hembed, eventually_ge_atTop 1] with n hn hnpos
   intro α _ ι _ V X p U D hV hUV hU hD hpV hpr hmult hdegree

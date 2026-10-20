@@ -41,14 +41,14 @@ lemma transversalBlock_edges_subset (r : ℕ) (x : ι → F) (c : F) (a : Fin r 
   exact mem_filter.mpr ⟨mem_powersetCard.mpr ⟨subset_univ _, hecard⟩,
     (transversalBlock_part_injective r x c a).mono hesub⟩
 
-lemma transversalBlocks_unique_cover (r : ℕ) (hr : 0 < r) (x : ι ↪ F) (c : F)
+lemma transversalBlocks_unique_cover (r : ℕ) (x : ι ↪ F) (c : F)
     {e : Finset (ι × F)} (he : e ∈ transversalEdges r) :
     ∃! b, b ∈ transversalBlocks r x c ∧ e ⊆ b := by
   obtain ⟨he, hinj⟩ := mem_filter.mp he
   have hx : Set.InjOn (fun v : ι × F => x v.1) e := by
     intro u hu v hv huv
     exact hinj hu hv (x.injective huv)
-  obtain ⟨a, ha, huniq⟩ := existsUnique_transversal_interpolation hr e
+  obtain ⟨a, ha, huniq⟩ := existsUnique_transversal_interpolation e
     (mem_powersetCard.mp he).2 (fun v => x v.1) hx Prod.snd c
   refine ⟨transversalBlock r x c a, ⟨mem_image.mpr ⟨a, mem_univ _, rfl⟩, ?_⟩, ?_⟩
   · intro v hv
@@ -60,8 +60,8 @@ lemma transversalBlocks_unique_cover (r : ℕ) (hr : 0 < r) (x : ι ↪ F) (c : 
     rw [heq]
 
 /-- Polynomial interpolation gives a transversal decomposition in every
-positive uniformity. -/
-theorem transversalBlocks_decompose (r : ℕ) (hr : 0 < r) (x : ι ↪ F) (c : F) :
+uniformity. -/
+theorem transversalBlocks_decompose (r : ℕ) (x : ι ↪ F) (c : F) :
     IsDecomposition r (Fintype.card ι) (transversalEdges r) (transversalBlocks r x c) := by
   apply IsDecomposition.of_unique_cover
   · intro e he
@@ -72,6 +72,6 @@ theorem transversalBlocks_decompose (r : ℕ) (hr : 0 < r) (x : ι ↪ F) (c : F
   · intro b hb
     obtain ⟨a, _, rfl⟩ := mem_image.mp hb
     exact transversalBlock_edges_subset r x c a
-  · exact fun _ he => transversalBlocks_unique_cover r hr x c he
+  · exact fun _ he => transversalBlocks_unique_cover r x c he
 
 end ExistenceOfDesigns.Uniform

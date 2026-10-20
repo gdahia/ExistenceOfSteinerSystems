@@ -14,6 +14,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 /-- A union-bound margin allows a new rooted clique while avoiding used edges
 and every mixed-incidence constraint at capacity. -/
 theorem exists_partialClique_pool_step (V Y root : Finset α) (I : Finset ι)

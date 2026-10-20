@@ -18,6 +18,7 @@ variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 def labeledLinkEdges (p : ι → Finset α) (E : Finset ι) (S : Finset α) : Finset ι :=
   E.filter (S ⊆ p ·)
 
+omit [DecidableEq ι] in
 lemma labeledSubsetDegree_link (p : ι → Finset α) (E : Finset ι)
     (S T : Finset α) (hST : Disjoint S T) :
     labeledSubsetDegree (fun i => p i \ S) (labeledLinkEdges p E S) T =
@@ -29,6 +30,7 @@ lemma labeledSubsetDegree_link (p : ι → Finset α) (E : Finset ι)
   have hTS : Disjoint T S := hST.symm
   simp [hTS, and_assoc]
 
+omit [DecidableEq ι] in
 /-- Divisibility of a hypergraph induces the lower-uniformity divisibility of
 its link. This includes non-singleton centers and parallel edge labels. -/
 theorem IsLabeledDivisible.link {r k : ℕ} {p : ι → Finset α} {E : Finset ι}
@@ -54,6 +56,7 @@ theorem IsLabeledDivisible.link {r k : ℕ} {p : ι → Finset α} {E : Finset �
     rw [hzero]
     exact dvd_zero _
 
+omit [DecidableEq ι] in
 lemma labeledLink_uniform {r : ℕ} (p : ι → Finset α) (E : Finset ι)
     (hE : ∀ i ∈ E, (p i).card = r) (S : Finset α) :
     ∀ i ∈ labeledLinkEdges p E S, (p i \ S).card = r - S.card := by

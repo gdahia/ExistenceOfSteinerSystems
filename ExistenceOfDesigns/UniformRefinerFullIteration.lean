@@ -13,6 +13,8 @@ public import ExistenceOfDesigns.UniformRefinerPoolIteration
 namespace ExistenceOfDesigns.Uniform
 open Finset
 
+/-- The refinement assertion controlling participation, multiplicity, and input and output
+degrees. -/
 def RefinedRefinerStep (r k C μ n₀ : ℕ) (multiplicity : ℕ → ℕ)
     (input output : ℕ → ℝ) : Prop :=
   ∀ (α ι : Type) [Fintype α] [DecidableEq α] [DecidableEq ι] [Fintype ι],

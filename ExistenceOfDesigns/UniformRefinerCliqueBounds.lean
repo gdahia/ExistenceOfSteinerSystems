@@ -43,6 +43,7 @@ lemma clique_family_subset_incidence_le {r k B : ℕ} (hrk : r ≤ k)
       sum_le_sum (fun i hi => hpart i (mem_filter.mp hi).1)
     _ = _ := by simp [labeledSubsetDegree, Nat.mul_comm]
 
+omit [DecidableEq ι] in
 lemma labeledSubsetDegree_eq_multiplicity {r : ℕ} (p : ι → Finset α)
     (E : Finset ι) (hE : ∀ i ∈ E, (p i).card = r) (s : Finset α) (hs : s.card = r) :
     labeledSubsetDegree p E s = (E.filter (p · = s)).card := by

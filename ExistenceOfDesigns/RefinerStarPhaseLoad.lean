@@ -20,6 +20,7 @@ open Finset
 variable {α β ι κ : Type} [DecidableEq α] [DecidableEq β]
   [DecidableEq ι] [DecidableEq κ]
 
+omit [DecidableEq ι] [DecidableEq κ] in
 lemma biUnion_map_preserving_support (p : ι → Finset α) (p' : κ → Finset α)
     (f : ι ↪ κ) (hf : ∀ i, p' (f i) = p i) (Q : Finset ι) :
     (Q.map f).biUnion p' = Q.biUnion p := by
@@ -31,6 +32,7 @@ lemma biUnion_map_preserving_support (p : ι → Finset α) (p' : κ → Finset 
   · rintro ⟨i, hi, hv⟩
     exact ⟨f i, ⟨i, hi, rfl⟩, (hf i).symm ▸ hv⟩
 
+omit [DecidableEq ι] [DecidableEq κ] in
 lemma refinementVertexDegree_map_labels (p : ι → Finset α) (p' : κ → Finset α)
     (f : ι ↪ κ) (hf : ∀ i, p' (f i) = p i) (H : Finset (Finset ι)) (v : α) :
     refinementVertexDegree p' (H.map (mapEmbedding f).toEmbedding) v =
@@ -60,6 +62,7 @@ lemma refinementVertexDegree_map_vertices_le [Fintype α]
   rw [heq]
   exact card_biUnion_le
 
+omit [DecidableEq ι] in
 lemma labeledPairDegree_map_vertices_le_weight [Fintype α]
     (p : ι → Finset α) (E : Finset ι) (f : α → β)
     (hf : ∀ i ∈ E, Set.InjOn f (p i)) (C : ℕ) (w : α → ℕ)

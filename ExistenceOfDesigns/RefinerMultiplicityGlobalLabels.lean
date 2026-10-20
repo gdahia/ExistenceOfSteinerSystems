@@ -18,43 +18,55 @@ open Finset
 
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+/-- Original labels and indexed copies of those labels. -/
 abbrev MultiplicityLabel (ι : Type*) (q : ℕ) := ι ⊕ (ι × Fin q)
 
+/-- Assign each original label and its copies the same support. -/
 def multiplicitySupport (p : ι → Finset α) (q : ℕ) : MultiplicityLabel ι q → Finset α
   | Sum.inl i => p i
   | Sum.inr ij => p ij.1
 
+/-- The original labels embedded in the multiplicity label space. -/
 def multiplicityInput (X : Finset ι) (q : ℕ) : Finset (MultiplicityLabel ι q) :=
   X.map Function.Embedding.inl
 
+/-- All indexed copies of the input labels. -/
 def multiplicityReserve (X : Finset ι) (q : ℕ) : Finset (MultiplicityLabel ι q) :=
   (X.product univ).map Function.Embedding.inr
 
+omit [DecidableEq ι] in
 @[simp] lemma mem_multiplicityInput_inl (X : Finset ι) (q : ℕ) (i : ι) :
     Sum.inl i ∈ multiplicityInput X q ↔ i ∈ X := by simp [multiplicityInput]
 
+omit [DecidableEq ι] in
 @[simp] lemma mem_multiplicityInput_inr (X : Finset ι) (q : ℕ) (i : ι × Fin q) :
     Sum.inr i ∉ multiplicityInput X q := by simp [multiplicityInput]
 
+omit [DecidableEq ι] in
 @[simp] lemma mem_multiplicityReserve_inl (X : Finset ι) (q : ℕ) (i : ι) :
     Sum.inl i ∉ multiplicityReserve X q := by simp [multiplicityReserve]
 
+omit [DecidableEq ι] in
 @[simp] lemma mem_multiplicityReserve_inr (X : Finset ι) (q : ℕ) (i : ι × Fin q) :
     Sum.inr i ∈ multiplicityReserve X q ↔ i.1 ∈ X := by simp [multiplicityReserve]
 
+omit [DecidableEq ι] in
 @[simp] lemma card_multiplicityReserve (X : Finset ι) (q : ℕ) :
     (multiplicityReserve X q).card = q * X.card := by
   simp [multiplicityReserve, Nat.mul_comm]
 
+omit [DecidableEq ι] in
 lemma multiplicityInput_disjoint_reserve (X : Finset ι) (q : ℕ) :
     Disjoint (multiplicityInput X q) (multiplicityReserve X q) := disjoint_map_inl_map_inr _ _
 
+omit [DecidableEq ι] in
 lemma degree_multiplicityInput (p : ι → Finset α) (X : Finset ι) (q : ℕ) (v : α) :
     labeledPairDegree (multiplicitySupport p q) (multiplicityInput X q) v =
       labeledPairDegree p X v := by
   exact labeledPairDegree_map_preserving_support p (multiplicitySupport p q)
     Function.Embedding.inl (fun _ => rfl) X v
 
+omit [DecidableEq ι] in
 lemma degree_multiplicityReserve (p : ι → Finset α) (X : Finset ι) (q : ℕ) (v : α) :
     labeledPairDegree (multiplicitySupport p q) (multiplicityReserve X q) v =
       q * labeledPairDegree p X v := by
@@ -85,6 +97,7 @@ lemma degree_multiplicityTotal (p : ι → Finset α) (X : Finset ι) (q : ℕ) 
     degree_multiplicityInput, degree_multiplicityReserve]
   ring
 
+/-- The input labels having the specified support. -/
 def multiplicityFiber (p : ι → Finset α) (X : Finset ι) (e : Finset α) : Finset ι :=
   X.filter (p · = e)
 
@@ -145,12 +158,14 @@ def matchingTemplateLabelEmbedding {m : ℕ} (q : ℕ) (f : Fin m ↪ ι) :
     MatchingTemplateVertex m q ↪ MultiplicityLabel ι q :=
   Function.Embedding.sumMap f (Function.Embedding.prodMap f (Function.Embedding.refl _))
 
+omit [DecidableEq ι] in
 lemma matchingTemplateLabelEmbedding_input {m : ℕ} (q : ℕ) (f : Fin m ↪ ι) :
     (matchingInput m q).map (matchingTemplateLabelEmbedding q f) =
       multiplicityInput (univ.map f) q := by
   rw [matchingInput, multiplicityInput, map_map, map_map]
   rfl
 
+omit [DecidableEq ι] in
 lemma matchingTemplateLabelEmbedding_reserve {m : ℕ} (q : ℕ) (f : Fin m ↪ ι) :
     (matchingReserve m q).map (matchingTemplateLabelEmbedding q f) =
       multiplicityReserve (univ.map f) q := by
@@ -161,16 +176,19 @@ lemma matchingTemplateLabelEmbedding_reserve {m : ℕ} (q : ℕ) (f : Fin m ↪ 
     obtain ⟨i, t⟩ := i
     simp [matchingReserve, matchingTemplateLabelEmbedding, multiplicityReserve, mem_map, Prod.exists]
 
+/-- Enumerate the labels having the specified support. -/
 noncomputable def multiplicityFiberEmbedding (p : ι → Finset α) (X : Finset ι) (e : Finset α) :
     Fin (multiplicityFiber p X e).card ↪ ι :=
   ((multiplicityFiber p X e).equivFin).symm.toEmbedding.trans
     (Function.Embedding.subtype (· ∈ multiplicityFiber p X e))
 
+omit [DecidableEq ι] in
 lemma multiplicityFiberEmbedding_mem (p : ι → Finset α) (X : Finset ι) (e : Finset α)
     (i : Fin (multiplicityFiber p X e).card) :
     multiplicityFiberEmbedding p X e i ∈ multiplicityFiber p X e :=
   (((multiplicityFiber p X e).equivFin).symm i).property
 
+omit [DecidableEq ι] in
 lemma multiplicityFiberEmbedding_range (p : ι → Finset α) (X : Finset ι) (e : Finset α) :
     univ.map (multiplicityFiberEmbedding p X e) = multiplicityFiber p X e := by
   ext i
@@ -182,6 +200,7 @@ lemma multiplicityFiberEmbedding_range (p : ι → Finset α) (X : Finset ι) (e
     refine ⟨(multiplicityFiber p X e).equivFin ⟨i, hi⟩, ?_⟩
     simp [multiplicityFiberEmbedding]
 
+omit [DecidableEq ι] in
 lemma multiplicityTemplate_support (p : ι → Finset α) (X : Finset ι) (e : Finset α)
     (q : ℕ) (j : MatchingTemplateVertex (multiplicityFiber p X e).card q) :
     multiplicitySupport p q (matchingTemplateLabelEmbedding q (multiplicityFiberEmbedding p X e) j) = e := by

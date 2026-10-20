@@ -47,6 +47,7 @@ lemma IsDecomposition.block_degree_le_one {r k : ℕ} {P B : Finset (Finset α)}
   rw [h.block_degree hr hrk e he]
   split_ifs <;> omega
 
+omit [DecidableEq ι] in
 lemma layered_packing_edge_usage {r k : ℕ} (hr : 0 < r) (hrk : r ≤ k)
     (I : Finset ι) (P B : ι → Finset (Finset α))
     (hdec : ∀ i ∈ I, IsDecomposition r k (P i) (B i))
@@ -59,6 +60,7 @@ lemma layered_packing_edge_usage {r k : ℕ} (hr : 0 < r) (hrk : r ≤ k)
       sum_congr rfl (fun i hi => (hdec i hi).block_degree hr hrk e he)
     _ = _ := by simp
 
+omit [DecidableEq ι] in
 lemma layered_packing_usage_le_capacity {r k : ℕ} (hr : 0 < r) (hrk : r ≤ k)
     (I : Finset ι) (E : Finset (Finset α)) (F P B : ι → Finset (Finset α))
     (hsub : ∀ i ∈ I, P i ⊆ E \ F i)

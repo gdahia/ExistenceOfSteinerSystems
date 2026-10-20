@@ -118,6 +118,7 @@ theorem exists_fresh_vertices_avoiding_pairs (V S Z : Finset α)
       apply subset_of_pairNeighbors_avoid hF hxN he
       simpa only [union_insert] using hes
 
+omit [DecidableEq α] in
 /-- Embed a whole bounded rooted gadget. Every pair meeting a fresh vertex
 avoids the existing graph; fresh vertices also avoid the specified set. -/
 theorem exists_rooted_embedding_avoiding_pairs {β : Type*}

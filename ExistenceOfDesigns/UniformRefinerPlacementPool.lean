@@ -15,6 +15,7 @@ open Finset
 variable {α κ ι τ : Type*} [DecidableEq α] [DecidableEq κ]
   [Fintype ι] [DecidableEq ι] [Fintype τ]
 
+omit [DecidableEq κ] in
 theorem exists_pool_permutations_with_loads
     (W : Finset α) (s : τ → Finset α) (E : ι → Finset κ)
     (root : ι → κ → Finset α) (C B : ℕ)
@@ -47,6 +48,7 @@ theorem exists_pool_permutations_with_loads
       (by positivity)
   · exact hbudget
 
+omit [DecidableEq κ] in
 /-- A logarithmic buffer makes the simultaneous probability budget automatic. -/
 theorem exists_pool_permutations_with_logarithmic_loads
     (W : Finset α) (s : τ → Finset α) (E : ι → Finset κ)

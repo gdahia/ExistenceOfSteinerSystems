@@ -31,6 +31,7 @@ lemma partialClique_fresh {r : ℕ} {root fresh e : Finset α}
   obtain ⟨x, hx, hxroot⟩ := not_subset.mp hnot
   exact ⟨x, hx, (mem_union.mp (heq.1 hx)).resolve_left hxroot, hxroot⟩
 
+omit [DecidableEq ι] in
 lemma subsetDegree_biUnion_le (I : Finset ι) (E : ι → Finset (Finset α))
     (s : Finset α) : subsetDegree (I.biUnion E) s ≤ ∑ i ∈ I, subsetDegree (E i) s := by
   unfold subsetDegree

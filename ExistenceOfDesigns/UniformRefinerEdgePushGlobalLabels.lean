@@ -18,13 +18,16 @@ open Finset
 
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+/-- Original labels together with reserve labels tagged by their original label. -/
 abbrev GlobalEdgePushLabel (α ι : Type*) (M : ℕ) := ι ⊕ (ι × (Fin M × Finset α))
 
+/-- The vertex support of a global edge-push label. -/
 def globalEdgePushSupport (p : ι → Finset α) (M : ℕ) :
     GlobalEdgePushLabel α ι M → Finset α
   | Sum.inl i => p i
   | Sum.inr x => x.2.2
 
+/-- Embed one edge-push label space into the global label space. -/
 def edgePushLabelEmbedding (M : ℕ) (i : ι) : EdgePushLabel α M ↪ GlobalEdgePushLabel α ι M where
   toFun x := match x with
     | none => Sum.inl i
@@ -33,30 +36,37 @@ def edgePushLabelEmbedding (M : ℕ) (i : ι) : EdgePushLabel α M ↪ GlobalEdg
     intro x y h
     cases x <;> cases y <;> simp_all
 
+omit [DecidableEq α] [DecidableEq ι] in
 @[simp] lemma edgePushLabelEmbedding_none (M : ℕ) (i : ι) :
     edgePushLabelEmbedding (α := α) M i none = Sum.inl i := rfl
 
+omit [DecidableEq α] [DecidableEq ι] in
 @[simp] lemma edgePushLabelEmbedding_some (M : ℕ) (i : ι) (x : Fin M × Finset α) :
     edgePushLabelEmbedding M i (some x) = Sum.inr (i, x) := rfl
 
+omit [DecidableEq α] [DecidableEq ι] in
 lemma globalEdgePushSupport_embedding (p : ι → Finset α) (M : ℕ) (i : ι)
     (x : EdgePushLabel α M) :
     globalEdgePushSupport p M (edgePushLabelEmbedding M i x) = edgePushSupport M (p i) x := by
   cases x <;> rfl
 
+/-- The original label owning a global edge-push label. -/
 def edgePushOwner {M : ℕ} : GlobalEdgePushLabel α ι M → ι
   | Sum.inl i => i
   | Sum.inr x => x.1
 
+omit [DecidableEq α] [DecidableEq ι] in
 @[simp] lemma edgePushOwner_embedding (M : ℕ) (i : ι) (x : EdgePushLabel α M) :
     edgePushOwner (edgePushLabelEmbedding M i x) = i := by cases x <;> rfl
 
+omit [DecidableEq α] [DecidableEq ι] in
 lemma edgePushOwner_mem_map {M : ℕ} {i : ι} {E : Finset (EdgePushLabel α M)}
     {x : GlobalEdgePushLabel α ι M} (hx : x ∈ E.map (edgePushLabelEmbedding M i)) :
     edgePushOwner x = i := by
   obtain ⟨j, hj, rfl⟩ := mem_map.mp hx
   exact edgePushOwner_embedding M i j
 
+omit [DecidableEq α] [DecidableEq ι] in
 lemma edgePushLabels_disjoint (M : ℕ) (E : ι → Finset (EdgePushLabel α M)) :
     Pairwise (fun i j => Disjoint ((E i).map (edgePushLabelEmbedding M i))
       ((E j).map (edgePushLabelEmbedding M j))) := by
@@ -65,6 +75,7 @@ lemma edgePushLabels_disjoint (M : ℕ) (E : ι → Finset (EdgePushLabel α M))
   intro x hxi hxj
   exact hij ((edgePushOwner_mem_map hxi).symm.trans (edgePushOwner_mem_map hxj))
 
+omit [DecidableEq ι] in
 lemma edgePushReserve_map_inl_notMem (r : ℕ) (M : ℕ) (s e : Finset α) (i j : ι) :
     Sum.inl j ∉ (edgePushReserve r M s e).map (edgePushLabelEmbedding M i) := by
   intro hj
@@ -73,6 +84,7 @@ lemma edgePushReserve_map_inl_notMem (r : ℕ) (M : ℕ) (s e : Finset α) (i j 
   | none => exact none_notMem_edgePushReserve r M s e hx
   | some x => simp at hxeq
 
+omit [DecidableEq ι] in
 lemma edgePushReserve_map_disjoint_input (r : ℕ) (M : ℕ) (s e : Finset α) (i : ι) (X : Finset ι) :
     Disjoint ((edgePushReserve r M s e).map (edgePushLabelEmbedding M i))
       (X.map Function.Embedding.inl) := by
@@ -92,6 +104,7 @@ lemma singleton_input_biUnion (I : Finset ι) (M : ℕ) :
   · rintro ⟨i, hi, rfl⟩
     exact ⟨i, hi, rfl⟩
 
+/-- The union of the tagged local edge-push reserves. -/
 def globalEdgePushReserve (r : ℕ) (M : ℕ) (p S : ι → Finset α) (I : Finset ι) :
     Finset (GlobalEdgePushLabel α ι M) :=
   I.biUnion (fun i => (edgePushReserve r M (S i) (p i)).map (edgePushLabelEmbedding M i))
@@ -116,10 +129,12 @@ lemma untouched_disjoint_processed (r : ℕ) {M : ℕ} (p S : ι → Finset α) 
   exact ⟨by rw [disjoint_map]; exact sdiff_disjoint,
     (globalEdgePushReserve_disjoint_input r M p S I (X \ I)).symm⟩
 
+/-- A local edge-push clique embedded in the global label space. -/
 def globalEdgePushClique (r : ℕ) {M : ℕ} (hM : 0 < M) (p S : ι → Finset α) (i : ι) :
     Finset (GlobalEdgePushLabel α ι M) :=
   (edgePushClique r hM (S i) (p i)).map (edgePushLabelEmbedding M i)
 
+/-- The family of global edge-push cliques indexed by the input labels. -/
 def globalEdgePushFamily (r : ℕ) {M : ℕ} (hM : 0 < M) (p S : ι → Finset α) (I : Finset ι) :
     Finset (Finset (GlobalEdgePushLabel α ι M)) := I.image (globalEdgePushClique r hM p S)
 

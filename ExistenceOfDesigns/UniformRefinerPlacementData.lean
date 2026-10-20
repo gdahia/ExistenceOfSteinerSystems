@@ -20,13 +20,21 @@ variable {α κ η : Type*} [DecidableEq α] [DecidableEq κ] [DecidableEq η]
 bounds are at consecutive ranks of the lower-uniformity problem. -/
 structure PoolPlacementSystem (α κ η : Type*) [DecidableEq α] [DecidableEq κ]
     [DecidableEq η] (r i k C D DL : ℕ) where
+  /-- The ambient vertex set for the pool placement system. -/
   V : Finset α
+  /-- The old vertex pool fixed during placement. -/
   Y : Finset α
+  /-- The current vertex pool containing the old pool. -/
   Z : Finset α
+  /-- The centers indexing the local placement components. -/
   centers : Finset (Finset α)
+  /-- The pieces belonging to each center. -/
   pieces : Finset α → Finset κ
+  /-- The vertex root assigned to each refinement piece. -/
   root : Finset α → κ → Finset α
+  /-- The input labels of the placement system. -/
   input : Finset η
+  /-- The vertex set represented by each label. -/
   support : η → Finset α
   rank_lt : i < r
   rank_le : r ≤ k
@@ -89,8 +97,8 @@ lemma mean_le (s : Finset α) (hsV : s ⊆ P.V) (hs : s.card = r - 1)
     exact h.trans ((mul_le_mul_of_nonneg_left hpow (Nat.cast_nonneg _)).trans
       (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by positivity)) (by positivity)))
   · have h := placement_critical_mean_le P.V P.Y P.Z s P.centers P.pieces P.root
-      P.input P.support r i k C D c P.rank_lt P.old_subset P.pool_subset hsV hs ha
-      P.centers_outside P.root_subset hrootup
+      P.input P.support r i k C D c P.rank_lt P.old_subset hsV hs ha
+      P.centers_outside P.root_subset
       (fun S hS U _ hU => P.upper_degree S hS U hU) P.flat P.old_input P.input_subset
       (fun e he => by rw [P.input_card e he]; omega)
       (fun U _ hU => P.input_degree U hU) hn hc hW
@@ -143,8 +151,8 @@ lemma mean_le_with_old_bound (C₀ : ℕ)
     exact h.trans ((mul_le_mul_of_nonneg_left hpow (Nat.cast_nonneg _)).trans
       (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by positivity)) (by positivity)))
   · have h := placement_critical_mean_le P.V P.Y P.Z s P.centers P.pieces P.root
-      P.input P.support r i k C₀ D c P.rank_lt P.old_subset P.pool_subset hsV hs ha
-      P.centers_outside P.root_subset hrootup
+      P.input P.support r i k C₀ D c P.rank_lt P.old_subset hsV hs ha
+      P.centers_outside P.root_subset
       hOld P.flat P.old_input P.input_subset
       (fun e he => by rw [P.input_card e he]; omega)
       (fun U _ hU => P.input_degree U hU) hn hc hW

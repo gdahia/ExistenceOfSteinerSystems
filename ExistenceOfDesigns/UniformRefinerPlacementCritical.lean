@@ -29,16 +29,16 @@ lemma placement_maximal_old_eq (s Y Z S b : Finset α) (hYZ : Y ⊆ Z)
     (subset_inter (placement_compatible_old_subset s Y Z S hYZ hSZ b h) inter_subset_right)
     hc).symm
 
+omit [DecidableEq κ] in
 lemma placement_critical_mean_le (V Y Z s : Finset α)
     (I : Finset (Finset α)) (E : Finset α → Finset κ)
     (t : Finset α → κ → Finset α) (X : Finset η) (p : η → Finset α)
     (r i k C D : ℕ) (c : ℝ)
-    (hi : i < r) (hYZ : Y ⊆ Z) (hZV : Z ⊆ V) (hsV : s ⊆ V)
+    (hi : i < r) (hYZ : Y ⊆ Z) (hsV : s ⊆ V)
     (hs : s.card = r - 1) (ha : (s ∩ Y).card = r - i)
     (hIZ : ∀ S ∈ I, Disjoint S Z)
     (htZ : ∀ S ∈ I, ∀ q ∈ E S, t S q ⊆ Z)
-    (htsize : ∀ S ∈ I, ∀ q ∈ E S, r - i ≤ (t S q).card)
-    (hC : ∀ S ∈ I, ∀ U ⊆ Y, U.card = r - i →
+        (hC : ∀ S ∈ I, ∀ U ⊆ Y, U.card = r - i →
       ((E S).filter (fun q => U ⊆ t S q)).card ≤ C)
     (hflat : ∀ S ∈ I, ∀ q ∈ E S, (t S q ∩ Y).card ≤ r - i)
     (hinput : ∀ S ∈ I, ∀ q ∈ E S, (t S q ∩ Y).card = r - i →

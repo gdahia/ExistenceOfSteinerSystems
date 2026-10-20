@@ -28,6 +28,7 @@ variable {V : Type} [DecidableEq V]
 abbrev EdgeCopies (H : Finset (Finset V)) (m : Finset V → ℕ) :=
   (Q : H) × Fin (m Q.val)
 
+/-- The underlying edge of a labeled copy. -/
 def copyLabel (H : Finset (Finset V)) (m : Finset V → ℕ) :
     EdgeCopies H m → Finset V := fun i => i.1.val
 
@@ -35,6 +36,7 @@ omit [DecidableEq V] in
 lemma copyLabel_mem (H : Finset (Finset V)) (m : Finset V → ℕ) (i : EdgeCopies H m) :
     copyLabel H m i ∈ H := i.1.property
 
+omit [DecidableEq V] in
 lemma card_copyLabel_filter (H : Finset (Finset V)) (m : Finset V → ℕ)
     (p : Finset V → Prop) [DecidablePred p] :
     (univ.filter (fun i : EdgeCopies H m => p (copyLabel H m i))).card =
@@ -67,6 +69,7 @@ lemma sum_sub_card_le_sum_floor (S : Finset (Finset V)) (w : Finset V → ℝ) :
     _ = ∑ Q ∈ S, (w Q - 1) := by simp [sum_sub_distrib]
     _ ≤ _ := sum_le_sum (fun Q _ => by linarith [Nat.lt_floor_add_one (w Q)])
 
+omit [DecidableEq V] in
 /-- Integer rounding preserves an upper bound on every weighted incidence. -/
 lemma rounded_incidence_le (H : Finset (Finset V)) (w : Finset V → ℝ)
     (T : ℝ) (hT : 0 ≤ T) (hw : ∀ Q ∈ H, 0 ≤ w Q)
@@ -80,6 +83,7 @@ lemma rounded_incidence_le (H : Finset (Finset V)) (w : Finset V → ℝ)
       sum_floor_le_sum _ _ (fun Q hQ => mul_nonneg hT (hw Q (mem_filter.mp hQ).1))
     _ = _ := (mul_sum _ _ _).symm
 
+omit [DecidableEq V] in
 /-- The loss from rounding is bounded by the number of incident edges. -/
 lemma rounded_incidence_ge (H : Finset (Finset V)) (w : Finset V → ℝ)
     (T : ℝ) (p : Finset V → Prop) [DecidablePred p] :

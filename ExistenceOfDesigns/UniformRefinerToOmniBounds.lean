@@ -34,8 +34,10 @@ namespace PlacedAbsorberFamily
 variable {r k : ℕ} {p : ι → Finset α} {H : Finset (Finset ι)}
   (F : PlacedAbsorberFamily r k p H)
 
+/-- The union of the reserves added by all placed piece absorbers. -/
 noncomputable def addedReserve : Finset (ι ⊕ F.NewLabel) := univ.biUnion F.reserve
 
+/-- The union of the partial-clique edges available to the placed piece absorbers. -/
 def partialEdges : Finset (Finset α) :=
   univ.biUnion (fun Q => partialClique r (pieceVertex p Q.val) (F.fresh Q))
 

@@ -53,6 +53,7 @@ lemma globalEdgePushReserve_degree_le (r : ℕ) {k M : ℕ}
       rw [← sum_filter]
       simp [Nat.mul_comm]
 
+omit [DecidableEq ι] in
 lemma globalEdgePushClique_support_subset (r : ℕ) {M : ℕ} (hM : 0 < M)
     (p S : ι → Finset α) (i : ι) (he : p i ∈ (S i).powersetCard r) :
     (globalEdgePushClique r hM p S i).biUnion (globalEdgePushSupport p M) ⊆ S i := by

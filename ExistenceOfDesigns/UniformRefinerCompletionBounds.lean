@@ -17,6 +17,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma sum_subsetDegree_le_overlap (I : Finset ι) (E : ι → Finset (Finset α))
     (q : ℕ) (hq : ∀ e, (I.filter (fun i => e ∈ E i)).card ≤ q) (s : Finset α) :
     (∑ i ∈ I, subsetDegree (E i) s) ≤ q * subsetDegree (I.biUnion E) s := by
@@ -38,6 +39,7 @@ lemma sum_subsetDegree_le_overlap (I : Finset ι) (E : ι → Finset (Finset α)
     _ ≤ ∑ _e ∈ F, q := sum_le_sum (fun e he => hq e)
     _ = _ := by simp [F, subsetDegree, Nat.mul_comm]
 
+omit [DecidableEq ι] in
 /-- A target not already contained in a root extends to a partial clique
 edge. Counting those witnesses bounds completed-clique incidence. -/
 lemma completion_incidence_le (r : ℕ) (I : Finset ι) (root fresh : ι → Finset α)
@@ -78,6 +80,7 @@ lemma uniform_top_subsetDegree_le_one (r : ℕ) (E : Finset (Finset α))
   obtain ⟨heE, hse⟩ := mem_filter.mp he
   exact mem_singleton.mpr (eq_of_subset_of_card_le hse (by rw [hE e heE, hs])).symm
 
+omit [DecidableEq ι] in
 lemma completion_full_rank_incidence_le (r : ℕ) (I : Finset ι) (root fresh : ι → Finset α)
     (hsize : ∀ i ∈ I, r ≤ (root i ∪ fresh i).card)
     (q : ℕ) (hq : ∀ e,

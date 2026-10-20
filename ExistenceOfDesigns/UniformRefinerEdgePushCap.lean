@@ -17,12 +17,17 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type} [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq ι]
 
+/-- The participation bound for the capped edge-push construction. -/
 def edgePushCapParticipation (r k M : ℕ) : ℕ := max (k.choose r+1) (2*2^(2*M+1))
+/-- The support multiplicity bound for the capped edge-push construction. -/
 def edgePushCapMultiplicity (μ M B : ℕ) : ℕ := M*B + M*(μ+M*B)
+/-- The subset-degree bound for the capped edge-push construction. -/
 def edgePushCapDegree (r k M K : ℕ) : ℕ :=
   max ((M+1)*(M*(k-r+1)*K)+M)
     (K+(2*2^(2*M+1))*(M+1)*(1+M*(k-r+1)*K))
 
+omit [Fintype α] [Fintype ι] in
+omit [DecidableEq ι] in
 lemma supportMultiplicity_of_rank_degree {r B : ℕ} (p : ι → Finset α) (R : Finset ι)
     (hR : ∀ a ∈ R, (p a).card = r)
     (hdegree : ∀ s, s.card = r → labeledSubsetDegree p R s ≤ B) :

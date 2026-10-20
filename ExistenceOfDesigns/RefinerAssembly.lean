@@ -42,6 +42,7 @@ lemma IsPairDecomposition.biUnion {k : ℕ} (I : Finset ι)
     exact disjoint_left.mp (hdisj (mem_insert_self _ _)
       (mem_insert_of_mem hj) (by intro h; subst j; exact hi hj)) hei hej
 
+omit [DecidableEq ι] in
 /-- Degree is subadditive over an arbitrary finite family of edge sets. -/
 lemma degree_biUnion_le (I : Finset ι) (E : ι → Finset (Finset α)) (v : α) :
     Pseudorandom.degree (I.biUnion E) v ≤ ∑ i ∈ I, Pseudorandom.degree (E i) v := by

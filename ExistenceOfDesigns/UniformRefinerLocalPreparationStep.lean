@@ -15,6 +15,8 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type} [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq ι]
 
+omit [Fintype α] [Fintype ι] in
+omit [DecidableEq ι] in
 lemma flat_link_support_subset {p : ι → Finset α} {X : Finset ι} {Y S : Finset α}
     {i : ℕ} (hflat : IsFlat p X Y i) (hS : S.card = i) (hSY : Disjoint S Y)
     {e : ι} (he : e ∈ labeledLinkEdges p X S) : p e \ S ⊆ Y := by

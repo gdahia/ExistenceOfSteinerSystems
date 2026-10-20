@@ -14,6 +14,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 /-- The excluded vertices may be the union of the new roots. Mixed-load
 constraints are counted separately for each of those roots. -/
 theorem exists_grouped_partialClique_pool_step

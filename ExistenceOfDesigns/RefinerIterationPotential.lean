@@ -13,6 +13,7 @@ public import ExistenceOfDesigns.RefinerIterationBounds
 namespace ExistenceOfDesigns
 open Finset
 
+/-- The sum of the smaller of the growing and decaying bounds at each refinement stage. -/
 noncomputable def refinerPotential (C q s d : ℕ) : ℝ :=
   ∑ t ∈ range s, min ((C : ℝ) * (C + 2 : ℝ)^t * (d + 1 : ℝ))
     ((C : ℝ) * (q + 1 : ℝ) * s * (1/2 : ℝ)^t)

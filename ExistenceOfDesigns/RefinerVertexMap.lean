@@ -22,6 +22,7 @@ open Finset
 
 variable {α β ι : Type*} [DecidableEq α] [DecidableEq β] [DecidableEq ι]
 
+omit [DecidableEq α] in
 lemma card_filter_fiber_of_injOn (S : Finset α) (f : α → β)
     (hf : Set.InjOn f S) (v : β) :
     (S.filter (f · = v)).card = if v ∈ S.image f then 1 else 0 := by
@@ -44,6 +45,7 @@ lemma card_filter_fiber_of_injOn (S : Finset α) (f : α → β)
     obtain ⟨ha, hav⟩ := mem_filter.mp ha
     exact hv (mem_image.mpr ⟨a, ha, hav⟩)
 
+omit [DecidableEq ι] in
 /-- Degrees of labeled graphs add over the fibers of an edgewise injective
 vertex map. -/
 theorem labeledPairDegree_map_vertices (p : ι → Finset α) (E : Finset ι)
@@ -69,6 +71,7 @@ theorem labeledPairDegree_map_vertices (p : ι → Finset α) (E : Finset ι)
     _ = ∑ a ∈ V, ∑ i ∈ E, if a ∈ p i then 1 else 0 := sum_comm
     _ = _ := by simp only [labeledPairDegree, card_filter, V]
 
+omit [DecidableEq ι] in
 /-- Vertex identification preserves pair divisibility whenever no edge is
 collapsed. Edge labels themselves are retained. -/
 theorem IsLabeledPairDivisible.map_vertices {k : ℕ} {p : ι → Finset α}

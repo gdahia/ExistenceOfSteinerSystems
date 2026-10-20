@@ -45,7 +45,7 @@ theorem fake_edge_template_on_two_vertices {α : Type*} [DecidableEq α] [Fintyp
       rw [map_map, hemb, ← map_map, map_univ_equiv]
     simpa only [hroot] using hsig.map g.toEmbedding
 
-lemma mapped_graph_support_card_le {α β : Type*} [DecidableEq α] [DecidableEq β]
+lemma mapped_graph_support_card_le {α β : Type*}  [DecidableEq β]
     [Fintype α] (A : Finset (Finset α)) (g : α ↪ β) :
     ((A.map (mapEmbedding g).toEmbedding).biUnion id).card ≤ Fintype.card α := by
   have hsub : (A.map (mapEmbedding g).toEmbedding).biUnion id ⊆ univ.map g := by
@@ -56,7 +56,7 @@ lemma mapped_graph_support_card_le {α β : Type*} [DecidableEq α] [DecidableEq
     exact mem_map.mpr ⟨a, mem_univ _, hav⟩
   simpa using card_le_card hsub
 
-lemma subtype_root_map {α : Type*} [DecidableEq α] (S : Finset α) (N : ℕ)
+lemma subtype_root_map {α : Type*}  (S : Finset α) (N : ℕ)
     (g : S ⊕ Fin N ↪ α) (hg : ∀ a, g (Sum.inl a) = a.val) :
     ((univ : Finset S).map Function.Embedding.inl).map g = S := by
   ext v

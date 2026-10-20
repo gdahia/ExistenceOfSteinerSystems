@@ -34,12 +34,14 @@ def privateRefinerSupport (p : ι → Finset α) (q : ∀ t, ι ⊕ κ t → Fin
     ι ⊕ Sigma κ → Finset α :=
   Sum.elim p (fun a => q a.1 (Sum.inr a.2))
 
+omit [DecidableEq ι] [DecidableEq τ] [(t : τ) → DecidableEq (κ t)] in
 lemma privateRefinerLabelEmbedding_input (t : τ) (X : Finset ι) :
     (X.map Function.Embedding.inl).map (privateRefinerLabelEmbedding (κ := κ) t) =
       X.map Function.Embedding.inl := by
   rw [map_map]
   rfl
 
+omit [DecidableEq ι] [DecidableEq τ] [(t : τ) → DecidableEq (κ t)] in
 lemma privateRefiner_reserve_disjoint_input (t : τ) (R : Finset (ι ⊕ κ t))
     (hnew : ∀ a ∈ R, ∃ b, a = Sum.inr b) (X : Finset ι) :
     Disjoint (R.map (privateRefinerLabelEmbedding t)) (X.map Function.Embedding.inl) := by

@@ -25,12 +25,15 @@ open Finset
 
 variable {α : Type*} [DecidableEq α]
 
+/-- Labels for the original edge and the indexed reserve edges. -/
 abbrev EdgePushLabel (α : Type*) (M : ℕ) := Option (Fin M × Finset α)
 
+/-- The vertex support of an edge-push label. -/
 def edgePushSupport (M : ℕ) (e : Finset α) : EdgePushLabel α M → Finset α
   | none => e
   | some x => x.2
 
+/-- Indexed copies of all clique edges except the original edge. -/
 def edgePushReserve (r : ℕ) (M : ℕ) (s e : Finset α) : Finset (EdgePushLabel α M) :=
   (univ ×ˢ (s.powersetCard r).erase e).map Function.Embedding.some
 
@@ -81,6 +84,7 @@ def edgePushCliqueLabel {M : ℕ} (hM : 0 < M) (e : Finset α) :
     edgePushSupport M e (edgePushCliqueLabel hM e f) = f := by
   by_cases hf : f = e <;> simp [edgePushCliqueLabel, edgePushSupport, hf]
 
+/-- A labeled clique containing the original edge and one copy of each other edge. -/
 def edgePushClique (r : ℕ) {M : ℕ} (hM : 0 < M) (s e : Finset α) : Finset (EdgePushLabel α M) :=
   (s.powersetCard r).map (edgePushCliqueLabel hM e)
 

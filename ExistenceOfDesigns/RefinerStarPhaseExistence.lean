@@ -20,12 +20,15 @@ open scoped Classical
 
 variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
 
+/-- A uniform degree bound for a star-phase matching template. -/
 def starPhaseTemplateDegree (k : ℕ) : ℕ := 2 * 2 ^ (2 * (k - 1) + 1)
 
+/-- A common bound for the local star-phase template parameters. -/
 def starPhaseBaseConstant (k : ℕ) : ℕ :=
   max (max (k.choose 2) (starPhaseTemplateDegree k))
     (starPhaseTemplateDegree k * ((Nat.lcm (k.choose 2) (k - 1) + 1) * (k - 1)))
 
+/-- The star-phase bound including the factor for combining local components. -/
 def starPhaseConstant (k : ℕ) : ℕ := starPhaseBaseConstant k * (k + 1)
 
 lemma starPhaseBaseConstant_le (k : ℕ) : starPhaseBaseConstant k ≤ starPhaseConstant k := by

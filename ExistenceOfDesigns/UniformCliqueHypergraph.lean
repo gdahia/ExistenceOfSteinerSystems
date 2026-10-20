@@ -54,7 +54,8 @@ lemma cliqueHypergraph_vertex {V : Finset α} {r k : ℕ} {Q : Finset (Finset α
     ⟨(mem_powersetCard.mp he).1.trans (mem_powersetCard.mp hb).1,
       (mem_powersetCard.mp he).2⟩
 
-/-- Filtering auxiliary edges can be counted before encoding the blocks as collections of `r`-sets. -/
+/-- Filtering auxiliary edges can be counted before encoding the blocks as collections of
+`r`-sets. -/
 lemma cliqueHypergraph_filter_card (V : Finset α) {r k : ℕ} (hr : 0 < r) (hk : r ≤ k)
     (p : Finset (Finset α) → Prop) [DecidablePred p] :
     ((cliqueHypergraph V r k).filter p).card =

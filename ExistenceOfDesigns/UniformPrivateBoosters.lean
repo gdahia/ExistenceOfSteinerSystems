@@ -25,8 +25,11 @@ variable {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq
 
 /-- Simultaneously chosen boosters and their selected on-decomposition ports. -/
 structure PrivateBoosterFamily (r k : ℕ) (s : ι → Finset α) (N : ℕ) where
+  /-- The edge set of each private booster. -/
   graph : ι → Finset (Finset (α ⊕ Fin N))
+  /-- The prescribed blocks of each private booster. -/
   blocks : ι → Finset (Finset (α ⊕ Fin N))
+  /-- The port assigned to each root edge of a private booster. -/
   port : ∀ i, {e // e ∈ (s i).powersetCard r} → Finset (α ⊕ Fin N)
   booster : ∀ i, IsOrthogonalBooster r k ((s i).map Function.Embedding.inl) (graph i)
   fresh : ∀ i, ∀ q ∈ graph i, ∃ v, Sum.inr v ∈ q

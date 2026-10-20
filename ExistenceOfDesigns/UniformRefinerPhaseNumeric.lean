@@ -14,7 +14,7 @@ public import ExistenceOfDesigns.UniformRefinerPhaseAsymptotics
 namespace ExistenceOfDesigns.Uniform
 
 lemma phase_numeric_pointwise_bounds (r k b B μ U n D : ℕ) (A DA : ℝ)
-    (hA : 0 ≤ A) (hn : 1 ≤ n) (hD : (D : ℝ) ≤ (μ + 1 : ℕ) * n)
+    (hn : 1 ≤ n) (hD : (D : ℝ) ≤ (μ + 1 : ℕ) * n)
     (hDA : 0 ≤ DA) (hDAup : DA ≤ A * n) :
     let g : ℝ := (max 1 (2 * (k : ℝ) * b)) ^ r
     let W : ℝ := B * (μ + 1 : ℕ) * g
@@ -118,7 +118,7 @@ theorem exists_capped_phase_numeric_bounds (r k b B L μ K q : ℕ)
   let d := phasePlacementDegree r k b U (B * μ) D DL n
   let m := ⌈K * phasePlacementMultiplicity r k b U (B * μ) D DL n⌉₊
   obtain ⟨hmeanDiv, htail0, hd0, hd⟩ :=
-    phase_numeric_pointwise_bounds r k b B μ U n D A DA hA hn hD hDA hDAup
+    phase_numeric_pointwise_bounds r k b B μ U n D A DA hn hD hDA hDAup
   change d ≤ V * (D + c : ℕ) + tail at hd
   change 0 ≤ d at hd0
   have hraw := hC₀ n z U hz le_rfl

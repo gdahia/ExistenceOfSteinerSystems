@@ -22,9 +22,11 @@ open Finset
 
 variable {α : Type*} [DecidableEq α]
 
+/-- The preceding reserve bin, or the empty set at the start of the chain. -/
 def chainPrevious (B : ℕ → Finset α) (i : ℕ) : Finset α :=
   if i = 0 then ∅ else B (i-1)
 
+/-- The preceding reserve bin together with the current input and reserve bin. -/
 def chainWindow (B U : ℕ → Finset α) (i : ℕ) : Finset α :=
   chainPrevious B i ∪ (U i ∪ B i)
 

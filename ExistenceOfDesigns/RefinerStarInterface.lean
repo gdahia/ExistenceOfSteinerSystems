@@ -13,6 +13,7 @@ public import ExistenceOfDesigns.RefinerParticipation
 namespace ExistenceOfDesigns
 open Finset
 
+/-- The local pair-star refinement assertion with bounded participation and degree. -/
 def PairStarRefinementStep (k C : ℕ) : Prop :=
   ∀ (α ι : Type) [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq ι]
     (p : ι → Finset α) (X : Finset ι) (S U W : Finset α),

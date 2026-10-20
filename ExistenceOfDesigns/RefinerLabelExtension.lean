@@ -22,6 +22,7 @@ namespace ExistenceOfDesigns
 
 open Finset
 
+/-- Flatten two successive finite label extensions into a single finite extension. -/
 noncomputable def normalizeLabelExtension (α : Type*) (m : ℕ) (γ : Type*)
     [Fintype γ] : (α ⊕ Fin m) ⊕ γ ≃ α ⊕ Fin (m + Fintype.card γ) :=
   (Equiv.sumCongr (Equiv.refl _) (Fintype.equivFin γ)).trans
@@ -65,9 +66,10 @@ theorem normalizeLabelExtension_refiner
   exact ⟨hr.map_labels (p ∘ e.symm) e.toEmbedding (fun i => by simp),
     hc.map_labels e.toEmbedding⟩
 
+omit [DecidableEq α] [DecidableEq β] [DecidableEq γ] in
 @[simp] lemma normalizeLabelExtension_support_old
     (p : (α ⊕ Fin m) ⊕ γ → Finset β) (a : α) :
-    (p ∘ (normalizeLabelExtension α m γ).symm) (Sum.inl a) =
+    p ((normalizeLabelExtension α m γ).symm (Sum.inl a)) =
       p (Sum.inl (Sum.inl a)) := by
   have h := (normalizeLabelExtension α m γ).symm_apply_apply (Sum.inl (Sum.inl a))
   exact congrArg p h

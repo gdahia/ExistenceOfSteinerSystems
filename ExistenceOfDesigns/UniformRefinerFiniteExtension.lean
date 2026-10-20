@@ -20,10 +20,15 @@ open Finset
 /-- A finite extension carrying the accumulated refinement certificate. -/
 structure BoundedRefinement {α ι : Type} [DecidableEq α] [DecidableEq ι]
     (r k C B : ℕ) (p : ι → Finset α) (X : Finset ι) (S : Finset α) (b : ℝ) where
+  /-- The number of auxiliary labels. -/
   m : ℕ
+  /-- The vertex set represented by each label. -/
   support : ι ⊕ Fin m → Finset α
+  /-- The reserve labels used by the construction. -/
   reserve : Finset (ι ⊕ Fin m)
+  /-- The labels left for a subsequent refinement step. -/
   remainder : Finset (ι ⊕ Fin m)
+  /-- The family of labeled refinement pieces. -/
   family : Finset (Finset (ι ⊕ Fin m))
   old_support : ∀ i, support (Sum.inl i) = p i
   fresh : ∀ i ∈ reserve, ∃ j, i = Sum.inr j
@@ -40,6 +45,7 @@ structure BoundedRefinement {α ι : Type} [DecidableEq α] [DecidableEq ι]
 
 variable {α ι : Type} [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq ι]
 
+omit [Fintype α] [Fintype ι] in
 lemma IsLabeledRefinerWithRemainder.identity (r k : ℕ) (p : ι → Finset α)
     (X : Finset ι) : IsLabeledRefinerWithRemainder r k p ∅ X X ∅ := by
   refine ⟨by simp, by simp, ?_, by simp, by simp, ?_⟩
@@ -47,6 +53,7 @@ lemma IsLabeledRefinerWithRemainder.identity (r k : ℕ) (p : ι → Finset α)
   · intro L hL _
     exact ⟨∅, by simp, by simp, by simp, by simpa using hL⟩
 
+/-- The trivial bounded refinement with no auxiliary labels or refinement pieces. -/
 noncomputable def BoundedRefinement.identity (r k C B : ℕ) (p : ι → Finset α)
     (X : Finset ι) (S : Finset α) (b : ℝ) (hb : 0 ≤ b)
     (hs : ∀ i ∈ X, p i ∈ S.powersetCard r) (hX : X.card ≤ B) :
@@ -64,6 +71,7 @@ noncomputable def BoundedRefinement.identity (r k C B : ℕ) (p : ι → Finset 
   · intro v hv
     simpa [refinementSubsetDegree] using hb
 
+/-- Prepend a refinement step and combine its bounds with the subsequent refinement. -/
 noncomputable def BoundedRefinement.prepend {r k C B m : ℕ}
     {p : ι → Finset α} {X : Finset ι} {S Z : Finset α} {a b : ℝ}
     (p₁ : ι ⊕ Fin m → Finset α) (R₁ Y₁ : Finset (ι ⊕ Fin m))
@@ -161,6 +169,7 @@ noncomputable def BoundedRefinement.prepend {r k C B m : ℕ}
       exact_mod_cast hh
     exact hh'.trans (add_le_add (hfamily v hv) (t.family_bound v hv))
 
+/-- Relax the numerical bound of a bounded refinement. -/
 noncomputable def BoundedRefinement.enlarge {r k C B : ℕ} {p : ι → Finset α}
     {X : Finset ι} {S : Finset α} {a b : ℝ}
     (t : BoundedRefinement r k C B p X S a) (hab : a ≤ b) :

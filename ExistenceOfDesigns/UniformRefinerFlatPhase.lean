@@ -56,7 +56,6 @@ theorem assemble_flat_refinement_phase {r k i : ℕ} (hi : 0 < i)
     · obtain ⟨S, hS, heS⟩ := mem_biUnion.mp heY
       obtain ⟨hSZ, hScard⟩ := mem_powersetCard.mp hS
       apply flatness_decreases_of_missing_center hi hScard (hsupport S hS e heS)
-        _ (hmissing S hS e heS)
-      exact disjoint_left.mpr (fun v hv hvZ => (mem_sdiff.mp (hSZ hv)).2 hvZ)
+        (hmissing S hS e heS)
 
 end ExistenceOfDesigns.Uniform

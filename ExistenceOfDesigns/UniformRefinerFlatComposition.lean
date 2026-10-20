@@ -16,6 +16,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type} [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq ι]
 
+omit [Fintype α] [Fintype ι] in
 lemma FlatRefinementCertificate.enlarge {r k i C μ M M' m : ℕ}
     {p : ι → Finset α} {X : Finset ι} {V Z : Finset α} {D D' : ℝ}
     {p' : ι ⊕ Fin m → Finset α} {R T : Finset (ι ⊕ Fin m)}
@@ -28,6 +29,7 @@ lemma FlatRefinementCertificate.enlarge {r k i C μ M M' m : ℕ}
     reserve_degree := fun s hs => (h.reserve_degree s hs).trans hD
     family_degree := fun s hs => (h.family_degree s hs).trans hD }
 
+omit [Fintype α] [Fintype ι] in
 /-- Compose phases on the same ambient vertex set, retaining the flatness and
 multiplicity cap of the final remainder. -/
 theorem FlatRefinementCertificate.trans {r k i j C μ M N m₁ m₂ : ℕ}

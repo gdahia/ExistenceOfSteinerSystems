@@ -14,6 +14,7 @@ public import ExistenceOfDesigns.RefinerParticipationAssembly
 namespace ExistenceOfDesigns
 open Finset
 
+/-- Flatten three successive finite label extensions into a single finite extension. -/
 noncomputable def normalizeThreeLabelExtensions (ι β γ τ : Type*)
     [Fintype β] [Fintype γ] [Fintype τ] :
     ((ι ⊕ β) ⊕ γ) ⊕ τ ≃ ι ⊕ Fin (Fintype.card (β ⊕ (γ ⊕ τ))) :=
@@ -26,6 +27,7 @@ noncomputable def normalizeThreeLabelExtensions (ι β γ τ : Type*)
 
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
+omit [DecidableEq ι] [DecidableEq κ] in
 lemma support_fiber_card_map (p : ι → Finset α) (p' : κ → Finset α)
     (f : ι ↪ κ) (hf : ∀ i, p' (f i) = p i) (E : Finset ι) (e : Finset α) :
     ((E.map f).filter (p' · = e)).card = (E.filter (p · = e)).card := by

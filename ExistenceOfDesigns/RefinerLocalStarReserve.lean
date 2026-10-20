@@ -23,6 +23,7 @@ open Finset Pseudorandom
 
 variable {β : Type} [DecidableEq β]
 
+/-- Embed the first `M` copies of internal edges into the local star labels. -/
 def localStarBaseEmbedding (M : ℕ) :
     (Finset β × Fin M) ↪ LocalStarLabel β M where
   toFun e := Sum.inr (e.1, e.2.castSucc)
@@ -31,13 +32,16 @@ def localStarBaseEmbedding (M : ℕ) :
     have h' : e = f ∧ i = j := by simpa using h
     exact Prod.ext h'.1 h'.2
 
+/-- The first `M` labeled copies of the prescribed internal edges. -/
 def localStarBase (M : ℕ) (G : Finset (Finset β)) : Finset (LocalStarLabel β M) :=
   (G ×ˢ (univ : Finset (Fin M))).map (localStarBaseEmbedding M)
 
+omit [DecidableEq β] in
 @[simp] lemma not_inl_mem_localStarBase (M : ℕ) (G : Finset (Finset β)) (v : β) :
     Sum.inl v ∉ localStarBase M G := by
   simp [localStarBase, localStarBaseEmbedding]
 
+omit [DecidableEq β] in
 @[simp] lemma inr_mem_localStarBase (M : ℕ) (G : Finset (Finset β)) (e : Finset β)
     (j : Fin (M + 1)) :
     Sum.inr (e, j) ∈ localStarBase M G ↔ e ∈ G ∧ j.val < M := by
@@ -53,6 +57,7 @@ def localStarBase (M : ℕ) (G : Finset (Finset β)) : Finset (LocalStarLabel β
     change Sum.inr (e, (⟨j.val, hj⟩ : Fin M).castSucc) = Sum.inr (e, j)
     congr 2
 
+omit [DecidableEq β] in
 lemma localStarBase_card (M : ℕ) (G : Finset (Finset β)) :
     (localStarBase M G).card = G.card * M := by
   simp [localStarBase]
@@ -131,6 +136,7 @@ lemma localStarBase_disjoint_last_pieces (M : ℕ) (G J : Finset (Finset β)) :
     rw [hlast.2] at hbase
     exact Nat.lt_irrefl _ hbase.2
 
+/-- The base internal edges together with the final copies of the selected pieces. -/
 def localStarReserve (M : ℕ) (H J₀ : Finset (Finset β)) :
     Finset (LocalStarLabel β M) :=
   localStarBase M (H.biUnion (powersetCard 2)) ∪

@@ -15,6 +15,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+/-- The original piece vertices together with fresh vertices of its reserve labels. -/
 def replacementPieceRoot (p fresh : ι → Finset α) (R Q : Finset ι) : Finset α :=
   Q.biUnion p ∪ (Q ∩ R).biUnion fresh
 
@@ -39,6 +40,7 @@ lemma replacementPieceRoot_subset {p fresh : ι → Finset α} {R Q : Finset ι}
   union_subset (biUnion_subset.mpr hp)
     (biUnion_subset.mpr (fun i hi => hf i (mem_inter.mp hi).1 (mem_inter.mp hi).2))
 
+omit [DecidableEq ι] in
 lemma original_piece_root_card_le {r C : ℕ} (p : ι → Finset α) (Q : Finset ι)
     (hp : ∀ i ∈ Q, (p i).card = r) (hQ : Q.card ≤ C) :
     (Q.biUnion p).card ≤ C * r := by
@@ -47,6 +49,7 @@ lemma original_piece_root_card_le {r C : ℕ} (p : ι → Finset α) (Q : Finset
     ∑ i ∈ Q, (p i).card = Q.card * r := by simp [sum_congr rfl (fun i hi => hp i hi)]
     _ ≤ _ := Nat.mul_le_mul_right r hQ
 
+omit [DecidableEq ι] in
 lemma original_piece_root_card_ge {r : ℕ} (p : ι → Finset α) (Q : Finset ι)
     (hp : ∀ i ∈ Q, (p i).card = r) (hQ : Q.Nonempty) :
     r ≤ (Q.biUnion p).card := by
@@ -70,6 +73,7 @@ lemma same_color_piece_groups_disjoint {q : ℕ} (R : Finset ι) (H : Finset (Fi
     mem_filter.mpr ⟨hj, hjQ, hcolor.symm⟩
   exact hij ((card_le_one.mp hcard) i hi' j hj')
 
+omit [DecidableEq ι] in
 lemma subsetDegree_image_le_labeled (p : ι → Finset α) (X : Finset ι) (s : Finset α) :
     subsetDegree (X.image p) s ≤ labeledSubsetDegree p X s := by
   unfold subsetDegree labeledSubsetDegree

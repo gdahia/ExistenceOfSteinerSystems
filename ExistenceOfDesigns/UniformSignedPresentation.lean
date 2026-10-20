@@ -26,11 +26,15 @@ variable {α : Type u} [DecidableEq α]
 
 /-- A finite signed collection of cliques with the prescribed incidence vector. -/
 structure SignedCliquePresentation (r k : ℕ) (L : Finset (Finset α)) where
+  /-- The type indexing positively signed blocks. -/
   Positive : Type u
+  /-- The type indexing negatively signed blocks. -/
   Negative : Type u
   [positiveFintype : Fintype Positive]
   [negativeFintype : Fintype Negative]
+  /-- The blocks with positive sign in the integral presentation. -/
   positive : Positive → Finset α
+  /-- The blocks with negative sign in the integral presentation. -/
   negative : Negative → Finset α
   positive_card : ∀ i, (positive i).card = k
   negative_card : ∀ i, (negative i).card = k

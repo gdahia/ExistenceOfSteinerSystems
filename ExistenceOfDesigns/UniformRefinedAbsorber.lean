@@ -14,6 +14,7 @@ public import ExistenceOfDesigns.UniformPartialClique
 namespace ExistenceOfDesigns.Uniform
 open Finset Filter
 
+/-- An absorber whose possible blocks form a fixed uniform family with bounded edge incidence. -/
 structure IsRefinedAbsorber {α : Type* } [DecidableEq α] (r k C : ℕ)
     (A X Z : Finset (Finset α)) : Prop where
   disjoint : Disjoint A X
@@ -21,6 +22,7 @@ structure IsRefinedAbsorber {α : Type* } [DecidableEq α] (r k C : ℕ)
   blocks_degree : ∀ e, e.card = r → subsetDegree Z e ≤ C
   absorb : ∀ L ⊆ X, IsDivisible r k L → ∃ B ⊆ Z, IsDecomposition r k (A ∪ L) B
 
+/-- Existence of sparse refined absorbers for sufficiently sparse input hypergraphs. -/
 def HasRefinedSparseAbsorbers (r k : ℕ) : Prop :=
   ∃ C : ℕ, ∀ ε : ℝ, 0 < ε → ∃ ρ : ℝ, 0 < ρ ∧ ∀ᶠ n : ℕ in atTop,
     ∀ X : Finset (Finset (Fin n)), X ⊆ univ.powersetCard r →

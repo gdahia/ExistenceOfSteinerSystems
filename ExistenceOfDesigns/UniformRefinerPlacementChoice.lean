@@ -15,6 +15,7 @@ open Finset Pseudorandom
 variable {ι α τ : Type*} [Fintype ι] [Fintype α] [Fintype τ]
   [DecidableEq ι] [DecidableEq α]
 
+/-- The uniform probability mass on the allowed vertices for an index. -/
 noncomputable def placementDistribution (Ω : ι → Finset α) (i : ι) (a : α) : ℝ :=
   if a ∈ Ω i then 1 / ((Ω i).card : ℝ) else 0
 

@@ -14,14 +14,20 @@ public import ExistenceOfDesigns.UniformRefinerOmniLocal
 namespace ExistenceOfDesigns.Uniform
 open Finset
 
+/-- A local refiner with specified roots, fresh labels, participation, and degree bounds. -/
 structure PreparedLocalRefiner (α ι κ : Type) [DecidableEq α] [DecidableEq ι]
     [DecidableEq κ] (r k i C K U C₀ DL : ℕ) (S Y Z : Finset α)
     (p : ι → Finset α) (X : Finset ι) where
+  /-- The vertex set represented by each label. -/
   support : ι ⊕ κ → Finset α
   roots : ∀ e, support (Sum.inl e) = p e
+  /-- The reserve labels used by the construction. -/
   reserve : Finset (ι ⊕ κ)
+  /-- The labels left for a subsequent refinement step. -/
   remainder : Finset (ι ⊕ κ)
+  /-- The family of labeled refinement pieces. -/
   family : Finset (Finset (ι ⊕ κ))
+  /-- The vertex root assigned to each refinement piece. -/
   root : Finset (ι ⊕ κ) → Finset α
   local_refiner : IsLocalRefiner r k S support reserve (X.map Function.Embedding.inl) remainder family
   participation : HasRefinementParticipation C reserve (X.map Function.Embedding.inl) remainder family

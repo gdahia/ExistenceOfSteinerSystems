@@ -15,11 +15,13 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma HasSupportMultiplicity.subgraph {p : ι → Finset α} {E F : Finset ι} {M : ℕ}
     (h : HasSupportMultiplicity p F M) (hEF : E ⊆ F) : HasSupportMultiplicity p E M := by
   intro e
   exact (card_le_card (filter_subset_filter _ hEF)).trans (h e)
 
+omit [DecidableEq ι] in
 lemma multiplicityReserve_multiplicity {p : ι → Finset α} {X : Finset ι} {M : ℕ}
     (h : HasSupportMultiplicity p X M) (q : ℕ) :
     HasSupportMultiplicity (multiplicitySupport p q) (multiplicityReserve X q) (q * M) := by

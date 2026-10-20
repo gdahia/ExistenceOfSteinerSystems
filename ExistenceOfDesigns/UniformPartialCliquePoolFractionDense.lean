@@ -17,7 +17,7 @@ universe u v
 
 /-- Linear root incidence is handled with a constant number of sparse layers. -/
 theorem exists_dense_partialClique_pool_embedding_fraction_constants (r h N : ℕ)
-    (hr : 0 < r) (hN : 0 < N) (b : ℕ) (hb : 0 < b) (A : ℝ) (hA : 0 < A) :
+    (hr : 0 < r) (hN : 0 < N) (b : ℕ) (hb : 0 < b) (A : ℝ) :
     ∃ L C : ℕ, 0 < L ∧ 0 < C ∧ ∀ᶠ n : ℕ in atTop,
       ∀ (α : Type u) [DecidableEq α] (ι : Type v) [DecidableEq ι]
         (V : Finset α) (I : Finset ι) (root : ι → Finset α) (Y : Finset α) (D : ℕ),
@@ -32,7 +32,7 @@ theorem exists_dense_partialClique_pool_embedding_fraction_constants (r h N : �
             subsetDegree (I.biUnion (fun i => partialClique r (root i) (fresh i))) s ≤ C*D := by
   obtain ⟨T, hT, ε, γ, hε, hγ, hembed⟩ :=
     exists_partialClique_pool_embedding_fraction_constants_on r h N hr hN b hb
-  obtain ⟨l, q, hl, hq, hbudget⟩ := exists_sparse_layer_budget (h.choose (r-1)) A γ hA hγ
+  obtain ⟨l, q, hl, hq, hbudget⟩ := exists_sparse_layer_budget (h.choose (r-1)) A γ hγ
   refine ⟨q, q*T*2, hq, by positivity, ?_⟩
   filter_upwards [hembed, hbudget] with n hn hnb
   intro α _ ι _ V I root Y D hV hYV hY hrootV hD hDsmall hrootsize hdegree

@@ -13,6 +13,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma labeledSubsetDegree_eq_zero_of_not_subset (p : ι → Finset α) (E : Finset ι)
     (V s : Finset α) (hV : ∀ e ∈ E, p e ⊆ V) (hs : ¬s ⊆ V) :
     labeledSubsetDegree p E s = 0 := by
@@ -21,6 +22,7 @@ lemma labeledSubsetDegree_eq_zero_of_not_subset (p : ι → Finset α) (E : Fins
   intro e he hse
   exact hs (hse.trans (hV e he))
 
+omit [DecidableEq ι] in
 lemma refinementSubsetDegree_eq_zero_of_not_subset (p : ι → Finset α)
     (H : Finset (Finset ι)) (V s : Finset α)
     (hV : ∀ Q ∈ H, ∀ e ∈ Q, p e ⊆ V) (hs : ¬s ⊆ V) :
@@ -31,6 +33,7 @@ lemma refinementSubsetDegree_eq_zero_of_not_subset (p : ι → Finset α)
   apply hs
   exact hsQ.trans (biUnion_subset.mpr (hV Q hQ))
 
+omit [DecidableEq ι] in
 lemma supportMultiplicity_of_real_rank_bound {r : ℕ} (p : ι → Finset α) (E : Finset ι)
     (B : ℝ) (hu : ∀ e ∈ E, (p e).card = r)
     (hB : ∀ s, s.card = r → (labeledSubsetDegree p E s : ℝ) ≤ B) :

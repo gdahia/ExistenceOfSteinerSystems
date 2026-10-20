@@ -18,16 +18,19 @@ namespace ExistenceOfDesigns
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+/-- All divisible subfamilies of the terminal remainder. -/
 noncomputable def terminalRefinerFamily (k : ℕ) (p : ι → Finset α) (Y : Finset ι) :
     Finset (Finset ι) := by
   classical
   exact Y.powerset.filter (IsLabeledPairDivisible k p)
 
+omit [DecidableEq ι] in
 lemma mem_terminalRefinerFamily {k : ℕ} {p : ι → Finset α} {Y Q : Finset ι} :
     Q ∈ terminalRefinerFamily k p Y ↔ Q ⊆ Y ∧ IsLabeledPairDivisible k p Q := by
   classical
   simp [terminalRefinerFamily]
 
+omit [DecidableEq ι] in
 lemma card_terminalRefinerFamily (k : ℕ) (p : ι → Finset α) (Y : Finset ι) :
     (terminalRefinerFamily k p Y).card ≤ 2 ^ Y.card := by
   classical

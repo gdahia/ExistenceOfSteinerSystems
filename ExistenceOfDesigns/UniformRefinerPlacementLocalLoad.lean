@@ -32,6 +32,7 @@ lemma pool_permutation_fixes_center (W S : Finset α) (hSW : Disjoint S W)
   exact Equiv.Perm.ofSubtype_apply_of_not_mem π (fun hxW =>
     disjoint_left.mp hSW hx hxW)
 
+omit [DecidableEq κ] in
 /-- A codimension-one constraint missing a center vertex asks for at least
 `r-i` vertices in a lower clique. Bounded upper-rank incidence therefore bounds
 its local contribution, uniformly over the permutation of the fresh pool. -/
@@ -65,6 +66,7 @@ lemma pool_placement_local_load_le {r i C : ℕ}
     exact (mem_union.mp hxroot).resolve_left hxS
   exact (card_le_card hsub).trans (hlarge _ hsize)
 
+omit [DecidableEq κ] in
 lemma family_incidence_le_above_rank (E : Finset κ) (t : κ → Finset α) (d C : ℕ)
     (hC : ∀ u : Finset α, u.card = d → (E.filter (fun q => u ⊆ t q)).card ≤ C)
     (u : Finset α) (hu : d ≤ u.card) :
@@ -75,6 +77,7 @@ lemma family_incidence_le_above_rank (E : Finset κ) (t : κ → Finset α) (d C
   intro q hq
   exact mem_filter.mpr ⟨(mem_filter.mp hq).1, hvu.trans (mem_filter.mp hq).2⟩
 
+omit [DecidableEq κ] in
 lemma pool_placement_local_load_le_lower_rank {r i D : ℕ}
     (W S s : Finset α) (E : Finset κ) (t : κ → Finset α)
     (hS : S.card = i) (hs : s.card = r - 1)
@@ -114,6 +117,7 @@ lemma pool_placement_hit_center (Y Z S s b : Finset α) (hb : b ⊆ Z)
   rw [hinv] at hxroot
   exact (mem_union.mp hxroot).resolve_right (fun hxb => hxZ (hb hxb))
 
+omit [DecidableEq κ] in
 lemma pool_placement_deterministic_sum_le (Y Z s : Finset α)
     (I : Finset (Finset α)) (E : Finset α → Finset κ)
     (t : Finset α → κ → Finset α) (r i D : ℕ)

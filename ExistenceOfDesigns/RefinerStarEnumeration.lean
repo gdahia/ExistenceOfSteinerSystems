@@ -17,6 +17,7 @@ open Finset
 
 variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma star_phase_input_count_le {s : ℕ} {m : Fin s → ℕ}
     (input : StarPhaseInput m ↪ ι) (X : Finset ι)
     (hinput : ∀ i j, input ⟨i, j⟩ ∈ X) : ∑ i, m i ≤ X.card := by
@@ -26,6 +27,7 @@ lemma star_phase_input_count_le {s : ℕ} {m : Fin s → ℕ}
     exact hinput i j
   simpa only [card_map, card_univ, Fintype.card_sigma, Fintype.card_fin] using card_le_card hsub
 
+omit [DecidableEq ι] in
 lemma star_phase_old_load_le {s : ℕ} {m : Fin s → ℕ}
     (input : StarPhaseInput m ↪ ι) (p : ι → Finset α) (U : Finset α)
     (E : Finset ι) (old : ∀ i, Fin (m i) → U)

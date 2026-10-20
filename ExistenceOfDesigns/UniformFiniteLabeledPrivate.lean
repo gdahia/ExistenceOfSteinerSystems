@@ -54,13 +54,16 @@ lemma complementBlock_fresh {r k : ℕ} {e : Finset α} (he : e.card = r) :
     | inr b => exact (hnone b hv).elim
   exact (mem_erase.mp hq).1 (eq_of_subset_of_card_le hsub (by simpa [he, hqr]))
 
+/-- Old vertices together with a private set of `k - r` vertices for each input label. -/
 abbrev PrivateComplementVertex (r k : ℕ) (X : Finset ι) :=
   α ⊕ (Σ _i : X, Fin (k-r))
 
+/-- The complement block of an input edge embedded with private auxiliary vertices. -/
 def privateComplementBlock (r k : ℕ) (p : ι → Finset α) (X : Finset ι) (i : X) :
     Finset (PrivateComplementVertex (α := α) r k X) :=
   (complementBlock r k (p i.val)).map (privateEmbedding (fun _ : X => Fin (k-r)) i)
 
+/-- The private complement block's edges other than the original input edge. -/
 def privateComplementGraph (r k : ℕ) (p : ι → Finset α) (X : Finset ι) (i : X) :
     Finset (Finset (PrivateComplementVertex (α := α) r k X)) :=
   (((complementBlock r k (p i.val)).powersetCard r).erase
@@ -78,12 +81,14 @@ lemma privateComplementGraph_eq (r k : ℕ) (p : ι → Finset α) (X : Finset �
       (p i.val).map Function.Embedding.inl from map_old_privateEmbedding _ i _]
   rfl
 
+omit [DecidableEq ι] in
 lemma privateComplementGraph_disjoint {r k : ℕ} {p : ι → Finset α} {X : Finset ι}
     (hp : ∀ i ∈ X, (p i).card = r) {i j : X} (hij : i ≠ j) :
     Disjoint (privateComplementGraph r k p X i) (privateComplementGraph r k p X j) :=
   private_graphs_disjoint (fun _ : X => Fin (k-r)) _
     (fun i => complementBlock_fresh (hp i.val i.property)) hij
 
+omit [DecidableEq ι] in
 lemma privateComplementGraph_fresh {r k : ℕ} {p : ι → Finset α} {X : Finset ι}
     (hp : ∀ i ∈ X, (p i).card = r) (i : X) :
     ∀ e ∈ privateComplementGraph r k p X i, ∃ v, Sum.inr v ∈ e := by

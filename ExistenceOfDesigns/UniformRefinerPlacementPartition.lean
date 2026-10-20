@@ -14,7 +14,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α : Type*} [DecidableEq α]
 
-lemma placement_fixed_part (s Y Z : Finset α) (hYZ : Y ⊆ Z) :
+lemma placement_fixed_part (s Y Z : Finset α) :
     s \ (Z \ Y) = (s \ Z) ∪ (s ∩ Y) := by
   ext x
   simp only [mem_sdiff, mem_union, mem_inter]
@@ -34,12 +34,12 @@ lemma placement_parts_card (s Y Z : Finset α) (hYZ : Y ⊆ Z) :
     intro x hx hx'
     exact (mem_sdiff.mp hx).2 (hYZ (mem_inter.mp hx').2)
   have hc := card_sdiff_add_card_inter s (Z \ Y)
-  rw [placement_fixed_part s Y Z hYZ, card_union_of_disjoint hd] at hc
+  rw [placement_fixed_part s Y Z, card_union_of_disjoint hd] at hc
   rw [card_subtype]
   convert hc using 1
   congr 1
 
-lemma placement_center_compatible {κ : Type*} [DecidableEq κ]
+lemma placement_center_compatible {κ : Type*}
     (s Y Z S : Finset α) (E : Finset κ) (t : κ → Finset α)
     (htZ : ∀ q ∈ E, t q ⊆ Z) :
     (E.filter (fun q => s \ (Z \ Y) ⊆ S ∪ t q)).Nonempty → s \ Z ⊆ S := by

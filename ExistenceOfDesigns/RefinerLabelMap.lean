@@ -22,6 +22,7 @@ open Finset
 
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
+omit [DecidableEq ι] [DecidableEq κ] in
 lemma labeledPairDegree_map_preserving_support (p : ι → Finset α) (p' : κ → Finset α)
     (f : ι ↪ κ) (hf : ∀ i, p' (f i) = p i) (E : Finset ι) (v : α) :
     labeledPairDegree p' (E.map f) v = labeledPairDegree p E v := by
@@ -29,6 +30,7 @@ lemma labeledPairDegree_map_preserving_support (p : ι → Finset α) (p' : κ �
   rw [filter_map]
   simp only [Function.comp_apply, hf, card_map]
 
+omit [DecidableEq ι] [DecidableEq κ] in
 lemma labeledPairDivisible_map_iff (k : ℕ) (p : ι → Finset α) (p' : κ → Finset α)
     (f : ι ↪ κ) (hf : ∀ i, p' (f i) = p i) (E : Finset ι) :
     IsLabeledPairDivisible k p' (E.map f) ↔ IsLabeledPairDivisible k p E := by
@@ -40,6 +42,7 @@ lemma map_biUnion_labels (J : Finset (Finset ι)) (f : ι ↪ κ) :
   simp only [mem_biUnion, mem_map, RelEmbedding.coe_toEmbedding, mapEmbedding_apply, id_eq]
   aesop
 
+omit [DecidableEq ι] [DecidableEq κ] in
 lemma pairwiseDisjoint_map_labels {J : Finset (Finset ι)}
     (hJ : (J : Set (Finset ι)).PairwiseDisjoint id) (f : ι ↪ κ) :
     ((J.map (mapEmbedding f).toEmbedding : Finset (Finset κ)) : Set (Finset κ)).PairwiseDisjoint id := by

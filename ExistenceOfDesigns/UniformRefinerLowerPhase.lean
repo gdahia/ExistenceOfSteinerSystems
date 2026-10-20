@@ -13,11 +13,14 @@ public import ExistenceOfDesigns.UniformRefinerPacket
 namespace ExistenceOfDesigns.Uniform
 open Finset
 
+/-- The participation bound for the lower-flat refinement phase. -/
 def lowerFlatParticipation (r k B q : ℕ) : ℕ := max (max (max (k.choose r) B) 1) (2*2^(2*q+1))
+/-- The support multiplicity bound for the lower-flat refinement phase. -/
 noncomputable def lowerFlatMultiplicity (r k b B q μ U D n : ℕ) (DA : ℝ) : ℕ :=
   let M := ⌈(((q+1)*k.choose r : ℕ):ℝ)*phasePlacementMultiplicity r k b (B*U) (B*μ) D
     (B*(D+⌈DA⌉₊)) n⌉₊
   M+q*(μ+M)
+/-- The degree cost of the lower-flat refinement phase. -/
 noncomputable def lowerFlatCost (r k b B q μ U D n : ℕ) (DA : ℝ) : ℝ :=
   let K : ℕ := (q+1)*k.choose r
   let d := phasePlacementDegree r k b (B*U) (B*μ) D (B*(D+⌈DA⌉₊)) n

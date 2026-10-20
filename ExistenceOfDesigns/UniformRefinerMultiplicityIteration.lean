@@ -15,6 +15,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type} [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq ι]
 
+omit [Fintype α] [Fintype ι] in
 lemma BoundedRefinement.prepend_multiplicity {r k C B m M N : ℕ}
     {p : ι → Finset α} {X : Finset ι} {S Z : Finset α} {a b : ℝ}
     (p₁ : ι ⊕ Fin m → Finset α) (R₁ Y₁ : Finset (ι ⊕ Fin m))

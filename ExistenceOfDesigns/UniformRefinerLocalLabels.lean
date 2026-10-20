@@ -14,22 +14,27 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+/-- Original labels together with auxiliary edges tagged by their piece and copy index. -/
 abbrev LocalRefinerLabel (α ι : Type*) (M : ℕ) :=
   ι ⊕ ((Finset ι × Finset α) × Fin (M + 1))
 
+/-- Extend old supports by the center and use the prescribed edges for auxiliary labels. -/
 def localRefinerSupport (S : Finset α) (p : ι → Finset α) (M : ℕ) :
     LocalRefinerLabel α ι M → Finset α
   | Sum.inl i => S ∪ p i
   | Sum.inr a => a.1.2
 
+/-- The edges in the center-root clique that do not contain the center. -/
 def localRefinerMissing (r : ℕ) (S t : Finset α) : Finset (Finset α) :=
   ((S ∪ t).powersetCard r).filter (fun e => ¬ S ⊆ e)
 
+/-- Tag an auxiliary edge by its refinement piece and copy index. -/
 def localRefinerExtraEmbedding (M : ℕ) (Q : Finset ι) (j : Fin (M + 1)) :
     Finset α ↪ LocalRefinerLabel α ι M where
   toFun e := Sum.inr ((Q, e), j)
   inj' := by intro e f h; simpa using h
 
+/-- The original labels of a piece together with copies of its missing edges. -/
 def localRefinerPiece (r M : ℕ) (S : Finset α) (t : Finset ι → Finset α)
     (Q : Finset ι) (j : Fin (M + 1)) : Finset (LocalRefinerLabel α ι M) :=
   Q.map Function.Embedding.inl ∪

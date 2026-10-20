@@ -48,11 +48,13 @@ def poolPlacementPatterns (W s : Finset α) (E : Finset κ) (root : κ → Finse
     Finset (Finset ↥W) :=
   (E.filter (fun q => s \ W ⊆ root q)).image (fun q => (root q).subtype (· ∈ W))
 
+omit [DecidableEq κ] in
 lemma poolPlacementPatterns_card_le (W s : Finset α) (E : Finset κ)
     (root : κ → Finset α) :
     (poolPlacementPatterns W s E root).card ≤
       (E.filter (fun q => s \ W ⊆ root q)).card := card_image_le
 
+omit [DecidableEq κ] in
 lemma poolPlacementPatterns_size (W s : Finset α) (E : Finset κ)
     (root : κ → Finset α) (C : ℕ) (hC : ∀ q ∈ E, (root q).card ≤ C) :
     ∀ b ∈ poolPlacementPatterns W s E root, b.card ≤ C := by
@@ -61,6 +63,7 @@ lemma poolPlacementPatterns_size (W s : Finset α) (E : Finset κ)
   rw [card_subtype]
   exact (card_filter_le _ _).trans (hC q (mem_filter.mp hq).1)
 
+omit [DecidableEq κ] in
 lemma poolPlacementPatterns_hit_iff (W s : Finset α) (E : Finset κ)
     (root : κ → Finset α) (π : Equiv.Perm ↥W) :
     (∃ q ∈ E, s ⊆ (root q).map (Equiv.Perm.ofSubtype π).toEmbedding) ↔
@@ -76,6 +79,7 @@ lemma poolPlacementPatterns_hit_iff (W s : Finset α) (E : Finset κ)
     exact ⟨q, (mem_filter.mp hq).1,
       (subset_map_pool_permutation_iff W s (root q) π).mpr ⟨(mem_filter.mp hq).2, hsub⟩⟩
 
+omit [DecidableEq κ] in
 lemma pool_permutation_hit_probability_le (W s : Finset α) (E : Finset κ)
     (root : κ → Finset α) (C : ℕ) (hC : ∀ q ∈ E, (root q).card ≤ C)
     (hW : W.Nonempty) (hs : 2 * (s.subtype (· ∈ W)).card ≤ W.card) :

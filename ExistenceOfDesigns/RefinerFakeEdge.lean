@@ -60,7 +60,7 @@ lemma fakeEdgeBase_card (k : ℕ) (hk : 2 ≤ k) :
   congr 2
   omega
 
-lemma fakeEdgeBase_degree_old (k : ℕ) (hk : 2 ≤ k) (a : Fin 2) :
+lemma fakeEdgeBase_degree_old (k : ℕ) (a : Fin 2) :
     Pseudorandom.degree (fakeEdgeBase k) (Sum.inl a) = k - 2 := by
   rw [fakeEdgeBase, ← sdiff_singleton_eq_erase,
     degree_sdiff (singleton_subset_iff.mpr (fakeEdgeRoot_mem k)), degree_pairs]
@@ -84,6 +84,7 @@ lemma modEq_pred_mul_pred {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hba : b ∣
 
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma degree_biUnion_eq_of_disjoint (I : Finset ι) (G : ι → Finset (Finset α))
     (hd : (I : Set ι).PairwiseDisjoint G) (v : α) :
     Pseudorandom.degree (I.biUnion G) v = ∑ i ∈ I, Pseudorandom.degree (G i) v := by
@@ -93,6 +94,7 @@ lemma degree_biUnion_eq_of_disjoint (I : Finset ι) (G : ι → Finset (Finset �
   intro i hi j hj hij
   exact (hd hi hj hij).mono (filter_subset _ _) (filter_subset _ _)
 
+omit [DecidableEq α] in
 lemma degree_map_eq_zero_of_not_range {β : Type*} [DecidableEq β]
     (G : Finset (Finset α)) (f : α ↪ β) (v : β) (hv : ∀ a, f a ≠ v) :
     Pseudorandom.degree (G.map (mapEmbedding f).toEmbedding) v = 0 := by
@@ -141,7 +143,7 @@ theorem exists_private_fake_edge_copies (k m : ℕ) (hk : 2 ≤ k) :
     have hi (i : Fin m) : Pseudorandom.degree (G i) (Sum.inl a) = k - 2 := by
       change Pseudorandom.degree ((fakeEdgeBase k).map (mapEmbedding (f i)).toEmbedding)
         (f i (Sum.inl a)) = _
-      rw [degree_map_embedding, fakeEdgeBase_degree_old k hk]
+      rw [degree_map_embedding, fakeEdgeBase_degree_old k]
     simp only [hi, sum_const, card_univ, Fintype.card_fin, smul_eq_mul]
   · rintro ⟨i, v⟩
     rw [hdegree, sum_eq_single i]

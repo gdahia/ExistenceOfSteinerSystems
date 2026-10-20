@@ -13,6 +13,7 @@ public import ExistenceOfDesigns.UniformGroupedPartialCliqueFamily
 namespace ExistenceOfDesigns.Uniform
 open Finset Filter
 
+/-- Existence of bounded colored partial-clique placements in sufficiently large vertex sets. -/
 def HasColoredPartialCliquePlacements (r N h C q : ℕ) : Prop :=
   ∃ K : ℕ, 0 < K ∧ ∃ γ : ℝ, 0 < γ ∧ ∀ᶠ n : ℕ in atTop,
     ∀ (τ ι : Type) [DecidableEq τ] [DecidableEq ι]

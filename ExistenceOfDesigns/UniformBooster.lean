@@ -30,10 +30,10 @@ theorem transversal_orthogonal_booster (r : ℕ) (hr : 0 < r) (x : ι ↪ F)
   have hsub := transversalBlock_edges_subset r x 0 0
   refine ⟨transversalBlock_card r x 0 0, disjoint_sdiff_self_left, ?_, ?_⟩
   · exact ⟨(transversalBlocks r x 0).erase (transversalBlock r x 0 0),
-      (transversalBlocks_decompose r hr x 0).erase_block hr hrk hroot⟩
+      (transversalBlocks_decompose r x 0).erase_block hr hrk hroot⟩
   · refine ⟨transversalBlocks r x 1, ?_, ?_⟩
     · rw [sdiff_union_of_subset hsub]
-      exact transversalBlocks_decompose r hr x 1
+      exact transversalBlocks_decompose r x 1
     · intro b hb
       obtain ⟨a, _, rfl⟩ := mem_image.mp hb
       rw [← powersetCard_inter, card_powersetCard]

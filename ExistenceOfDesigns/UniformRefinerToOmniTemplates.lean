@@ -15,20 +15,25 @@ open Finset
 universe u v
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+/-- The union of the vertex supports of a labeled piece. -/
 def pieceVertex (p : ι → Finset α) (Q : Finset ι) : Finset α := Q.biUnion p
 
+/-- An input label's support restricted to the vertex type of its piece. -/
 def pieceSupport (p : ι → Finset α) (Q : Finset ι) (i : Q) : Finset (pieceVertex p Q) :=
   (p i.val).subtype (· ∈ pieceVertex p Q)
 
+omit [DecidableEq ι] in
 lemma pieceSupport_map (p : ι → Finset α) (Q : Finset ι) (i : Q) :
     (pieceSupport p Q i).map (Function.Embedding.subtype (· ∈ pieceVertex p Q)) = p i.val := by
   exact subtype_map_of_mem (fun v hv => mem_biUnion.mpr ⟨i.val, i.property, hv⟩)
 
+omit [DecidableEq ι] in
 lemma pieceSupport_card (p : ι → Finset α) (Q : Finset ι) (i : Q) :
     (pieceSupport p Q i).card = (p i.val).card := by
   have h := congrArg Finset.card (pieceSupport_map p Q i)
   simpa only [card_map] using h
 
+omit [DecidableEq ι] in
 lemma IsLabeledDivisible.of_map_vertices {β : Type*} [DecidableEq β]
     {r k : ℕ} {p : ι → Finset α} {Q : Finset ι} (f : α ↪ β)
     (h : IsLabeledDivisible r k (fun i => (p i).map f) Q) :
@@ -37,6 +42,7 @@ lemma IsLabeledDivisible.of_map_vertices {β : Type*} [DecidableEq β]
   have hh := h (s.map f) (by simpa using hs)
   simpa only [card_map, labeledSubsetDegree, map_subset_map] using hh
 
+omit [DecidableEq ι] in
 lemma pieceSupport_divisible {r k : ℕ} (p : ι → Finset α) (Q : Finset ι)
     (h : IsLabeledDivisible r k p Q) :
     IsLabeledDivisible r k (pieceSupport p Q) univ := by
@@ -50,6 +56,7 @@ lemma pieceSupport_divisible {r k : ℕ} (p : ι → Finset α) (Q : Finset ι)
   rw [hmap] at hh
   exact hh h
 
+omit [DecidableEq ι] in
 lemma pieceVertex_card_le {r C : ℕ} (p : ι → Finset α) (Q : Finset ι)
     (hQ : Q.card ≤ C) (hp : ∀ i ∈ Q, (p i).card = r) : (pieceVertex p Q).card ≤ r*C := by
   calc

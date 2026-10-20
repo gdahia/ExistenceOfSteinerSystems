@@ -15,6 +15,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma IsLabeledDivisible.congr_on {r k : ℕ} {p p' : ι → Finset α}
     {E : Finset ι} (h : IsLabeledDivisible r k p E)
     (hp : ∀ i ∈ E, p i = p' i) : IsLabeledDivisible r k p' E := by
@@ -54,10 +55,12 @@ lemma IsLocalRefiner.toRefinerWithRemainder {r k : ℕ} {S : Finset α}
   rw [heq] at hlink
   exact h.refine L hLX hlink
 
+/-- The local refinement pieces using auxiliary copy index zero. -/
 def localRefinerFamily (r M : ℕ) (S : Finset α) (t : Finset ι → Finset α)
     (H : Finset (Finset ι)) : Finset (Finset (LocalRefinerLabel α ι M)) :=
   H.image (fun Q => localRefinerPiece r M S t Q 0)
 
+/-- The local reserve labels whose supports do not contain the center. -/
 def localRefinerRemainder (r M : ℕ) (S : Finset α) (p : ι → Finset α)
     (t : Finset ι → Finset α) (H J₀ : Finset (Finset ι)) :
     Finset (LocalRefinerLabel α ι M) :=

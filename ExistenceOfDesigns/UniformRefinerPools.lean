@@ -16,25 +16,32 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α : Type*} [DecidableEq α]
 
+/-- A chosen subset containing half of the pool's vertices, rounded down. -/
 noncomputable def halfPool (Z : Finset α) : Finset α :=
   Classical.choose (exists_subset_card_eq (Nat.div_le_self Z.card 2))
 
+omit [DecidableEq α] in
 lemma halfPool_subset (Z : Finset α) : halfPool Z ⊆ Z :=
   (Classical.choose_spec (exists_subset_card_eq (Nat.div_le_self Z.card 2))).1
 
+omit [DecidableEq α] in
 lemma card_halfPool (Z : Finset α) : (halfPool Z).card = Z.card / 2 :=
   (Classical.choose_spec (exists_subset_card_eq (Nat.div_le_self Z.card 2))).2
 
+/-- The nested pools obtained by repeatedly taking a half-sized subset. -/
 noncomputable def halvingPools (Z : Finset α) : ℕ → Finset α
   | 0 => Z
   | i + 1 => halfPool (halvingPools Z i)
 
+omit [DecidableEq α] in
 lemma halvingPools_antitone (Z : Finset α) : Antitone (halvingPools Z) :=
   antitone_nat_of_succ_le (fun i => halfPool_subset _)
 
+omit [DecidableEq α] in
 lemma halvingPools_subset (Z : Finset α) (i : ℕ) : halvingPools Z i ⊆ Z :=
   halvingPools_antitone Z (Nat.zero_le i)
 
+omit [DecidableEq α] in
 lemma card_halvingPools (Z : Finset α) (i : ℕ) :
     (halvingPools Z i).card = Z.card / 2 ^ i := by
   induction i with
@@ -61,7 +68,7 @@ lemma le_twice_mul_div {n d : ℕ} (hd : 0 < d) (hn : 2 * d ≤ n) :
 /-- The outer pool has between a quarter and a half of the ambient vertices.
 Every pool and every gap in a fixed number of halvings has linear size. -/
 theorem exists_refiner_nested_pools (t : ℕ) (S P : Finset α)
-    (hPS : P ⊆ S) (hSP : S.card ≤ 3 * P.card)
+    (hSP : S.card ≤ 3 * P.card)
     (hn : 12 * 2 ^ t ≤ S.card) :
     ∃ Z : Finset α, Z ⊆ P ∧ Z.card = S.card / 3 ∧
       S.card / 4 ≤ Z.card ∧ Z.card ≤ S.card / 2 ∧
@@ -105,7 +112,7 @@ theorem exists_refiner_phase_pools (r : ℕ) (hr : 0 < r) (S P : Finset α)
       (∀ i < r, S.card ≤ (12 * 2 ^ r) * (pool i \ pool (i + 1)).card ∧
         (pool i).card ≤ 3 * (pool i \ pool (i + 1)).card) := by
   obtain ⟨Z, hZP, hZcard, hZlo, hZhi, hp, hsize, hgap⟩ :=
-    exists_refiner_nested_pools r S P hPS hSP hn
+    exists_refiner_nested_pools r S P hSP hn
   let pool : ℕ → Finset α := fun i => if i < r then halvingPools Z i else ∅
   have hzero : pool 0 = Z := by simp [pool, hr, halvingPools]
   have hanti : Antitone pool := by

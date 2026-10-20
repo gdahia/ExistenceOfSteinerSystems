@@ -70,6 +70,7 @@ lemma card_subsets_containing_uniform_bad_le (V : Finset α) (N l : ℕ)
       exact (Nat.choose_le_pow _ _).trans (Nat.pow_le_pow_left (Nat.sub_le _ _) _)
     _ = _ := by simp
 
+omit [DecidableEq ι] in
 /-- A union bound can be applied separately to finitely many ranks or kinds of obstruction. -/
 theorem exists_subset_avoiding_families (V : Finset α) (N : ℕ)
     (I : Finset ι) (bad : ι → Finset (Finset α)) (rank : ι → ℕ)

@@ -22,6 +22,7 @@ open Finset Pseudorandom
 
 variable {α ι β : Type} [DecidableEq α] [DecidableEq ι] [DecidableEq β]
 
+/-- A labeled pair refiner with a remainder avoiding the star center. -/
 structure IsLabeledStarRefiner (k : ℕ) (p : ι → Finset α)
     (R X Y : Finset ι) (H : Finset (Finset ι)) : Prop where
   disjoint : Disjoint R X
@@ -33,10 +34,12 @@ structure IsLabeledStarRefiner (k : ℕ) (p : ι → Finset α)
     ∃ J ⊆ H, (J : Set (Finset ι)).PairwiseDisjoint id ∧
       J.biUnion id ⊆ L ∪ R ∧ (L ∪ R) \ J.biUnion id ⊆ Y
 
+/-- The local star pieces using copy index zero. -/
 def localStarFamily (M : ℕ) (H : Finset (Finset β)) :
     Finset (Finset (LocalStarLabel β M)) :=
   H.image (fun T => localStarPiece M T 0)
 
+/-- The reserve labels whose supports avoid the star center. -/
 def localStarRemainder (M : ℕ) (H J₀ : Finset (Finset β)) :
     Finset (LocalStarLabel β M) :=
   (localStarReserve M H J₀).filter (fun e => none ∉ localStarSupport M e)
