@@ -7,7 +7,7 @@ module
 
 public import ExistenceOfDesigns.RefinerMultiplicityGlobalClass
 public import ExistenceOfDesigns.UniformRefinerMultiplicity
-public import ExistenceOfDesigns.UniformRefinerComponentUnion
+public import ExistenceOfDesigns.UniformRefinerLabelMap
 
 /-! # Refining one support class with the original labels -/
 
@@ -22,7 +22,7 @@ variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 /-- A parallel class keeps the original input names and allocates `q` private labels per input. -/
 theorem exists_labeled_parallel_class_refiner (r k q : ℕ) (p : ι → Finset α)
     (X : Finset ι) (e : Finset α) (hq : 0 < q)
-    (hmod : ∀ j < r, (k-j).choose (r-j) ∣ q) :
+    (hmod : ∀ j < r, (k - j).choose (r - j) ∣ q) :
     ∃ Y : Finset (MultiplicityLabel ι q),
     ∃ H : Finset (Finset (MultiplicityLabel ι q)),
       IsLabeledRefinerWithRemainder r k (multiplicitySupport p q)
@@ -70,8 +70,8 @@ theorem exists_labeled_parallel_class_refiner (r k q : ℕ) (p : ι → Finset �
         refine ⟨i, ?_, rfl⟩
         cases i with
         | inl i => simp
-        | inr i => exact False.elim (by simpa [f, matchingTemplateLabelEmbedding,
-            multiplicityInput] using hjX)
+        | inr i => exact False.elim (by simp [f, matchingTemplateLabelEmbedding,
+            multiplicityInput] at hjX)
       · rintro ⟨hjQ, hjI⟩
         refine ⟨hjQ, ?_⟩
         rw [hinput] at hjI

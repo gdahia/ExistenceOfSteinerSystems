@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRefinerPlacementPermutations
 
 /-! # Power estimates for local permutation placement probabilities -/

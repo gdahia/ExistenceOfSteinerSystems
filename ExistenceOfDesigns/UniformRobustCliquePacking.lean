@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRegularityBoost
-public import ExistenceOfDesigns.RegularityBoostWeighted
 public import ExistenceOfDesigns.UniformRegularityAsymptotics
 public import ExistenceOfDesigns.UniformProofObligations
 public import ExistenceOfDesigns.RobustCliquePacking
@@ -19,19 +19,19 @@ open Finset Pseudorandom Filter
 
 lemma dense_star_bounds {n r : ℕ} (hr : 0 < r) (hn : 4 * r ≤ n)
     {F : Finset (Finset (Fin n))} (hF : F ⊆ univ.powersetCard r)
-    (hdeg : HasCodegreeBound r F ((n : ℝ)/4))
+    (hdeg : HasCodegreeBound r F ((n : ℝ) / 4))
     (s : Finset (Fin n)) (hs : s.card = r - 1) :
-    (n : ℝ)/2 ≤ (subsetDegree (univ.powersetCard r \ F) s : ℝ) ∧
+    (n : ℝ) / 2 ≤ (subsetDegree (univ.powersetCard r \ F) s : ℝ) ∧
       (subsetDegree (univ.powersetCard r \ F) s : ℝ) ≤ n := by
   have hcomplete : subsetDegree (univ.powersetCard r : Finset (Finset (Fin n))) s =
       n - (r - 1) := by
     rw [subsetDegree_powersetCard r univ s (subset_univ _) (by omega), hs,
-      card_univ, Fintype.card_fin, show r-(r - 1)=1 by omega, Nat.choose_one_right]
+      card_univ, Fintype.card_fin, show r - (r - 1) = 1 by omega, Nat.choose_one_right]
   have hmono := subsetDegree_mono hF s
   rw [hcomplete] at hmono
   rw [subsetDegree_sdiff hF, hcomplete, Nat.cast_sub hmono,
     Nat.cast_sub (by omega : r - 1 ≤ n), Nat.cast_sub (by omega : 1 ≤ r), Nat.cast_one]
-  have hnr : 4*(r : ℝ) ≤ n := by exact_mod_cast hn
+  have hnr : 4 * (r : ℝ) ≤ n := by exact_mod_cast hn
   constructor
   · linarith [hdeg s hs]
   · have := Nat.cast_nonneg (α := ℝ) (subsetDegree F s)
@@ -49,12 +49,12 @@ theorem exists_cliquePacking_of_fractional_boost
       0 < D →
       R * D / Δ ≤ 1 / 2 →
       Δ * (2 / (D * R)) * A * ((n - (r + 1)).choose (k - 1) : ℝ) ≤ Δ ^ (1 - δ) →
-      Δ * (2 / (D * R)) * A * (n.choose (k + r) : ℝ) ≤
-        Real.exp (Δ ^ ((δ / (50 * (R + 1) ^ 2)) ^ 2)) →
-      (n : ℝ)^(r - 1) ≤ Real.exp (Δ ^ ((δ / (50 * (R + 1) ^ 2)) ^ 2)) →
+      Δ * (2 / (D * R)) * A * (n.choose (k + r) : ℝ) ≤ Real.exp (Δ ^ ((δ / (50 * (R + 1) ^ 2))
+          ^ 2)) →
+      (n : ℝ) ^ (r - 1) ≤ Real.exp (Δ ^ ((δ / (50 * (R + 1) ^ 2)) ^ 2)) →
       (R + 1) * Δ ^ δ ≤ (n : ℝ) / 4 →
     ∀ F : Finset (Finset (Fin n)), F ⊆ univ.powersetCard r →
-      HasCodegreeBound r F ((n : ℝ)/4) →
+      HasCodegreeBound r F ((n : ℝ) / 4) →
     ∀ w : TemplateIndices r (cliqueTemplates univ r k F) → ℝ,
       (∀ i, 0 ≤ w i ∧ w i ≤ 2 / (D * R)) →
       (∀ e, (∑ i, if e ∈ templateLabel r (cliqueTemplates univ r k F) i then w i else 0) ≤ 1) →
@@ -62,8 +62,8 @@ theorem exists_cliquePacking_of_fractional_boost
         (∑ i, if e ∈ templateLabel r (cliqueTemplates univ r k F) i then w i else 0) = 1) →
       ∃ P B : Finset (Finset (Fin n)),
         P ⊆ univ.powersetCard r \ F ∧ IsDecomposition r k P B ∧
-        ∀ v : Finset (Fin n), v.card = r - 1 → (subsetDegree ((univ.powersetCard r \ F) \ P) v : ℝ) ≤
-          (R * D / Δ + Δ ^ (-(δ / (50 * (R + 1) ^ 2)))) * n := by
+        ∀ v : Finset (Fin n), v.card = r - 1 → (subsetDegree ((univ.powersetCard r \ F) \ P) v
+            : ℝ) ≤ (R * D / Δ + Δ ^ (-(δ / (50 * (R + 1) ^ 2)))) * n := by
   have hR : 1 ≤ k.choose r := Nat.one_le_iff_ne_zero.mpr
     (Nat.ne_of_gt (Nat.choose_pos (by omega)))
   obtain ⟨Δ₀, hΔ₀⟩ := exists_matching_of_fractional_edges δ hδ0 hδ1 (k.choose r) hR
@@ -82,8 +82,7 @@ theorem exists_cliquePacking_of_fractional_boost
   have huniform : ∀ i : TemplateIndices r 𝒯, (L i).card = k.choose r :=
     templateLabel_uniform (cliqueTemplates_uniform univ r k F)
   have hcodes : ∀ e f, e ≠ f →
-      Δ * (∑ i : TemplateIndices r 𝒯, if e ∈ L i ∧ f ∈ L i then w i else 0) ≤
-        Δ ^ (1 - δ) := by
+      Δ * (∑ i : TemplateIndices r 𝒯, if e ∈ L i ∧ f ∈ L i then w i else 0) ≤ Δ ^ (1 - δ) := by
     intro e f hef
     have hc := templateLabel_clique_codegree_le (V := (univ : Finset (Fin n)))
       (F := F) hr (by omega : 1 ≤ k) e f hef
@@ -100,17 +99,16 @@ theorem exists_cliquePacking_of_fractional_boost
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hc' hW) hΔpos.le
       _ = Δ * (2 / (D * R)) * A * ((n - (r + 1)).choose (k - 1) : ℝ) := by ring
       _ ≤ _ := hcode
-  have hcards : Δ * (∑ i : TemplateIndices r 𝒯, w i) ≤
-      Real.exp (Δ ^ ((δ / (50 * (k.choose r + 1 : ℝ) ^ 2)) ^ 2)) := by
+  have hcards : Δ * (∑ i : TemplateIndices r 𝒯, w i) ≤ Real.exp (Δ ^ ((δ / (50 * (k.choose r +
+      1 : ℝ) ^ 2)) ^ 2)) := by
     have hc := templateIndices_card 𝒯 (cliqueTemplates_uniform univ r k F)
     have ht := cliqueTemplates_card_le (univ : Finset (Fin n)) r k F
     simp only [card_univ, Fintype.card_fin] at ht
-    have hc' : (Fintype.card (TemplateIndices r 𝒯) : ℝ) ≤
-        (n.choose (k + r) : ℝ) * A := by
+    have hc' : (Fintype.card (TemplateIndices r 𝒯) : ℝ) ≤ (n.choose (k + r) : ℝ) * A := by
       dsimp [A]
       exact_mod_cast (hc.le.trans (Nat.mul_le_mul_right _ ht))
-    have hsum : (∑ i : TemplateIndices r 𝒯, w i) ≤
-        (Fintype.card (TemplateIndices r 𝒯) : ℝ) * (2 / (D * R)) := by
+    have hsum : (∑ i : TemplateIndices r 𝒯, w i) ≤ (Fintype.card (TemplateIndices r 𝒯) : ℝ) *
+        (2 / (D * R)) := by
       calc
         _ ≤ ∑ _i : TemplateIndices r 𝒯, (2 / (D * R)) := sum_le_sum (fun i _ => (hw i).2)
         _ = _ := by simp
@@ -148,7 +146,7 @@ theorem exists_cliquePacking_of_fractional_boost
       (fun _ e he => hexact e (mem_filter.mp he).1)
       hdegrees (by
         apply le_trans _ hnsize
-        change (Fintype.card I : ℝ) ≤ (n : ℝ)^(r - 1)
+        change (Fintype.card I : ℝ) ≤ (n : ℝ) ^ (r - 1)
         have hi : Fintype.card I = n.choose (r - 1) := by simp [I]
         rw [hi]
         exact_mod_cast Nat.choose_le_pow n (r - 1)) hmass'
@@ -195,7 +193,7 @@ theorem has_robust_clique_packings (r k : ℕ) (hr : 2 ≤ r) (hk : r < k) :
   have hn6 : 4 * r ≤ n := (le_max_right _ _).trans hn
   intro F hF hdeg
   obtain ⟨w, hw, hmax, hexact⟩ := hboost n hnk (by omega) F hF hdeg
-  have hdeg' : HasCodegreeBound r F ((n : ℝ)/4) := by
+  have hdeg' : HasCodegreeBound r F ((n : ℝ) / 4) := by
     intro v hv
     calc
       _ ≤ ε * n := hdeg v hv

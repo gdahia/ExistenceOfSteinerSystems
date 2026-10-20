@@ -6,7 +6,6 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformDivisibility
-public import ExistenceOfDesigns.AbsorberEmbedding
 
 /-! # Rooted absorbers for uniform hypergraphs -/
 

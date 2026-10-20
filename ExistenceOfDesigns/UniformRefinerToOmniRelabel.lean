@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerToOmniAssembly
 public import ExistenceOfDesigns.UniformRefinerLabelMap
+public import ExistenceOfDesigns.UniformFiniteLabeledAlgebra
 
 /-! # Relabeling full refiners and omni-absorbers -/
 

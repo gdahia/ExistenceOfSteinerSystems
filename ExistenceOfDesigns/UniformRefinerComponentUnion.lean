@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerLabelMap
 public import ExistenceOfDesigns.RefinerComponentUnion
+public import ExistenceOfDesigns.UniformRefinerRemainder
 
 /-!
 # Disjoint unions of multiplicity refiners
@@ -24,11 +24,13 @@ open Finset
 
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
+omit [DecidableEq κ] in
 lemma IsLabeledDivisible.biUnion_indexed {r k : ℕ} {p : ι → Finset α}
     (I : Finset κ) (R : κ → Finset ι)
     (hR : ∀ i ∈ I, IsLabeledDivisible r k p (R i))
     (hdisj : (I : Set κ).PairwiseDisjoint R) :
     IsLabeledDivisible r k p (I.biUnion R) := by
+  classical
   induction I using Finset.induction_on with
   | empty => simp [IsLabeledDivisible, labeledSubsetDegree]
   | @insert i I hi ih =>
@@ -42,6 +44,7 @@ lemma IsLabeledDivisible.biUnion_indexed {r k : ℕ} {p : ι → Finset α}
     exact disjoint_left.mp (hdisj (mem_insert_self _ _) (mem_insert_of_mem hj)
       (fun hij => hi (hij ▸ hj))) hei hej
 
+omit [DecidableEq κ] in
 /-- Assemble the refiners of disjoint parallel classes. -/
 theorem IsLabeledRefinerWithRemainder.biUnion
     {r k : ℕ} {p : ι → Finset α} (I : Finset κ)
@@ -51,6 +54,7 @@ theorem IsLabeledRefinerWithRemainder.biUnion
     (hdisj : (I : Set κ).PairwiseDisjoint (fun i => X i ∪ R i)) :
     IsLabeledRefinerWithRemainder r k p (I.biUnion R) (I.biUnion X) (I.biUnion Y)
       (I.biUnion H) := by
+  classical
   constructor
   · apply disjoint_left.mpr
     intro e heR heX

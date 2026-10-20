@@ -5,7 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.RefinerStarPhasePlacement
+public import ExistenceOfDesigns.RefinerStarPhaseLoad
+public import ExistenceOfDesigns.RefinerStarPhaseMap
 
 /-! # Summing vertex loads in the cyclic placement of stars -/
 

@@ -5,12 +5,14 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.RefinerStarInterface
 public import ExistenceOfDesigns.RefinerEdgePushGlobalPool
 public import ExistenceOfDesigns.RefinerMultiplicityGlobalParticipation
 public import ExistenceOfDesigns.RefinerPhaseBounds
 public import ExistenceOfDesigns.RefinerStepRelabeling
 public import ExistenceOfDesigns.RefinerStages
+public import ExistenceOfDesigns.RefinerWeakStep
 
 /-! # A weak refine-down step from three finite phases -/
 
@@ -62,13 +64,13 @@ theorem weak_refine_down_of_star_phase (k T : ℕ) (hk : 3 ≤ k)
     exact mem_powersetCard.mpr ⟨hsupp,hc⟩
   obtain ⟨κ,instFκ,instDκ,p₂,R₂,Y₂,H₂,hp₂,hnew₂,hr₂,hc₂,hs₂,hY₂,hd₂⟩ :=
     hstar α (GlobalEdgePushLabel α ι q) p₁ Y₁ S U W hsY₁ hUS hWS hUW hWsize hmeet₁
-  letI : Fintype κ := instFκ
-  letI : DecidableEq κ := instDκ
-  letI : DecidableEq α := instDα
-  letI : DecidableEq ι := instDι
-  letI : DecidableEq (GlobalEdgePushLabel α ι q ⊕ κ) := instDecidableEqSum
-  letI : DecidableEq ((GlobalEdgePushLabel α ι q ⊕ κ) × Fin q) := instDecidableEqProd
-  letI : DecidableEq (MultiplicityLabel (GlobalEdgePushLabel α ι q ⊕ κ) q) := instDecidableEqSum
+  let : Fintype κ := instFκ
+  let : DecidableEq κ := instDκ
+  let : DecidableEq α := instDα
+  let : DecidableEq ι := instDι
+  let : DecidableEq (GlobalEdgePushLabel α ι q ⊕ κ) := instDecidableEqSum
+  let : DecidableEq ((GlobalEdgePushLabel α ι q ⊕ κ) × Fin q) := instDecidableEqProd
+  let : DecidableEq (MultiplicityLabel (GlobalEdgePushLabel α ι q ⊕ κ) q) := instDecidableEqSum
   have hR₂ : ∀ v, labeledPairDegree p₂ R₂ v ≤ 10 * T * ((E + 1) * (d + 1) + 1) := by
     intro v
     exact (hd₂ v).trans (star_phase_degree_budget hsY₁ hY₁ hWratio hWpos v)

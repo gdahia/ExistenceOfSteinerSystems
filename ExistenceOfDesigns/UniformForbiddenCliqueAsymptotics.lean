@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRegularityAsymptotics
 
 /-! # Vanishing fractional weight lost to bounded-incidence forbidden blocks -/

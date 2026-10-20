@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.RegularityBoostWeighted
 
 /-! # Matchings from nearly saturated fractional weights -/
@@ -18,8 +19,8 @@ lemma weightedCopy_weight_pos {I : Type} {w : I → ℝ} {Δ : ℝ}
   have hfloor : 0 < ⌊Δ * w i.1⌋₊ := (Nat.zero_le i.2.val).trans_lt i.2.isLt
   exact (mul_pos_iff_of_pos_left hΔ).mp (Nat.pos_of_floor_pos hfloor)
 
-/-- Fractional degrees with a uniform saturation deficit, small weighted codegrees and a polynomial number
-of indices suffice for a matching with simultaneous local leftover bounds.
+/-- Fractional degrees with a uniform saturation deficit, small weighted codegrees and a polynomial
+number of indices suffice for a matching with simultaneous local leftover bounds.
 All numerical conditions are explicit. -/
 theorem exists_matching_of_fractional_edges_slack
     (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (r : ℕ) (hr : 1 ≤ r) :

@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RefinerMultigraph
+public import PseudorandomLib.Defs
 
 /-!
 # Quantitative bounds for private edge replacement

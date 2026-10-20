@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformColoredPartialCliqueFamily
+public import ExistenceOfDesigns.UniformGroupedPartialCliqueEmbedding
 
 /-! # Placing one color class of grouped requests -/
 
@@ -19,7 +20,7 @@ def coloredRequests (I : Finset τ) {q : ℕ} (color : τ → Fin q) (t : ℕ) :
   I.filter (fun j => (color j : ℕ) < t)
 
 lemma coloredRequests_succ (I : Finset τ) {q : ℕ} (color : τ → Fin q) (t : ℕ) :
-    coloredRequests I color (t+1) = coloredRequests I color t ∪
+    coloredRequests I color (t + 1) = coloredRequests I color t ∪
       I.filter (fun j => (color j : ℕ) = t) := by
   ext j
   by_cases hj : j ∈ I
@@ -38,25 +39,29 @@ lemma coloredRequests_disjoint (I : Finset τ) {q : ℕ} (color : τ → Fin q) 
 
 namespace ColoredPartialCliquePlacement
 
+omit [DecidableEq ι] [DecidableEq τ] in
 theorem next_color {r N h C q t D B K : ℕ}
     (hr : 0 < r) (ht : t ≤ q)
     (V : Finset α) (I : Finset τ) (J : Finset ι)
     (group : τ → Finset ι) (root : τ → Finset α) (roots : ι → Finset α)
     (color : τ → Fin q) (F : Finset (Finset α))
-    (E : ColoredPartialCliquePlacement r N (h+t*N) D V (coloredRequests I color t)
+    (E : ColoredPartialCliquePlacement r N (h + t * N) D V (coloredRequests I color t)
       J group root roots F)
     (hF : F ⊆ V.powersetCard r)
-    (hFdegree : ∀ s, s.card = r-1 → subsetDegree F s ≤ D)
+    (hFdegree : ∀ s, s.card = r - 1 → subsetDegree F s ≤ D)
     (hgroup : ∀ j ∈ I, (group j).Nonempty ∧ (group j).card ≤ C ∧ group j ⊆ J)
     (hcolor : ∀ j ∈ I, ∀ l ∈ I, j ≠ l → color j = color l → Disjoint (group j) (group l))
     (hroot : ∀ j ∈ I, ∀ i ∈ group j, root j ⊆ roots i)
-    (hsize : ∀ i ∈ J, r-1 ≤ (roots i).card)
-    (hDT : D ≤ K*D+C)
-    (hbudget : (r*2^(h+q*N))*(2*D+(2^(r-1)*(K*D+C))*(h+q*N+N))*V.card^(N-1)*(K*D) +
-      C*(r*2^(h+q*N)*2^N)*D*V.card^N < (V.card-C*(h+q*N)).choose N*(K*D))
-    (hB : D+(2^(r-1)*(K*D+C))*(h+t*N+N+1) ≤ B) :
-    Nonempty (ColoredPartialCliquePlacement r N (h+(t+1)*N) B V
-      (coloredRequests I color (t+1)) J group root roots F) := by
+    (hsize : ∀ i ∈ J, r - 1 ≤ (roots i).card)
+    (hDT : D ≤ K * D + C)
+    (hbudget : (r * 2 ^ (h + q * N)) * (2 * D + (2 ^ (r - 1) * (K * D + C)) * (h + q * N + N))
+        * V.card ^ (N - 1) * (K * D) +
+      C * (r * 2 ^ (h + q * N) * 2 ^ N) * D * V.card ^ N < (V.card - C * (h + q * N)).choose N
+          * (K * D))
+    (hB : D + (2 ^ (r - 1) * (K * D + C)) * (h + t * N + N + 1) ≤ B) :
+    Nonempty (ColoredPartialCliquePlacement r N (h + (t + 1) * N) B V
+      (coloredRequests I color (t + 1)) J group root roots F) := by
+  classical
   let A := I.filter (fun j => (color j : ℕ) = t)
   have hAI : A ⊆ I := filter_subset _ _
   have holdI : coloredRequests I color t ⊆ I := filter_subset _ _
@@ -73,9 +78,9 @@ theorem next_color {r N h C q t D B K : ℕ}
     have hiJ := (hgroup j (holdI hj)).2.2 hi
     exact (hroot j (holdI hj) i hi).trans ((E.roots_subset i hiJ).trans (E.working_subset i hiJ))
   have hused := E.used_subset hrequestV
-  have hforbidden : ∀ s ⊆ V, s.card = r-1 →
+  have hforbidden : ∀ s ⊆ V, s.card = r - 1 →
       subsetDegree (F ∪ (coloredRequests I color t).biUnion
-        (fun j => partialClique r (root j) (E.fresh j))) s ≤ 2*D := by
+        (fun j => partialClique r (root j) (E.fresh j))) s ≤ 2 * D := by
     intro s _ hs
     exact (subsetDegree_union_le _ _ s).trans (by
       have hh := Nat.add_le_add (hFdegree s hs) (E.degree s hs)
@@ -86,24 +91,24 @@ theorem next_color {r N h C q t D B K : ℕ}
     apply Fin.ext
     exact (mem_filter.mp hj).2.trans (mem_filter.mp hl).2.symm
   have hrootcard : ∀ i ∈ A.biUnion group,
-      r-1 ≤ (E.workingRoots i).card ∧ (E.workingRoots i).card ≤ h+q*N := by
+      r - 1 ≤ (E.workingRoots i).card ∧ (E.workingRoots i).card ≤ h + q * N := by
     intro i hi
     have hiJ := hgroupJ hi
     exact ⟨(hsize i hiJ).trans (card_le_card (E.roots_subset i hiJ)),
       (E.working_card i hiJ).trans (Nat.add_le_add_left (Nat.mul_le_mul_right N ht) h)⟩
-  have hdegree : ∀ s, s.card = r-1 →
+  have hdegree : ∀ s, s.card = r - 1 →
       ((A.biUnion group).filter (fun i => s ⊆ E.workingRoots i)).card ≤ D := by
     intro s hs
     exact (card_le_card (filter_subset_filter _ hgroupJ)).trans (E.working_degree s hs)
   obtain ⟨G⟩ := exists_grouped_partialClique_pool_embeddings_of_budget V V group root E.workingRoots
     (F ∪ (coloredRequests I color t).biUnion (fun j => partialClique r (root j) (E.fresh j)))
-    r N (h+q*N) C D (2*D) (K*D) hr hDT Subset.rfl
+    r N (h + q * N) C D (2 * D) (K * D) hr hDT Subset.rfl
     (union_subset hF hused) hforbidden hbudget A hgroups
     (fun j hj => ⟨(hgroup j (hAI hj)).1, (hgroup j (hAI hj)).2.1⟩)
     hrootW (fun i hi => E.working_subset i (hgroupJ hi)) hrootcard hdegree
-  have E' := E.extend A (K*D+C) (coloredRequests_disjoint I color t) G
+  have E' := E.extend A (K * D + C) (coloredRequests_disjoint I color t) G
     (fun j hj => ⟨(hgroup j (hAI hj)).1, (hgroup j (hAI hj)).2.2⟩) hrootW hr B hB
-  have hsizeeq : h+t*N+N = h+(t+1)*N := by ring
+  have hsizeeq : h + t * N + N = h + (t + 1) * N := by ring
   rw [hsizeeq, ← coloredRequests_succ] at E'
   exact ⟨E'⟩
 

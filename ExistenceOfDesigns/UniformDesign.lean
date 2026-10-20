@@ -5,8 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformSteinerSystem
-public import ExistenceOfDesigns.UniformMultiplicityLayers
+public import ExistenceOfDesigns.UniformDivisibility
 
 /-! # Designs with prescribed edge multiplicities -/
 

@@ -7,7 +7,8 @@ module
 
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Nat.Log
-public import Mathlib.Tactic
+public import Mathlib.Tactic.Linarith -- shake: keep
+public import Mathlib.Tactic.Positivity -- shake: keep
 
 /-! # Nested pools for the finitely many flatness phases -/
 
@@ -35,7 +36,7 @@ noncomputable def halvingPools (Z : Finset α) : ℕ → Finset α
 
 omit [DecidableEq α] in
 lemma halvingPools_antitone (Z : Finset α) : Antitone (halvingPools Z) :=
-  antitone_nat_of_succ_le (fun i => halfPool_subset _)
+  antitone_nat_of_succ_le (fun _i => halfPool_subset _)
 
 omit [DecidableEq α] in
 lemma halvingPools_subset (Z : Finset α) (i : ℕ) : halvingPools Z i ⊆ Z :=
@@ -119,8 +120,8 @@ theorem exists_refiner_phase_pools (r : ℕ) (hr : 0 < r) (S P : Finset α)
     intro i j hij
     by_cases hj : j < r
     · have hi : i < r := hij.trans_lt hj
-      simpa only [pool, if_pos hj, if_pos hi] using halvingPools_antitone Z hij
-    · simp only [pool, if_neg hj]
+      simpa only [pool, ite_eq_left hj, ite_eq_left hi] using halvingPools_antitone Z hij
+    · simp only [pool, ite_eq_right hj]
       exact empty_subset _
   refine ⟨pool, by simp [pool], by simpa only [hzero] using hZP,
     by simpa only [hzero] using hZlo, by simpa only [hzero] using hZhi, hanti, ?_, ?_⟩
@@ -128,9 +129,9 @@ theorem exists_refiner_phase_pools (r : ℕ) (hr : 0 < r) (S P : Finset α)
     exact ((hanti (Nat.zero_le i)).trans (by simpa only [hzero] using hZP)).trans hPS
   · intro i hi
     by_cases hj : i + 1 < r
-    · simp only [pool, if_pos hi, if_pos hj]
+    · simp only [pool, ite_eq_left hi, ite_eq_left hj]
       exact ⟨hgap i hi.le, by have := halvingPools_gap Z i; omega⟩
-    · simp only [pool, if_pos hi, if_neg hj, sdiff_empty]
+    · simp only [pool, ite_eq_left hi, ite_eq_right hj, sdiff_empty]
       exact ⟨(hsize i hi.le).trans
         (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega : 6 ≤ 12))), by omega⟩
 

@@ -7,7 +7,7 @@ module
 
 public import ExistenceOfDesigns.DesignExistence
 public import ExistenceOfDesigns.CliqueDecomposition
-public import ExistenceOfDesigns.PairDecomposition
+public import ExistenceOfDesigns.UniformSteinerSystem
 
 /-! # Steiner systems and clique decompositions as design corollaries -/
 

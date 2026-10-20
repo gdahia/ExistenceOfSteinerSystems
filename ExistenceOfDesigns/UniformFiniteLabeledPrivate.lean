@@ -5,7 +5,6 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformFiniteLabeledAlgebra
 public import ExistenceOfDesigns.PrivateGadgets
 
 /-! # Private clique complements for labeled edges -/
@@ -52,7 +51,7 @@ lemma complementBlock_fresh {r k : ℕ} {e : Finset α} (he : e.card = r) :
       · obtain ⟨b, _, hb⟩ := mem_map.mp ht
         cases hb
     | inr b => exact (hnone b hv).elim
-  exact (mem_erase.mp hq).1 (eq_of_subset_of_card_le hsub (by simpa [he, hqr]))
+  exact (mem_erase.mp hq).1 (eq_of_subset_of_card_le hsub (by simp [he, hqr]))
 
 /-- Old vertices together with a private set of `k - r` vertices for each input label. -/
 abbrev PrivateComplementVertex (r k : ℕ) (X : Finset ι) :=

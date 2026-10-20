@@ -5,16 +5,21 @@ Authors: Claude Opus 5.5 (AI agent), directed by Shengtong Zhang
 -/
 module
 
-public import Mathlib
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Ring.Nat
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Order.PiLex
 
 /-!
 Adapted from `Lovasz/Haxell.lean` in Shengtong Zhang's `lovasz-opus`, commit
 `ee0085ddec79996279c7b52044659032e5cf8431` (Apache-2.0):
 https://github.com/ShengtongZhang-alt/lovasz-opus/blob/ee0085ddec79996279c7b52044659032e5cf8431/Lovasz/Haxell.lean
 
-Port changes: use the Lean module system and import Mathlib directly; the original
-`Lovasz.Defs` import supplies no definitions needed by this proof. The theorem statements
-and mathematical proofs are unchanged.
+Port changes: use the Lean module system and explicit Mathlib imports; the original
+`Lovasz.Defs` import supplies no definitions needed by this proof. Proof-only typeclass
+assumptions have been weakened without changing the mathematical conclusions.
 -/
 
 @[expose] public section
@@ -388,11 +393,14 @@ lemma extend (edges : α → Finset (Finset β)) (r : ℕ) (hr : 2 ≤ r)
     · exact h
     · exact ih _ (potF_lt (by omega) h4 h5) M' L' h1 h2 rfl
 
-lemma exists_matchingOn (edges : α → Finset (Finset β)) (r : ℕ) (hr : 2 ≤ r)
+omit [DecidableEq α] [DecidableEq β] [Fintype α] in
+lemma exists_matchingOn [Finite α] (edges : α → Finset (Finset β)) (r : ℕ) (hr : 2 ≤ r)
     (hsize : ∀ a, ∀ e ∈ edges a, e.card ≤ r - 1)
     (hcover : ∀ I : Finset α, I.Nonempty → ∀ C : Finset β,
       C.card ≤ (2 * r - 3) * (I.card - 1) → ∃ a ∈ I, ∃ e ∈ edges a, Disjoint e C)
     (D : Finset α) : ∃ M, IsMatchingOn edges D M := by
+  classical
+  let := Fintype.ofFinite α
   induction D using Finset.induction_on with
   | empty => exact ⟨fun _ => ∅, by simp, fun _ _ => rfl, by simp⟩
   | insert a₀ D ha₀ ih =>

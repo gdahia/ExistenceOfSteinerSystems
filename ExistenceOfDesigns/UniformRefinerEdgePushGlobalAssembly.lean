@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerEdgePushGlobalLabels
 public import ExistenceOfDesigns.RefinerEdgePushGlobalAssembly
+public import ExistenceOfDesigns.UniformRefinerRemainder
 
 /-! # Adding untouched labels to a refinement -/
 

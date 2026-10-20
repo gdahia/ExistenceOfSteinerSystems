@@ -5,8 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRefinerPlacementFullRankMean
 public import ExistenceOfDesigns.UniformRefinerPlacementWeighted
+public import ExistenceOfDesigns.UniformRefinerPlacementLocalLoad
 
 /-! # Global placement of lower-uniformity refiners in a shared fresh pool -/
 
@@ -90,14 +92,15 @@ theorem exists_global_placement_both_ranks (C₀ : ℕ)
       exact (Nat.mul_le_mul_left 2 hsmall).trans hWr)
     hload (fun s => if (s : Finset α).card = r then μ / P.V.card else μ) (fun s => by
       have hm : (∑ S ∈ P.centers,
-          (((P.pieces S).filter (fun q => (s : Finset α) \ (P.Z \ P.Y) ⊆ S ∪ P.root S q)).card : ℝ) *
+          (((P.pieces S).filter (fun q => (s : Finset α) \ (P.Z \ P.Y) ⊆ S ∪ P.root S q)).card
+            : ℝ) *
             (2 * (k : ℝ) / (P.Z \ P.Y).card) ^ ((s : Finset α).subtype (· ∈ P.Z \ P.Y)).card) ≤
           if (s : Finset α).card = r then μ / P.V.card else μ := by
         rcases (hT s).2.1 with hs | hs
         · have hne : (s : Finset α).card ≠ r := by have := P.rank_lt; omega
-          rw [if_neg hne]
+          rw [ite_eq_right hne]
           exact P.mean_le_with_old_bound C₀ hOld s (hT s).1 hs (hT s).2.2.le c hc hn hW
-        · rw [if_pos hs]
+        · rw [ite_eq_left hs]
           exact P.full_rank_mean_le_with_old_bound C₀ hOld s (hT s).1 hs (hT s).2.2 c hc hn hW
       rw [← Finset.sum_coe_sort P.centers (fun S =>
         (((P.pieces S).filter (fun q => (s : Finset α) \ (P.Z \ P.Y) ⊆ S ∪ P.root S q)).card : ℝ) *
@@ -105,9 +108,10 @@ theorem exists_global_placement_both_ranks (C₀ : ℕ)
       exact hm)
   let σ' : Finset α → Equiv.Perm ↥W := fun S =>
     if hS : S ∈ P.centers then σ ⟨S, hS⟩ else Equiv.refl _
-  have hσ' (S : ↥P.centers) : σ' S = σ S := by simp only [σ', dif_pos S.property]
+  have hσ' (S : ↥P.centers) : σ' S = σ S := by simp only [σ', dite_eq_left S.property]
   have hcardT : T.card ≤ P.V.card.choose (r - 1) + P.V.card.choose r := by
-    exact (card_filter_le _ _).trans ((card_union_le _ _).trans (by rw [card_powersetCard, card_powersetCard]))
+    exact (card_filter_le _ _).trans ((card_union_le _ _).trans (by rw [card_powersetCard,
+      card_powersetCard]))
   have hlog : Real.log (Fintype.card ↥T + 1 : ℝ) ≤
       Real.log ((P.V.card.choose (r - 1) + P.V.card.choose r : ℕ) + 1) := by
     apply Real.log_le_log (by positivity)
@@ -148,12 +152,14 @@ theorem exists_global_placement_both_ranks (C₀ : ℕ)
         if s.card = r then (C : ℝ) else DL := by
       rcases hs with hs | hs
       · have hne : s.card ≠ r := by have := P.rank_lt; omega
-        rw [if_neg hne]
-        exact_mod_cast pool_placement_deterministic_sum_le P.Y P.Z s P.centers P.pieces P.root r i DL
+        rw [ite_eq_right hne]
+        exact_mod_cast pool_placement_deterministic_sum_le P.Y P.Z s P.centers P.pieces P.root
+          r i DL
           (fun S hS => (mem_powersetCard.mp (P.centers_uniform hS)).2) hs (by omega)
           P.root_subset P.lower_degree σ'
-      · rw [if_pos hs]
-        have h := pool_placement_deterministic_sum_le P.Y P.Z s P.centers P.pieces P.root (r + 1) i C
+      · rw [ite_eq_left hs]
+        have h := pool_placement_deterministic_sum_le P.Y P.Z s P.centers P.pieces P.root (r +
+          1) i C
           (fun S hS => (mem_powersetCard.mp (P.centers_uniform hS)).2) (by omega) (by omega)
           P.root_subset (fun S hS u hu => P.upper_degree S hS u (by have := P.rank_lt; omega)) σ'
         exact_mod_cast h
@@ -161,9 +167,9 @@ theorem exists_global_placement_both_ranks (C₀ : ℕ)
     have hm : 0 ≤ μ := by dsimp [μ]; positivity
     have hm' : 0 ≤ if s.card = r then μ / P.V.card else μ := by
       by_cases hsr : s.card = r
-      · rw [if_pos hsr]
+      · rw [ite_eq_left hsr]
         exact div_nonneg hm (Nat.cast_nonneg _)
-      · rw [if_neg hsr]
+      · rw [ite_eq_right hsr]
         exact hm
     have hb : 0 ≤ 2 * (max C 1 : ℕ) *
         (Real.log ((P.V.card.choose (r - 1) + P.V.card.choose r : ℕ) + 1) + 1 : ℝ) := by positivity

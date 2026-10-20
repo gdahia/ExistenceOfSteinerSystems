@@ -6,7 +6,6 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerEdgePush
-public import ExistenceOfDesigns.UniformRefinerLabelMap
 
 /-! # Private labels for simultaneous clique completions -/
 
@@ -138,9 +137,11 @@ def globalEdgePushClique (r : ℕ) {M : ℕ} (hM : 0 < M) (p S : ι → Finset �
 def globalEdgePushFamily (r : ℕ) {M : ℕ} (hM : 0 < M) (p S : ι → Finset α) (I : Finset ι) :
     Finset (Finset (GlobalEdgePushLabel α ι M)) := I.image (globalEdgePushClique r hM p S)
 
-lemma globalEdgePushFamily_biUnion (r : ℕ) {M : ℕ} (hM : 0 < M) (p S : ι → Finset α) (I : Finset ι) :
+lemma globalEdgePushFamily_biUnion (r : ℕ) {M : ℕ} (hM : 0 < M) (p S : ι → Finset α) (I :
+  Finset ι) :
     I.biUnion (fun i =>
-      ({edgePushClique r hM (S i) (p i)} : Finset (Finset (EdgePushLabel α M))).map (mapEmbedding (edgePushLabelEmbedding M i)).toEmbedding) =
+      ({edgePushClique r hM (S i) (p i)} : Finset (Finset (EdgePushLabel α M))).map
+        (mapEmbedding (edgePushLabelEmbedding M i)).toEmbedding) =
       globalEdgePushFamily r hM p S I := by
   simp only [map_singleton, RelEmbedding.coe_toEmbedding, mapEmbedding_apply,
     globalEdgePushFamily, biUnion_singleton]

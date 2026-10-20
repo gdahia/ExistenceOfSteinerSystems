@@ -37,7 +37,7 @@ omit [DecidableEq α] [DecidableEq ι] in
 
 omit [DecidableEq α] [DecidableEq ι] in
 @[simp] lemma inr_mem_localRefinerBase (M : ℕ)
-    (G : Finset (Finset ι × Finset α)) (a : Finset ι × Finset α) (j : Fin (M+1)) :
+    (G : Finset (Finset ι × Finset α)) (a : Finset ι × Finset α) (j : Fin (M + 1)) :
     Sum.inr (a, j) ∈ localRefinerBase M G ↔ a ∈ G ∧ j.val < M := by
   constructor
   · intro h
@@ -148,8 +148,8 @@ lemma localRefinerReserve_divisible {r k M : ℕ} (S : Finset α)
 lemma localRefinerPiece_subset_reserve {r M : ℕ} (hM : 0 < M) (S : Finset α)
     (t : Finset ι → Finset α) {H J₀ : Finset (Finset ι)} {X Q : Finset ι}
     (hQ : Q ∈ H) (hQX : Q ⊆ X ∪ J₀.biUnion id) :
-    localRefinerPiece r M S t Q 0 ⊆
-      X.map Function.Embedding.inl ∪ localRefinerReserve r M S t H J₀ := by
+    localRefinerPiece r M S t Q 0 ⊆ X.map Function.Embedding.inl ∪ localRefinerReserve r M S t
+        H J₀ := by
   intro a ha
   cases a with
   | inl i =>

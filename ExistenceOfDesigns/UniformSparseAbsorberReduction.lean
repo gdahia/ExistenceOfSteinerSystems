@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRootedEmbedding
+public import ExistenceOfDesigns.UniformAbsorberBounds
 
 /-! # Finite absorbers inside disjoint partial cliques -/
 
@@ -52,7 +53,8 @@ theorem HasFiniteAbsorbers.absorber_of_partialCliques {r k : ℕ}
           simpa only [hback Q] using
             (show e.map (Function.Embedding.subtype (fun x => x ∈ S Q)) ∈
               (restrictPairGraph Q (S Q)).map
-                (mapEmbedding (Function.Embedding.subtype (fun x => x ∈ S Q))).toEmbedding from mem_map.mpr ⟨e, he, rfl⟩)
+                (mapEmbedding (Function.Embedding.subtype (fun x => x ∈ S Q))).toEmbedding from
+                  mem_map.mpr ⟨e, he, rfl⟩)
         simpa using hunif _ (href.subset Q hQ heQ)
       obtain ⟨A, hA⟩ := hN (S Q) (by simpa using hC Q hQ)
         (restrictPairGraph Q (S Q)) huni hdiv

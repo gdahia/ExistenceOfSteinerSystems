@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.RefinerFakeEdgeEmbedding
 public import ExistenceOfDesigns.SparseAbsorberAsymptotics
 
@@ -39,10 +40,11 @@ def HasSparseLabeledPairRefiners (k : ℕ) : Prop :=
         (∀ v, (labeledPairDegree p (X.map Function.Embedding.inl ∪ R) v : ℝ) ≤ δ*n) ∧
         (R.card : ℝ) ≤ δ*(n : ℝ)^2 ∧ (H.card : ℝ) ≤ δ*(n : ℝ)^2
 
-lemma image_original_labels {α β : Type*} [DecidableEq α] [DecidableEq β]
-    (X : Finset (Finset α)) (p : Finset α ⊕ β → Finset α)
+lemma image_original_labels {α β : Type*} [DecidableEq α] (X : Finset (Finset α))
+    (p : Finset α ⊕ β → Finset α)
     (hp : ∀ e, p (Sum.inl e) = e) :
     (X.map Function.Embedding.inl).image p = X := by
+  classical
   rw [map_eq_image, image_image]
   simp only [Function.comp_def, Function.Embedding.inl_apply, hp, image_id']
 
@@ -84,7 +86,8 @@ theorem HasSparseLabeledPairRefiners.toSimple {k : ℕ} (hk : 3 ≤ k)
     have hc := hRc.trans (mul_le_mul_of_nonneg_right (min_le_left δ₀ ε) (sq_nonneg (n : ℝ)))
     have hm := mul_le_mul_of_nonneg_left hc (show (0 : ℝ) ≤ 2*M by positivity)
     exact_mod_cast (show 2*(M : ℝ)*R.card ≤ (T : ℝ)*Z by nlinarith)
-  have hinj : Set.InjOn p (X.map (Function.Embedding.inl : Finset (Fin n) ↪ Finset (Fin n) ⊕ Fin m)) := by
+  have hinj : Set.InjOn p (X.map (Function.Embedding.inl : Finset (Fin n) ↪ Finset (Fin n) ⊕
+    Fin m)) := by
     intro i hi j hj hij
     obtain ⟨e, _, rfl⟩ := mem_map.mp hi
     obtain ⟨f, _, rfl⟩ := mem_map.mp hj

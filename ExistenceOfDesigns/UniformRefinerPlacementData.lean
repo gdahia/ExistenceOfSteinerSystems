@@ -7,7 +7,6 @@ module
 
 public import ExistenceOfDesigns.UniformRefinerPlacementCritical
 public import ExistenceOfDesigns.UniformRefinerPlacementSubcritical
-public import ExistenceOfDesigns.UniformRefinerPlacementLocalLoad
 
 /-! # Geometric data for placing whole lower-uniformity refiners -/
 

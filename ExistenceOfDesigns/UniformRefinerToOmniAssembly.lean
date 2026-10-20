@@ -14,11 +14,13 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
+omit [DecidableEq κ] in
 lemma IsLabeledCliqueDecomposition.biUnion {r k : ℕ} (p : ι → Finset α)
     (I : Finset κ) (E : κ → Finset ι) (H : κ → Finset (Finset ι))
     (hH : ∀ i ∈ I, IsLabeledCliqueDecomposition r k p (E i) (H i))
     (hdisj : (I : Set κ).PairwiseDisjoint E) :
     IsLabeledCliqueDecomposition r k p (I.biUnion E) (I.biUnion H) := by
+  classical
   induction I using Finset.induction_on with
   | empty => exact ⟨by simp, by simp, by simp⟩
   | @insert i I hi ih =>

@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.PrivateGadgets
+public import ExistenceOfDesigns.IndependentHingeExistence
 
 /-!
 # Simultaneous independent hinges
@@ -22,8 +23,9 @@ open Finset
 
 variable {α ι : Type*} [DecidableEq α] [Fintype ι]
 
+omit [Fintype ι] in
 /-- All hinge graphs live on a common finite extension and have disjoint edges. -/
-theorem exists_private_hinges (k : ℕ) (hk : 3 ≤ k)
+theorem exists_private_hinges [Finite ι] (k : ℕ) (hk : 3 ≤ k)
     (s t e : ι → Finset α) (hs : ∀ i, (s i).card = k)
     (ht : ∀ i, (t i).card = k) (he : ∀ i, (e i).card = 2)
     (hst : ∀ i, s i ∩ t i = e i) :
@@ -32,6 +34,7 @@ theorem exists_private_hinges (k : ℕ) (hk : 3 ≤ k)
         ((t i).map Function.Embedding.inl) ((e i).map Function.Embedding.inl) (H i)) ∧
       (∀ i, ∀ q ∈ H i, ∃ v, Sum.inr v ∈ q) ∧
       Pairwise (fun i j => Disjoint (H i) (H j)) := by
+  let := Fintype.ofFinite ι
   classical
   choose n H hH hfresh using fun i =>
     exists_independent_hinge k hk (s i) (t i) (e i) (hs i) (ht i) (he i) (hst i)

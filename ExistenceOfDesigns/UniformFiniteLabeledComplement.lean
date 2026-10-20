@@ -6,6 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformFiniteLabeledPrivate
+public import ExistenceOfDesigns.UniformFiniteLabeledAlgebra
+public import ExistenceOfDesigns.UniformRefinerLabelMap
 
 /-! # Turning a divisible labeled system into a simple complement -/
 
@@ -86,7 +88,8 @@ lemma privateComplement_decomposition {r k : ℕ} (hrk : r ≤ k)
     dsimp [Q, G]
     rw [privateComplementGraph_eq]
     apply complementPiece_clique
-    · simpa only [privateComplementBlock, card_map] using complementBlock_card hrk (hp i.val i.property)
+    · simpa only [privateComplementBlock, card_map] using complementBlock_card hrk (hp i.val
+      i.property)
     · rw [privateComplementBlock, powersetCard_map]
       apply mem_map.mpr
       exact ⟨(p i.val).map Function.Embedding.inl,
@@ -100,10 +103,12 @@ lemma privateComplement_decomposition {r k : ℕ} (hrk : r ≤ k)
       (univ.biUnion G).map Function.Embedding.inr from complementPiece_biUnion X G] at h
   exact ⟨_, h⟩
 
-lemma privateComplement_divisible [Fintype α] {r k : ℕ} (hrk : r ≤ k)
+lemma privateComplement_divisible [Finite α] {r k : ℕ} (hrk : r ≤ k)
     (p : ι → Finset α) (X : Finset ι) (hp : ∀ i ∈ X, (p i).card = r)
     (hdiv : IsLabeledDivisible r k p X) :
     IsDivisible r k (univ.biUnion (privateComplementGraph r k p X)) := by
+  classical
+  let := Fintype.ofFinite α
   let G := univ.biUnion (privateComplementGraph r k p X)
   let p₀ := fun i => (p i).map
     (Function.Embedding.inl : α ↪ PrivateComplementVertex (α := α) r k X)

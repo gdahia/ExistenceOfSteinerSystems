@@ -5,10 +5,9 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerParticipation
 public import ExistenceOfDesigns.UniformRefinerDegree
-public import ExistenceOfDesigns.UniformRefinerPacket
-public import Mathlib.Data.Real.Basic
+public import ExistenceOfDesigns.RefinerParticipation
+public import ExistenceOfDesigns.UniformRefinerRemainder
 
 /-! # Quantitative interfaces for refinement on a smaller vertex set -/
 

@@ -28,13 +28,13 @@ structure ColoredPartialCliquePlacement (r N h D : ℕ)
   root_disjoint : ∀ j ∈ I, Disjoint (root j) (fresh j)
   avoids : ∀ j ∈ I, Disjoint (partialClique r (root j) (fresh j)) F
   disjoint : (I : Set τ).PairwiseDisjoint (fun j => partialClique r (root j) (fresh j))
-  degree : ∀ s, s.card = r-1 →
+  degree : ∀ s, s.card = r - 1 →
     subsetDegree (I.biUnion (fun j => partialClique r (root j) (fresh j))) s ≤ D
   roots_subset : ∀ i ∈ J, roots i ⊆ workingRoots i
   shared : ∀ j ∈ I, ∀ i ∈ group j, fresh j ⊆ workingRoots i
   working_subset : ∀ i ∈ J, workingRoots i ⊆ V
   working_card : ∀ i ∈ J, (workingRoots i).card ≤ h
-  working_degree : ∀ s, s.card = r-1 → (J.filter (fun i => s ⊆ workingRoots i)).card ≤ D
+  working_degree : ∀ s, s.card = r - 1 → (J.filter (fun i => s ⊆ workingRoots i)).card ≤ D
 
 namespace ColoredPartialCliquePlacement
 variable {r N h D : ℕ} {V : Finset α} {I : Finset τ} {J : Finset ι}
@@ -58,12 +58,12 @@ def extend (E : ColoredPartialCliquePlacement r N h D V I J group root roots F)
     (hgroups : ∀ j ∈ A, (group j).Nonempty ∧ group j ⊆ J)
     (hroot : ∀ j ∈ A, ∀ i ∈ group j, root j ⊆ E.workingRoots i)
     (hr : 0 < r) (B : ℕ)
-    (hB : D+(2^(r-1)*T)*(h+N+1) ≤ B) :
-    ColoredPartialCliquePlacement r N (h+N) B V (I∪A) J group root roots F := by
+    (hB : D + (2 ^ (r - 1) * T) * (h + N + 1) ≤ B) :
+    ColoredPartialCliquePlacement r N (h + N) B V (I∪A) J group root roots F := by
   let fresh' : τ → Finset α := fun j => if j ∈ A then G.fresh j else E.fresh j
-  have hnew (j : τ) (hj : j ∈ A) : fresh' j = G.fresh j := if_pos hj
+  have hnew (j : τ) (hj : j ∈ A) : fresh' j = G.fresh j := ite_eq_left hj
   have hold (j : τ) (hj : j ∈ I) : fresh' j = E.fresh j :=
-    if_neg (fun hjA => disjoint_left.mp hIA hj hjA)
+    ite_eq_right (fun hjA => disjoint_left.mp hIA hj hjA)
   have hused : (I∪A).biUnion (fun j => partialClique r (root j) (fresh' j)) =
       I.biUnion (fun j => partialClique r (root j) (E.fresh j)) ∪
       A.biUnion (fun j => partialClique r (root j) (G.fresh j)) := by
@@ -77,9 +77,9 @@ def extend (E : ColoredPartialCliquePlacement r N h D V I J group root roots F)
     intro i hi
     obtain ⟨j, hj, hi⟩ := mem_biUnion.mp hi
     exact (hgroups j hj).2 hi
-  have hdegreeB : D+(2^(r-1)*T)*(h+N) ≤ B := by
-    exact (Nat.add_le_add_left (Nat.mul_le_mul_left _ (by omega : h+N ≤ h+N+1)) D).trans hB
-  have hrootB : D+2^(r-1)*T ≤ B := by
+  have hdegreeB : D + (2 ^ (r - 1) * T) * (h + N) ≤ B := by
+    exact (Nat.add_le_add_left (Nat.mul_le_mul_left _ (by omega : h + N ≤ h + N + 1)) D).trans hB
+  have hrootB : D + 2 ^ (r - 1) * T ≤ B := by
     apply le_trans _ hB
     exact Nat.add_le_add_left (Nat.le_mul_of_pos_right _ (by omega)) D
   refine ⟨fresh', G.enlargedRoots, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩

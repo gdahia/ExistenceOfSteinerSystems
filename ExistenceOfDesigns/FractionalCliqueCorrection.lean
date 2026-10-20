@@ -5,8 +5,9 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.Divisibility
-public import ExistenceOfDesigns.Matching
+public import PseudorandomLib.Counting
 
 /-!
 # Exact local corrections for fractional clique degrees
@@ -259,7 +260,7 @@ theorem correctedTemplateWeight_bounds {k : ℕ} (hk : 2 ≤ k)
     calc
       _ = 16 * ξ * ((k + 2).choose 2 : ℝ) * (k.choose 2 : ℝ) := by
         field_simp
-        <;> ring
+        ; ring
       _ ≤ _ := hsmall
   have hdist := (abs_le.mp hbound)
   constructor

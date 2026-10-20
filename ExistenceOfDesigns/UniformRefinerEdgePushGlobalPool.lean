@@ -7,7 +7,6 @@ module
 
 public import ExistenceOfDesigns.UniformRefinerEdgePushGlobal
 public import ExistenceOfDesigns.UniformRefinerEdgePushGlobalBounds
-public import ExistenceOfDesigns.UniformRefinerCompletionBounds
 
 /-! # Pushing a labeled uniform hypergraph into a prescribed pool -/
 

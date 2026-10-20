@@ -6,10 +6,6 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerOmni
-public import ExistenceOfDesigns.UniformRefinerDegree
-public import ExistenceOfDesigns.UniformRefinerCliqueBounds
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Algebra.Order.Floor.Ring
 
 /-! # Refined omni-absorbers with degree and multiplicity bounds -/
 

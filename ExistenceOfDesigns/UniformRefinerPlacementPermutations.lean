@@ -5,12 +5,13 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Logic.Equiv.Fintype
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Nat.Choose.Bounds
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Tactic
+public import Mathlib.Tactic.NormNum -- shake: keep
 
 /-! # Uniform images of subsets under finite random permutations -/
 
@@ -19,8 +20,10 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-lemma exists_perm_map_eq_of_card_eq (s t : Finset α) (hst : s.card = t.card) :
+omit [DecidableEq α] [Fintype α] in
+lemma exists_perm_map_eq_of_card_eq [Finite α] (s t : Finset α) (hst : s.card = t.card) :
     ∃ π : Equiv.Perm α, s.map π.toEmbedding = t := by
+  let := Fintype.ofFinite α
   classical
   let e : ↥s ≃ ↥t := Fintype.equivOfCardEq (by simpa using hst)
   let π : Equiv.Perm α := e.extendSubtype

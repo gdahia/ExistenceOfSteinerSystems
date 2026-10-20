@@ -5,7 +5,9 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRefinerPlacementData
+public import ExistenceOfDesigns.UniformRefinerPlacementLocalLoad
 public import ExistenceOfDesigns.UniformRefinerPlacementWeighted
 
 /-! # Global placement of lower-uniformity refiners in a shared fresh pool -/
@@ -80,7 +82,7 @@ theorem exists_global_placement_with_old_bound (C₀ : ℕ)
       exact hm)
   let σ' : Finset α → Equiv.Perm ↥W := fun S =>
     if hS : S ∈ P.centers then σ ⟨S, hS⟩ else Equiv.refl _
-  have hσ' (S : ↥P.centers) : σ' S = σ S := by simp only [σ', dif_pos S.property]
+  have hσ' (S : ↥P.centers) : σ' S = σ S := by simp only [σ', dite_eq_left S.property]
   have hlog : Real.log (Fintype.card ↥T + 1 : ℝ) ≤
       Real.log ((P.V.card.choose (r - 1) : ℝ) + 1) := by
     apply Real.log_le_log (by positivity)
@@ -118,7 +120,8 @@ theorem exists_global_placement_with_old_bound (C₀ : ℕ)
     apply hreal.trans
     have hm : 0 ≤ μ := by dsimp [μ]; positivity
     dsimp [μ] at hm
-    nlinarith [mul_nonneg (show (0 : ℝ) ≤ 2 * (max C 1 : ℕ) by positivity) (show 0 ≤ Real.log ((P.V.card.choose (r - 1) : ℝ) + 1) + 1 by linarith)]
+    nlinarith [mul_nonneg (show (0 : ℝ) ≤ 2 * (max C 1 : ℕ) by positivity)
+      (show 0 ≤ Real.log ((P.V.card.choose (r - 1) : ℝ) + 1) + 1 by linarith)]
 
 end PoolPlacementSystem
 end ExistenceOfDesigns.Uniform

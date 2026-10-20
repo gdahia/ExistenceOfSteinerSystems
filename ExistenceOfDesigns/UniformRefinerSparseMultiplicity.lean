@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRefinerMultiplicityIteration
 
 /-! # Sparse iteration with a logarithmic multiplicity budget

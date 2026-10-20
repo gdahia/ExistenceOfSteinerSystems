@@ -5,7 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RefinerStarPhaseLabels
+public import ExistenceOfDesigns.RefinerLocalStarReserve
+public import ExistenceOfDesigns.RefinerMatchingTemplate
 
 /-!
 # Private labels for simultaneously placed stars
@@ -19,7 +20,6 @@ private reserve labels for each center, even when their vertex supports meet.
 namespace ExistenceOfDesigns
 
 open Finset Pseudorandom
-open scoped Classical
 
 variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
 variable {s q M : ℕ} {m : Fin s → ℕ}
@@ -53,10 +53,10 @@ def starPhaseLabelMap (input : StarPhaseInput m ↪ ι) (i : Fin s) :
     · have hxy := Sum.inr.inj h
       simpa using hxy
     · have hxy := Sum.inr.inj h
-      simpa using hxy
+      simp at hxy
     · cases h
     · have hxy := Sum.inr.inj h
-      simpa using hxy
+      simp at hxy
     · have hxy := Sum.inr.inj h
       simpa using hxy
 
@@ -67,10 +67,12 @@ omit [DecidableEq ι] in
       Sum.inl (input ⟨i, j⟩) := rfl
 
 omit [DecidableEq ι] in
+open Classical in
 lemma starPhaseLabelMap_input (input : StarPhaseInput m ↪ ι) (i : Fin s) :
     ((matchingInput (m i) q).map Function.Embedding.inl).map
       (starPhaseLabelMap (M := M) input i) =
       (univ : Finset (Fin (m i))).image (fun j => Sum.inl (input ⟨i, j⟩)) := by
+  classical
   ext x
   constructor
   · intro hx
@@ -91,6 +93,7 @@ lemma starPhaseLabelMap_ranges_disjoint (input : StarPhaseInput m ↪ ι)
     (x : LocalStarLabel (MatchingTemplateVertex (m i) q) M)
     (y : LocalStarLabel (MatchingTemplateVertex (m j) q) M) :
     starPhaseLabelMap input i x ≠ starPhaseLabelMap input j y := by
+  classical
   intro h
   rcases x with (x | x) | x <;> rcases y with (y | y) | y
   · have heq := input.injective (Sum.inl.inj h)
@@ -109,6 +112,7 @@ lemma starPhaseLabelMap_private (input : StarPhaseInput m ↪ ι)
     (E : ∀ i, Finset (LocalStarLabel (MatchingTemplateVertex (m i) q) M)) :
     (Set.univ : Set (Fin s)).PairwiseDisjoint
       (fun i => (E i).map (starPhaseLabelMap input i)) := by
+  classical
   intro i _ j _ hij
   apply disjoint_left.mpr
   intro e hei hej
@@ -131,6 +135,7 @@ lemma starPhaseSupport_labelMap (p : ι → Finset α)
     (i : Fin s) (x : LocalStarLabel (MatchingTemplateVertex (m i) q) M) :
     starPhaseSupport p f (starPhaseLabelMap input i x) =
       (localStarSupport M x).image (f i) := by
+  classical
   rcases x with (x | x) | x
   · simpa [starPhaseLabelMap, starPhaseSupport, localStarSupport] using hp i x
   · rfl
@@ -143,6 +148,7 @@ lemma starPhaseReserve_disjoint_old (input : StarPhaseInput m ↪ ι)
     (X : Finset ι) :
     Disjoint ((localStarReserve M (H i) (J i)).map (starPhaseLabelMap input i))
       (X.map Function.Embedding.inl) := by
+  classical
   apply disjoint_left.mpr
   intro e heR heX
   obtain ⟨x, hxR, rfl⟩ := mem_map.mp heR
@@ -150,7 +156,7 @@ lemma starPhaseReserve_disjoint_old (input : StarPhaseInput m ↪ ι)
   rcases x with (x | x) | x
   · have hx := (inl_mem_localStarReserve M (H i) (J i) (Sum.inl x)).mp hxR
     rw [hJ i] at hx
-    simpa [matchingReserve] using hx
+    simp [matchingReserve] at hx
   · cases ha
   · cases ha
 

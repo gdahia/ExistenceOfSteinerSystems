@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RefinerStarPhaseAssembly
-public import ExistenceOfDesigns.RefinerParticipationAssembly
+public import ExistenceOfDesigns.RefinerLabelMap
+public import ExistenceOfDesigns.RefinerLocalStar
 
 /-!
 # Relabeling local stars

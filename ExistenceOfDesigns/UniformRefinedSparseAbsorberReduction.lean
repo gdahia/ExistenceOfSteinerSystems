@@ -7,6 +7,7 @@ module
 
 public import ExistenceOfDesigns.UniformRootedEmbedding
 public import ExistenceOfDesigns.UniformRefinedAbsorber
+public import ExistenceOfDesigns.UniformAbsorberBounds
 
 /-! # Finite absorbers inside disjoint partial cliques -/
 
@@ -30,7 +31,7 @@ theorem HasFiniteAbsorbers.refined_absorber_of_partialCliques {r k : ℕ}
         (fun Q => partialClique r (Q.biUnion id) (fresh Q)) →
       ∃ A Z : Finset (Finset (Fin n)), A ⊆ univ.powersetCard r ∧
         IsRefinedAbsorber r k (P + 2) A X Z ∧
-        ∀ s, subsetDegree A s ≤ subsetDegree R s + 
+        ∀ s, subsetDegree A s ≤ subsetDegree R s +
           subsetDegree (H.biUnion (fun Q => partialClique r (Q.biUnion id) (fresh Q))) s := by
   classical
   obtain ⟨N₀, hN⟩ := hfinite.exists_bounded_rooted C
@@ -53,9 +54,10 @@ theorem HasFiniteAbsorbers.refined_absorber_of_partialCliques {r k : ℕ}
         intro e he
         have heQ : e.map (Function.Embedding.subtype (fun x => x ∈ S Q)) ∈ Q := by
           simpa only [hback Q] using
-            (show e.map (Function.Embedding.subtype (fun x => x ∈ S Q)) ∈ 
+            (show e.map (Function.Embedding.subtype (fun x => x ∈ S Q)) ∈
               (restrictPairGraph Q (S Q)).map
-                (mapEmbedding (Function.Embedding.subtype (fun x => x ∈ S Q))).toEmbedding from mem_map.mpr ⟨e, he, rfl⟩)
+                (mapEmbedding (Function.Embedding.subtype (fun x => x ∈ S Q))).toEmbedding from
+                  mem_map.mpr ⟨e, he, rfl⟩)
         simpa using hunif _ (href.subset Q hQ heQ)
       obtain ⟨A, hA⟩ := hN (S Q) (by simpa using hC Q hQ)
         (restrictPairGraph Q (S Q)) huni hdiv
@@ -97,14 +99,14 @@ theorem HasFiniteAbsorbers.refined_absorber_of_partialCliques {r k : ℕ}
       rw [map_map]
       trans (restrictPairGraph Q (S Q)).map
         (mapEmbedding (Function.Embedding.subtype (fun x => x ∈ S Q))).toEmbedding
-      · have hemb : Function.Embedding.inl.trans g = 
+      · have hemb : Function.Embedding.inl.trans g =
             Function.Embedding.subtype (fun x => x ∈ S Q) := by
           apply Function.Embedding.ext
           exact hgroot
         congr 1
         apply Function.Embedding.ext
         intro e
-        change (e.map Function.Embedding.inl).map g = 
+        change (e.map Function.Embedding.inl).map g =
           e.map (Function.Embedding.subtype (fun x => x ∈ S Q))
         rw [map_map, hemb]
       · exact hback Q

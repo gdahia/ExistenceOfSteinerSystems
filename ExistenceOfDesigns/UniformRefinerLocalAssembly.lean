@@ -6,7 +6,6 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerLocal
-public import ExistenceOfDesigns.UniformRefinerComponentUnion
 
 /-!
 # Assembling star refiners
@@ -23,6 +22,7 @@ open Finset
 
 variable {α ι κ : Type} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
+omit [DecidableEq κ] in
 /-- Assemble private star refiners, retaining untouched input edges in the
 remainder. The divisibility hypothesis is stated only for original inputs. -/
 theorem assemble_local_refiners {r k : ℕ} (p : ι → Finset α)
@@ -38,6 +38,7 @@ theorem assemble_local_refiners {r k : ℕ} (p : ι → Finset α)
         (fun a => p a \ center i) (L ∩ S i)) :
     IsLabeledRefinerWithRemainder r k p (I.biUnion R) X
       (B ∪ I.biUnion Y) (I.biUnion H) := by
+  classical
   refine ⟨hnew, ?_, ?_, ?_, ?_, ?_⟩
   · intro e he
     rcases mem_union.mp he with heB | heY

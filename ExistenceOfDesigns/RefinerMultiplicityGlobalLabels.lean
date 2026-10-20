@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RefinerMultiplicity
 public import ExistenceOfDesigns.RefinerLabelMap
+public import ExistenceOfDesigns.RefinerMatchingTemplate
 
 /-! # Private reserve labels for global multiplicity reduction -/
 
@@ -116,7 +116,7 @@ lemma multiplicityInput_biUnion (p : ι → Finset α) (X : Finset ι) (q : ℕ)
       multiplicityInput X q := by
   ext i
   cases i <;> simp only [mem_biUnion, mem_multiplicityInput_inl, mem_multiplicityInput_inr,
-    exists_prop, and_false, exists_false, not_false_eq_true]
+    and_false, exists_false]
   case inl i =>
     change (∃ e ∈ X.image p, i ∈ multiplicityFiber p X e) ↔ i ∈ X
     rw [← mem_biUnion, multiplicityFiber_union]
@@ -126,7 +126,7 @@ lemma multiplicityReserve_biUnion (p : ι → Finset α) (X : Finset ι) (q : �
       multiplicityReserve X q := by
   ext i
   cases i <;> simp only [mem_biUnion, mem_multiplicityReserve_inl, mem_multiplicityReserve_inr,
-    exists_prop, and_false, exists_false, not_false_eq_true]
+    and_false, exists_false]
   case inr i =>
     change (∃ e ∈ X.image p, i.1 ∈ multiplicityFiber p X e) ↔ i.1 ∈ X
     rw [← mem_biUnion, multiplicityFiber_union]
@@ -145,8 +145,10 @@ lemma multiplicityComponent_support (p : ι → Finset α) (X : Finset ι) (q : 
 
 lemma multiplicityComponents_disjoint (p : ι → Finset α) (X : Finset ι) (q : ℕ) :
     Pairwise (fun e f => Disjoint
-      (multiplicityInput (multiplicityFiber p X e) q ∪ multiplicityReserve (multiplicityFiber p X e) q)
-      (multiplicityInput (multiplicityFiber p X f) q ∪ multiplicityReserve (multiplicityFiber p X f) q)) := by
+      (multiplicityInput (multiplicityFiber p X e) q ∪ multiplicityReserve (multiplicityFiber p
+        X e) q)
+      (multiplicityInput (multiplicityFiber p X f) q ∪ multiplicityReserve (multiplicityFiber p
+        X f) q)) := by
   intro e f hef
   apply disjoint_left.mpr
   intro i hie hif
@@ -174,7 +176,8 @@ lemma matchingTemplateLabelEmbedding_reserve {m : ℕ} (q : ℕ) (f : Fin m ↪ 
   | inl i => simp [matchingReserve, matchingTemplateLabelEmbedding, multiplicityReserve, mem_map]
   | inr i =>
     obtain ⟨i, t⟩ := i
-    simp [matchingReserve, matchingTemplateLabelEmbedding, multiplicityReserve, mem_map, Prod.exists]
+    simp [matchingReserve, matchingTemplateLabelEmbedding, multiplicityReserve, mem_map,
+      Prod.exists]
 
 /-- Enumerate the labels having the specified support. -/
 noncomputable def multiplicityFiberEmbedding (p : ι → Finset α) (X : Finset ι) (e : Finset α) :
@@ -203,7 +206,8 @@ lemma multiplicityFiberEmbedding_range (p : ι → Finset α) (X : Finset ι) (e
 omit [DecidableEq ι] in
 lemma multiplicityTemplate_support (p : ι → Finset α) (X : Finset ι) (e : Finset α)
     (q : ℕ) (j : MatchingTemplateVertex (multiplicityFiber p X e).card q) :
-    multiplicitySupport p q (matchingTemplateLabelEmbedding q (multiplicityFiberEmbedding p X e) j) = e := by
+    multiplicitySupport p q (matchingTemplateLabelEmbedding q (multiplicityFiberEmbedding p X
+      e) j) = e := by
   cases j with
   | inl j => exact (mem_filter.mp (multiplicityFiberEmbedding_mem p X e j)).2
   | inr j => exact (mem_filter.mp (multiplicityFiberEmbedding_mem p X e j.1)).2

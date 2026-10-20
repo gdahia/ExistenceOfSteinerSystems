@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RefinerStarPhaseBounds
+public import ExistenceOfDesigns.RefinerLocalStar
 
 /-!
 # Assembling star refiners
@@ -38,6 +38,7 @@ lemma IsLabeledPairDivisible.indexed_biUnion {k : ℕ} {p : ι → Finset α}
     obtain ⟨j, hj, rfl⟩ := mem_image.mp hT
     exact hd hi hj (fun hij => hQT (hij ▸ rfl))
 
+omit [DecidableEq κ] in
 /-- Assemble private star refiners, retaining untouched input edges in the
 remainder. The divisibility hypothesis is stated only for original inputs. -/
 theorem assemble_star_refiners {k : ℕ} (p : ι → Finset α)
@@ -52,6 +53,7 @@ theorem assemble_star_refiners {k : ℕ} (p : ι → Finset α)
       ∀ i ∈ I, k - 1 ∣ (L ∩ S i).card) :
     IsLabeledPairRefinerWithRemainder k p (I.biUnion R) X
       (B ∪ I.biUnion Y) (I.biUnion H) := by
+  classical
   refine ⟨hnew, ?_, ?_, ?_, ?_, ?_⟩
   · intro e he
     rcases mem_union.mp he with heB | heY

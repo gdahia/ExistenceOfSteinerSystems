@@ -7,7 +7,6 @@ module
 
 public import ExistenceOfDesigns.UniformRefinerAssembly
 public import ExistenceOfDesigns.RefinerMultigraph
-public import Mathlib.Algebra.BigOperators.ModEq
 
 /-!
 # Labeled multigraphs and replacement of parallel edges

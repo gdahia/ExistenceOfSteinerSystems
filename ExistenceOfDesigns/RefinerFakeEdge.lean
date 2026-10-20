@@ -7,7 +7,6 @@ module
 
 public import ExistenceOfDesigns.PrivateGadgets
 public import ExistenceOfDesigns.AbsorberEmbedding
-public import Mathlib.Data.Nat.ModEq
 
 /-! # A bounded positive fake pair
 
@@ -188,7 +187,8 @@ theorem exists_positive_fake_edge (k : ℕ) (hk : 3 ≤ k) :
     exact modEq_pred_mul_pred (by omega) hc (Nat.dvd_lcm_left _ _)
   · intro v
     obtain ⟨v, rfl⟩ := g.surjective v
-    rw [show Pseudorandom.degree F' (g v) = Pseudorandom.degree F v from degree_map_embedding F g.toEmbedding v]
+    rw [show Pseudorandom.degree F' (g v) = Pseudorandom.degree F v from degree_map_embedding F
+      g.toEmbedding v]
     cases v with
     | inl x =>
       have h := modEq_pred_mul_pred (by omega : 1 ≤ a) (by omega : 1 ≤ k - 1)

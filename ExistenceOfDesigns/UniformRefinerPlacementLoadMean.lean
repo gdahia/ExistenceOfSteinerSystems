@@ -6,7 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerPlacementGeometry
-public import ExistenceOfDesigns.UniformRefinerPlacementLoadProbability
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.ReduceModChar
 
 /-! # Expected total piece load under a uniform pool permutation -/
 
@@ -20,7 +21,7 @@ lemma sum_filter_card_swap {β : Type*} [Fintype β] (E : Finset κ)
     (R : β → κ → Prop) [DecidableRel R] :
     (∑ b : β, ((E.filter (R b)).card : ℝ)) =
       ∑ q ∈ E, (((univ : Finset β).filter (fun b => R b q)).card : ℝ) := by
-  simp only [card_eq_sum_ones, Nat.cast_sum, Nat.cast_one, sum_filter]
+  simp only [card_eq_sum_ones, Nat.cast_sum, sum_filter]
   exact sum_comm
 
 omit [DecidableEq κ] in

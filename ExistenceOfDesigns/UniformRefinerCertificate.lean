@@ -5,7 +5,9 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRefinerFiniteExtension
+public import ExistenceOfDesigns.UniformRefinerTerminal
 
 /-! # Full finite refinement certificates with quantitative bounds -/
 

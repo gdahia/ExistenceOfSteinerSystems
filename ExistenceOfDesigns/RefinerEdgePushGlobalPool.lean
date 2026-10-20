@@ -7,6 +7,7 @@ module
 
 public import ExistenceOfDesigns.RefinerEdgePushGlobal
 public import ExistenceOfDesigns.RefinerPairCompletions
+public import ExistenceOfDesigns.RefinerEdgePushGlobalBounds
 
 /-! # Pushing every edge into a prescribed vertex pool -/
 

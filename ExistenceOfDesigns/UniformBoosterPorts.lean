@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformBoosterRooted
+public import ExistenceOfDesigns.UniformBoosterBase
 
 /-!
 # Ports of rooted orthogonal boosters

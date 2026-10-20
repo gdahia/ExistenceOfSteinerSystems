@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformGroupedPartialCliqueFamily
+public import ExistenceOfDesigns.UniformGroupedPartialCliqueLoad
 
 /-! # Extending a grouped partial-clique embedding -/
 
@@ -18,17 +19,17 @@ variable {r N T C : ℕ} {I : Finset τ} {group : τ → Finset ι}
   {root : τ → Finset α} {roots : ι → Finset α} {Y : Finset α} {F : Finset (Finset α)}
 
 /-- Insert one request and its disjoint group of incident pieces. -/
-def insert (E : GroupedPartialCliqueEmbedding r N (T+C) I group root roots Y F)
+def insert (E : GroupedPartialCliqueEmbedding r N (T + C) I group root roots Y F)
     (j : τ) (hj : j ∉ I) (S : Finset α)
     (hgroup : Disjoint (I.biUnion group) (group j)) (hC : (group j).card ≤ C)
     (hS : S ⊆ Y \ (group j).biUnion roots) (hSN : S.card = N)
     (havoid : Disjoint (partialClique r (root j) S)
       (F ∪ I.biUnion (fun l => partialClique r (root l) (E.fresh l))))
-    (hdegree : ∀ J, J.card = r-1 →
-      (((insert j I).biUnion group).filter (fun i => J ⊆ roots i)).card ≤ T+C)
-    (hcapacity : ∀ i ∈ group j, ∀ J U : Finset α, Disjoint J U → J.card+U.card = r-1 →
+    (hdegree : ∀ J, J.card = r - 1 →
+      (((insert j I).biUnion group).filter (fun i => J ⊆ roots i)).card ≤ T + C)
+    (hcapacity : ∀ i ∈ group j, ∀ J U : Finset α, Disjoint J U → J.card + U.card = r - 1 →
       U.Nonempty → J ⊆ roots i → U ⊆ S → mixedDegree (I.biUnion group) roots E.pieceFresh J U < T) :
-    GroupedPartialCliqueEmbedding r N (T+C) (insert j I) group root roots Y F := by
+    GroupedPartialCliqueEmbedding r N (T + C) (insert j I) group root roots Y F := by
   let fresh' := Function.update E.fresh j S
   let pieceFresh' := sharedFresh (group j) E.pieceFresh S
   have hnew : fresh' j = S := by simp [fresh']
@@ -36,7 +37,7 @@ def insert (E : GroupedPartialCliqueEmbedding r N (T+C) I group root roots Y F)
     have hlj : l ≠ j := fun h => hj (h ▸ hl)
     simp [fresh', hlj]
   have hpold (i : ι) (hi : i ∈ I.biUnion group) : pieceFresh' i = E.pieceFresh i := by
-    exact if_neg (fun hi' => disjoint_left.mp hgroup hi hi')
+    exact ite_eq_right (fun hi' => disjoint_left.mp hgroup hi hi')
   refine ⟨fresh', pieceFresh', ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro l hl
     rcases mem_insert.mp hl with rfl | hl
@@ -48,7 +49,7 @@ def insert (E : GroupedPartialCliqueEmbedding r N (T+C) I group root roots Y F)
     · simpa only [hold l hl] using E.fresh_card l hl
   · intro l hl i hi
     rcases mem_insert.mp hl with rfl | hl
-    · simpa only [pieceFresh', sharedFresh, hi, if_pos, hnew]
+    · simp only [pieceFresh', sharedFresh, hi, ite_eq_left, hnew]
     · rw [hpold i (mem_biUnion.mpr ⟨l, hl, hi⟩), hold l hl]
       exact E.shared l hl i hi
   · intro l hl
@@ -73,8 +74,8 @@ def insert (E : GroupedPartialCliqueEmbedding r N (T+C) I group root roots Y F)
       · have hmI := (mem_insert.mp hm).resolve_left hmj
         rw [hold l hlI, hold m hmI]
         exact E.disjoint hlI hmI hlm
-  · have hdeg : ∀ J, J.card = r-1 →
-        ((I.biUnion group ∪ group j).filter (fun i => J ⊆ roots i)).card ≤ T+C := by
+  · have hdeg : ∀ J, J.card = r - 1 →
+        ((I.biUnion group ∪ group j).filter (fun i => J ⊆ roots i)).card ≤ T + C := by
       intro J hJ
       simpa only [biUnion_insert, union_comm] using hdegree J hJ
     have hmix := E.mixed.shared_group S hgroup hC hdeg hcapacity

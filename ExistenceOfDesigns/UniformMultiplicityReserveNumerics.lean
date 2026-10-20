@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformReserveNumerics
 
 /-! # Reserve budgets for repeated demands and forbidden blocks -/

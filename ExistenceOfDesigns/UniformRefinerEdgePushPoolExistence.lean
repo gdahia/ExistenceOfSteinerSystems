@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerEdgePushCompletions
+public import ExistenceOfDesigns.UniformRefinerEdgePushGlobalPool
 
 /-! # Existence of the first general-uniformity flatness phase -/
 
@@ -51,7 +52,8 @@ theorem exists_edgePush_pool_refiner_fraction_constants (r k M μ b : ℕ) (hb :
         HasSupportMultiplicity p X μ →
         (∀ s, s.card = r - 1 → labeledSubsetDegree p X s ≤ D) →
         HasEdgePushPoolPhase r k M p X V U (K * D) (μ + q) := by
-  obtain ⟨q, K, hq, hK, hcompletion⟩ := exists_edgePush_pool_completion_fraction_constants r k μ b hb hr hk
+  obtain ⟨q, K, hq, hK, hcompletion⟩ := exists_edgePush_pool_completion_fraction_constants r k
+    μ b hb hr hk
   refine ⟨q, K, hq, hK, ?_⟩
   filter_upwards [hcompletion] with n hn
   intro α _ ι _ V X p U D hV hUV hU hD hpV hpr hmult hdegree

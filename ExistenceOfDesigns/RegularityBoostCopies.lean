@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.Matching
-public import Mathlib.Data.Finset.Sum
 
 /-!
 # Repeated hyperedges with private vertices

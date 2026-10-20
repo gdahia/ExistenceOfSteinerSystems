@@ -6,8 +6,6 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerLocalMap
-public import ExistenceOfDesigns.UniformRefinerLocalBounds
-public import ExistenceOfDesigns.RefinerParticipationAssembly
 
 /-! # Normalizing the labels of a cone extension -/
 

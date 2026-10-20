@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformFiniteLabeledTransport
+public import ExistenceOfDesigns.UniformFiniteLabeledAbsorber
 
 /-! # Uniform bounds for finite labeled absorbers -/
 

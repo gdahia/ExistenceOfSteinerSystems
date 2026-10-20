@@ -5,7 +5,6 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerPlacementMean
 public import ExistenceOfDesigns.UniformSubsetCounting
 
 /-! # Center and compatible-piece counts for shared-pool placement -/
@@ -30,6 +29,7 @@ lemma placement_center_count_le (V : Finset α) (I : Finset (Finset α)) (i : �
     exact mem_singleton.mpr (eq_of_subset_of_card_le hTS
       (by simp only [id_eq, (mem_powersetCard.mp (hI hSI)).2, hTi, le_refl])).symm
 
+omit [DecidableEq κ] in
 /-- In the extremal old-vertex case, each eligible center is determined by
 an input support. Hence the input codegree controls the number of centers. -/
 lemma placement_input_center_count_le (V : Finset α) (I : Finset (Finset α))
@@ -40,6 +40,7 @@ lemma placement_input_center_count_le (V : Finset α) (I : Finset (Finset α))
     (hdisj : ∀ S ∈ I, Disjoint S A) :
     (I.filter (fun S => J ⊆ S ∧ ∃ e ∈ X, p e = S ∪ A)).card ≤
       V.card ^ (d - (A ∪ J).card) * D := by
+  classical
   have hcover : I.filter (fun S => J ⊆ S ∧ ∃ e ∈ X, p e = S ∪ A) ⊆
       (X.filter (fun e => A ∪ J ⊆ p e)).image (fun e => p e \ A) := by
     intro S hS
@@ -53,12 +54,14 @@ lemma placement_input_center_count_le (V : Finset α) (I : Finset (Finset α))
   exact (card_le_card hcover).trans (card_image_le.trans
     (labeled_subset_degree_le_pow V X p d D hpV hsize hD (A ∪ J) hAJV hAJ))
 
+omit [DecidableEq κ] in
 lemma placement_compatible_piece_count_le (V S A J : Finset α) (E : Finset κ)
     (t : κ → Finset α) (d D : ℕ)
     (htV : ∀ q ∈ E, t q ⊆ V) (hsize : ∀ q ∈ E, d ≤ (t q).card)
     (hD : ∀ U ⊆ V, U.card = d → (E.filter (fun q => U ⊆ t q)).card ≤ D)
     (hAS : Disjoint A S) (hAV : A ⊆ V) (hAd : A.card ≤ d) :
     (E.filter (fun q => J ∪ A ⊆ S ∪ t q)).card ≤ V.card ^ (d - A.card) * D := by
+  classical
   have hsub : E.filter (fun q => J ∪ A ⊆ S ∪ t q) ⊆
       E.filter (fun q => A ⊆ t q) := by
     intro q hq

@@ -5,9 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerFakeEdgeEmbedding
-public import ExistenceOfDesigns.UniformSparsity
-public import ExistenceOfDesigns.RefinerReplacementBounds
+public import ExistenceOfDesigns.UniformRefinerMultigraph
 
 /-! # Finite conversion from labeled refiners to simple refiners -/
 
@@ -56,9 +54,9 @@ theorem IsLabeledRefiner.replace_bounded {r k C M : ℕ} {D : ℝ}
       H'.card ≤ H.card := by
   classical
   let G' : ι → Finset (Finset α) := fun i => if i ∈ X then {p i} else G i
-  have hX (i : ι) (hi : i ∈ X) : G' i = {p i} := if_pos hi
+  have hX (i : ι) (hi : i ∈ X) : G' i = {p i} := ite_eq_left hi
   have hR (i : ι) (hi : i ∈ R) : G' i = G i :=
-    if_neg (fun hx => disjoint_left.mp href.disjoint hi hx)
+    ite_eq_right (fun hx => disjoint_left.mp href.disjoint hi hx)
   have hprivate' : ((X ∪ R : Finset ι) : Set ι).PairwiseDisjoint G' := by
     intro i hi j hj hij
     change Disjoint (G' i) (G' j)

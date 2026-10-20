@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerColoring
-public import ExistenceOfDesigns.UniformRefinerSimpleReduction
+public import Mathlib.Tactic.Linarith -- shake: keep
+public import ExistenceOfDesigns.UniformRefinerMultigraph
 
 /-! # Minimal piece roots and the groups used in colored replacement -/
 

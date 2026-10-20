@@ -7,7 +7,6 @@ module
 
 public import ExistenceOfDesigns.UniformSteinerSystem
 public import ExistenceOfDesigns.UniformAdmissibility
-public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-! # Exact constructions at strength one and when strength equals block size -/
 

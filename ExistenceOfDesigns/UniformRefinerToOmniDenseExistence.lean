@@ -79,7 +79,8 @@ theorem exists_dense_placed_absorber_family_constants (r k C : ℕ) (hr : 0 < r)
     rw [heq]
     exact hinc e
   · intro s hs
-    have heq : F.partialEdges = H.biUnion (fun Q => partialClique r (pieceVertex p Q) (fresh Q)) := by
+    have heq : F.partialEdges = H.biUnion (fun Q => partialClique r (pieceVertex p Q) (fresh
+      Q)) := by
       ext e
       simp only [PlacedAbsorberFamily.partialEdges, mem_biUnion, mem_univ, true_and]
       constructor

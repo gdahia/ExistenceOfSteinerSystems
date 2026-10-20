@@ -8,6 +8,7 @@ module
 public import ExistenceOfDesigns.UniformDesignExistenceReduction
 public import ExistenceOfDesigns.UniformRefinedSparseAbsorberExistence
 public import ExistenceOfDesigns.UniformMultiplicityReserveExistence
+public import ExistenceOfDesigns.UniformMultiplicityPacking
 
 /-! # The existence conjecture for designs of arbitrary fixed index -/
 

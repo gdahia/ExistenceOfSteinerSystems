@@ -45,7 +45,8 @@ lemma map_biUnion_labels (J : Finset (Finset ι)) (f : ι ↪ κ) :
 omit [DecidableEq ι] [DecidableEq κ] in
 lemma pairwiseDisjoint_map_labels {J : Finset (Finset ι)}
     (hJ : (J : Set (Finset ι)).PairwiseDisjoint id) (f : ι ↪ κ) :
-    ((J.map (mapEmbedding f).toEmbedding : Finset (Finset κ)) : Set (Finset κ)).PairwiseDisjoint id := by
+    ((J.map (mapEmbedding f).toEmbedding : Finset (Finset κ)) : Set (Finset
+      κ)).PairwiseDisjoint id := by
   intro Q hQ U hU hQU
   obtain ⟨Q, hQJ, rfl⟩ := mem_map.mp hQ
   obtain ⟨U, hUJ, rfl⟩ := mem_map.mp hU

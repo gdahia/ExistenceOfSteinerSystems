@@ -41,6 +41,7 @@ lemma RefinesEverySubset.map_labels {R X Y : Finset ι} {H : Finset (Finset ι)}
   · rw [map_biUnion_labels, hL₀, ← map_union, ← Finset.map_sdiff]
     exact map_subset_map.mpr hJrem
 
+omit [DecidableEq κ] in
 lemma RefinesEverySubset.biUnion (I : Finset κ)
     (R X Y : κ → Finset ι) (H : κ → Finset (Finset ι))
     (h : ∀ i ∈ I, RefinesEverySubset (R i) (X i) (Y i) (H i))
@@ -92,11 +93,13 @@ lemma RefinesEverySubset.biUnion (I : Finset κ)
       exact mem_biUnion.mpr ⟨i, hi, (hJ i hi).2.2.2
         (mem_sdiff.mpr ⟨mem_union_right _ hei, hnot i hi⟩)⟩
 
+omit [DecidableEq κ] in
 lemma IsLabeledPairDivisible.biUnion_indexed {k : ℕ} {p : ι → Finset α}
     (I : Finset κ) (R : κ → Finset ι)
     (hR : ∀ i ∈ I, IsLabeledPairDivisible k p (R i))
     (hdisj : (I : Set κ).PairwiseDisjoint R) :
     IsLabeledPairDivisible k p (I.biUnion R) := by
+  classical
   induction I using Finset.induction_on with
   | empty => simp [IsLabeledPairDivisible, labeledPairDegree]
   | @insert i I hi ih =>
@@ -110,6 +113,7 @@ lemma IsLabeledPairDivisible.biUnion_indexed {k : ℕ} {p : ι → Finset α}
     exact disjoint_left.mp (hdisj (mem_insert_self _ _) (mem_insert_of_mem hj)
       (fun hij => hi (hij ▸ hj))) hei hej
 
+omit [DecidableEq κ] in
 /-- Assemble the refiners of disjoint parallel classes. -/
 theorem IsLabeledPairRefinerWithRemainder.biUnion
     {k : ℕ} {p : ι → Finset α} (I : Finset κ)
@@ -119,6 +123,7 @@ theorem IsLabeledPairRefinerWithRemainder.biUnion
     (hdisj : (I : Set κ).PairwiseDisjoint (fun i => X i ∪ R i)) :
     IsLabeledPairRefinerWithRemainder k p (I.biUnion R) (I.biUnion X) (I.biUnion Y)
       (I.biUnion H) := by
+  classical
   constructor
   · apply disjoint_left.mpr
     intro e heR heX

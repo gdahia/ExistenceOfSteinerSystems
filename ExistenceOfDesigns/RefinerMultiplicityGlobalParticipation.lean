@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RefinerMultiplicityGlobal
 public import ExistenceOfDesigns.RefinerParticipation
+public import ExistenceOfDesigns.RefinerMultiplicityGlobalLabels
 
 /-! # Participation certificates for global multiplicity reduction -/
 

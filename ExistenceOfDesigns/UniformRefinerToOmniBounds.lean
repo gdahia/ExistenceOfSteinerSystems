@@ -14,10 +14,12 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma labeledSubsetDegree_le_of_multiplicity (p : ι → Finset α) (A : Finset ι)
     (E : Finset (Finset α)) (B : ℕ) (hsub : ∀ a ∈ A, p a ∈ E)
     (hmult : ∀ e, (A.filter (p · = e)).card ≤ B) (s : Finset α) :
     labeledSubsetDegree p A s ≤ B * subsetDegree E s := by
+  classical
   have hcover : A.filter (s ⊆ p ·) ⊆
       (E.filter (s ⊆ ·)).biUnion (fun e => A.filter (p · = e)) := by
     intro a ha

@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerLogBudget
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Tactic.Linarith -- shake: keep
+public import ExistenceOfDesigns.UniformRefinerOmniBounds
 
 /-! # Logarithmic multiplicity errors are negligible compared with the order -/
 

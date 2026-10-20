@@ -24,7 +24,8 @@ lemma IsFlat.mono_pool {p : ι → Finset α} {X : Finset ι} {Y Z : Finset α}
   intro e he
   exact (card_le_card (by
     intro v hv
-    exact mem_sdiff.mpr ⟨(mem_sdiff.mp hv).1, fun hvY => (mem_sdiff.mp hv).2 (hYZ hvY)⟩ : p e \ Z ⊆ p e \ Y)).trans (h e he)
+    exact mem_sdiff.mpr ⟨(mem_sdiff.mp hv).1, fun hvY => (mem_sdiff.mp hv).2 (hYZ hvY)⟩ : p e \
+      Z ⊆ p e \ Y)).trans (h e he)
 
 omit [DecidableEq ι] in
 lemma flat_link_outside_eq {p : ι → Finset α} {X : Finset ι} {Y S : Finset α}
@@ -59,7 +60,8 @@ lemma flatness_decreases_of_missing_center {e S Z : Finset α} {i : ℕ}
     apply hmissing
     rw [← heq]
     exact sdiff_subset
-  have hlt : (e \ Z).card < S.card := card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨hsub, hproper⟩)
+  have hlt : (e \ Z).card < S.card := card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨hsub,
+    hproper⟩)
   omega
 
 omit [DecidableEq ι] in

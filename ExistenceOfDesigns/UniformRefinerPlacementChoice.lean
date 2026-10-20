@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRefinerPlacementProbability
 
 /-! # Choosing local placements from prescribed finite sets -/
@@ -43,9 +44,10 @@ lemma placementDistribution_bad_mass (Ω : ι → Finset α) (bad : Finset α)
       simp [placementDistribution, hbad ha]
     _ = _ := by simp; ring
 
+omit [DecidableEq ι] [Fintype α] in
 /-- A finite product distribution selects one allowed local placement per
 component while keeping every prescribed collision count below its threshold. -/
-theorem exists_finite_placement_of_exponential_budget
+theorem exists_finite_placement_of_exponential_budget [Finite α]
     (Ω : ι → Finset α) (hΩ : ∀ i, (Ω i).Nonempty)
     (bad : τ → ι → Finset α) (hbad : ∀ t i, bad t i ⊆ Ω i)
     (u : τ → ℝ) (hu : ∀ t, 0 < u t)
@@ -53,6 +55,7 @@ theorem exists_finite_placement_of_exponential_budget
     (hbudget : (∑ t, Real.exp (-u t / 4)) < 1) :
     ∃ ω : ι → α, (∀ i, ω i ∈ Ω i) ∧
       ∀ t, (((univ : Finset ι).filter (fun i => ω i ∈ bad t i)).card : ℝ) < 2 * u t := by
+  let := Fintype.ofFinite α
   classical
   have hP := placementDistribution_isPMF Ω hΩ
   obtain ⟨ω, hω, hgood⟩ := exists_placement_of_exponential_budget
@@ -89,7 +92,8 @@ lemma placement_logarithmic_budget (μ : ℝ) (hμ : 0 ≤ μ) :
       rw [mul_one_div, div_lt_one hcard]
       linarith
 
-theorem exists_finite_placement_with_logarithmic_bound
+omit [DecidableEq ι] [Fintype α] in
+theorem exists_finite_placement_with_logarithmic_bound [Finite α]
     (Ω : ι → Finset α) (hΩ : ∀ i, (Ω i).Nonempty)
     (bad : τ → ι → Finset α) (hbad : ∀ t i, bad t i ⊆ Ω i)
     (μ : ℝ) (hμ : 0 ≤ μ)
@@ -97,6 +101,8 @@ theorem exists_finite_placement_with_logarithmic_bound
     ∃ ω : ι → α, (∀ i, ω i ∈ Ω i) ∧
       ∀ t, (((univ : Finset ι).filter (fun i => ω i ∈ bad t i)).card : ℝ) <
         2 * (μ + 4 * Real.log (Fintype.card τ + 1) + 4) := by
+  classical
+  let := Fintype.ofFinite α
   have hlog : 0 ≤ Real.log (Fintype.card τ + 1 : ℝ) :=
     Real.log_nonneg (by have := Nat.cast_nonneg (α := ℝ) (Fintype.card τ); linarith)
   exact exists_finite_placement_of_exponential_budget Ω hΩ bad hbad

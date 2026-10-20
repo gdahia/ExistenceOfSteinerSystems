@@ -5,7 +5,9 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.RefinerIterationBounds
+public import Mathlib.Tactic.Polynomial.Basic
 
 /-! # A finite potential for refinement degree loads -/
 
@@ -109,6 +111,6 @@ theorem eventually_refinerPotential_small {C q : ℕ} (hC : 0 < C)
   unfold refinerPotential
   apply sum_congr rfl
   intro t _
-  congr 1 <;> ring
+  congr 1 ; ring
 
 end ExistenceOfDesigns

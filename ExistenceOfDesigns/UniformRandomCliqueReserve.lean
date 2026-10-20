@@ -5,9 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformCliqueReserve
-public import ExistenceOfDesigns.UniformSparsity
 public import ExistenceOfDesigns.RandomSubset
+public import ExistenceOfDesigns.UniformDivisibility
 
 /-!
 # Choosing a clique reserve

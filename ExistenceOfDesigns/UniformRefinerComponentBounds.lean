@@ -34,6 +34,7 @@ lemma subset_map_equiv_iff (s t : Finset α) (f : Equiv.Perm α) :
     rw [mem_map_equiv]
     exact h (mem_map.mpr ⟨v, hv, rfl⟩)
 
+omit [DecidableEq τ] in
 lemma component_reserve_degree_le (p : ι → Finset α) (I : Finset τ)
     (R : τ → Finset ι) (f : τ → Equiv.Perm α)
     (H : τ → Finset (Finset ι)) (root : τ → Finset ι → Finset α) (K : ℕ)
@@ -42,6 +43,7 @@ lemma component_reserve_degree_le (p : ι → Finset α) (I : Finset τ)
       K * ((H i).filter (fun Q => s ⊆ root i Q)).card) (s : Finset α) :
     labeledSubsetDegree (componentVertexSupport p I R f) (I.biUnion R) s ≤
       K * ∑ i ∈ I, ((H i).filter (fun Q => s ⊆ (root i Q).map (f i).toEmbedding)).card := by
+  classical
   apply (labeledSubsetDegree_biUnion_le _ _ _ _).trans
   rw [mul_sum]
   apply sum_le_sum
@@ -59,6 +61,7 @@ lemma component_reserve_degree_le (p : ι → Finset α) (I : Finset τ)
   congr 1
   exact filter_congr (fun Q _ => subset_map_equiv_iff s (root i Q) (f i))
 
+omit [DecidableEq τ] in
 lemma component_family_degree_le (p : ι → Finset α) (I : Finset τ)
     (R : τ → Finset ι) (f : τ → Equiv.Perm α) (X : Finset ι) (inputs : τ → Finset ι)
     (H : τ → Finset (Finset ι))
@@ -68,6 +71,7 @@ lemma component_family_degree_le (p : ι → Finset α) (I : Finset τ)
     (hsub : ∀ i ∈ I, ∀ Q ∈ H i, Q ⊆ inputs i ∪ R i) (s : Finset α) :
     refinementSubsetDegree (componentVertexSupport p I R f) (I.biUnion H) s ≤
       ∑ i ∈ I, ((H i).filter (fun Q => s ⊆ (Q.biUnion p).map (f i).toEmbedding)).card := by
+  classical
   unfold refinementSubsetDegree
   rw [filter_biUnion]
   apply card_biUnion_le.trans

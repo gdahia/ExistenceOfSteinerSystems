@@ -5,7 +5,9 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.ReserveAsymptotics
+public import ExistenceOfDesigns.CliqueAsymptotics
 
 /-! # Numerical estimates for uniform clique reserves -/
 

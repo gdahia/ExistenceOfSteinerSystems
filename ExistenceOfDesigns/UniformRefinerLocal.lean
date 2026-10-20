@@ -7,6 +7,7 @@ module
 
 public import ExistenceOfDesigns.UniformRefinerLocalReserve
 public import ExistenceOfDesigns.UniformRefinerLink
+public import ExistenceOfDesigns.UniformRefinerLabelMap
 
 /-! # Extending a lower-uniformity omni-absorber to a local refiner -/
 

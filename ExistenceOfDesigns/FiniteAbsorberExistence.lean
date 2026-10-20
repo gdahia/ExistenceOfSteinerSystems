@@ -22,12 +22,14 @@ open Finset
 
 variable {α : Type*} [DecidableEq α] [Fintype α]
 
+omit [Fintype α] in
 /-- Finite absorbers exist for every divisible pair graph, without a lower
 bound on the size of its original vertex set. -/
-theorem exists_finite_pair_absorber (k : ℕ) (hk : 3 ≤ k)
+theorem exists_finite_pair_absorber [Finite α] (k : ℕ) (hk : 3 ≤ k)
     (L : Finset (Finset α)) (hL : Pseudorandom.IsUniform L 2)
     (hdiv : IsPairDivisible k L) :
     ∃ N : ℕ, ∃ A : Finset (Finset (α ⊕ Fin N)), IsRootedPairAbsorber k L A := by
+  let := Fintype.ofFinite α
   classical
   let β := α ⊕ Fin (k + 2)
   let i : α ↪ β := Function.Embedding.inl

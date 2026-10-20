@@ -5,8 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.AbsorberEmbeddingGreedy
 public import PseudorandomLib.Counting
+public import ExistenceOfDesigns.RefinerAssembly
 
 /-!
 # Controlling the load of private absorber embeddings
@@ -82,8 +84,8 @@ lemma degree_union_le_root_load {β : Type*} [Fintype β]
 /-- Simultaneously embed private rooted pair graphs with a bounded accumulated
 load. The numerical assumptions reserve space for the high-degree vertices
 and for all neighbours of each new gadget. -/
-theorem exists_private_pair_embeddings {ι : Type*} [DecidableEq ι]
-    (I : Finset ι) (S : ι → Finset α) (t s M T Z D d : ℕ)
+theorem exists_private_pair_embeddings {ι : Type*} (I : Finset ι) (S : ι → Finset α)
+    (t s M T Z D d : ℕ)
     (A : (i : ι) → Finset (Finset ((S i) ⊕ Fin t)))
     (F : Finset (Finset α))
     (hF : Pseudorandom.IsUniform F 2)

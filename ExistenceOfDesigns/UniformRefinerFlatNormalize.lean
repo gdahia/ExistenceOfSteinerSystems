@@ -17,7 +17,8 @@ open Finset
 variable {α ι κ τ : Type} [DecidableEq α] [DecidableEq ι] [DecidableEq κ] [DecidableEq τ]
   [Fintype κ] [Fintype τ]
 
-lemma normalize_flat_extension {r k i C μ M : ℕ}
+omit [Fintype κ] [Fintype τ] in
+lemma normalize_flat_extension [Finite τ] [Finite κ] {r k i C μ M : ℕ}
     (p : ι → Finset α) (X : Finset ι) (V Z : Finset α) (D : ℝ)
     (q : (ι ⊕ κ) ⊕ τ → Finset α) (R T : Finset ((ι ⊕ κ) ⊕ τ))
     (H : Finset (Finset ((ι ⊕ κ) ⊕ τ)))
@@ -31,13 +32,15 @@ lemma normalize_flat_extension {r k i C μ M : ℕ}
       (q a).card = r)
     (hambient : ∀ a ∈ ((X.map Function.Embedding.inl).map Function.Embedding.inl) ∪ R, q a ⊆ V)
     (hfresh : ∀ a ∈ R, (q a ∩ Z).Nonempty)
-    (hflat : IsFlat q T Z (i-1))
+    (hflat : IsFlat q T Z (i - 1))
     (hTnew : ∀ a ∈ T, ∀ e, a ≠ Sum.inl (Sum.inl e))
     (hTmult : HasSupportMultiplicity q T μ) (hRmult : HasSupportMultiplicity q R M)
-    (hdegree : ∀ s, s.card = r-1 → (labeledSubsetDegree q R s : ℝ) ≤ D)
-    (hfamily : ∀ s, s.card = r-1 → (refinementSubsetDegree q H s : ℝ) ≤ D) :
+    (hdegree : ∀ s, s.card = r - 1 → (labeledSubsetDegree q R s : ℝ) ≤ D)
+    (hfamily : ∀ s, s.card = r - 1 → (refinementSubsetDegree q H s : ℝ) ≤ D) :
     ∃ m, ∃ p' : ι ⊕ Fin m → Finset α, ∃ R' T' H',
       FlatRefinementCertificate r k i C μ M p X V Z D m p' R' T' H' := by
+  let := Fintype.ofFinite κ
+  let := Fintype.ofFinite τ
   classical
   let e : ((ι ⊕ κ) ⊕ τ) ≃ ι ⊕ Fin (Fintype.card (κ ⊕ τ)) :=
     (Equiv.sumAssoc ι κ τ).trans (Equiv.sumCongr (Equiv.refl ι) (Fintype.equivFin (κ ⊕ τ)))

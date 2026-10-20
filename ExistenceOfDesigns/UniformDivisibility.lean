@@ -112,9 +112,10 @@ lemma subsetDegree_map (f : α ↪ β) (E : Finset (Finset α)) (s : Finset α) 
   exact map_subset_map
 
 /-- Injective relabeling, including isolated-vertex padding, preserves divisibility. -/
-lemma IsDivisible.map [Fintype α] {r k : ℕ} {E : Finset (Finset α)}
+lemma IsDivisible.map [Finite α] {r k : ℕ} {E : Finset (Finset α)}
     (h : IsDivisible r k E) (f : α ↪ β) :
     IsDivisible r k (E.map (mapEmbedding f).toEmbedding) := by
+  let := Fintype.ofFinite α
   classical
   intro s hs
   by_cases hsub : s ⊆ univ.map f

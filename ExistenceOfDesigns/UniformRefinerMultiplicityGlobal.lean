@@ -8,6 +8,7 @@ module
 public import ExistenceOfDesigns.UniformRefinerMultiplicityClass
 public import ExistenceOfDesigns.RefinerMultiplicityGlobalBounds
 public import ExistenceOfDesigns.UniformRefinerMultiplicityBounds
+public import ExistenceOfDesigns.UniformRefinerComponentUnion
 
 /-! # Global bounded-multiplicity reduction -/
 

@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.CliqueReserve
 public import ExistenceOfDesigns.Divisibility
 public import ExistenceOfDesigns.RandomSubset

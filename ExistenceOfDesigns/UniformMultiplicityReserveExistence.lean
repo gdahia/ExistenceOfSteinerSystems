@@ -5,9 +5,11 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformMultiplicityReserveMatching
 public import ExistenceOfDesigns.UniformMultiplicityReserveNumerics
 public import ExistenceOfDesigns.UniformReserveAsymptotics
+public import ExistenceOfDesigns.UniformMultiplicityReserveInterface
 
 /-! # Sparse reserves completing bounded multiplicities without repeated blocks -/
 

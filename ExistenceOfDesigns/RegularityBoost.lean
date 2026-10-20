@@ -5,7 +5,9 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.FractionalCliqueTemplates
+public import ExistenceOfDesigns.ReserveCovering
 
 /-!
 # Positive fractional clique degrees after sparse deletion
@@ -95,7 +97,8 @@ theorem exists_fractional_clique_boost (k : ℕ) (hk : 3 ≤ k) :
     exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt (Nat.choose_pos (by omega : 2 ≤ k))))
   have hs : 1 ≤ s := by
     dsimp [s]
-    exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt (Nat.choose_pos (by omega : 2 ≤ k + 2))))
+    exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt (Nat.choose_pos (by omega : 2 ≤ k
+      + 2))))
   let ξ : ℝ := 1 / (32 * s * r)
   have hξ : 0 < ξ := by dsimp [ξ]; positivity
   have hξhalf : ξ ≤ 1 / 2 := by

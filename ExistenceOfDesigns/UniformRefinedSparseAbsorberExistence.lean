@@ -6,7 +6,6 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinedSparseAbsorberAsymptotics
-public import ExistenceOfDesigns.UniformFiniteAbsorberExistence
 
 /-! # Sparse universal absorbers with a fixed bounded-incidence block family -/
 

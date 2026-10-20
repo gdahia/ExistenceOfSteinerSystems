@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RefinerWeakStep
 public import ExistenceOfDesigns.RefinerParticipationAssembly
+public import ExistenceOfDesigns.RefinerMultiplicityGlobal
 
 /-! # Putting a finite refinement step into a standard label type -/
 

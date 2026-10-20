@@ -6,7 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerLocalPreparationData
-public import ExistenceOfDesigns.UniformRefinerPrivateLabels
+public import ExistenceOfDesigns.RefinerParticipationAssembly
+public import ExistenceOfDesigns.UniformRefinerLocalMap
+public import ExistenceOfDesigns.UniformRefinerLocalPreparationMap
 
 /-! # Transporting prepared local components to shared private labels -/
 

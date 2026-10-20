@@ -5,7 +5,41 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerPlacementPool
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Floor.Semifield
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Volume.Basic
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.Inclusion.Extension.Core.Core
+public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
+public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Init
 
 /-! # Cancellation of the powers of the ambient order in placement estimates -/
 
@@ -36,8 +70,7 @@ lemma placement_mean_le_of_pattern_counts
     (hcard : (eligible.card : ℝ) ≤ n ^ b)
     (hpatterns : ∀ i ∈ eligible, (patterns i : ℝ) ≤ C * D * n ^ a)
     (hzero : ∀ i ∉ eligible, patterns i = 0) :
-    (∑ i, (patterns i : ℝ) * (K / w) ^ (a + b)) ≤
-      C * D * (K / c) ^ (a + b) := by
+    (∑ i, (patterns i : ℝ) * (K / w) ^ (a + b)) ≤ C * D * (K / c) ^ (a + b) := by
   have hwpos : 0 < w := lt_of_lt_of_le (mul_pos hc hn) hw
   have hsum : (∑ i, (patterns i : ℝ)) ≤ n ^ b * (C * D * n ^ a) := by
     calc
@@ -58,15 +91,14 @@ lemma placement_mean_le_of_pattern_counts
       (mul_nonneg hC hD)
 
 lemma placement_mean_finset_le_of_pattern_counts
-    {ι : Type*}  (I eligible : Finset ι) (heI : eligible ⊆ I)
+    {ι : Type*} (I eligible : Finset ι) (heI : eligible ⊆ I)
     (patterns : ι → ℕ) (n w c K C D : ℝ) (a b : ℕ)
     (hn : 0 < n) (hc : 0 < c) (hK : 0 ≤ K)
     (hC : 0 ≤ C) (hD : 0 ≤ D) (hw : c * n ≤ w)
     (hcard : (eligible.card : ℝ) ≤ n ^ b)
     (hpatterns : ∀ i ∈ eligible, (patterns i : ℝ) ≤ C * D * n ^ a)
     (hzero : ∀ i ∈ I, i ∉ eligible → patterns i = 0) :
-    (∑ i ∈ I, (patterns i : ℝ) * (K / w) ^ (a + b)) ≤
-      C * D * (K / c) ^ (a + b) := by
+    (∑ i ∈ I, (patterns i : ℝ) * (K / w) ^ (a + b)) ≤ C * D * (K / c) ^ (a + b) := by
   have hwpos : 0 < w := lt_of_lt_of_le (mul_pos hc hn) hw
   have hsum : (∑ i ∈ I, (patterns i : ℝ)) ≤ n ^ b * (C * D * n ^ a) := by
     calc
@@ -87,15 +119,14 @@ lemma placement_mean_finset_le_of_pattern_counts
       (mul_nonneg hC hD)
 
 lemma placement_mean_finset_le_scaled_counts
-    {ι : Type*}  (I eligible : Finset ι) (heI : eligible ⊆ I)
+    {ι : Type*} (I eligible : Finset ι) (heI : eligible ⊆ I)
     (patterns : ι → ℕ) (n w c K A B : ℝ) (a b : ℕ)
     (hn : 0 < n) (hc : 0 < c) (hK : 0 ≤ K)
     (hA : 0 ≤ A) (hB : 0 ≤ B) (hw : c * n ≤ w)
     (hcard : (eligible.card : ℝ) ≤ A * n ^ b)
     (hpatterns : ∀ i ∈ eligible, (patterns i : ℝ) ≤ B * n ^ a)
     (hzero : ∀ i ∈ I, i ∉ eligible → patterns i = 0) :
-    (∑ i ∈ I, (patterns i : ℝ) * (K / w) ^ (a + b)) ≤
-      A * B * (K / c) ^ (a + b) := by
+    (∑ i ∈ I, (patterns i : ℝ) * (K / w) ^ (a + b)) ≤ A * B * (K / c) ^ (a + b) := by
   have hwpos : 0 < w := lt_of_lt_of_le (mul_pos hc hn) hw
   have hsum : (∑ i ∈ I, (patterns i : ℝ)) ≤ (A * n ^ b) * (B * n ^ a) := by
     calc
@@ -116,15 +147,14 @@ lemma placement_mean_finset_le_scaled_counts
       (mul_nonneg hA hB)
 
 lemma placement_mean_finset_le_scaled_counts_extra
-    {ι : Type*}  (I eligible : Finset ι) (heI : eligible ⊆ I)
+    {ι : Type*} (I eligible : Finset ι) (heI : eligible ⊆ I)
     (patterns : ι → ℕ) (n w c K A B : ℝ) (a b : ℕ)
     (hn : 0 < n) (hc : 0 < c) (hK : 0 ≤ K)
     (hA : 0 ≤ A) (hB : 0 ≤ B) (hw : c * n ≤ w)
     (hcard : (eligible.card : ℝ) ≤ A * n ^ b)
     (hpatterns : ∀ i ∈ eligible, (patterns i : ℝ) ≤ B * n ^ a)
     (hzero : ∀ i ∈ I, i ∉ eligible → patterns i = 0) :
-    (∑ i ∈ I, (patterns i : ℝ) * (K / w) ^ (a + b + 1)) ≤
-      A * B * (K / c) ^ (a + b + 1) / n := by
+    (∑ i ∈ I, (patterns i : ℝ) * (K / w) ^ (a + b + 1)) ≤ A * B * (K / c) ^ (a + b + 1) / n := by
   have hwpos : 0 < w := lt_of_lt_of_le (mul_pos hc hn) hw
   have h := placement_mean_finset_le_scaled_counts I eligible heI patterns n w c K A B
     a b hn hc hK hA hB hw hcard hpatterns hzero

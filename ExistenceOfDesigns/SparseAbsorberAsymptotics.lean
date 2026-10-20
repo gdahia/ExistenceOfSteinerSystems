@@ -5,9 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.SparseAbsorberReduction
-public import Mathlib.Order.Filter.AtTopBot.Archimedean
-public import Mathlib.Algebra.Order.Floor.Ring
 
 /-!
 # From sparse refiners to sparse absorbers

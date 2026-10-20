@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerFlatBudgets
+public import ExistenceOfDesigns.UniformRefinerLogBudget
 
 /-! # Common constants for the finite family of flatness phases -/
 

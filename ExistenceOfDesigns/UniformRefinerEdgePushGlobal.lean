@@ -8,6 +8,8 @@ module
 public import ExistenceOfDesigns.UniformRefinerEdgePushGlobalAssembly
 public import ExistenceOfDesigns.UniformRefinerComponentUnion
 public import ExistenceOfDesigns.RefinerParticipationAssembly
+public import ExistenceOfDesigns.UniformRefinerEdgePushGlobalLabels
+public import ExistenceOfDesigns.UniformRefinerLabelMap
 
 /-! # Simultaneous clique completions of selected edge labels -/
 
@@ -63,7 +65,8 @@ theorem global_edgePush_refiner (r : ℕ) {k M : ℕ} (hM : 0 < M)
   have hH : I.biUnion H = globalEdgePushFamily r hM p S I := globalEdgePushFamily_biUnion r hM p S I
   change IsLabeledRefinerWithRemainder r k (globalEdgePushSupport p M)
     (globalEdgePushReserve r M p S I) _ (globalEdgePushReserve r M p S I) _ at hg
-  change RefinesEverySubset (globalEdgePushReserve r M p S I) _ (globalEdgePushReserve r M p S I) _ at ha
+  change RefinesEverySubset (globalEdgePushReserve r M p S I) _ (globalEdgePushReserve r M p S
+    I) _ at ha
   rw [hX, hH] at hg ha
   have hg' := hg.add_untouched ha ((X \ I).map Function.Embedding.inl)
     (untouched_disjoint_processed r p S I X)

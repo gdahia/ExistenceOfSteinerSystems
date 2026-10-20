@@ -6,7 +6,6 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.RefinerMatchingChain
-public import Mathlib.Data.Finset.Sum
 
 /-!
 # A bounded-degree robust matching template

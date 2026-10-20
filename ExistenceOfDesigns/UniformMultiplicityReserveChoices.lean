@@ -6,7 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformCliqueReserve
-public import ExistenceOfDesigns.UniformSparsity
+public import ExistenceOfDesigns.UniformDivisibility
 
 /-! # Reserve completions avoiding forbidden blocks -/
 

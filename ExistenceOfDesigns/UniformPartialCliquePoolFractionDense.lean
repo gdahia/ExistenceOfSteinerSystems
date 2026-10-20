@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfDesigns.UniformPartialCliquePoolDenseBudget
 public import ExistenceOfDesigns.UniformPartialCliquePoolFractionExistence
+public import ExistenceOfDesigns.UniformPartialCliquePoolLayers
+public import ExistenceOfDesigns.UniformRootLayering
 
 /-! # Dense bounded-root families embedded in a prescribed pool -/
 
@@ -54,7 +56,8 @@ theorem exists_dense_partialClique_pool_embedding_fraction_constants (r h N : �
     intro s hs
     simpa only [filter_filter] using hcolor a s hs
   choose fresh hfresh hdisj hdeg using heach
-  refine ⟨fun i => fresh (color i) i, ?_, layered_partialClique_incidence I root color fresh hdisj, ?_⟩
+  refine ⟨fun i => fresh (color i) i, ?_, layered_partialClique_incidence I root color fresh
+    hdisj, ?_⟩
   · intro i hi
     have hh := hfresh (color i) i (mem_filter.mpr ⟨hi, rfl⟩)
     exact ⟨hh.1, hh.2.1, hh.2.2.1⟩

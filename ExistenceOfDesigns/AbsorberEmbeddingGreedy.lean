@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.AbsorberEmbedding
-public import ExistenceOfDesigns.RefinerAssembly
+public import Mathlib.Tactic.Linarith -- shake: keep
+public import PseudorandomLib.Defs
 
 /-!
 # Greedy placement of private absorber vertices
@@ -69,7 +69,8 @@ lemma subset_of_pairNeighbors_avoid {F : Finset (Finset α)}
     have haS : a ∈ S := (mem_insert.mp ha).resolve_left hab
     exact hx (mem_biUnion.mpr ⟨a, haS, mem_biUnion.mpr
       ⟨{a, x}, mem_filter.mpr ⟨he, by simp⟩, by simp⟩⟩)
-  simpa only [insert_subset_iff, singleton_subset_iff] using (And.intro ((mem_insert.mp ha).resolve_left hax)
+  simpa only [insert_subset_iff, singleton_subset_iff] using (And.intro ((mem_insert.mp
+    ha).resolve_left hax)
     ((mem_insert.mp hb).resolve_left hbx))
 
 /-- Find fresh vertices that create no forbidden edge with the roots or one

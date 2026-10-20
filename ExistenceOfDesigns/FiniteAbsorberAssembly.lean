@@ -5,9 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.SignedCliqueSwitching
-public import ExistenceOfDesigns.PrivateBoosters
-public import ExistenceOfDesigns.PrivateHinges
+public import ExistenceOfDesigns.SignedCliqueAlgebra
 
 /-! # Relabeling and assembling finite signed absorbers -/
 
@@ -54,7 +52,7 @@ lemma integerPushforward_indicator (f : α ↪ β) (E : Finset (Finset α)) :
   exact integerPushforward_single f e
 
 omit [Fintype α] in
-lemma integerIndicator_biUnion  (I : Finset ι)
+lemma integerIndicator_biUnion (I : Finset ι)
     (E : ι → Finset α) (hd : (I : Set ι).PairwiseDisjoint E) :
     integerIndicator (I.biUnion E) = ∑ i ∈ I, integerIndicator (E i) := by
   rw [integerIndicator_eq_sum_single, sum_biUnion hd]
@@ -69,7 +67,7 @@ def indexedPortEmbedding {I : Type*} {r : I → Finset α}
     (Σ i : I, {e // e ∈ (r i).powersetCard 2}) ↪
       (Σ i : I, {b // b ∈ B i}) :=
   Function.Embedding.sigmaMap (Function.Embedding.refl I) (fun i =>
-    ⟨fun e => ⟨port i e, hmem i e⟩, fun e f h => hinj i (congrArg Subtype.val h)⟩)
+    ⟨fun e => ⟨port i e, hmem i e⟩, fun _e _f h => hinj i (congrArg Subtype.val h)⟩)
 
 omit [DecidableEq α] [DecidableEq β] [Fintype α] in
 lemma map_graph_map {δ : Type*} (E : Finset (Finset α)) (f : α ↪ β) (g : β ↪ δ) :

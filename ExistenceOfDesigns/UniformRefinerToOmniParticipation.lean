@@ -5,8 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerToOmniBounds
-public import ExistenceOfDesigns.RefinerAssembly
+public import ExistenceOfDesigns.UniformRefinerToOmniGlobal
 
 /-! # Bounded label participation after private absorption -/
 
@@ -79,7 +78,7 @@ lemma component_new_degree_zero (Q T : H) (j : Fin (F.size T)) (hQT : Q ≠ T) :
     rcases mem_union.mp hh with hh | hh
     · obtain ⟨l, hl⟩ := F.reserve_new Q hh
       exact hQT (congrArg Sigma.fst (Sum.inr.inj hl)).symm
-    · simpa using hh
+    · simp at hh
   have hon := (F.on_decomposition Q).degree_eq_zero _ hn
   have hoff := (F.off_decomposition Q).degree_eq_zero _
     (fun hh => hn (mem_union_left _ hh))

@@ -1,4 +1,4 @@
-module
+module -- shake: keep-all
 
 public import ExistenceOfDesigns.Absorption
 public import ExistenceOfDesigns.AbsorptionReduction

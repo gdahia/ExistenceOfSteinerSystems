@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRefinerPhaseResult
 public import ExistenceOfDesigns.UniformRefinerPhaseAsymptotics
 
@@ -172,6 +173,7 @@ theorem exists_capped_phase_numeric_bounds (r k b B L μ K q : ℕ)
   have hDcoef := mul_le_mul_of_nonneg_left hDc (Nat.cast_nonneg (q + F))
   push_cast only [Nat.cast_add] at hcost hDcoef hdJ ⊢
   dsimp [T]
-  nlinarith only [hcost, hdJ, hDcoef, htailJ, hbudget, Nat.cast_nonneg (α := ℝ) D, Nat.cast_nonneg (α := ℝ) c]
+  nlinarith only [hcost, hdJ, hDcoef, htailJ, hbudget, Nat.cast_nonneg (α := ℝ) D,
+    Nat.cast_nonneg (α := ℝ) c]
 
 end ExistenceOfDesigns.Uniform

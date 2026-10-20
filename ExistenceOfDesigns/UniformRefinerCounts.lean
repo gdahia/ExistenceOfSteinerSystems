@@ -6,7 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformSubsetCounting
-public import ExistenceOfDesigns.UniformRefinerDegree
+public import ExistenceOfDesigns.UniformRefinerMultigraph
 
 /-! # Finite counts from bounded edge multiplicity -/
 
@@ -31,11 +31,13 @@ lemma labeled_full_degree_le_multiplicity (r μ : ℕ) (p : ι → Finset α)
   rw [labeledSubsetDegree, heq]
   exact hμ s
 
+omit [DecidableEq ι] in
 lemma labeled_card_le_multiplicity (r μ : ℕ) (p : ι → Finset α)
     (X : Finset ι) (S : Finset α)
     (hs : ∀ i ∈ X, p i ∈ S.powersetCard r)
     (hμ : ∀ e, (X.filter (p · = e)).card ≤ μ) :
     X.card ≤ S.card.choose r * μ := by
+  classical
   have h := labeled_subset_degree_le S X p r μ
     (fun i hi => (mem_powersetCard.mp (hs i hi)).1)
     (fun i hi => (mem_powersetCard.mp (hs i hi)).2.ge)
@@ -44,12 +46,14 @@ lemma labeled_card_le_multiplicity (r μ : ℕ) (p : ι → Finset α)
     ∅ (empty_subset _) (by simp)
   simpa using h
 
+omit [DecidableEq ι] in
 lemma labeled_codegree_le_multiplicity (r μ : ℕ) (hr : 0 < r)
     (p : ι → Finset α) (X : Finset ι) (S : Finset α)
     (hs : ∀ i ∈ X, p i ∈ S.powersetCard r)
     (hμ : ∀ e, (X.filter (p · = e)).card ≤ μ)
     (s : Finset α) (hsc : s.card = r - 1) :
     labeledSubsetDegree p X s ≤ S.card * μ := by
+  classical
   by_cases hsS : s ⊆ S
   · have h := labeled_subset_degree_le S X p r μ
       (fun i hi => (mem_powersetCard.mp (hs i hi)).1)

@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRefinerOmniBounds
-public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-! # Logarithmic budgets absorb the depth of refinement iteration -/
 

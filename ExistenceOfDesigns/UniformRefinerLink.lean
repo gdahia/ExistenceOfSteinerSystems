@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerRemainder
+public import ExistenceOfDesigns.UniformRefinerMultigraph
 
 /-! # Links of labeled divisible hypergraphs -/
 

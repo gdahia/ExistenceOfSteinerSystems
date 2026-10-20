@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformForbiddenCliqueMatching
 public import ExistenceOfDesigns.UniformForbiddenCliqueAsymptotics
 public import ExistenceOfDesigns.UniformForbiddenTemplateWeights

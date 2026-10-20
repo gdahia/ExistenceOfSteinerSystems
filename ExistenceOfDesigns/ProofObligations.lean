@@ -6,7 +6,6 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.Absorption
-public import Mathlib.Order.Filter.AtTopBot.Defs
 
 /-!
 # Interfaces for the remaining existence proof

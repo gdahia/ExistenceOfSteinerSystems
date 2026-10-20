@@ -8,6 +8,7 @@ module
 public import ExistenceOfDesigns.UniformDesignAbsorption
 public import ExistenceOfDesigns.UniformDesignPackingInput
 public import ExistenceOfDesigns.UniformMultiplicityReserveInterface
+public import ExistenceOfDesigns.UniformMultiplicityPackingReduction
 
 /-! # Existence of designs from refined absorbers and multiplicity packings -/
 
@@ -44,7 +45,7 @@ theorem eventually_exists_design_of_multiplicity_prerequisites
   have hm : ∀ e ∈ univ.powersetCard r, m e ≤ ℓ :=
     fun e _ => reservedMultiplicity_le ℓ (A ∪ R) e
   have hFdeg : HasCodegreeBound r (A ∪ R) (ε * n) := by
-    convert hAdeg.union hRε using 1 <;> ring
+    convert hAdeg.union hRε using 1; ring
   have hmissing : ∀ s, s.card = r - 1 →
       (multiplicityDegree r univ (fun e => ℓ - m e) s : ℝ) ≤ ε * n :=
     reservedMultiplicity_defect_bound (by omega) (union_subset hA hR) hFdeg

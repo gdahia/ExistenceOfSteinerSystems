@@ -14,6 +14,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α κ η : Type*} [DecidableEq α] [DecidableEq κ] [DecidableEq η]
 
+omit [DecidableEq κ] in
 lemma placement_full_rank_subcritical_mean_le (V Y Z s : Finset α)
     (I : Finset (Finset α)) (E : Finset α → Finset κ)
     (t : Finset α → κ → Finset α) (r i k D : ℕ) (c : ℝ)
@@ -29,6 +30,7 @@ lemma placement_full_rank_subcritical_mean_le (V Y Z s : Finset α)
     (∑ S ∈ I, (((E S).filter (fun q => s \ (Z \ Y) ⊆ S ∪ t S q)).card : ℝ) *
       (2 * (k : ℝ) / (Z \ Y).card) ^ (s.subtype (· ∈ Z \ Y)).card) ≤
       D * (2 * (k : ℝ) / c) ^ (s.subtype (· ∈ Z \ Y)).card / V.card := by
+  classical
   let A := s ∩ Y
   let J := s \ Z
   let P := fun S => ((E S).filter (fun q => s \ (Z \ Y) ⊆ S ∪ t S q)).card
@@ -65,6 +67,7 @@ lemma placement_full_rank_subcritical_mean_le (V Y Z s : Finset α)
 
 
 omit [DecidableEq κ] in
+omit [DecidableEq η] in
 lemma placement_full_rank_critical_mean_le (V Y Z s : Finset α)
     (I : Finset (Finset α)) (E : Finset α → Finset κ)
     (t : Finset α → κ → Finset α) (X : Finset η) (p : η → Finset α)
@@ -84,6 +87,7 @@ lemma placement_full_rank_critical_mean_le (V Y Z s : Finset α)
     (∑ S ∈ I, (((E S).filter (fun q => s \ (Z \ Y) ⊆ S ∪ t S q)).card : ℝ) *
       (2 * (k : ℝ) / (Z \ Y).card) ^ (s.subtype (· ∈ Z \ Y)).card) ≤
       D * C * (2 * (k : ℝ) / c) ^ (s.subtype (· ∈ Z \ Y)).card / V.card := by
+  classical
   let A := s ∩ Y
   let J := s \ Z
   let P := fun S => ((E S).filter (fun q => s \ (Z \ Y) ⊆ S ∪ t S q)).card

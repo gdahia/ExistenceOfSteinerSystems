@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.IndependentHinge
+public import ExistenceOfDesigns.RootedHinge
 
 /-!
 # Constructing independent hinges

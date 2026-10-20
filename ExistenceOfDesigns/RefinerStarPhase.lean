@@ -24,10 +24,10 @@ number of centers and the sizes of their stars.
 namespace ExistenceOfDesigns
 
 open Finset
-open scoped Classical
 
 variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
 
+open Classical in
 /-- The star phase preserves original labels and confines the remainder to
 two pools, with a uniform bound on every label and vertex participation. -/
 theorem exists_star_refinement_phase (k : ℕ) (hk : 3 ≤ k)
@@ -49,6 +49,7 @@ theorem exists_star_refinement_phase (k : ℕ) (hk : 3 ≤ k)
           starPhaseConstant k * (labeledPairDegree p X v + X.card / W.card + 1) ∧
         refinementVertexDegree p' H v ≤
           starPhaseConstant k * (labeledPairDegree p X v + X.card / W.card + 1) := by
+  classical
   obtain ⟨s, m, c, input, old, B, hc, hp, hBX, hinput, hcover, hBdis,
     hBsupport, hcenter, hsum, hm, hold, hcX⟩ :=
     exists_star_phase_enumeration p X U W hpair hmeet
@@ -70,9 +71,10 @@ theorem exists_star_refinement_phase (k : ℕ) (hk : 3 ≤ k)
       hcenter hBsupport hpair b hload
   have hpart' := hpart.mono (starPhaseBaseConstant_le k)
   let κ := StarPhaseNewLabel m (k - 1) (Nat.lcm (k.choose 2) (k - 1))
-  letI : DecidableEq κ := Classical.decEq κ
+  let : DecidableEq κ := Classical.decEq κ
   let p' : ι ⊕ κ → Finset α := starPhaseSupport p (fun i => starVertexMap (c i) (g i))
-  refine ⟨κ, inferInstance, inferInstance, p', R, Y, H, fun _ => rfl, hnew, ?_, ?_, ?_, ?_, hrem, ?_⟩
+  refine ⟨κ, inferInstance, inferInstance, p', R, Y, H, fun _ => rfl, hnew, ?_, ?_, ?_, ?_,
+    hrem, ?_⟩
   · convert href using 1
   · convert hpart' using 1
   · intro e he
@@ -83,16 +85,18 @@ theorem exists_star_refinement_phase (k : ℕ) (hk : 3 ≤ k)
   · intro v
     simpa only [b, starPhaseConstant, mul_assoc] using hdegree v
 
+open Classical in
 /-- The star construction satisfies the finite interface used by the
 three-phase refinement-down theorem. -/
 theorem pairStarRefinementStep (k : ℕ) (hk : 3 ≤ k) :
     PairStarRefinementStep k (starPhaseConstant k) := by
+  classical
   intro α ι _ _ _ _ p X S U W hX hU hW hUW hpool hmeet
   obtain ⟨κ, hκ, hdec, p', R, Y, H, hext, hnew, href, hpart, hpair, hsupport,
     hrem, hdegree⟩ := exists_star_refinement_phase k hk p X U W
       (fun e he => (mem_powersetCard.mp (hX e he)).2) hmeet hUW hpool
-  letI := hκ
-  letI := hdec
+  let := hκ
+  let := hdec
   refine ⟨κ, hκ, hdec, p', R, Y, H, hext, ?_, href, hpart, ?_, hrem,
     fun v => (hdegree v).1⟩
   · intro i hi

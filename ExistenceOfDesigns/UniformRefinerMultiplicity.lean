@@ -35,7 +35,7 @@ omit [DecidableEq ι] in
 /-- A packet of parallel edges is divisible if its cardinality is divisible
 by both clique moduli. -/
 lemma labeledDivisible_constant (r k q : ℕ) (e : Finset α) (E : Finset ι)
-    (hq : q ∣ E.card) (hmod : ∀ j < r, (k-j).choose (r-j) ∣ q) :
+    (hq : q ∣ E.card) (hmod : ∀ j < r, (k - j).choose (r - j) ∣ q) :
     IsLabeledDivisible r k (fun _ => e) E := by
   intro s hs
   rw [labeledSubsetDegree_constant]
@@ -46,7 +46,7 @@ lemma labeledDivisible_constant (r k q : ℕ) (e : Finset α) (E : Finset ι)
 /-- One parallel class has a constant-size remainder and bounded participation
 of every label in the family of possible divisible packets. -/
 theorem exists_parallel_class_refiner (r k q m : ℕ) (e : Finset α)
-    (hq : 0 < q) (hmod : ∀ j < r, (k-j).choose (r-j) ∣ q) :
+    (hq : 0 < q) (hmod : ∀ j < r, (k - j).choose (r - j) ∣ q) :
     ∃ Y : Finset (MatchingTemplateVertex m q),
     ∃ H : Finset (Finset (MatchingTemplateVertex m q)),
       IsLabeledRefinerWithRemainder r k (fun _ => e)

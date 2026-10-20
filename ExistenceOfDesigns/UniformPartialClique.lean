@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformPartialCliqueLoad
+public import ExistenceOfDesigns.UniformSparsity
 
 /-! # Partial cliques and their codegrees -/
 
@@ -38,10 +39,12 @@ lemma subsetDegree_biUnion_le (I : Finset ι) (E : ι → Finset (Finset α))
   rw [filter_biUnion]
   exact card_biUnion_le
 
+omit [DecidableEq ι] in
 lemma card_filter_union_support_le (I : Finset ι) (root fresh : ι → Finset α)
     (s : Finset α) :
     (I.filter (fun i => s ⊆ root i ∪ fresh i)).card ≤
       ∑ J ∈ s.powerset, mixedDegree I root fresh J (s \ J) := by
+  classical
   have hcover : I.filter (fun i => s ⊆ root i ∪ fresh i) ⊆
       s.powerset.biUnion (fun J => I.filter (fun i => J ⊆ root i ∧ s \ J ⊆ fresh i)) := by
     intro i hi
@@ -58,10 +61,12 @@ def HasMixedDegreeBound (r : ℕ) (I : Finset ι) (root fresh : ι → Finset α
   ∀ J U : Finset α, Disjoint J U → J.card + U.card = r - 1 →
     mixedDegree I root fresh J U ≤ T
 
+omit [DecidableEq ι] in
 lemma HasMixedDegreeBound.support_degree_le {r T : ℕ} {I : Finset ι}
     {root fresh : ι → Finset α} (h : HasMixedDegreeBound r I root fresh T)
     (s : Finset α) (hs : s.card = r - 1) :
     (I.filter (fun i => s ⊆ root i ∪ fresh i)).card ≤ 2^(r-1) * T := by
+  classical
   calc
     _ ≤ ∑ J ∈ s.powerset, mixedDegree I root fresh J (s \ J) :=
       card_filter_union_support_le I root fresh s
@@ -87,6 +92,7 @@ lemma subsetDegree_powersetCard_le_card {r : ℕ} (hr : 0 < r)
       exact hsb (hse.trans (mem_powersetCard.mp he).1)
     simp [subsetDegree, hz]
 
+omit [DecidableEq ι] in
 /-- A family of bounded-size partial cliques has bounded codegree if its mixed loads do. -/
 lemma HasMixedDegreeBound.partialClique_degree_le {r T M : ℕ} {I : Finset ι}
     {root fresh : ι → Finset α} (h : HasMixedDegreeBound r I root fresh T)
@@ -94,6 +100,7 @@ lemma HasMixedDegreeBound.partialClique_degree_le {r T M : ℕ} {I : Finset ι}
     (s : Finset α) (hs : s.card = r - 1) :
     subsetDegree (I.biUnion (fun i => partialClique r (root i) (fresh i))) s ≤
       (2^(r-1) * T) * M := by
+  classical
   calc
     _ ≤ ∑ i ∈ I, subsetDegree (partialClique r (root i) (fresh i)) s :=
       subsetDegree_biUnion_le I _ s
@@ -101,10 +108,10 @@ lemma HasMixedDegreeBound.partialClique_degree_le {r T M : ℕ} {I : Finset ι}
       apply sum_le_sum
       intro i hi
       by_cases hsi : s ⊆ root i ∪ fresh i
-      · rw [if_pos hsi]
+      · rw [ite_eq_left hsi]
         exact (subsetDegree_mono sdiff_subset s).trans
           ((subsetDegree_powersetCard_le_card hr _ s hs).trans (hsize i hi))
-      · rw [if_neg hsi]
+      · rw [ite_eq_right hsi]
         have hz : (partialClique r (root i) (fresh i)).filter (s ⊆ ·) = ∅ := by
           apply filter_eq_empty_iff.mpr
           intro e he hse

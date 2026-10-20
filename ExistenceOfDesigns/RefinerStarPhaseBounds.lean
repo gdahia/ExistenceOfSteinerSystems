@@ -5,7 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RefinerStarPhaseMap
+public import ExistenceOfDesigns.RefinerLocalStar
+public import ExistenceOfDesigns.RefinerParticipation
 
 /-!
 # Quantitative bounds for local star reserves

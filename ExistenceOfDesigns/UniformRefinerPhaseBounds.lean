@@ -7,6 +7,7 @@ module
 
 public import ExistenceOfDesigns.UniformRefinerPhasePermutation
 public import ExistenceOfDesigns.UniformRefinerPlacementBothRanks
+public import ExistenceOfDesigns.UniformRefinerComponentBounds
 
 /-! # Simultaneous degree and multiplicity bounds for a flatness phase -/
 
@@ -47,7 +48,8 @@ lemma permuted_reserve_bound
 
 lemma permuted_family_bound
     (σ : Finset α → Equiv.Perm ↥(F.placement.Z \ F.placement.Y)) (s : Finset α) :
-    refinementSubsetDegree (F.permutedSupport σ) (F.placement.centers.biUnion F.placement.pieces) s ≤
+    refinementSubsetDegree (F.permutedSupport σ) (F.placement.centers.biUnion
+      F.placement.pieces) s ≤
       ∑ S ∈ F.placement.centers,
         ((F.placement.pieces S).filter (fun Q =>
           s ⊆ (S ∪ F.placement.root S Q).map (Equiv.Perm.ofSubtype (σ S)).toEmbedding)).card := by

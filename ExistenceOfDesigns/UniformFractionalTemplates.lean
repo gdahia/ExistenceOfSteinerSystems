@@ -7,7 +7,6 @@ module
 
 public import ExistenceOfDesigns.UniformFractionalCorrection
 public import ExistenceOfDesigns.UniformCliqueDeletion
-public import ExistenceOfDesigns.ReserveCovering
 
 /-!
 # Fractional clique decompositions indexed by larger templates

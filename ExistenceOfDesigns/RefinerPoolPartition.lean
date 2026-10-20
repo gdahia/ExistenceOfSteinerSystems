@@ -6,7 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Data.Finset.Card
-public import Mathlib.Tactic
+public import Mathlib.Tactic.Ring -- shake: keep
 
 /-! # Two disjoint pools for a finite refine-down step -/
 

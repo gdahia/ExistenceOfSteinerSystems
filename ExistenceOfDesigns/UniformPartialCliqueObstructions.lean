@@ -5,7 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformPartialClique
+public import ExistenceOfDesigns.UniformPartialCliqueLoad
+public import ExistenceOfDesigns.UniformSubsetCounting
 
 /-! # Obstructions to adding a rooted partial clique -/
 
@@ -63,6 +64,7 @@ def saturatedExtensions (V root : Finset α) (I : Finset ι)
   ((V \ root).powersetCard l).filter (fun U =>
     ∃ J ∈ root.powersetCard (d-l), T ≤ mixedDegree I roots fresh J U)
 
+omit [DecidableEq ι] in
 lemma card_saturatedExtensions_mul_le (V root : Finset α) (I : Finset ι)
     (roots fresh : ι → Finset α) (d l N T D : ℕ)
     (hroot : root ⊆ V) (hl : l ≤ d)
@@ -71,6 +73,7 @@ lemma card_saturatedExtensions_mul_le (V root : Finset α) (I : Finset ι)
     (hD : ∀ s ⊆ V, s.card = d → (I.filter (fun i => s ⊆ roots i)).card ≤ D) :
     (saturatedExtensions V root I roots fresh d l T).card * T ≤
       root.card.choose (d-l) * ((V.card^l * D) * N.choose l) := by
+  classical
   let bad := fun J => (V.powersetCard l).filter (fun U => T ≤ mixedDegree I roots fresh J U)
   have hcover : saturatedExtensions V root I roots fresh d l T ⊆
       (root.powersetCard (d-l)).biUnion bad := by

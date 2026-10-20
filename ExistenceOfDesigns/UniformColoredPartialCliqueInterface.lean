@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformGroupedPartialCliqueFamily
+public import ExistenceOfDesigns.UniformPartialClique
 
 /-! # A quantitative interface for colored groups of partial cliques -/
 

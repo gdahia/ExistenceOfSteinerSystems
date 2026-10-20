@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformGroupedPartialCliqueBudget
+public import ExistenceOfDesigns.UniformPartialClique
 
 /-! # Partial clique families indexed by groups of refinement pieces -/
 
@@ -26,12 +26,12 @@ lemma partialClique_mono_root {r : ℕ} {e root S : Finset α}
 omit [DecidableEq ι] in
 lemma card_group_roots_le (A : Finset ι) (roots : ι → Finset α) (C h : ℕ)
     (hA : A.card ≤ C) (hroots : ∀ i ∈ A, (roots i).card ≤ h) :
-    (A.biUnion roots).card ≤ C*h := by
+    (A.biUnion roots).card ≤ C * h := by
   calc
     _ ≤ ∑ i ∈ A, (roots i).card := card_biUnion_le
     _ ≤ ∑ _i ∈ A, h := sum_le_sum hroots
-    _ = A.card*h := by rw [sum_const, smul_eq_mul]
-    _ ≤ C*h := Nat.mul_le_mul_right _ hA
+    _ = A.card * h := by rw [sum_const, smul_eq_mul]
+    _ ≤ C * h := Nat.mul_le_mul_right _ hA
 
 omit [DecidableEq τ] in
 /-- Every request is attached to a nonempty group of pieces, so its partial
@@ -42,8 +42,8 @@ lemma grouped_partialCliques_subset (r : ℕ) (I : Finset τ) (group : τ → Fi
     (hroot : ∀ j ∈ I, ∀ i ∈ group j, root j ⊆ roots i)
     (hshared : ∀ j ∈ I, ∀ i ∈ group j, pieceFresh i = fresh j)
     (hdisj : ∀ j ∈ I, ∀ i ∈ group j, Disjoint (roots i) (fresh j)) :
-    I.biUnion (fun j => partialClique r (root j) (fresh j)) ⊆
-      (I.biUnion group).biUnion (fun i => partialClique r (roots i) (pieceFresh i)) := by
+    I.biUnion (fun j => partialClique r (root j) (fresh j)) ⊆ (I.biUnion group).biUnion (fun i
+        => partialClique r (roots i) (pieceFresh i)) := by
   intro e he
   obtain ⟨j, hj, he⟩ := mem_biUnion.mp he
   obtain ⟨i, hi⟩ := hne j hj
@@ -98,14 +98,16 @@ lemma partial_degree_le (hr : 0 < r) (h : ℕ)
     (hne : ∀ j ∈ I, (group j).Nonempty)
     (hroot : ∀ j ∈ I, ∀ i ∈ group j, root j ⊆ roots i)
     (hsize : ∀ i ∈ I.biUnion group, (roots i).card ≤ h)
-    (s : Finset α) (hs : s.card = r-1) :
-    subsetDegree (I.biUnion (fun j => partialClique r (root j) (E.fresh j))) s ≤
-      (2^(r-1)*T)*(h+N) := by
+    (s : Finset α) (hs : s.card = r - 1) :
+    subsetDegree (I.biUnion (fun j => partialClique r (root j) (E.fresh j))) s ≤ (2 ^ (r - 1) *
+        T) * (h + N) := by
   apply (subsetDegree_mono (grouped_partialCliques_subset r I group root roots E.fresh E.pieceFresh
     hne hroot E.shared E.root_disjoint_fresh) s).trans
   apply E.mixed.partialClique_degree_le hr _ s hs
   intro i hi
-  exact (card_union_le _ _).trans (by rw [E.pieceFresh_card i hi]; exact Nat.add_le_add_right (hsize i hi) N)
+  exact (card_union_le _ _).trans (by
+    rw [E.pieceFresh_card i hi]
+    exact Nat.add_le_add_right (hsize i hi) N)
 
 end GroupedPartialCliqueEmbedding
 end ExistenceOfDesigns.Uniform

@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RefinerEdgePushGlobalLabels
+public import ExistenceOfDesigns.RefinerComponentUnion
 
 /-! # Adding untouched labels to a refinement -/
 

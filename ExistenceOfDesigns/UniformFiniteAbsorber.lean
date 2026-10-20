@@ -8,6 +8,11 @@ module
 public import ExistenceOfDesigns.UniformFiniteAbsorberAssembly
 public import ExistenceOfDesigns.FiniteExtension
 public import ExistenceOfDesigns.UniformAbsorber
+public import ExistenceOfDesigns.FiniteAbsorberAssembly
+public import ExistenceOfDesigns.UniformPrivateBoosters
+public import ExistenceOfDesigns.UniformPrivateHinges
+public import ExistenceOfDesigns.UniformSignedPresentation
+public import ExistenceOfDesigns.UniformSignedSwitching
 
 /-! # Finite absorbers from signed clique decompositions -/
 
@@ -19,13 +24,16 @@ open Finset
 
 variable {α : Type*} [DecidableEq α] [Fintype α]
 
+omit [Fintype α] in
 /-- Orthogonal boosters and independent hinges turn an integral presentation
 into a finite absorber with the whole original vertex set independent. -/
-theorem exists_finite_absorber_of_signedCliquePresentation (r k : ℕ) (hr : 0 < r) (hrk : r ≤ k)
+theorem exists_finite_absorber_of_signedCliquePresentation [Finite α]
+    (r k : ℕ) (hr : 0 < r) (hrk : r ≤ k)
     (L : Finset (Finset α)) (hL : Pseudorandom.IsUniform L r)
     (S : SignedCliquePresentation r k L) :
     ∃ N : ℕ, ∃ A : Finset (Finset (α ⊕ Fin N)),
       IsRootedAbsorber r k L A := by
+  let := Fintype.ofFinite α
   classical
   let I := S.Positive ⊕ S.Negative
   let root : I → Finset α := Sum.elim S.positive S.negative

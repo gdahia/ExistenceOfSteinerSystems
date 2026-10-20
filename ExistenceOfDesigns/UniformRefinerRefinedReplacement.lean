@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerFakeEdgeReplacement
+public import ExistenceOfDesigns.RefinerReplacementBounds
 
 /-! # Finite conversion from labeled refiners to simple refiners -/
 
@@ -40,9 +41,9 @@ theorem IsLabeledRefiner.replace_bounded_refined {r k C M P : ℕ} {D : ℝ}
       H'.card ≤ H.card ∧ (∀ e, Pseudorandom.degree H' e ≤ P) := by
   classical
   let G' : ι → Finset (Finset α) := fun i => if i ∈ X then {p i} else G i
-  have hX (i : ι) (hi : i ∈ X) : G' i = {p i} := if_pos hi
+  have hX (i : ι) (hi : i ∈ X) : G' i = {p i} := ite_eq_left hi
   have hR (i : ι) (hi : i ∈ R) : G' i = G i :=
-    if_neg (fun hx => disjoint_left.mp href.disjoint hi hx)
+    ite_eq_right (fun hx => disjoint_left.mp href.disjoint hi hx)
   have hprivate' : ((X ∪ R : Finset ι) : Set ι).PairwiseDisjoint G' := by
     intro i hi j hj hij
     change Disjoint (G' i) (G' j)
@@ -104,7 +105,6 @@ theorem IsLabeledRefiner.replace_bounded_refined {r k C M P : ℕ} {D : ℝ}
   · intro s hs
     exact (Nat.cast_le.mpr (replacement_subset_incidence_le H G' root hroots s)).trans
       (hrootdegree s hs)
-
   · intro e
     by_cases he : e ∈ (X ∪ R).biUnion G'
     · exact replacement_edge_participation_le (X ∪ R) H G' P hprivate'

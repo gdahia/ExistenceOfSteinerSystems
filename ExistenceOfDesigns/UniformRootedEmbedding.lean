@@ -6,7 +6,6 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformPartialClique
-public import ExistenceOfDesigns.UniformAbsorberBounds
 public import ExistenceOfDesigns.UniformRefinerAssembly
 
 /-! # Embedding bounded rooted gadgets inside partial cliques -/

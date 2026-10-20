@@ -105,8 +105,10 @@ lemma labeled_pair_degree_eq_zero_of_not_supported (p : ι → Finset α) (X : F
   intro i hi hvi
   exact hv (hs i hi hvi)
 
+omit [DecidableEq ι] in
 lemma family_card_le_one_add_sum_card (H : Finset (Finset ι)) :
     H.card ≤ 1 + ∑ Q ∈ H, Q.card := by
+  classical
   have hsub : H ⊆ insert ∅ (H.erase ∅) := by
     intro Q hQ
     by_cases hQ0 : Q = ∅

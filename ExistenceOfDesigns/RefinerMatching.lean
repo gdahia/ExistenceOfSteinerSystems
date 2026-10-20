@@ -118,7 +118,8 @@ theorem degree_window_template_le (I : Finset ι) (W : ι → Finset α) (q b d 
         calc
           Pseudorandom.degree ((W i).powersetCard q) v ≤ ((W i).powersetCard q).card :=
             card_filter_le _ _
-          _ ≤ (W i).powerset.card := card_le_card (fun _ he => mem_powerset.mpr (mem_powersetCard.mp he).1)
+          _ ≤ (W i).powerset.card := card_le_card (fun _ he => mem_powerset.mpr
+            (mem_powersetCard.mp he).1)
           _ ≤ 2 ^ b := by rw [card_powerset]; exact Nat.pow_le_pow_right (by decide) (hW i hi)
       · simp only [hv, ↓reduceIte, Nat.le_zero]
         apply card_eq_zero.mpr

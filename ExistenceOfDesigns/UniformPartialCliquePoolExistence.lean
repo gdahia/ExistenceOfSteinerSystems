@@ -55,14 +55,14 @@ theorem exists_partialClique_pool_embedding_constants (r h N : ℕ) (hr : 0 < r)
       intro i hi
       exact (card_union_le _ _).trans (Nat.add_le_add (hrootsize i hi).2 (hfresh i hi).2.1.le)
     have hb := hmix.partialClique_degree_le hr hwhole s hs
-    convert hb using 1 <;> dsimp [C] <;> ring
+    convert hb using 1; dsimp [C]; ring
 
 /-- Bounded roots of small codegree admit edge-disjoint partial cliques with
 linearly bounded codegree, avoiding any graph of sufficiently small codegree. -/
 theorem exists_partialClique_pool_embedding_constants_on (r h N : ℕ) (hr : 0 < r) (hN : 0 < N) :
     ∃ C : ℕ, 0 < C ∧ ∃ ε γ : ℝ, 0 < ε ∧ 0 < γ ∧ ∀ᶠ n : ℕ in atTop,
       ∀ (α : Type v) [DecidableEq α] (ι : Type u) [DecidableEq ι]
-        (V : Finset α) (hV : V.card = n) (I : Finset ι) (root : ι → Finset α)
+        (V : Finset α) (_hV : V.card = n) (I : Finset ι) (root : ι → Finset α)
         (D F : ℕ) (Fset : Finset (Finset α)) (Y : Finset α),
         Y ⊆ V → (∀ i ∈ I, root i ⊆ V) →
         n ≤ 3*Y.card →
@@ -99,6 +99,6 @@ theorem exists_partialClique_pool_embedding_constants_on (r h N : ℕ) (hr : 0 <
       intro i hi
       exact (card_union_le _ _).trans (Nat.add_le_add (hrootsize i hi).2 (hfresh i hi).2.1.le)
     have hb := hmix.partialClique_degree_le hr hwhole s hs
-    convert hb using 1 <;> dsimp [C] <;> ring
+    convert hb using 1; dsimp [C]; ring
 
 end ExistenceOfDesigns.Uniform

@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformGroupedPartialCliqueExtend
+public import ExistenceOfDesigns.UniformGroupedPartialCliqueBudget
 
 /-! # Simultaneous partial-clique embeddings with shared groups -/
 
@@ -14,22 +15,24 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι τ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq τ]
 
+omit [DecidableEq τ] in
 theorem exists_grouped_partialClique_pool_embeddings_of_budget
     (V Y : Finset α) (group : τ → Finset ι) (root : τ → Finset α)
     (roots : ι → Finset α) (Fset : Finset (Finset α)) (r N h C D F T : ℕ)
-    (hr : 0 < r) (hDT : D ≤ T+C) (hY : Y ⊆ V)
+    (hr : 0 < r) (hDT : D ≤ T + C) (hY : Y ⊆ V)
     (hFset : Fset ⊆ V.powersetCard r)
-    (hF : ∀ s ⊆ V, s.card = r-1 → subsetDegree Fset s ≤ F)
-    (hbudget : (r*2^h)*(F+(2^(r-1)*(T+C))*(h+N))*V.card^(N-1)*T +
-      C*(r*2^h*2^N)*D*V.card^N < (Y.card-C*h).choose N*T) :
+    (hF : ∀ s ⊆ V, s.card = r - 1 → subsetDegree Fset s ≤ F)
+    (hbudget : (r * 2 ^ h) * (F + (2 ^ (r - 1) * (T + C)) * (h + N)) * V.card ^ (N - 1) * T +
+      C * (r * 2 ^ h * 2 ^ N) * D * V.card ^ N < (Y.card - C * h).choose N * T) :
     ∀ I : Finset τ,
       (I : Set τ).Pairwise (fun j l => Disjoint (group j) (group l)) →
       (∀ j ∈ I, (group j).Nonempty ∧ (group j).card ≤ C) →
       (∀ j ∈ I, ∀ i ∈ group j, root j ⊆ roots i) →
       (∀ i ∈ I.biUnion group, roots i ⊆ V) →
-      (∀ i ∈ I.biUnion group, r-1 ≤ (roots i).card ∧ (roots i).card ≤ h) →
-      (∀ s, s.card = r-1 → ((I.biUnion group).filter (fun i => s ⊆ roots i)).card ≤ D) →
-      Nonempty (GroupedPartialCliqueEmbedding r N (T+C) I group root roots Y Fset) := by
+      (∀ i ∈ I.biUnion group, r - 1 ≤ (roots i).card ∧ (roots i).card ≤ h) →
+      (∀ s, s.card = r - 1 → ((I.biUnion group).filter (fun i => s ⊆ roots i)).card ≤ D) →
+      Nonempty (GroupedPartialCliqueEmbedding r N (T + C) I group root roots Y Fset) := by
+  classical
   intro I
   induction I using Finset.induction_on with
   | empty =>
@@ -44,9 +47,9 @@ theorem exists_grouped_partialClique_pool_embeddings_of_budget
       obtain ⟨l, hl, hi⟩ := mem_biUnion.mp hi
       exact mem_biUnion.mpr ⟨l, mem_insert_of_mem hl, hi⟩
     have hrootsI : ∀ i ∈ I.biUnion group, roots i ⊆ V := fun i hi => hroots i (hsub hi)
-    have hsizeI : ∀ i ∈ I.biUnion group, r-1 ≤ (roots i).card ∧ (roots i).card ≤ h :=
+    have hsizeI : ∀ i ∈ I.biUnion group, r - 1 ≤ (roots i).card ∧ (roots i).card ≤ h :=
       fun i hi => hsize i (hsub hi)
-    have hDI : ∀ s, s.card = r-1 →
+    have hDI : ∀ s, s.card = r - 1 →
         ((I.biUnion group).filter (fun i => s ⊆ roots i)).card ≤ D := by
       intro s hs
       exact (card_le_card (filter_subset_filter _ hsub)).trans (hD s hs)
@@ -73,9 +76,9 @@ theorem exists_grouped_partialClique_pool_embeddings_of_budget
       obtain ⟨i, hi⟩ := (hgroupI l hl).1
       exact (hrootI l hl i hi).trans (hrootsI i (mem_biUnion.mpr ⟨l, hl, hi⟩))
     have hused := E.used_subset V hY hrequestV
-    have hforbidden : ∀ s ⊆ V, s.card = r-1 →
-        subsetDegree (Fset ∪ I.biUnion (fun l => partialClique r (root l) (E.fresh l))) s ≤
-          F+(2^(r-1)*(T+C))*(h+N) := by
+    have hforbidden : ∀ s ⊆ V, s.card = r - 1 →
+        subsetDegree (Fset ∪ I.biUnion (fun l => partialClique r (root l) (E.fresh l))) s ≤ F +
+            (2 ^ (r - 1) * (T + C)) * (h + N) := by
       intro s hs hsc
       exact (subsetDegree_union_le _ _ s).trans (Nat.add_le_add (hF s hs hsc)
         (E.partial_degree_le hr h (fun l hl => (hgroupI l hl).1) hrootI
@@ -83,7 +86,7 @@ theorem exists_grouped_partialClique_pool_embeddings_of_budget
     obtain ⟨S, hS, hSN, havoid, hcapacity⟩ := exists_grouped_partialClique_pool_step_of_budget
       V Y (root j) ((group j).biUnion roots) (I.biUnion group) (group j) roots E.pieceFresh
       (Fset ∪ I.biUnion (fun l => partialClique r (root l) (E.fresh l)))
-      r N h (C*h) C D (F+(2^(r-1)*(T+C))*(h+N)) T hY hrootblocked
+      r N h (C * h) C D (F + (2 ^ (r - 1) * (T + C)) * (h + N)) T hY hrootblocked
       (fun i hi => subset_biUnion_of_mem roots hi)
       (card_group_roots_le _ roots C h (hgroup j (mem_insert_self _ _)).2
         (fun i hi => (hsize i (hnewmem i hi)).2))

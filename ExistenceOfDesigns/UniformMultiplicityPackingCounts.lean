@@ -4,8 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Gabriel Dahia
 -/
 module
-public import ExistenceOfDesigns.UniformDecomposition
-public import ExistenceOfDesigns.UniformSparsity
 public import ExistenceOfDesigns.UniformRefinerMultigraph
 
 /-! # Edge capacities and local deficits of unions of distinct packing layers -/
@@ -29,13 +27,13 @@ lemma IsDecomposition.block_degree {r k : ℕ} {P B : Finset (Finset α)}
     subsetDegree B e = if e ∈ P then 1 else 0 := by
   classical
   by_cases hep : e ∈ P
-  · rw [if_pos hep]
+  · rw [ite_eq_left hep]
     obtain ⟨b, ⟨hb, heb⟩, hunique⟩ := h.existsUnique_block hr hrk hep
     apply card_eq_one.mpr
     refine ⟨b, ?_⟩
     apply eq_singleton_iff_unique_mem.mpr
     exact ⟨mem_filter.mpr ⟨hb, heb⟩, fun c hc => hunique c (mem_filter.mp hc)⟩
-  · rw [if_neg hep]
+  · rw [ite_eq_right hep]
     apply card_eq_zero.mpr
     apply filter_eq_empty_iff.mpr
     intro b hb heb
@@ -73,12 +71,13 @@ lemma layered_packing_usage_le_capacity {r k : ℕ} (hr : 0 < r) (hrk : r ≤ k)
   obtain ⟨hi, hep⟩ := mem_filter.mp hi
   exact mem_filter.mpr ⟨hi, (mem_sdiff.mp (hsub i hi hep)).2⟩
 
+omit [DecidableEq ι] in
 lemma layered_packing_edge_deficit {r k : ℕ} (hr : 0 < r) (hrk : r ≤ k)
     (I : Finset ι) (E : Finset (Finset α)) (F P B : ι → Finset (Finset α))
     (hsub : ∀ i ∈ I, P i ⊆ E \ F i)
     (hdec : ∀ i ∈ I, IsDecomposition r k (P i) (B i))
     (hdis : (I : Set ι).PairwiseDisjoint B) (e : Finset α) (he : e.card = r) (heE : e ∈ E) :
-    layerCapacity I F e - subsetDegree (I.biUnion B) e = 
+    layerCapacity I F e - subsetDegree (I.biUnion B) e =
       (I.filter (fun i => e ∈ (E \ F i) \ P i)).card := by
   classical
   rw [layered_packing_edge_usage hr hrk I P B hdec hdis e he]
@@ -86,7 +85,7 @@ lemma layered_packing_edge_deficit {r k : ℕ} (hr : 0 < r) (hrk : r ≤ k)
     intro i hi
     obtain ⟨hi, hep⟩ := mem_filter.mp hi
     exact mem_filter.mpr ⟨hi, (mem_sdiff.mp (hsub i hi hep)).2⟩
-  have heq : (I.filter (fun i => e ∉ F i)) \ (I.filter (fun i => e ∈ P i)) = 
+  have heq : (I.filter (fun i => e ∉ F i)) \ (I.filter (fun i => e ∈ P i)) =
       I.filter (fun i => e ∈ (E \ F i) \ P i) := by
     ext i
     simp only [mem_sdiff, mem_filter, heE, true_and]
@@ -94,13 +93,14 @@ lemma layered_packing_edge_deficit {r k : ℕ} (hr : 0 < r) (hrk : r ≤ k)
   rw [← heq, card_sdiff_of_subset hsub']
   rfl
 
+omit [DecidableEq ι] in
 lemma layered_packing_local_deficit {r k : ℕ} (hr : 0 < r) (hrk : r ≤ k)
     (I : Finset ι) (E : Finset (Finset α)) (F P B : ι → Finset (Finset α))
     (hE : Pseudorandom.IsUniform E r)
     (hsub : ∀ i ∈ I, P i ⊆ E \ F i)
     (hdec : ∀ i ∈ I, IsDecomposition r k (P i) (B i))
     (hdis : (I : Set ι).PairwiseDisjoint B) (s : Finset α) :
-    localPackingDeficit E (layerCapacity I F) (I.biUnion B) s = 
+    localPackingDeficit E (layerCapacity I F) (I.biUnion B) s =
       ∑ i ∈ I, subsetDegree ((E \ F i) \ P i) s := by
   classical
   unfold localPackingDeficit

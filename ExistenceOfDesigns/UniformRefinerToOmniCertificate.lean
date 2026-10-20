@@ -7,6 +7,7 @@ module
 
 public import ExistenceOfDesigns.UniformRefinerToOmniParticipation
 public import ExistenceOfDesigns.UniformRefinerToOmniNormalize
+public import ExistenceOfDesigns.UniformRefinerToOmniBounds
 
 /-! # Quantitative certificates obtained from placed absorber families -/
 

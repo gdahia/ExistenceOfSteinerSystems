@@ -7,6 +7,7 @@ module
 
 public import ExistenceOfDesigns.PrivateGadgets
 public import ExistenceOfDesigns.UniformBoosterPorts
+public import ExistenceOfDesigns.UniformBoosterRooted
 
 /-!
 # Private boosters for a finite family of roots
@@ -43,10 +44,12 @@ structure PrivateBoosterFamily (r k : ℕ) (s : ι → Finset α) (N : ℕ) wher
   port_inter : ∀ i j, i ≠ j → ∀ e f,
     port i e ∩ port j f = (e.val ∩ f.val).map Function.Embedding.inl
 
+omit [DecidableEq ι] [Fintype ι] in
 /-- A finite family of cliques admits pairwise private boosters. -/
-theorem exists_private_boosters (r k : ℕ) (hr : 0 < r) (hrk : r ≤ k)
+theorem exists_private_boosters [Finite ι] (r k : ℕ) (hr : 0 < r) (hrk : r ≤ k)
     (s : ι → Finset α) (hs : ∀ i, (s i).card = k) :
     ∃ N, Nonempty (PrivateBoosterFamily r k s N) := by
+  let := Fintype.ofFinite ι
   classical
   choose p hp A hA hfresh using fun i => exists_rooted_orthogonal_booster r k hr hrk (s i) (hs i)
   let β := fun i => Fin k × ZMod (p i)

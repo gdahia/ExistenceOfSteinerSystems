@@ -6,7 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerOmni
-public import ExistenceOfDesigns.UniformRefinerLabelMap
+public import ExistenceOfDesigns.RefinerLabelMap
 
 /-! # Relabeling and assembling labeled clique decompositions -/
 
@@ -27,10 +27,12 @@ lemma IsLabeledClique.map_vertices {r k : ℕ} {p : ι → Finset α}
     rfl
 
 omit [DecidableEq ι] in
+omit [DecidableEq κ] in
 lemma IsLabeledClique.map_labels {r k : ℕ} {p : ι → Finset α}
     {Q : Finset ι} {t : Finset α} (h : IsLabeledClique r k p Q t)
     (q : κ → Finset α) (f : ι ↪ κ) (hf : ∀ i, q (f i) = p i) :
     IsLabeledClique r k q (Q.map f) t := by
+  classical
   refine ⟨h.card, ?_, ?_⟩
   · intro a ha b hb hab
     obtain ⟨i, hi, rfl⟩ := mem_map.mp ha
@@ -108,9 +110,11 @@ lemma IsDecomposition.toLabeled {r k : ℕ} {E B : Finset (Finset α)}
     exact h.2.2
 
 omit [DecidableEq ι] in
-lemma IsLabeledDivisible.map_vertices [Fintype α] {r k : ℕ} {p : ι → Finset α}
+lemma IsLabeledDivisible.map_vertices [Finite α] {r k : ℕ} {p : ι → Finset α}
     {E : Finset ι} (h : IsLabeledDivisible r k p E) (f : α ↪ β) :
     IsLabeledDivisible r k (fun i => (p i).map f) E := by
+  classical
+  let := Fintype.ofFinite α
   intro s hs
   by_cases hsf : s ⊆ univ.map f
   · obtain ⟨t, _, rfl⟩ := subset_map_iff.mp hsf

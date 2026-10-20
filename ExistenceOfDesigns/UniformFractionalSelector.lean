@@ -5,8 +5,11 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformFractionalAlgebra
-public import ExistenceOfDesigns.FractionalCliqueCorrection
+public import Mathlib.Tactic.Basify
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.Polynomial.Basic
 
 /-! # A bounded inverse for uniform clique incidence -/
 

@@ -6,7 +6,6 @@ Authors: Gabriel Dahia
 module
 public import ExistenceOfDesigns.UniformRefinerAssembly
 public import ExistenceOfDesigns.UniformMultiplicityPackingCounts
-public import ExistenceOfDesigns.UniformProofObligations
 public import ExistenceOfDesigns.UniformPartialClique
 
 /-! # Universal absorbers with a fixed bounded-incidence block family -/
@@ -15,7 +14,7 @@ namespace ExistenceOfDesigns.Uniform
 open Finset Filter
 
 /-- An absorber whose possible blocks form a fixed uniform family with bounded edge incidence. -/
-structure IsRefinedAbsorber {α : Type* } [DecidableEq α] (r k C : ℕ)
+structure IsRefinedAbsorber {α : Type*} [DecidableEq α] (r k C : ℕ)
     (A X Z : Finset (Finset α)) : Prop where
   disjoint : Disjoint A X
   blocks_uniform : Pseudorandom.IsUniform Z k
@@ -30,7 +29,7 @@ def HasRefinedSparseAbsorbers (r k : ℕ) : Prop :=
       ∃ A Z : Finset (Finset (Fin n)), A ⊆ univ.powersetCard r ∧
         IsRefinedAbsorber r k C A X Z ∧ HasCodegreeBound r A (ε * n)
 
-variable {α : Type* } [DecidableEq α]
+variable {α : Type*} [DecidableEq α]
 
 lemma IsRefinedAbsorber.toAbsorber {r k C : ℕ} {A X Z : Finset (Finset α)}
     (h : IsRefinedAbsorber r k C A X Z) : IsAbsorber r k A X :=
@@ -68,7 +67,7 @@ lemma IsRefiner.refined_absorber {r k C : ℕ} (hr : 0 < r) (hrk : r ≤ k)
       by_contra hQT
       exact disjoint_left.mp (hprivate (mem_filter.mp hQ).1 (mem_filter.mp hT).1 hQT)
         (mem_filter.mp hQ).2 (mem_filter.mp hT).2
-    have hb : subsetDegree Z e ≤ ∑ Q ∈ H, ((if e ∈ G Q then 1 else 0) + 
+    have hb : subsetDegree Z e ≤ ∑ Q ∈ H, ((if e ∈ G Q then 1 else 0) +
         (if e ∈ G Q ∪ Q then 1 else 0)) := by
       apply (subsetDegree_biUnion_le H (fun Q => B₀ Q ∪ B₁ Q) e).trans
       apply sum_le_sum
@@ -76,8 +75,8 @@ lemma IsRefiner.refined_absorber {r k C : ℕ} (hr : 0 < r) (hrk : r ≤ k)
       have hh := subsetDegree_union_le (B₀ Q) (B₁ Q) e
       rwa [(hB Q hQ).1.block_degree hr hrk e he, (hB Q hQ).2.block_degree hr hrk e he] at hh
     have hpoint (Q : Finset (Finset α)) :
-        (if e ∈ G Q then 1 else 0) + (if e ∈ G Q ∪ Q then 1 else 0) ≤
-          2 * (if e ∈ G Q then 1 else 0) + (if e ∈ Q then 1 else 0) := by
+        (if e ∈ G Q then 1 else 0) + (if e ∈ G Q ∪ Q then 1 else 0) ≤ 2 * (if e ∈ G Q then 1
+            else 0) + (if e ∈ Q then 1 else 0) := by
       by_cases hg : e ∈ G Q <;> by_cases hq : e ∈ Q <;> simp [hg, hq]
     have hsum := hb.trans (sum_le_sum (fun Q _ => hpoint Q))
     rw [sum_add_distrib, ← mul_sum] at hsum
@@ -91,7 +90,7 @@ lemma IsRefiner.refined_absorber {r k C : ℕ} (hr : 0 < r) (hrk : r ≤ k)
     let blocks := fun Q => if Q ∈ J then B₁ Q else B₀ Q
     have hdec : ∀ Q ∈ H, IsDecomposition r k (E Q) (blocks Q) := by
       intro Q hQ
-      by_cases hQJ : Q ∈ J <;> simp only [E, blocks, hQJ, if_pos, if_neg, ite_true, ite_false, union_empty]
+      by_cases hQJ : Q ∈ J <;> simp only [E, blocks, hQJ, ite_eq_left, ite_false, union_empty]
       · exact (hB Q hQ).2
       · exact (hB Q hQ).1
     have hdis : (H : Set (Finset (Finset α))).PairwiseDisjoint E := by
@@ -127,7 +126,7 @@ lemma IsRefiner.refined_absorber {r k C : ℕ} (hr : 0 < r) (hrk : r ≤ k)
     apply mem_biUnion.mpr
     refine ⟨Q, hQ, ?_⟩
     by_cases hQJ : Q ∈ J
-    · exact mem_union_right _ (by simpa only [blocks, if_pos hQJ] using hb)
-    · exact mem_union_left _ (by simpa only [blocks, if_neg hQJ] using hb)
+    · exact mem_union_right _ (by simpa only [blocks, ite_eq_left hQJ] using hb)
+    · exact mem_union_left _ (by simpa only [blocks, ite_eq_right hQJ] using hb)
 
 end ExistenceOfDesigns.Uniform

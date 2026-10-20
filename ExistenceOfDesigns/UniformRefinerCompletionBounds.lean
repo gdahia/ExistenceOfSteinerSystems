@@ -8,7 +8,6 @@ module
 public import ExistenceOfDesigns.UniformPartialClique
 public import ExistenceOfDesigns.UniformRefinerDegree
 public import ExistenceOfDesigns.UniformSubsetCounting
-public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 
 /-! # Incidence bounds for completed cliques with bounded overlap -/
 
@@ -32,7 +31,7 @@ lemma sum_subsetDegree_le_overlap (I : Finset ι) (E : ι → Finset (Finset α)
     unfold subsetDegree
     congr 1
     ext e
-    simp only [subsetDegree, bipartiteAbove, F, mem_filter, mem_biUnion]
+    simp only [bipartiteAbove, F, mem_filter, mem_biUnion]
     aesop
   rw [heq]
   calc
@@ -54,18 +53,18 @@ lemma completion_incidence_le (r : ℕ) (I : Finset ι) (root fresh : ι → Fin
       (if s ⊆ root i ∪ fresh i then 1 else 0) ≤
         (if s ⊆ root i then 1 else 0) + subsetDegree (partialClique r (root i) (fresh i)) s := by
     by_cases hwhole : s ⊆ root i ∪ fresh i
-    · rw [if_pos hwhole]
+    · rw [ite_eq_left hwhole]
       by_cases hroot : s ⊆ root i
-      · rw [if_pos hroot]
+      · rw [ite_eq_left hroot]
         omega
-      · rw [if_neg hroot, zero_add]
+      · rw [ite_eq_right hroot, zero_add]
         obtain ⟨e, hse, hewhole, her⟩ := exists_subsuperset_card_eq hwhole hs (hsize i hi)
         apply card_pos.mpr
         refine ⟨e, mem_filter.mpr ⟨mem_sdiff.mpr
           ⟨mem_powersetCard.mpr ⟨hewhole, her⟩, ?_⟩, hse⟩⟩
         intro he
         exact hroot (hse.trans (mem_powersetCard.mp he).1)
-    · rw [if_neg hwhole]
+    · rw [ite_eq_right hwhole]
       exact Nat.zero_le _
   have hsum := sum_le_sum hlocal
   simp only [← sum_filter, sum_const, smul_eq_mul, mul_one, sum_add_distrib] at hsum
@@ -90,16 +89,19 @@ lemma completion_full_rank_incidence_le (r : ℕ) (I : Finset ι) (root fresh : 
       (I.filter (fun i => s ⊆ root i)).card + q := by
   apply (completion_incidence_le r I root fresh hsize q hq s hs.le).trans
   apply Nat.add_le_add_left
-  apply (Nat.mul_le_mul_left q (uniform_top_subsetDegree_le_one r _ ?_ s hs)).trans_eq (Nat.mul_one q)
+  apply (Nat.mul_le_mul_left q (uniform_top_subsetDegree_le_one r _ ?_ s hs)).trans_eq
+    (Nat.mul_one q)
   intro e he
   obtain ⟨i, hi, hei⟩ := mem_biUnion.mp he
   exact partialClique_uniform r (root i) (fresh i) e hei
 
+omit [DecidableEq ι] in
 lemma root_codegree_le_multiplicity_order (V : Finset α) (I : Finset ι)
     (root : ι → Finset α) (r μ : ℕ) (hr : 0 < r)
     (hV : ∀ i ∈ I, root i ⊆ V) (hcard : ∀ i ∈ I, (root i).card = r)
     (hmult : HasSupportMultiplicity root I μ) (s : Finset α) (hs : s.card = r - 1) :
     (I.filter (fun i => s ⊆ root i)).card ≤ μ * V.card := by
+  classical
   by_cases hsV : s ⊆ V
   · have h := labeled_subset_degree_le_pow V I root r μ hV
       (fun i hi => (hcard i hi).ge) (fun u huV hur => ?_) s hsV (by omega)

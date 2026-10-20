@@ -8,8 +8,6 @@ module
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Nat.ModEq
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # Balanced embeddings of finite requests

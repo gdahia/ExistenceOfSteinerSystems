@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerLocalExtension
-public import ExistenceOfDesigns.UniformRefinerLocalFlatness
+public import ExistenceOfDesigns.UniformRefinerDegree
+public import ExistenceOfDesigns.UniformRefinerFlatness
 
 /-! # Quantitative transport on the active labels of a local refiner -/
 

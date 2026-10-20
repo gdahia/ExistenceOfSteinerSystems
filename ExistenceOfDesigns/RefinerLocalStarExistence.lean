@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.RefinerLocalStar
+public import ExistenceOfDesigns.RefinerMatchingTemplate
 
 /-!
 # Existence and placement locality of local star refiners

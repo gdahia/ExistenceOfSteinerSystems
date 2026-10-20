@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformGroupedPartialCliqueStep
+public import ExistenceOfDesigns.UniformPartialClique
 
 /-! # Mixed-load invariants under a shared-fresh-set update -/
 
@@ -29,8 +29,8 @@ lemma mixedDegree_congr_fresh (I : Finset ι) (roots fresh fresh' : ι → Finse
   rw [h i hi]
 
 lemma mixedDegree_union_le (I A : Finset ι) (roots fresh : ι → Finset α) (J U : Finset α) :
-    mixedDegree (I ∪ A) roots fresh J U ≤
-      mixedDegree I roots fresh J U + mixedDegree A roots fresh J U := by
+    mixedDegree (I ∪ A) roots fresh J U ≤ mixedDegree I roots fresh J U + mixedDegree A roots
+        fresh J U := by
   unfold mixedDegree
   rw [filter_union]
   exact card_union_le _ _
@@ -40,7 +40,7 @@ lemma mixedDegree_sharedFresh_old (I A : Finset ι) (roots fresh : ι → Finset
     mixedDegree I roots (sharedFresh A fresh S) J U = mixedDegree I roots fresh J U := by
   apply mixedDegree_congr_fresh
   intro i hi
-  exact if_neg (fun hiA => disjoint_left.mp hIA hi hiA)
+  exact ite_eq_right (fun hiA => disjoint_left.mp hIA hi hiA)
 
 lemma mixedDegree_sharedFresh_new (A : Finset ι) (roots fresh : ι → Finset α)
     (S J U : Finset α) :
@@ -50,19 +50,19 @@ lemma mixedDegree_sharedFresh_new (A : Finset ι) (roots fresh : ι → Finset �
   congr 1
   apply filter_congr
   intro i hi
-  simp only [sharedFresh, hi, if_pos]
+  simp only [sharedFresh, hi, ite_eq_left]
 
 /-- Avoiding capacity `T` at each root permits an insertion of at most `C`
 pieces while preserving capacity `T+C`. -/
 theorem HasMixedDegreeBound.shared_group {r T C : ℕ} {I A : Finset ι}
     {roots fresh : ι → Finset α} (S : Finset α)
-    (h : HasMixedDegreeBound r I roots fresh (T+C))
+    (h : HasMixedDegreeBound r I roots fresh (T + C))
     (hIA : Disjoint I A) (hA : A.card ≤ C)
-    (hrootdegree : ∀ J, J.card = r-1 →
-      ((I ∪ A).filter (fun i => J ⊆ roots i)).card ≤ T+C)
-    (havoid : ∀ i ∈ A, ∀ J U : Finset α, Disjoint J U → J.card+U.card = r-1 →
+    (hrootdegree : ∀ J, J.card = r - 1 →
+      ((I ∪ A).filter (fun i => J ⊆ roots i)).card ≤ T + C)
+    (havoid : ∀ i ∈ A, ∀ J U : Finset α, Disjoint J U → J.card + U.card = r - 1 →
       U.Nonempty → J ⊆ roots i → U ⊆ S → mixedDegree I roots fresh J U < T) :
-    HasMixedDegreeBound r (I ∪ A) roots (sharedFresh A fresh S) (T+C) := by
+    HasMixedDegreeBound r (I ∪ A) roots (sharedFresh A fresh S) (T + C) := by
   intro J U hJU hcard
   by_cases hU : U = ∅
   · subst U

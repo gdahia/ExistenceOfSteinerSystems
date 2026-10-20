@@ -7,6 +7,7 @@ module
 
 public import ExistenceOfDesigns.UniformRefinerToOmniFamily
 public import ExistenceOfDesigns.UniformRefinerToOmniRelabel
+public import ExistenceOfDesigns.UniformRefinerToOmniAssembly
 
 /-! # Assembling a placed absorber family -/
 
@@ -34,7 +35,7 @@ private lemma biUnion_extend {β : Type*} [DecidableEq β] (g : H → Finset β)
     (H.map (mapEmbedding (Function.Embedding.inl : ι ↪ ι ⊕ F.NewLabel)).toEmbedding).biUnion
       (F.extend g) = univ.biUnion g := by
   ext b
-  simp only [mem_biUnion, mem_map, mapEmbedding_apply, Function.Embedding.coeFn_mk,
+  simp only [mem_biUnion, mem_map,
     mem_univ, true_and]
   constructor
   · rintro ⟨_, ⟨Q, hQH, rfl⟩, hb⟩

@@ -6,6 +6,11 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerLocalPreparationData
+public import ExistenceOfDesigns.RefinerParticipationAssembly
+public import ExistenceOfDesigns.UniformRefinerLocalExtension
+public import ExistenceOfDesigns.UniformRefinerLocalFlatness
+public import ExistenceOfDesigns.UniformRefinerLocalPreparationMap
+public import ExistenceOfDesigns.UniformRefinerOmniLocal
 
 /-! # Preparing a normalized local refiner from a lower omni-absorber -/
 
@@ -25,7 +30,8 @@ def localPreparedPieceEmbedding (r m M : ℕ) (S : Finset α)
 lemma localPreparedFamily_eq (r m M : ℕ) (S : Finset α)
     (t : Finset (ι ⊕ Fin m) → Finset α) (H : Finset (Finset (ι ⊕ Fin m))) :
     H.map (localPreparedPieceEmbedding r m M S t) =
-      (localRefinerFamily r M S t H).map (mapEmbedding (localExtensionEmbedding α ι m M)).toEmbedding := by
+      (localRefinerFamily r M S t H).map (mapEmbedding (localExtensionEmbedding α ι m
+        M)).toEmbedding := by
   simp only [localRefinerFamily, Finset.map_eq_image, image_image]
   rfl
 

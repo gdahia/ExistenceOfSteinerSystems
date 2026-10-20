@@ -5,8 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerDenseIteration
-public import Mathlib.Data.Nat.Log
+public import Mathlib.Tactic.Linarith -- shake: keep
+public import ExistenceOfDesigns.UniformRefinerCounts
+public import ExistenceOfDesigns.UniformRefinerFiniteExtension
+public import ExistenceOfDesigns.UniformRefinerWeakStep
 
 /-! # Repeated support bounds under refinement iteration -/
 
@@ -61,7 +63,7 @@ theorem exists_dense_bounded_refinement_with_multiplicity
     (hr : 0 < r) (hA : 0 ≤ A) (hn₀ : 2 ≤ n₀) (hM : Monotone M)
     (hstep : WeakRefinementStepWithMultiplicity r k C μ n₀ M
       (fun n => μ * n) (fun n => A * n)) :
-    ∀ s : ℕ, ∀ (α ι : Type) [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq ι],
+    ∀ s : ℕ, ∀ (α ι : Type) [Finite α] [DecidableEq α] [Finite ι] [DecidableEq ι],
       ∀ (p : ι → Finset α) (X : Finset ι) (S : Finset α), S.card = s →
       (∀ i ∈ X, p i ∈ S.powersetCard r) →
       (∀ e, (X.filter (p · = e)).card ≤ μ) →
@@ -71,6 +73,8 @@ theorem exists_dense_bounded_refinement_with_multiplicity
   induction s using Nat.strong_induction_on with
   | h s ih =>
     intro α ι _ _ _ _ p X S hS hs hμ
+    let := Fintype.ofFinite α
+    let := Fintype.ofFinite ι
     classical
     by_cases hsmall : s < n₀
     · have hc : X.card ≤ n₀.choose r * μ :=

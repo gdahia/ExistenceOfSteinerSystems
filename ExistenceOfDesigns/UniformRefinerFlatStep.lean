@@ -5,9 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerWeakStep
 public import ExistenceOfDesigns.UniformRefinerOmniBounds
 public import ExistenceOfDesigns.UniformRefinerFlatness
+public import ExistenceOfDesigns.RefinerParticipation
+public import ExistenceOfDesigns.UniformRefinerDegree
 
 /-! # Quantitative interfaces for the finite flatness induction -/
 

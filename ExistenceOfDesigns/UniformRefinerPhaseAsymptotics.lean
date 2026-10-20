@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRefinerLogBudget
-public import Mathlib.Data.Nat.Choose.Bounds
 
 /-! # Scalar logarithmic bounds for simultaneous placement at two ranks -/
 

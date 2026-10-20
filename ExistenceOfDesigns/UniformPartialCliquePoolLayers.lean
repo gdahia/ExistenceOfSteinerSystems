@@ -5,8 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformPartialCliquePoolExistence
-public import ExistenceOfDesigns.UniformRootLayering
+public import ExistenceOfDesigns.UniformPartialClique
 
 /-! # Combining sparse layers of partial clique embeddings -/
 
@@ -15,12 +14,14 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma layered_partialClique_incidence {r q : ℕ} (I : Finset ι) (root : ι → Finset α)
     (color : ι → Fin q) (fresh : Fin q → ι → Finset α)
     (hdisj : ∀ a, ((I.filter (color · = a)) : Set ι).Pairwise (fun i j =>
       Disjoint (partialClique r (root i) (fresh a i)) (partialClique r (root j) (fresh a j))))
     (e : Finset α) :
     (I.filter (fun i => e ∈ partialClique r (root i) (fresh (color i) i))).card ≤ q := by
+  classical
   let J := I.filter (fun i => e ∈ partialClique r (root i) (fresh (color i) i))
   have hinj : Set.InjOn color J := by
     intro i hi j hj hij

@@ -6,9 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerPlacementData
-public import ExistenceOfDesigns.UniformRefinerLocalAssembly
 public import ExistenceOfDesigns.UniformRefinerFlatness
-public import ExistenceOfDesigns.RefinerParticipationAssembly
+public import ExistenceOfDesigns.RefinerParticipation
+public import ExistenceOfDesigns.UniformRefinerLocal
 
 /-! # Private local refiners ready for simultaneous placement -/
 

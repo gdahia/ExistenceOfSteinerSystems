@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.SignedCliquePresentation
 public import ExistenceOfDesigns.CliqueHinge
+public import ExistenceOfDesigns.SignedCliqueAlgebra
 
 /-! # Signed clique switching
 
@@ -50,9 +50,10 @@ lemma nonnegative_selected_remainder
   simp only [Pi.sub_apply, Finset.sum_apply]
   exact sub_nonneg.mpr (selected_block_coefficients_le B f b)
 
+omit [Fintype α] in
 /-- The two global switching states. Every negative root incidence gets a
 hinge, while distinct positive ports account for the matched positive incidences. -/
-theorem signed_clique_switching {P N : Type*} [Fintype P] [Fintype N]
+theorem signed_clique_switching [Finite α] {P N : Type*} [Fintype P] [Fintype N]
     (k : ℕ) (hk : 2 ≤ k)
     (sp : P → Finset α) (sn : N → Finset α)
     (AP : P → Finset (Finset α)) (AN : N → Finset (Finset α))
@@ -76,6 +77,7 @@ theorem signed_clique_switching {P N : Type*} [Fintype P] [Fintype N]
       (∑ i, integerIndicator ((sn i).powersetCard 2)) = integerIndicator L) :
     (∃ B, IsPairDecomposition k A B) ∧
       ∃ B, IsPairDecomposition k (A ∪ L) B := by
+  let := Fintype.ofFinite α
   classical
   choose OP hOP using fun i => (hAP i).off
   choose ON hON using fun i => (hAN i).off

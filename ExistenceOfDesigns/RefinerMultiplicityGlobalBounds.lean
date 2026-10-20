@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RefinerMultiplicityGlobalLabels
+public import ExistenceOfDesigns.RefinerMultigraph
 
 /-! # Incidence bounds for unions of support classes -/
 

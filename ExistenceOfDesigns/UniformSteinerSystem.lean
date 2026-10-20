@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformDecomposition
+public import ExistenceOfDesigns.PairDecomposition
 
 /-! # Steiner systems of arbitrary positive strength
 

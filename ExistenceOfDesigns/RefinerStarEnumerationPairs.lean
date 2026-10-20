@@ -31,9 +31,11 @@ lemma pair_other_endpoint_in_pool {e U : Finset α} {c : α}
   refine ⟨⟨v, hvU⟩, (eq_of_subset_of_card_le hsub ?_).symm⟩
   rw [he, card_pair hcv]
 
+omit [DecidableEq α] in
 lemma pair_outside_pool_unique {e U : Finset α} {c d : α}
     (he : e.card = 2) (hc : c ∈ e) (hcU : c ∉ U)
     (hd : d ∈ e) (hdU : d ∉ U) (hmeet : ∃ v ∈ e, v ∈ U) : c = d := by
+  classical
   obtain ⟨v, rfl⟩ := pair_other_endpoint_in_pool he hc hcU hmeet
   simp only [mem_insert, mem_singleton] at hd
   rcases hd with hdc | hdv

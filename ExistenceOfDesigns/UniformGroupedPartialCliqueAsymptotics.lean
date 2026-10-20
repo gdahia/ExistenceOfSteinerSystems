@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformPartialCliquePoolFractionBudget
 
 /-! # Sparse numerical budgets for grouped partial-clique placement -/

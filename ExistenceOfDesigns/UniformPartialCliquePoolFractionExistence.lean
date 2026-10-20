@@ -17,11 +17,12 @@ universe u v
 
 /-- Bounded roots of small codegree admit edge-disjoint partial cliques with
 linearly bounded codegree, avoiding any graph of sufficiently small codegree. -/
-theorem exists_partialClique_pool_embedding_fraction_constants_on (r h N : ℕ) (hr : 0 < r) (hN : 0 < N)
+theorem exists_partialClique_pool_embedding_fraction_constants_on (r h N : ℕ) (hr : 0 < r) (hN
+  : 0 < N)
     (b : ℕ) (hb : 0 < b) :
     ∃ C : ℕ, 0 < C ∧ ∃ ε γ : ℝ, 0 < ε ∧ 0 < γ ∧ ∀ᶠ n : ℕ in atTop,
       ∀ (α : Type v) [DecidableEq α] (ι : Type u) [DecidableEq ι]
-        (V : Finset α) (hV : V.card = n) (I : Finset ι) (root : ι → Finset α)
+        (V : Finset α) (_hV : V.card = n) (I : Finset ι) (root : ι → Finset α)
         (D F : ℕ) (Fset : Finset (Finset α)) (Y : Finset α),
         Y ⊆ V → (∀ i ∈ I, root i ⊆ V) →
         n ≤ b*Y.card →
@@ -37,7 +38,8 @@ theorem exists_partialClique_pool_embedding_fraction_constants_on (r h N : ℕ) 
             (partialClique r (root j) (fresh j))) ∧
           ∀ s, s.card = r - 1 →
             subsetDegree (I.biUnion (fun i => partialClique r (root i) (fresh i))) s ≤ C * D := by
-  obtain ⟨T, hT, ε, γ, hε, hγ, hbudget⟩ := exists_partialClique_pool_fraction_budget_constants r h N hr hN b hb
+  obtain ⟨T, hT, ε, γ, hε, hγ, hbudget⟩ := exists_partialClique_pool_fraction_budget_constants
+    r h N hr hN b hb
   let C := (2^(r-1) * T) * (h+N)
   refine ⟨C, by dsimp [C]; positivity, ε, γ, hε, hγ, ?_⟩
   filter_upwards [hbudget] with n hn
@@ -58,6 +60,6 @@ theorem exists_partialClique_pool_embedding_fraction_constants_on (r h N : ℕ) 
       intro i hi
       exact (card_union_le _ _).trans (Nat.add_le_add (hrootsize i hi).2 (hfresh i hi).2.1.le)
     have hb := hmix.partialClique_degree_le hr hwhole s hs
-    convert hb using 1 <;> dsimp [C] <;> ring
+    convert hb using 1; dsimp [C]; ring
 
 end ExistenceOfDesigns.Uniform

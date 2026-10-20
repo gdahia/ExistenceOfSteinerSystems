@@ -6,7 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformCliqueHypergraph
-public import ExistenceOfDesigns.CliqueDeletion
+public import PseudorandomLib.Counting
 
 /-!
 # Clique counts after deleting a sparse uniform hypergraph

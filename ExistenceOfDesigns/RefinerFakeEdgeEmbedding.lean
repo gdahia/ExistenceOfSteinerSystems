@@ -45,7 +45,7 @@ theorem fake_edge_template_on_two_vertices {α : Type*} [DecidableEq α] [Fintyp
       rw [map_map, hemb, ← map_map, map_univ_equiv]
     simpa only [hroot] using hsig.map g.toEmbedding
 
-lemma mapped_graph_support_card_le {α β : Type*}  [DecidableEq β]
+lemma mapped_graph_support_card_le {α β : Type*} [DecidableEq β]
     [Fintype α] (A : Finset (Finset α)) (g : α ↪ β) :
     ((A.map (mapEmbedding g).toEmbedding).biUnion id).card ≤ Fintype.card α := by
   have hsub : (A.map (mapEmbedding g).toEmbedding).biUnion id ⊆ univ.map g := by
@@ -56,7 +56,7 @@ lemma mapped_graph_support_card_le {α β : Type*}  [DecidableEq β]
     exact mem_map.mpr ⟨a, mem_univ _, hav⟩
   simpa using card_le_card hsub
 
-lemma subtype_root_map {α : Type*}  (S : Finset α) (N : ℕ)
+lemma subtype_root_map {α : Type*} (S : Finset α) (N : ℕ)
     (g : S ⊕ Fin N ↪ α) (hg : ∀ a, g (Sum.inl a) = a.val) :
     ((univ : Finset S).map Function.Embedding.inl).map g = S := by
   ext v
@@ -89,8 +89,7 @@ theorem labeled_refiner_replace_with_fake_edges
       R'.card ≤ F₀.card * R.card ∧
       (∀ v, Pseudorandom.degree R' v ≤ T + F₀.card + F₀.card * d) ∧
       (∀ Q ∈ H', (Q.biUnion id).card ≤ C * (N + 2)) ∧
-      (∀ v, (H'.filter (fun Q => v ∈ Q.biUnion id)).card ≤
-        C * (d + T + F₀.card + F₀.card * d)) ∧
+      (∀ v, (H'.filter (fun Q => v ∈ Q.biUnion id)).card ≤ C * (d + T + F₀.card + F₀.card * d)) ∧
       H'.card ≤ H.card := by
   classical
   let M := F₀.card
@@ -199,7 +198,8 @@ theorem labeled_refiner_replace_with_fake_edges
   have hsupport (i : ι) (hi : i ∈ X ∪ R) : ((G' i).biUnion id).card ≤ N + 2 := by
     rcases mem_union.mp hi with hi | hi
     · rw [hX i hi]
-      simpa only [singleton_biUnion, id_eq, hpairs i (mem_union_left R hi)] using Nat.le_add_left 2 N
+      simpa only [singleton_biUnion, id_eq, hpairs i (mem_union_left R hi)] using
+          Nat.le_add_left 2 N
     · rw [hR i hi]
       obtain ⟨g, hgroot, hg⟩ := hG i hi
       rw [hg]

@@ -5,8 +5,9 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerOmniBounds
-public import ExistenceOfDesigns.UniformRefinerLocalFlatness
+public import ExistenceOfDesigns.UniformRefinerCliqueBounds
+public import ExistenceOfDesigns.UniformRefinerLocalBounds
+public import ExistenceOfDesigns.UniformRefinerOmni
 
 /-! # Geometric witnesses extracted from a lower-uniformity omni-absorber -/
 

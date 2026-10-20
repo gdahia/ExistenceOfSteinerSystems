@@ -7,7 +7,6 @@ module
 
 public import ExistenceOfDesigns.UniformAbsorption
 public import ExistenceOfDesigns.UniformSparsity
-public import Mathlib.Order.Filter.AtTopBot.Archimedean
 
 /-! # Asymptotic interfaces for uniform design existence
 

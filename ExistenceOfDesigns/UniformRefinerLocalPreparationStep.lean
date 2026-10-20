@@ -26,9 +26,11 @@ lemma flat_link_support_subset {p : ι → Finset α} {X : Finset ι} {Y S : Fin
   by_contra hvY
   exact hvS (hout ▸ mem_sdiff.mpr ⟨hve, hvY⟩)
 
+omit [Fintype α] [Fintype ι] in
 /-- All geometric and label preparation follows from the lower omni step.
 Only the numerical comparison with its local input budget is required. -/
-theorem prepare_flat_phase_of_omni_step_with_link_budgets {r k i M B μ D n₀ : ℕ}
+theorem prepare_flat_phase_of_omni_step_with_link_budgets [Finite ι] [Finite α]
+    {r k i M B μ D n₀ : ℕ}
     {multiplicity : ℕ → ℕ} {input output : ℕ → ℝ}
     (homni : RefinedOmniStep (r - i) (k - i) B μ n₀ multiplicity input output)
     (V Y Z : Finset α) (p : ι → Finset α) (X : Finset ι)
@@ -49,6 +51,9 @@ theorem prepare_flat_phase_of_omni_step_with_link_budgets {r k i M B μ D n₀ :
         P.placement.input = X.map Function.Embedding.inl ∧
         (∀ e, P.placement.support (Sum.inl e) = p e) ∧
         (∀ S ∈ P.placement.centers, ∀ e ∈ P.reserve S, ∃ a, e = Sum.inr a) := by
+  classical
+  let := Fintype.ofFinite α
+  let := Fintype.ofFinite ι
   apply prepare_flat_phase_of_certificates V Y Z p X hi hir hrk hM hmod
     hYZ hZV hflat hXV hXr hμ hD
   intro S hS
@@ -64,9 +69,10 @@ theorem prepare_flat_phase_of_omni_step_with_link_budgets {r k i M B μ D n₀ :
   · intro s hs
     exact hbudget S hS s hs
 
+omit [Fintype α] [Fintype ι] in
 /-- All geometric and label preparation follows from the lower omni step.
 Only the numerical comparison with its local input budget is required. -/
-theorem prepare_flat_phase_of_omni_step {r k i M B μ D n₀ : ℕ}
+theorem prepare_flat_phase_of_omni_step [Finite ι] [Finite α] {r k i M B μ D n₀ : ℕ}
     {multiplicity : ℕ → ℕ} {input output : ℕ → ℝ}
     (homni : RefinedOmniStep (r - i) (k - i) B μ n₀ multiplicity input output)
     (V Y Z : Finset α) (p : ι → Finset α) (X : Finset ι)
@@ -86,14 +92,18 @@ theorem prepare_flat_phase_of_omni_step {r k i M B μ D n₀ : ℕ}
         P.placement.input = X.map Function.Embedding.inl ∧
         (∀ e, P.placement.support (Sum.inl e) = p e) ∧
         (∀ S ∈ P.placement.centers, ∀ e ∈ P.reserve S, ∃ a, e = Sum.inr a) := by
+  classical
+  let := Fintype.ofFinite α
+  let := Fintype.ofFinite ι
   apply prepare_flat_phase_of_omni_step_with_link_budgets homni V Y Z p X hi hir hrk hM hmod
     hYZ hZV hflat hXV hXr hμ hD hn hpool
   intro S hS s hs
   exact (Nat.cast_le.mpr (labeledLink_codegree hir S (mem_powersetCard.mp hS).2 hD s hs)).trans
     hbudget
 
+omit [Fintype α] [Fintype ι] in
 /-- In the dense case, link multiplicity controls the local input budget. -/
-theorem prepare_flat_phase_of_omni_step_dense {r k i M B μ D n₀ : ℕ}
+theorem prepare_flat_phase_of_omni_step_dense [Finite ι] [Finite α] {r k i M B μ D n₀ : ℕ}
     {multiplicity : ℕ → ℕ} {input output : ℕ → ℝ}
     (homni : RefinedOmniStep (r - i) (k - i) B μ n₀ multiplicity input output)
     (V Y Z : Finset α) (p : ι → Finset α) (X : Finset ι)
@@ -113,6 +123,9 @@ theorem prepare_flat_phase_of_omni_step_dense {r k i M B μ D n₀ : ℕ}
         P.placement.input = X.map Function.Embedding.inl ∧
         (∀ e, P.placement.support (Sum.inl e) = p e) ∧
         (∀ S ∈ P.placement.centers, ∀ e ∈ P.reserve S, ∃ a, e = Sum.inr a) := by
+  classical
+  let := Fintype.ofFinite α
+  let := Fintype.ofFinite ι
   apply prepare_flat_phase_of_omni_step_with_link_budgets homni V Y Z p X hi hir hrk hM hmod
     hYZ hZV hflat hXV hXr hμ hD hn hpool
   intro S hS s hs

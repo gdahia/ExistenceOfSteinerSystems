@@ -5,7 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRefinerPlacementData
+public import ExistenceOfDesigns.UniformRefinerPlacementLocalLoad
+public import ExistenceOfDesigns.UniformRefinerPlacementPool
 
 /-! # Global placement of lower-uniformity refiners in a shared fresh pool -/
 
@@ -84,7 +87,7 @@ theorem exists_global_placement (c : ℝ) (hc : 0 < c) (hn : 0 < P.V.card)
       exact hm)
   let σ' : Finset α → Equiv.Perm ↥W := fun S =>
     if hS : S ∈ P.centers then σ ⟨S, hS⟩ else Equiv.refl _
-  have hσ' (S : ↥P.centers) : σ' S = σ S := by simp only [σ', dif_pos S.property]
+  have hσ' (S : ↥P.centers) : σ' S = σ S := by simp only [σ', dite_eq_left S.property]
   have hlog : Real.log (Fintype.card ↥T + 1 : ℝ) ≤
       Real.log ((P.V.card.choose (r - 1) : ℝ) + 1) := by
     apply Real.log_le_log (by positivity)

@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformDesign
+public import ExistenceOfDesigns.UniformMultiplicityLayers
 
 /-! # Divisibility and subtraction for edge multiplicities -/
 
@@ -82,9 +83,9 @@ lemma multiplicityDegree_block_usage (r k : ℕ) (V : Finset α)
         exact ⟨⟨⟨heb.trans hbV, her⟩, hse⟩, heb⟩
     rw [heq]
     by_cases hsb : s ⊆ b
-    · rw [if_pos hsb, card_filter_powersetCard_subset s b r hsb hsr,
+    · rw [ite_eq_left hsb, card_filter_powersetCard_subset s b r hsb hsr,
         (mem_powersetCard.mp (hB hb)).2]
-    · rw [if_neg hsb]
+    · rw [ite_eq_right hsb]
       apply card_eq_zero.mpr
       apply filter_eq_empty_iff.mpr
       intro e he hse

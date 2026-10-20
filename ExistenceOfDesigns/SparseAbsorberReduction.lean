@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.AbsorberEmbeddingLoad
+public import ExistenceOfDesigns.AbsorberEmbedding
 
 /-!
 # Efficient refiners suffice for sparse universal absorbers

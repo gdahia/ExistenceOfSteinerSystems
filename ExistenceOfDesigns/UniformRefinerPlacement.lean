@@ -21,6 +21,7 @@ open Finset
 variable {ι β τ : Type*} [Fintype ι] [Fintype β] [Fintype τ]
   [DecidableEq ι] [DecidableEq β]
 
+omit [DecidableEq ι] in
 theorem exists_permutation_placements
     (s : τ → Finset β) (H : τ → ι → Finset (Finset β))
     (C : ℕ) (hC : ∀ t i, ∀ b ∈ H t i, b.card ≤ C)
@@ -68,6 +69,7 @@ lemma sum_local_load_le_hit_count
       · rw [hzero i h]
     _ = _ := by rw [← sum_filter, sum_const]; simp [Nat.mul_comm]
 
+omit [DecidableEq ι] [DecidableEq β] in
 /-- A single choice of whole-component permutations controls every local
 family or remainder load with the same pattern witnesses. -/
 theorem exists_permutation_placements_with_loads
@@ -83,6 +85,7 @@ theorem exists_permutation_placements_with_loads
     (hbudget : (∑ t, Real.exp (-u t / 4)) < 1) :
     ∃ σ : ι → Equiv.Perm β, ∀ t,
       (∑ i, (load t i (σ i) : ℝ)) ≤ 2 * B * u t := by
+  classical
   obtain ⟨σ, hσ⟩ := exists_permutation_placements s H C hC hN hs u hu hmean hbudget
   refine ⟨σ, ?_⟩
   intro t

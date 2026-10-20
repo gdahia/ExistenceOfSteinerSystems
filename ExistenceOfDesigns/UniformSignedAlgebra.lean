@@ -7,6 +7,7 @@ module
 
 public import ExistenceOfDesigns.UniformIncidence
 public import ExistenceOfDesigns.SignedCliqueAlgebra
+public import ExistenceOfDesigns.UniformDecomposition
 
 /-! # Nonnegative integral decompositions of uniform hypergraphs -/
 

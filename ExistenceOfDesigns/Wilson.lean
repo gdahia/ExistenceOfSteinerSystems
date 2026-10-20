@@ -6,10 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.CliqueDecomposition
-public import ExistenceOfDesigns.PairDecomposition
 public import ExistenceOfDesigns.RefinerExistence
 public import ExistenceOfDesigns.RefinerSparseIteration
-public import Mathlib.Order.Filter.AtTopBot.Defs
 
 /-!
 # Wilson's theorem on the existence of Steiner systems

@@ -5,7 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RefinerStarPhaseConstruction
+public import ExistenceOfDesigns.RefinerMatchingTemplate
+public import ExistenceOfDesigns.RefinerStages
+public import ExistenceOfDesigns.RefinerStarPhaseBounds
+public import ExistenceOfDesigns.RefinerVertexMap
 
 /-!
 # Vertex loads under the placement of local stars
@@ -44,10 +47,12 @@ lemma refinementVertexDegree_map_labels (p : ι → Finset α) (p' : κ → Fins
   simp only [mem_filter, Function.comp_apply, RelEmbedding.coe_toEmbedding, mapEmbedding_apply,
     biUnion_map_preserving_support p p' f hf Q]
 
+omit [DecidableEq ι] in
 lemma refinementVertexDegree_map_vertices_le [Fintype α]
     (p : ι → Finset α) (H : Finset (Finset ι)) (f : α → β) (v : β) :
     refinementVertexDegree (fun i => (p i).image f) H v ≤
       ∑ a ∈ (univ : Finset α).filter (f · = v), refinementVertexDegree p H a := by
+  classical
   unfold refinementVertexDegree
   have heq : H.filter (fun Q => v ∈ Q.biUnion (fun i => (p i).image f)) =
       ((univ : Finset α).filter (f · = v)).biUnion
@@ -77,12 +82,14 @@ lemma labeledPairDegree_map_vertices_le_weight [Fintype α]
   · intro a _ _
     exact Nat.zero_le _
 
+omit [DecidableEq ι] in
 lemma refinementVertexDegree_map_vertices_le_weight [Fintype α]
     (p : ι → Finset α) (H : Finset (Finset ι)) (f : α → β)
     (C : ℕ) (w : α → ℕ) (hw : ∀ a, refinementVertexDegree p H a ≤ C * w a)
     (v : β) :
     refinementVertexDegree (fun i => (p i).image f) H v ≤
       C * ∑ a ∈ (univ : Finset α).filter (f · = v), w a := by
+  classical
   apply (refinementVertexDegree_map_vertices_le p H f v).trans
   rw [mul_sum]
   exact sum_le_sum (fun a _ => hw a)

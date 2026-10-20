@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RefinerStarPhaseQuantitative
+public import ExistenceOfDesigns.RefinerWindowEmbedding
 
 /-!
 # Placement of all star leaves in the target set
@@ -16,7 +16,6 @@ public import ExistenceOfDesigns.RefinerStarPhaseQuantitative
 namespace ExistenceOfDesigns
 
 open Finset
-open scoped Classical
 
 variable {α : Type} [DecidableEq α] {U W : Finset α} {s : ℕ}
 
@@ -33,7 +32,8 @@ noncomputable def starPhasePoolEmbedding (hUW : Disjoint U W) : U ⊕ Fin W.card
       | inl y => exact congrArg Sum.inl (Subtype.ext h)
       | inr y =>
         have h' : (x : α) = ((W.equivFin).symm y).val := h
-        exact False.elim (disjoint_left.mp hUW x.property (h'.symm ▸ ((W.equivFin).symm y).property))
+        exact False.elim (disjoint_left.mp hUW x.property (h'.symm ▸ ((W.equivFin).symm
+          y).property))
     | inr x =>
       cases y with
       | inl y =>
@@ -44,6 +44,7 @@ noncomputable def starPhasePoolEmbedding (hUW : Disjoint U W) : U ⊕ Fin W.card
 
 lemma starPhasePoolEmbedding_mem (hUW : Disjoint U W) (x : U ⊕ Fin W.card) :
     starPhasePoolEmbedding hUW x ∈ U ∪ W := by
+  classical
   cases x with
   | inl x => exact mem_union_left _ x.property
   | inr x => exact mem_union_right _ ((W.equivFin).symm x).property
@@ -59,6 +60,7 @@ lemma starPhasePlacement_injOn (hUW : Disjoint U W) (hW : 0 < W.card)
     (m : Fin s → ℕ) (q : ℕ) (old : ∀ i, Fin (m i) → U)
     (hpool : 2 * q ≤ W.card) (i : Fin s) (j : ℕ) :
     Set.InjOn (starPhasePlacement hUW hW m q old i) (matchingTemplateWindow (m i) q j) := by
+  classical
   intro x hx y hy hxy
   apply matchingWindowMap_injOn hW m q old hpool i j hx hy
   exact (starPhasePoolEmbedding hUW).injective hxy
@@ -73,6 +75,7 @@ lemma starPhasePlacement_ne_center (hUW : Disjoint U W) (hW : 0 < W.card)
     (m : Fin s → ℕ) (q : ℕ) (old : ∀ i, Fin (m i) → U) (c : Fin s → α)
     (hc : ∀ i, c i ∉ U ∪ W) (i : Fin s) (v : MatchingTemplateVertex (m i) q) :
     starPhasePlacement hUW hW m q old i v ≠ c i := by
+  classical
   intro h
   exact hc i (h ▸ starPhasePlacement_mem hUW hW m q old i v)
 

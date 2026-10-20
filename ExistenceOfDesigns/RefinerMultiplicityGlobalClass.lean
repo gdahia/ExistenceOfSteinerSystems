@@ -7,6 +7,7 @@ module
 
 public import ExistenceOfDesigns.RefinerMultiplicityGlobalLabels
 public import ExistenceOfDesigns.RefinerComponentUnion
+public import ExistenceOfDesigns.RefinerMultiplicity
 
 /-! # Refining one support class with the original labels -/
 
@@ -98,8 +99,8 @@ theorem exists_labeled_parallel_class_refiner (k q : ℕ) (p : ι → Finset α)
         refine ⟨i, ?_, rfl⟩
         cases i with
         | inl i => simp
-        | inr i => exact False.elim (by simpa [f, matchingTemplateLabelEmbedding,
-            multiplicityInput] using hjX)
+        | inr i => exact False.elim (by simp [f, matchingTemplateLabelEmbedding,
+            multiplicityInput] at hjX)
       · rintro ⟨hjQ, hjI⟩
         refine ⟨hjQ, ?_⟩
         rw [hinput] at hjI

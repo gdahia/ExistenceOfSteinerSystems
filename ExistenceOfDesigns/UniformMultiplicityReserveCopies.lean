@@ -5,9 +5,9 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformMultiplicityReserveInterface
 public import ExistenceOfDesigns.UniformMultiplicityReserveChoices
 public import ExistenceOfDesigns.UniformReserveOverlap
+public import ExistenceOfDesigns.UniformMultiplicityLayers
 
 /-! # Labeled copies of demands and their aggregate resource load -/
 

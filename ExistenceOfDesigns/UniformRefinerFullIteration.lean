@@ -5,7 +5,9 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRefinerPoolIteration
+public import ExistenceOfDesigns.UniformRefinerSparseMultiplicity
 
 /-! # Dense and sparse full refiners from shrinking refinement steps -/
 

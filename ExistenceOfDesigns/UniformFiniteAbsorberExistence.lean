@@ -7,7 +7,6 @@ module
 
 public import ExistenceOfDesigns.UniformFiniteAbsorber
 public import ExistenceOfDesigns.UniformIntegralDecomposition
-public import ExistenceOfDesigns.AbsorberEmbedding
 
 /-! # Every divisible uniform hypergraph has a finite absorber
 
@@ -45,12 +44,14 @@ theorem exists_signedCliquePresentation (r k : ℕ) (hr : 0 < r) (hrk : r < k)
   obtain ⟨w, hw⟩ := exists_integralCliqueIncidence r k hr hrk hn hL hdiv
   exact exists_signedCliquePresentation_of_incidence r k w hw
 
+omit [Fintype α] in
 /-- Finite absorbers exist for every divisible uniform hypergraph, without a lower
 bound on the size of its original vertex set. -/
-theorem exists_finite_absorber (r k : ℕ) (hr : 0 < r) (hrk : r ≤ k)
+theorem exists_finite_absorber [Finite α] (r k : ℕ) (hr : 0 < r) (hrk : r ≤ k)
     (L : Finset (Finset α)) (hL : Pseudorandom.IsUniform L r)
     (hdiv : IsDivisible r k L) :
     ∃ N : ℕ, ∃ A : Finset (Finset (α ⊕ Fin N)), IsRootedAbsorber r k L A := by
+  let := Fintype.ofFinite α
   classical
   obtain hlt | heq := lt_or_eq_of_le hrk
   swap

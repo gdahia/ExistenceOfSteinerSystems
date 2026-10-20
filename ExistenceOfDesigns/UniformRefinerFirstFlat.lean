@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRefinerEdgePushCap
 public import ExistenceOfDesigns.UniformRefinerFlatBudgets
 public import ExistenceOfDesigns.UniformRefinerPacket

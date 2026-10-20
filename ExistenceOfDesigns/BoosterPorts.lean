@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RootedBooster
+public import ExistenceOfDesigns.OrthogonalBooster
 
 /-!
 # Ports of rooted orthogonal boosters

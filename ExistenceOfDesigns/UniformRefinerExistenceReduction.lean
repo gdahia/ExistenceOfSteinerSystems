@@ -7,7 +7,6 @@ module
 
 public import ExistenceOfDesigns.UniformOmniAbsorberExistence
 public import ExistenceOfDesigns.UniformRefinerSimpleReduction
-public import ExistenceOfDesigns.UniformFiniteAbsorberExistence
 public import ExistenceOfDesigns.UniformReserveExistence
 public import ExistenceOfDesigns.UniformRobustCliquePacking
 public import ExistenceOfDesigns.UniformExistenceReduction

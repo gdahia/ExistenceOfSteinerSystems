@@ -15,7 +15,9 @@ open Finset
 variable {α ι ν κ : Type*} [DecidableEq α] [DecidableEq ι]
   [DecidableEq ν] [DecidableEq κ] [Fintype ν] [Fintype κ]
 
-lemma normalize_rooted_labeled_absorber (r k : ℕ) (p : ι → Finset α) (X : Finset ι)
+omit [Fintype ν] [Fintype κ] in
+lemma normalize_rooted_labeled_absorber [Finite κ] [Finite ν]
+    (r k : ℕ) (p : ι → Finset α) (X : Finset ι)
     (q : (ι ⊕ κ) → Finset (α ⊕ ν)) (A : Finset (ι ⊕ κ))
     (hroots : ∀ i, q (Sum.inl i) = (p i).map Function.Embedding.inl)
     (hnew : ∀ a ∈ A, ∃ j, a = Sum.inr j)
@@ -24,6 +26,8 @@ lemma normalize_rooted_labeled_absorber (r k : ℕ) (p : ι → Finset α) (X : 
     (hon : ∃ H, IsLabeledCliqueDecomposition r k q (A ∪ X.map Function.Embedding.inl) H) :
     ∃ N m : ℕ, ∃ p' : (ι ⊕ Fin m) → Finset (α ⊕ Fin N), ∃ A',
       IsRootedLabeledAbsorber r k p X N m p' A' := by
+  let := Fintype.ofFinite ν
+  let := Fintype.ofFinite κ
   classical
   let V : α ⊕ ν ↪ α ⊕ Fin (Fintype.card ν) :=
     Function.Embedding.sumMap (Function.Embedding.refl α) (Fintype.equivFin ν).toEmbedding

@@ -6,6 +6,11 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.RefinerStarPhaseLoad
+public import ExistenceOfDesigns.RefinerParticipationAssembly
+public import ExistenceOfDesigns.RefinerStarPhaseAssembly
+public import ExistenceOfDesigns.RefinerStarPhaseConstruction
+public import ExistenceOfDesigns.RefinerStarPhaseLabels
+public import ExistenceOfDesigns.RefinerStarPhaseMap
 
 /-!
 # Certificates for a simultaneous star phase
@@ -16,7 +21,6 @@ public import ExistenceOfDesigns.RefinerStarPhaseLoad
 namespace ExistenceOfDesigns
 
 open Finset Pseudorandom
-open scoped Classical
 
 variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
 variable {s q M : ℕ} {m : Fin s → ℕ}
@@ -41,9 +45,11 @@ noncomputable def starPhaseLocalFamily (input : StarPhaseInput m ↪ ι)
     (H : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))) (i : Fin s) :=
   (localStarFamily M (H i)).map (mapEmbedding (starPhaseLabelMap input i)).toEmbedding
 
+open Classical in
 lemma starPhaseLocalInput_eq (input : StarPhaseInput m ↪ ι) (i : Fin s) :
     starPhaseLocalInput (q := q) (M := M) input i =
       ((matchingInput (m i) q).map Function.Embedding.inl).map (starPhaseLabelMap input i) := by
+  classical
   rw [starPhaseLabelMap_input]
   ext x
   simp only [starPhaseLocalInput, starPhaseInputFiber, mem_map, mem_image, mem_univ,
@@ -54,6 +60,7 @@ lemma starPhaseLocalInput_eq (input : StarPhaseInput m ↪ ι) (i : Fin s) :
   · rintro ⟨j, rfl⟩
     exact ⟨input ⟨i, j⟩, ⟨j, rfl⟩, rfl⟩
 
+open Classical in
 lemma starPhaseLocalRefiner {k : ℕ} (p : ι → Finset α)
     (input : StarPhaseInput m ↪ ι) (c : Fin s → α)
     (g : ∀ i, MatchingTemplateVertex (m i) q → α)
@@ -69,12 +76,14 @@ lemma starPhaseLocalRefiner {k : ℕ} (p : ι → Finset α)
     IsLabeledStarRefiner k (starPhaseSupport (M := M) p (fun i => starVertexMap (c i) (g i)))
       (starPhaseLocalReserve (M := M) input H J i) (starPhaseLocalInput input i)
       (starPhaseLocalRemainder (M := M) input H J i) (starPhaseLocalFamily (M := M) input H i) := by
+  classical
   have hinj : ∀ T ∈ H i, Set.InjOn (g i) T := by
     intro T hT
     obtain ⟨j, _, hTj⟩ := hwindow i T hT
     exact (hg i j).mono hTj
   have hmap := (hstar i).map_vertices (starVertexMap (c i) (g i)) ?_
-  · have hlabels := hmap.map_labels (starPhaseSupport (M := M) p (fun i => starVertexMap (c i) (g i)))
+  · have hlabels := hmap.map_labels (starPhaseSupport (M := M) p (fun i => starVertexMap (c i)
+    (g i)))
       (starPhaseLabelMap input i)
       (starPhaseSupport_labelMap p (fun i => starVertexMap (c i) (g i)) input hp i)
     rw [starPhaseLocalInput_eq]
@@ -85,6 +94,7 @@ lemma starPhaseLocalRefiner {k : ℕ} (p : ι → Finset α)
       exact localStarInput_injOn M (c i) (g i) (hc i) v
     · exact localStarReserve_injOn (hJ i) (c i) (g i) hinj (hc i) hx
 
+open Classical in
 lemma starPhaseLocalParticipation {k D : ℕ} (hk : 2 ≤ k)
     (input : StarPhaseInput m ↪ ι)
     (H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q)))
@@ -94,19 +104,24 @@ lemma starPhaseLocalParticipation {k D : ℕ} (hk : 2 ≤ k)
     HasRefinementParticipation (max (k.choose 2) D)
       (starPhaseLocalReserve (M := M) input H J i) (starPhaseLocalInput input i)
       (starPhaseLocalRemainder (M := M) input H J i) (starPhaseLocalFamily (M := M) input H i) := by
+  classical
   rw [starPhaseLocalInput_eq]
   exact (localStarFamily_participation hk (hH i) (hX i) (hD i)).map_labels
     (starPhaseLabelMap input i)
 
+open Classical in
 lemma starPhase_ambient_private (input : StarPhaseInput m ↪ ι)
     (H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))) :
     (↑(univ : Finset (Fin s)) : Set (Fin s)).PairwiseDisjoint
-      (fun i => starPhaseLocalInput (M := M) input i ∪ starPhaseLocalReserve (M := M) input H J i) := by
+      (fun i => starPhaseLocalInput (M := M) input i ∪ starPhaseLocalReserve (M := M) input H J
+        i) := by
+  classical
   simp only [starPhaseLocalInput_eq, starPhaseLocalReserve, ← map_union]
   simpa only [coe_univ] using starPhaseLabelMap_private input
     (fun i => (matchingInput (m i) q).map Function.Embedding.inl ∪
       localStarReserve M (H i) (J i))
 
+open Classical in
 /-- The assembled star family refines every globally divisible original
 input, because each center sees exactly its own input labels. -/
 theorem starPhase_isRefiner {k : ℕ} (p : ι → Finset α)
@@ -127,6 +142,7 @@ theorem starPhase_isRefiner {k : ℕ} (p : ι → Finset α)
       (univ.biUnion (starPhaseLocalReserve (M := M) input H J)) (X.map Function.Embedding.inl)
       (B.map Function.Embedding.inl ∪ univ.biUnion (starPhaseLocalRemainder (M := M) input H J))
       (univ.biUnion (starPhaseLocalFamily (M := M) input H)) := by
+  classical
   apply assemble_star_refiners _ univ _ _ _ _ _ _ (fun i _ => hstar i)
   · exact fun i _ => map_subset_map.mpr (hinput i)
   · exact map_subset_map.mpr hB

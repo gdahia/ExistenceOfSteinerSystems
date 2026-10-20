@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerCliqueBounds
 public import ExistenceOfDesigns.UniformRefinerDegree
+public import ExistenceOfDesigns.UniformRefinerLocalBounds
 
 /-! # Codegree cost of a local refiner reserve -/
 
@@ -51,12 +51,14 @@ lemma localRefinerReserve_degree_le {r k M : ℕ} (S : Finset α)
         simp only [hcard, sum_const, card_univ, Fintype.card_fin, smul_eq_mul]
   · intro Q hQ a ha
     obtain ⟨j, hj, haj⟩ := mem_biUnion.mp ha
-    exact (localRefinerPiece_clique S p t Q hSr hSk (hSt Q hQ) (hclique Q hQ) j).support_subset a haj
+    exact (localRefinerPiece_clique S p t Q hSr hSk (hSt Q hQ) (hclique Q hQ) j).support_subset
+      a haj
 
 lemma localRefinerRemainder_center_degree_zero (r M : ℕ) (S : Finset α)
     (p : ι → Finset α) (t : Finset ι → Finset α)
     (H J₀ : Finset (Finset ι)) (s : Finset α) (hSs : S ⊆ s) :
-    labeledSubsetDegree (localRefinerSupport S p M) (localRefinerRemainder r M S p t H J₀) s = 0 := by
+    labeledSubsetDegree (localRefinerSupport S p M) (localRefinerRemainder r M S p t H J₀) s =
+      0 := by
   apply card_eq_zero.mpr
   apply filter_eq_empty_iff.mpr
   intro a ha hsa

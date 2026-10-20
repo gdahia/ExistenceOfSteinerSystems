@@ -7,7 +7,6 @@ module
 
 public import ExistenceOfDesigns.UniformSparsity
 public import ExistenceOfDesigns.UniformMultiplicityPackingCounts
-public import Mathlib.Data.Fintype.Fin
 
 /-! # Threshold layers for a bounded edge-multiplicity function -/
 

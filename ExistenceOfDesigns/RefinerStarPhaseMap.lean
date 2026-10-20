@@ -5,10 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RefinerLocalStarExistence
 public import ExistenceOfDesigns.RefinerVertexMap
-public import ExistenceOfDesigns.RefinerWindowEmbedding
-public import ExistenceOfDesigns.RefinerStages
+public import ExistenceOfDesigns.RefinerLocalStar
 
 /-!
 # Placing local stars in a common vertex pool
@@ -44,7 +42,8 @@ def starVertexMap (c : α) (f : β → α) : Option β → α
 omit [DecidableEq α] in
 lemma starVertexMap_injOn (c : α) (f : β → α) (S : Finset β)
     (hf : Set.InjOn f S) (hc : ∀ v ∈ S, f v ≠ c) :
-    Set.InjOn (starVertexMap c f) (↑(insert none (S.map ⟨some, Option.some_injective β⟩)) : Set (Option β)) := by
+    Set.InjOn (starVertexMap c f) (↑(insert none (S.map ⟨some, Option.some_injective β⟩)) : Set
+      (Option β)) := by
   intro x hx y hy hxy
   cases x with
   | none =>
@@ -103,7 +102,7 @@ lemma localStarInput_injOn (M : ℕ) (c : α) (f : β → α)
     Set.InjOn (starVertexMap c f) (localStarSupport M (Sum.inl v)) := by
   apply (starVertexMap_injOn c f {v} (by
     intro a ha b hb _
-    simpa only [mem_singleton.mp ha, mem_singleton.mp hb]) (by
+    simp only [mem_singleton.mp ha, mem_singleton.mp hb]) (by
     intro w _
     exact hc w)).mono
   intro x hx

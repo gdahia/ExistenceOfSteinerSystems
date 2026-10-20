@@ -15,9 +15,10 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type} [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq ι]
 
+omit [Fintype α] [Fintype ι] in
 /-- Lower omni certificates at all centers produce private finite auxiliary
 labels and the complete data for the common permutation-placement step. -/
-theorem prepare_flat_phase_of_certificates {r k i M B U μ D : ℕ} {DA : ℝ}
+theorem prepare_flat_phase_of_certificates [Finite ι] [Finite α] {r k i M B U μ D : ℕ} {DA : ℝ}
     (V Y Z : Finset α) (p : ι → Finset α) (X : Finset ι)
     (hi : 0 < i) (hir : i < r) (hrk : r ≤ k) (hM : 0 < M)
     (hmod : ∀ j < r, (k - j).choose (r - j) ∣ M)
@@ -36,6 +37,8 @@ theorem prepare_flat_phase_of_certificates {r k i M B U μ D : ℕ} {DA : ℝ}
         P.placement.input = X.map Function.Embedding.inl ∧
         (∀ e, P.placement.support (Sum.inl e) = p e) ∧
         (∀ S ∈ P.placement.centers, ∀ e ∈ P.reserve S, ∃ a, e = Sum.inr a) := by
+  let := Fintype.ofFinite α
+  let := Fintype.ofFinite ι
   classical
   let I := (V \ Z).powersetCard i
   have hlocal' (S : ↥I) := hlocal S S.property

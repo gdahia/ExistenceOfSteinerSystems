@@ -6,6 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerPlacementPartition
+public import ExistenceOfDesigns.UniformRefinerPlacementCounting
+public import ExistenceOfDesigns.UniformRefinerPlacementMean
 
 /-! # Expected placement load at the maximum old-vertex overlap -/
 
@@ -30,6 +32,7 @@ lemma placement_maximal_old_eq (s Y Z S b : Finset α) (hYZ : Y ⊆ Z)
     hc).symm
 
 omit [DecidableEq κ] in
+omit [DecidableEq η] in
 lemma placement_critical_mean_le (V Y Z s : Finset α)
     (I : Finset (Finset α)) (E : Finset α → Finset κ)
     (t : Finset α → κ → Finset α) (X : Finset η) (p : η → Finset α)
@@ -49,6 +52,7 @@ lemma placement_critical_mean_le (V Y Z s : Finset α)
     (∑ S ∈ I, (((E S).filter (fun q => s \ (Z \ Y) ⊆ S ∪ t S q)).card : ℝ) *
       (2 * (k : ℝ) / (Z \ Y).card) ^ (s.subtype (· ∈ Z \ Y)).card) ≤
       D * C * (2 * (k : ℝ) / c) ^ (s.subtype (· ∈ Z \ Y)).card := by
+  classical
   let A := s ∩ Y
   let J := s \ Z
   let P := fun S => ((E S).filter (fun q => s \ (Z \ Y) ⊆ S ∪ t S q)).card

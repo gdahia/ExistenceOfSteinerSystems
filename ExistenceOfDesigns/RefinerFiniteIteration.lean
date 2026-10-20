@@ -5,11 +5,13 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.RefinerWeakStep
-public import ExistenceOfDesigns.RefinerLabelExtension
 public import ExistenceOfDesigns.RefinerLabeledCounts
 public import ExistenceOfDesigns.RefinerIterationPotential
-public import ExistenceOfDesigns.RefinerTerminal
+public import ExistenceOfDesigns.FiniteExtension
+public import ExistenceOfDesigns.RefinerParticipationAssembly
+public import ExistenceOfDesigns.RefinerStages
 
 /-! # Finite iteration of the weak refinement step -/
 
@@ -155,7 +157,7 @@ noncomputable def BoundedRefinement.enlarge {k C B : ℕ} {p : ι → Finset α}
 
 theorem exists_bounded_refinement {k C s₀ : ℕ}
     (hC : 0 < C) (hs₀ : 0 < s₀) (hstep : WeakPairRefineDownStep k C s₀) :
-    ∀ s : ℕ, ∀ (α ι : Type) [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq ι]
+    ∀ s : ℕ, ∀ (α ι : Type) [Finite α] [DecidableEq α] [Finite ι] [DecidableEq ι]
       (p : ι → Finset α) (X : Finset ι) (S : Finset α) (d : ℕ),
       S.card = s →
       (∀ i ∈ X, p i ∈ S.powersetCard 2) →
@@ -167,6 +169,8 @@ theorem exists_bounded_refinement {k C s₀ : ℕ}
   induction s using Nat.strong_induction_on with
   | h s ih =>
     intro α ι _ _ _ _ p X S d hScard hs hq hd
+    let := Fintype.ofFinite α
+    let := Fintype.ofFinite ι
     classical
     let q := multiplicityPacketSize k
     by_cases hsmall : s < s₀

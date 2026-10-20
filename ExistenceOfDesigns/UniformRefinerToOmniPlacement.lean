@@ -6,8 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerToOmniTemplates
-public import ExistenceOfDesigns.UniformRefinerToOmniAssembly
-public import ExistenceOfDesigns.UniformPartialCliquePoolExistence
+public import ExistenceOfDesigns.UniformPartialClique
 
 /-! # Placing finite labeled absorbers inside prescribed partial cliques -/
 

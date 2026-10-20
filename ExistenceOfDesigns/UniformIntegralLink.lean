@@ -6,6 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformIntegralAlgebra
+public import Mathlib.Tactic.Basify
+public import Mathlib.Tactic.ENatToNat
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 /-! # Vertex links and extension of integer clique weights -/
 

@@ -6,7 +6,41 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.RefinerBalancedEmbedding
-public import ExistenceOfDesigns.RefinerEdgePush
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Floor.Semifield
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Volume.Basic
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.Inclusion.Extension.Core.Core
+public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
+public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Init
 
 /-!
 # Balanced clique completions of input pairs
@@ -88,8 +122,8 @@ theorem exists_balanced_pair_completions (k m : ℕ) (hk : 3 ≤ k)
     omega
 
 /-- The balanced completion theorem for a finset of arbitrary edge labels. -/
-theorem exists_balanced_pair_completions_on {ι : Type*} [DecidableEq ι]
-    (k : ℕ) (hk : 3 ≤ k) (I : Finset ι) (e : ι → Finset α) (Y : Finset α)
+theorem exists_balanced_pair_completions_on {ι : Type*} (k : ℕ) (hk : 3 ≤ k)
+    (I : Finset ι) (e : ι → Finset α) (Y : Finset α)
     (he : ∀ i ∈ I, (e i).card = 2) (hdisj : ∀ i ∈ I, Disjoint (e i) Y)
     (hY : k - 2 ≤ Y.card) :
     ∃ S : ι → Finset α,
@@ -114,7 +148,7 @@ theorem exists_balanced_pair_completions_on {ι : Type*} [DecidableEq ι]
       (fun j => hdisj _ (hfI j)) hY
   let S (i : ι) := if hi : i ∈ I then S₀ (I.equivFin ⟨i, hi⟩) else e i
   have hSf (j : Fin I.card) : S (f j) = S₀ j := by
-    simp only [S, dif_pos (hfI j)]
+    simp only [S, dite_eq_left (hfI j)]
     have heq : (⟨f j, hfI j⟩ : I) = I.equivFin.symm j := rfl
     rw [heq, Equiv.apply_symm_apply]
   have hfi (i : ι) (hi : i ∈ I) : f (I.equivFin ⟨i, hi⟩) = i := by simp [f]

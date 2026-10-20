@@ -6,9 +6,10 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerPreparedPhase
-public import ExistenceOfDesigns.UniformRefinerComponentBounds
 public import ExistenceOfDesigns.UniformRefinerPoolMap
-public import ExistenceOfDesigns.UniformRefinerFlatPhase
+public import ExistenceOfDesigns.RefinerParticipationAssembly
+public import ExistenceOfDesigns.UniformRefinerComponentMap
+public import ExistenceOfDesigns.UniformRefinerLocalAssembly
 
 /-! # Global refinement after independently moving the local components -/
 
@@ -74,7 +75,8 @@ noncomputable def untouched : Finset ι :=
   F.placement.input.filter (fun e => (F.placement.support e \ F.placement.Z).card < i)
 
 lemma input_cover : F.placement.input =
-    F.placement.centers.biUnion (labeledLinkEdges F.placement.support F.placement.input) ∪ F.untouched := by
+    F.placement.centers.biUnion (labeledLinkEdges F.placement.support F.placement.input) ∪
+      F.untouched := by
   apply Subset.antisymm
   · intro e he
     by_cases hlt : (F.placement.support e \ F.placement.Z).card < i
@@ -132,7 +134,8 @@ lemma permuted_participation : HasRefinementParticipation C
   have hp := HasRefinementParticipation.biUnion C F.placement.centers F.reserve
     (labeledLinkEdges F.placement.support F.placement.input) F.remainder F.placement.pieces
     F.participation (fun S hS => (F.local_refiner S hS).subset)
-    (fun S hS => (F.local_refiner S hS).remainder_subset.trans subset_union_right) F.components_disjoint
+    (fun S hS => (F.local_refiner S hS).remainder_subset.trans subset_union_right)
+      F.components_disjoint
   have hsub : ∀ Q ∈ F.placement.centers.biUnion F.placement.pieces,
       Q ⊆ F.placement.centers.biUnion (labeledLinkEdges F.placement.support F.placement.input) ∪
         F.placement.centers.biUnion F.reserve := by

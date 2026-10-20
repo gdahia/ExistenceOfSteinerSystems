@@ -5,7 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RefinerStarPhasePlacement
+public import ExistenceOfDesigns.RefinerLocalStarExistence
+public import ExistenceOfDesigns.RefinerStarPhaseQuantitative
 
 /-!
 # Existence of a star phase for a prescribed placement
@@ -16,7 +17,6 @@ public import ExistenceOfDesigns.RefinerStarPhasePlacement
 namespace ExistenceOfDesigns
 
 open Finset Pseudorandom
-open scoped Classical
 
 variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
 
@@ -31,17 +31,25 @@ def starPhaseBaseConstant (k : ℕ) : ℕ :=
 /-- The star-phase bound including the factor for combining local components. -/
 def starPhaseConstant (k : ℕ) : ℕ := starPhaseBaseConstant k * (k + 1)
 
+open Classical in
 lemma starPhaseBaseConstant_le (k : ℕ) : starPhaseBaseConstant k ≤ starPhaseConstant k := by
+  classical
   unfold starPhaseConstant
   exact Nat.le_mul_of_pos_right _ (by omega)
 
+open Classical in
 lemma starPhaseBaseConstant_pos (k : ℕ) : 0 < starPhaseBaseConstant k := by
-  apply lt_of_lt_of_le (show 0 < starPhaseTemplateDegree k by unfold starPhaseTemplateDegree; positivity)
+  classical
+  apply lt_of_lt_of_le (show 0 < starPhaseTemplateDegree k from by
+    unfold starPhaseTemplateDegree
+    positivity)
   exact (le_max_right _ _).trans (le_max_left _ _)
 
+open Classical in
 lemma starPhaseConstant_pos (k : ℕ) : 0 < starPhaseConstant k :=
   (starPhaseBaseConstant_pos k).trans_le (starPhaseBaseConstant_le k)
 
+open Classical in
 /-- Choose and assemble all local refiners. Vertex degrees are controlled by
 the weighted load of the supplied placements. -/
 theorem exists_star_phase_of_load (k : ℕ) (hk : 2 ≤ k) {s : ℕ} (m : Fin s → ℕ)
@@ -72,6 +80,7 @@ theorem exists_star_phase_of_load (k : ℕ) (hk : 2 ≤ k) {s : ℕ} (m : Fin s 
       (∀ e ∈ Y, p' e ⊆ V) ∧
       ∀ v, labeledPairDegree p' R v ≤ starPhaseBaseConstant k * b v ∧
         refinementVertexDegree p' H v ≤ starPhaseBaseConstant k * b v := by
+  classical
   intro M p'
   let q := k - 1
   let D := starPhaseTemplateDegree k

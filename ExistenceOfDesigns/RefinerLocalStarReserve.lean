@@ -75,7 +75,7 @@ lemma localStarBase_leaf_degree (M : ℕ) (G : Finset (Finset β)) (v : β) :
       (fun i => some v ∈ localStarSupport M (localStarBaseEmbedding M i)) =
       G.filter (v ∈ ·) ×ˢ (univ : Finset (Fin M)) := by
     ext i
-    simp [localStarSupport, localStarBaseEmbedding, and_assoc, and_left_comm]
+    simp [localStarSupport, localStarBaseEmbedding]
   rw [hfilter, card_product, card_univ, Fintype.card_fin]
   rfl
 

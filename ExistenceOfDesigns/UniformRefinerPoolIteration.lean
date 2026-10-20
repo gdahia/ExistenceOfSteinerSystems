@@ -7,7 +7,7 @@ module
 
 public import ExistenceOfDesigns.UniformRefinerCertificate
 public import ExistenceOfDesigns.UniformRefinerFlatIteration
-public import ExistenceOfDesigns.UniformRefinerSparseMultiplicity
+public import ExistenceOfDesigns.UniformRefinerMultiplicityIteration
 
 /-! # Closing an iterated refiner while preserving a prescribed pool -/
 

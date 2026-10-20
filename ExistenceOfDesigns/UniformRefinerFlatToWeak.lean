@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRefinerFlatIterationFinite
 public import ExistenceOfDesigns.UniformRefinerFlatCommonBounds
 public import ExistenceOfDesigns.UniformRefinerPools

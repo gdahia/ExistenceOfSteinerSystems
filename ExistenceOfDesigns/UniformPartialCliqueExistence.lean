@@ -54,6 +54,6 @@ theorem exists_partialClique_embedding_constants (r h N : ℕ) (hr : 0 < r) (hN 
       intro i hi
       exact (card_union_le _ _).trans (Nat.add_le_add (hrootsize i hi).2 (hfresh i hi).2.1.le)
     have hb := hmix.partialClique_degree_le hr hwhole s hs
-    convert hb using 1 <;> dsimp [C] <;> ring
+    convert hb using 1; dsimp [C]; ring
 
 end ExistenceOfDesigns.Uniform

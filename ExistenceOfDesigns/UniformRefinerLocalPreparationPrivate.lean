@@ -6,7 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerLocalPreparationTransport
-public import ExistenceOfDesigns.UniformRefinerPreparedPhase
+public import ExistenceOfDesigns.UniformRefinerPrivateLabels
 
 /-! # Private labels for prepared local components -/
 
@@ -18,7 +18,7 @@ variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
   {p : ι → Finset α} {X : Finset ι}
 
 omit [DecidableEq ι] in
-lemma labeledLinkEdges_map_inl {β : Type}  (q : ι ⊕ β → Finset α)
+lemma labeledLinkEdges_map_inl {β : Type} (q : ι ⊕ β → Finset α)
     (hq : ∀ e, q (Sum.inl e) = p e) (S : Finset α) :
     labeledLinkEdges q (X.map Function.Embedding.inl) S =
       (labeledLinkEdges p X S).map Function.Embedding.inl := by

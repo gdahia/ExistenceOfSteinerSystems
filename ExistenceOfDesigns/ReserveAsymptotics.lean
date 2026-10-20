@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.RandomCliqueReserve
-public import ExistenceOfDesigns.CliqueAsymptotics
 
 /-!
 # Asymptotic existence of clique reserves

@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformProofObligations
+public import ExistenceOfDesigns.UniformSparsity
 
 /-! # Robust packings avoiding a bounded-incidence block family -/
 

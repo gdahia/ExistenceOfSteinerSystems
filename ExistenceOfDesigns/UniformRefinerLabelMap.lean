@@ -35,7 +35,7 @@ omit [DecidableEq ι] [DecidableEq κ] in
 lemma labeledDivisible_map_iff (r k : ℕ) (p : ι → Finset α) (p' : κ → Finset α)
     (f : ι ↪ κ) (hf : ∀ i, p' (f i) = p i) (E : Finset ι) :
     IsLabeledDivisible r k p' (E.map f) ↔ IsLabeledDivisible r k p E := by
-  simp only [IsLabeledDivisible, card_map, labeledSubsetDegree_map_preserving_support p p' f hf]
+  simp only [IsLabeledDivisible, labeledSubsetDegree_map_preserving_support p p' f hf]
 
 lemma IsLabeledRefinerWithRemainder.map_labels
     {r k : ℕ} {p : ι → Finset α} {R X Y : Finset ι} {H : Finset (Finset ι)}

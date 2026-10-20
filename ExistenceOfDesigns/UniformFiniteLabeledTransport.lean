@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformFiniteLabeledAbsorber
+public import ExistenceOfDesigns.UniformFiniteLabeledAlgebra
 
 /-! # Transport of finite labeled absorbers across equivalences -/
 

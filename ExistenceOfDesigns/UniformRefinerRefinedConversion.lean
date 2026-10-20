@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerRefinedReplacement
+public import ExistenceOfDesigns.UniformRefinerFakeEdgeEmbedding
 
 /-! # Converting a labeled refiner in supplied private partial cliques -/
 
@@ -76,7 +77,8 @@ theorem labeled_refiner_replace_in_partialCliques_refined
     exact ((mem_powersetCard.mp (mem_sdiff.mp hepartial).1).1.trans
       (union_subset (hproot Q hQ i hiQ) (htroot Q hQ i hiQ hi))) hve
   obtain ⟨R', H', href', hu, hsub, hc, hsize, hload, hH, hpart'⟩ :=
-    href.replace_bounded_refined hpart (fun i hi => hcard i (mem_union_left R hi)) hp G E hGE hE hEX hGG
+    href.replace_bounded_refined hpart (fun i hi => hcard i (mem_union_left R hi)) hp G E hGE
+      hE hEX hGG
       (fun i hi => (hG i hi).2.1) (fun i hi => (hG i hi).2.2.le)
       root hproot hGroot hrootcard hrootdegree
   exact ⟨R', H', href', hu, hsub, hc, hsize, hdegree.mono hsub, hload, hH, hpart'⟩
@@ -107,7 +109,8 @@ theorem exists_positive_fake_edge_refined_conversion_constants (r k : ℕ) (hrk 
   obtain ⟨N, M, hN, hfake⟩ := exists_positive_fake_edge_partialClique_constants.{u} r k hrk
   exact ⟨N, M, hN, fun α ι _ _ p R X H fresh root C P DR DH href hpart hcard hp hfresh
     havoid hprivate hdegree hproot htroot hrootcard hrootdegree =>
-      labeled_refiner_replace_in_partialCliques_refined (hfake α) href hpart hcard hp fresh hfresh havoid
+      labeled_refiner_replace_in_partialCliques_refined (hfake α) href hpart hcard hp fresh
+        hfresh havoid
         hprivate hdegree root hproot htroot hrootcard hrootdegree⟩
 
 end ExistenceOfDesigns.Uniform

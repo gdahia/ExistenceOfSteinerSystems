@@ -22,9 +22,11 @@ open Finset
 
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma existsUnique_positive_of_sum_eq_one (S : Finset ι) (w : ι → ℤ)
     (hw : ∀ i ∈ S, 0 ≤ w i) (hs : ∑ i ∈ S, w i = 1) :
     ∃! i, i ∈ S ∧ 0 < w i := by
+  classical
   have hex : ∃ i ∈ S, 0 < w i := by
     by_contra h
     push Not at h

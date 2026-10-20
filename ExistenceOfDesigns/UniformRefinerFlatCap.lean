@@ -16,9 +16,10 @@ open Finset
 variable {α ι κ : Type} [Fintype ι] [Fintype κ]
   [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
-lemma cap_flat_extension {r k i C μ M q : ℕ}
+omit [Fintype ι] [Fintype κ] in
+lemma cap_flat_extension [Finite κ] [Finite ι] {r k i C μ M q : ℕ}
     (hi : i ≤ r) (hq : 0 < q) (hqμ : q ≤ μ)
-    (hmod : ∀ j < r, (k-j).choose (r-j) ∣ q)
+    (hmod : ∀ j < r, (k - j).choose (r - j) ∣ q)
     (p : ι → Finset α) (X : Finset ι) (V Z : Finset α)
     (p' : ι ⊕ κ → Finset α) (R Y : Finset (ι ⊕ κ))
     (H : Finset (Finset (ι ⊕ κ))) (DX DR DH : ℝ)
@@ -28,16 +29,18 @@ lemma cap_flat_extension {r k i C μ M q : ℕ}
     (hc : HasRefinementParticipation C R (X.map Function.Embedding.inl) Y H)
     (hu : ∀ a ∈ X.map Function.Embedding.inl ∪ R, (p' a).card = r ∧ p' a ⊆ V)
     (hfresh : ∀ a ∈ R, (p' a ∩ Z).Nonempty)
-    (hflat : IsFlat p' Y Z (i-1)) (hi0 : 0 < i)
+    (hflat : IsFlat p' Y Z (i - 1)) (hi0 : 0 < i)
     (hXmult : HasSupportMultiplicity p X μ)
     (hRmult : HasSupportMultiplicity p' R M)
-    (hDX : ∀ s, s.card = r-1 → (labeledSubsetDegree p X s : ℝ) ≤ DX)
-    (hDR : ∀ s, s.card = r-1 → (labeledSubsetDegree p' R s : ℝ) ≤ DR)
-    (hDH : ∀ s, s.card = r-1 → (refinementSubsetDegree p' H s : ℝ) ≤ DH) :
+    (hDX : ∀ s, s.card = r - 1 → (labeledSubsetDegree p X s : ℝ) ≤ DX)
+    (hDR : ∀ s, s.card = r - 1 → (labeledSubsetDegree p' R s : ℝ) ≤ DR)
+    (hDH : ∀ s, s.card = r - 1 → (refinementSubsetDegree p' H s : ℝ) ≤ DH) :
     ∃ m, ∃ p'' : ι ⊕ Fin m → Finset α, ∃ R' T H',
-      FlatRefinementCertificate r k i (max C (2*2^(2*q+1))) μ (M+q*(μ+M))
-        p X V Z (max ((q+1)*DR+q*DX) (DH+(2*2^(2*q+1)*(q+1):ℕ)*(DX+DR)))
+      FlatRefinementCertificate r k i (max C (2 * 2 ^ (2 * q + 1))) μ (M + q * (μ + M))
+        p X V Z (max ((q + 1) * DR + q * DX) (DH + (2 * 2 ^ (2 * q + 1) * (q + 1) : ℕ) * (DX + DR)))
         m p'' R' T H' := by
+  let := Fintype.ofFinite ι
+  let := Fintype.ofFinite κ
   classical
   have hYR := h.remainder_subset
   have hYsupport := fun a ha => hu a (hYR ha)
@@ -74,7 +77,7 @@ lemma cap_flat_extension {r k i C μ M q : ℕ}
       exact hfresh b hb
     · obtain ⟨b, hb, heq⟩ := multiplicityReserve_support (p := p') ha
       rw [heq]
-      exact flat_edge_meets_pool (by omega : i-1<r) (hYsupport b hb).1 (hflat b hb)
+      exact flat_edge_meets_pool (by omega : i - 1<r) (hYsupport b hb).1 (hflat b hb)
   · intro a ha
     exact hflat.multiplicityReserve q a (hT ha)
   · intro a ha e hae
@@ -85,24 +88,27 @@ lemma cap_flat_extension {r k i C μ M q : ℕ}
     have hDx : (labeledSubsetDegree p' (X.map Function.Embedding.inl) s : ℝ) ≤ DX := by
       rw [labeledSubsetDegree_map_preserving_support p p' Function.Embedding.inl hroots]
       exact hDX s hs
-    have hb : (labeledSubsetDegree (multiplicitySupport p' q) R' s : ℝ) ≤
-        (q+1)*DR+q*DX := by
-      have hb' : (labeledSubsetDegree (multiplicitySupport p' q) R' s : ℝ) ≤
-          ((q:ℝ)+1)*(labeledSubsetDegree p' R s:ℝ)+q*(labeledSubsetDegree p' (X.map Function.Embedding.inl) s:ℝ) := by
+    have hb : (labeledSubsetDegree (multiplicitySupport p' q) R' s : ℝ) ≤ (q + 1) * DR + q * DX
+        := by
+      have hb' : (labeledSubsetDegree (multiplicitySupport p' q) R' s : ℝ) ≤ ((q : ℝ) + 1) *
+          (labeledSubsetDegree p' R s : ℝ) + q * (labeledSubsetDegree p' (X.map
+              Function.Embedding.inl) s : ℝ) := by
         exact_mod_cast hbound
       exact hb'.trans (add_le_add (mul_le_mul_of_nonneg_left (hDR s hs) (by positivity))
         (mul_le_mul_of_nonneg_left hDx (by positivity)))
     exact hb.trans (le_max_left _ _)
   · intro s hs
-    have hbound := capped_family_degree_le h.disjoint hYR q ((2*2^(2*q+1))*(q+1)) H J hJ s
+    have hbound := capped_family_degree_le h.disjoint hYR q ((2 * 2 ^ (2 * q + 1)) * (q + 1)) H
+        J hJ s
     have hDx : (labeledSubsetDegree p' (X.map Function.Embedding.inl) s : ℝ) ≤ DX := by
       rw [labeledSubsetDegree_map_preserving_support p p' Function.Embedding.inl hroots]
       exact hDX s hs
-    have hb : (refinementSubsetDegree (multiplicitySupport p' q) H' s : ℝ) ≤
-        DH+(2*2^(2*q+1)*(q+1):ℕ)*(DX+DR) := by
+    have hb : (refinementSubsetDegree (multiplicitySupport p' q) H' s : ℝ) ≤ DH + (2 * 2 ^ (2 *
+        q + 1) * (q + 1) : ℕ) * (DX + DR) := by
       have hb' : (refinementSubsetDegree (multiplicitySupport p' q) H' s : ℝ) ≤
-          (refinementSubsetDegree p' H s:ℝ)+(2*2^(2*q+1)*(q+1):ℕ)*
-            ((labeledSubsetDegree p' (X.map Function.Embedding.inl) s:ℝ)+labeledSubsetDegree p' R s) := by
+          (refinementSubsetDegree p' H s : ℝ) + (2 * 2 ^ (2 * q + 1) * (q + 1) : ℕ) *
+            ((labeledSubsetDegree p' (X.map Function.Embedding.inl) s : ℝ) +
+                labeledSubsetDegree p' R s) := by
         exact_mod_cast hbound
       exact hb'.trans (add_le_add (hDH s hs) (mul_le_mul_of_nonneg_left
         (add_le_add hDx (hDR s hs)) (by positivity)))

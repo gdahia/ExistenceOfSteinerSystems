@@ -5,10 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformSparseAbsorberReduction
 public import ExistenceOfDesigns.UniformPartialCliqueExistence
 public import ExistenceOfDesigns.UniformProofObligations
-public import Mathlib.Algebra.Order.Floor.Ring
 
 /-! # From sparse bounded-piece refiners to sparse universal absorbers -/
 

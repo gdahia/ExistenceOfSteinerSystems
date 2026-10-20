@@ -6,7 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRootLayering
-public import ExistenceOfDesigns.RefinerParticipation
+public import PseudorandomLib.Defs
 
 /-! # Coloring edge labels so that each piece meets each color at most once -/
 

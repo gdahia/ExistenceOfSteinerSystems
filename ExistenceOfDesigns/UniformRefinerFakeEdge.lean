@@ -20,10 +20,12 @@ open Finset
 
 variable {α β : Type*} [DecidableEq α] [DecidableEq β]
 
-lemma HasEdgeSignature.map [Fintype α] {r k : ℕ}
+lemma HasEdgeSignature.map [Finite α] {r k : ℕ}
     {e : Finset α} {F : Finset (Finset α)}
     (h : HasEdgeSignature r k e F) (f : α ↪ β) :
     HasEdgeSignature r k (e.map f) (F.map (mapEmbedding f).toEmbedding) := by
+  classical
+  let := Fintype.ofFinite α
   constructor
   intro s hs
   by_cases hsf : s ⊆ univ.map f

@@ -5,9 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerCliqueBounds
-public import ExistenceOfDesigns.UniformRefinerComponentUnion
 public import ExistenceOfDesigns.RefinerParticipation
+public import ExistenceOfDesigns.RefinerComponentUnion
+public import ExistenceOfDesigns.UniformRefinerClique
+public import ExistenceOfDesigns.UniformRefinerRemainder
 
 /-!
 # Pushing an input edge into a clique completion

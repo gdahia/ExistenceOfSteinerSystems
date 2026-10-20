@@ -7,6 +7,7 @@ module
 
 public import ExistenceOfDesigns.UniformRefinerFlatToWeak
 public import ExistenceOfDesigns.UniformRefinerToOmniIteration
+public import ExistenceOfDesigns.UniformRefinerPacket
 
 /-! # Induction on uniformity through lower-dimensional omni-absorbers -/
 

@@ -57,9 +57,11 @@ lemma localStarFamily_disjoint (M : ℕ) {J : Finset (Finset β)} (hJ : IsMatchi
   exact localStarPiece_disjoint
     (hJ T hT U hU (fun h => hQP (congrArg (fun T => localStarPiece M T 0) h))) M 0 0
 
+omit [DecidableEq β] in
 lemma exists_input_leaf_set (M : ℕ) (X : Finset β) {L : Finset (LocalStarLabel β M)}
     (hL : L ⊆ X.map Function.Embedding.inl) :
     ∃ U ⊆ X, U.map Function.Embedding.inl = L := by
+  classical
   refine ⟨X.filter (fun v => Sum.inl v ∈ L), filter_subset _ _, ?_⟩
   ext e
   constructor

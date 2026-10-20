@@ -5,11 +5,12 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerTerminal
 public import ExistenceOfDesigns.UniformRefinerLabelMap
 public import ExistenceOfDesigns.UniformRefinerParticipation
-public import ExistenceOfDesigns.RefinerLabelExtension
 public import ExistenceOfDesigns.RefinerStages
+public import ExistenceOfDesigns.FiniteExtension
+public import ExistenceOfDesigns.RefinerParticipationAssembly
+public import ExistenceOfDesigns.UniformRefinerDegree
 
 /-! # Composing finite uniform refinements with codegree budgets -/
 

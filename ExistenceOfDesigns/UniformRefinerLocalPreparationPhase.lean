@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerLocalPreparationPrivate
+public import ExistenceOfDesigns.UniformRefinerPreparedPhase
 
 /-! # Assembling prepared components for simultaneous placement -/
 
@@ -42,10 +43,10 @@ theorem prepare_flat_phase {r k i C K U C₀ D DL : ℕ}
   have hGsupport (S : ↥I) : (G S).support = q := rfl
   have hlink (S) : labeledLinkEdges q (X.map Function.Embedding.inl) S =
       (labeledLinkEdges p X S).map Function.Embedding.inl := labeledLinkEdges_map_inl q hq S
-  have hR (S) (hS : S ∈ I) : R S = (G ⟨S, hS⟩).reserve := dif_pos hS
-  have hA (S) (hS : S ∈ I) : A S = (G ⟨S, hS⟩).remainder := dif_pos hS
-  have hH (S) (hS : S ∈ I) : H S = (G ⟨S, hS⟩).family := dif_pos hS
-  have ht (S) (hS : S ∈ I) : t S = (G ⟨S, hS⟩).root := dif_pos hS
+  have hR (S) (hS : S ∈ I) : R S = (G ⟨S, hS⟩).reserve := dite_eq_left hS
+  have hA (S) (hS : S ∈ I) : A S = (G ⟨S, hS⟩).remainder := dite_eq_left hS
+  have hH (S) (hS : S ∈ I) : H S = (G ⟨S, hS⟩).family := dite_eq_left hS
+  have ht (S) (hS : S ∈ I) : t S = (G ⟨S, hS⟩).root := dite_eq_left hS
   have hcard (S) (hS : S ∈ I) : S.card = i := (mem_powersetCard.mp hS).2
   have hSV (S) (hS : S ∈ I) : S ⊆ V :=
     (mem_powersetCard.mp hS).1.trans sdiff_subset

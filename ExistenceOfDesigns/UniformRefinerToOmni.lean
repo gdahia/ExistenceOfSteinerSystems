@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRefinerToOmniDenseExistence
 public import ExistenceOfDesigns.UniformRefinerToOmniCertificate
 public import ExistenceOfDesigns.UniformRefinerCertificate

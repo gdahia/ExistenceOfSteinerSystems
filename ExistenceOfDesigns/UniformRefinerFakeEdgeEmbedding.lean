@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerFakeEdgeRelabeling
 public import ExistenceOfDesigns.UniformRootedEmbedding
+public import ExistenceOfDesigns.UniformRefinerFakeEdge
 
 /-! # Positive fake edges inside prescribed partial cliques -/
 
@@ -43,7 +43,7 @@ theorem fake_edge_template_on_root {α : Type*} [DecidableEq α] [Fintype α]
       rw [map_map, hemb, ← map_map, map_univ_equiv]
     simpa only [hroot] using hsig.map g.toEmbedding
 
-lemma fakeEdge_subtype_root_map {α : Type*}  (S : Finset α) (N : ℕ)
+lemma fakeEdge_subtype_root_map {α : Type*} (S : Finset α) (N : ℕ)
     (g : S ⊕ Fin N ↪ α) (hg : ∀ a, g (Sum.inl a) = a.val) :
     ((univ : Finset S).map Function.Embedding.inl).map g = S := by
   ext v

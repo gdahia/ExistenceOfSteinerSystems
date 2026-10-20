@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.RegularityBoostAsymptotics
 
 /-! # Asymptotic bounds for uniform clique regularization -/

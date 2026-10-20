@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerFlatBudgets
-public import ExistenceOfDesigns.UniformRefinerCounts
+public import Mathlib.Tactic.Linarith -- shake: keep
+public import ExistenceOfDesigns.UniformRefinerFlatComposition
 
 /-! # Finite iteration through decreasing flatness ranks -/
 

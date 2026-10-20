@@ -7,6 +7,7 @@ module
 
 public import ExistenceOfDesigns.UniformRefinerEdgePushGlobalLabels
 public import ExistenceOfDesigns.UniformRefinerDegree
+public import ExistenceOfDesigns.UniformRefinerLabelMap
 
 /-! # Bounds for simultaneous edge pushes -/
 
@@ -41,8 +42,8 @@ lemma globalEdgePushReserve_degree_le (r : ℕ) {k M : ℕ}
         card_le_card (filter_subset_filter _ (erase_subset _ _))
       apply h.trans
       by_cases hvS : v ⊆ S i
-      · rw [if_pos hvS, subsetDegree_powersetCard r (S i) v hvS hv, hS i hi]
-      · rw [if_neg hvS]
+      · rw [ite_eq_left hvS, subsetDegree_powersetCard r (S i) v hvS hv, hS i hi]
+      · rw [ite_eq_right hvS]
         apply le_of_eq
         apply card_eq_zero.mpr
         apply eq_empty_iff_forall_notMem.mpr

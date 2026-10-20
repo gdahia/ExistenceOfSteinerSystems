@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RootedHinge
+public import ExistenceOfDesigns.Relabeling
 
 /-!
 # Independent clique hinges

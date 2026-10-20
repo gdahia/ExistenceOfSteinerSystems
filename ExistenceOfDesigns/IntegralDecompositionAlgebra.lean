@@ -7,8 +7,6 @@ module
 
 public import ExistenceOfDesigns.CliqueOverlap
 public import ExistenceOfDesigns.Divisibility
-public import Mathlib.LinearAlgebra.Quotient.Defs
-public import Mathlib.Algebra.Module.Pi
 
 /-! # The integral pair-design lattice: additive identities
 

@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformMultiplicityPacking
+public import ExistenceOfDesigns.UniformMultiplicityLayers
 
 /-! # Reserving one copy of each absorber and reserve edge -/
 

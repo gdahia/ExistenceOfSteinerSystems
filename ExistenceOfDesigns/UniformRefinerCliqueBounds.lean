@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerLocalBounds
+public import ExistenceOfDesigns.UniformRefinerClique
 
 /-! # Codegrees of refined families of labeled cliques -/
 

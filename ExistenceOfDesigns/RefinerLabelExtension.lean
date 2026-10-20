@@ -7,6 +7,7 @@ module
 
 public import ExistenceOfDesigns.RefinerParticipationAssembly
 public import ExistenceOfDesigns.FiniteExtension
+public import ExistenceOfDesigns.RefinerLabelMap
 
 /-!
 # Normalizing finite label extensions
@@ -67,7 +68,7 @@ theorem normalizeLabelExtension_refiner
     hc.map_labels e.toEmbedding⟩
 
 omit [DecidableEq α] [DecidableEq β] [DecidableEq γ] in
-@[simp] lemma normalizeLabelExtension_support_old
+lemma normalizeLabelExtension_support_old
     (p : (α ⊕ Fin m) ⊕ γ → Finset β) (a : α) :
     p ((normalizeLabelExtension α m γ).symm (Sum.inl a)) =
       p (Sum.inl (Sum.inl a)) := by

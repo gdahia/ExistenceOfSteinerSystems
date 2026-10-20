@@ -7,7 +7,6 @@ module
 
 public import ExistenceOfDesigns.ProofObligations
 public import ExistenceOfDesigns.Relabeling
-public import Mathlib.Data.Fintype.Order
 
 /-!
 # Finite absorber size bounds
@@ -77,7 +76,8 @@ lemma restrictPairGraph_map (Q : Finset (Finset α)) (S : Finset α)
     (restrictPairGraph Q S).map
       (mapEmbedding (Function.Embedding.subtype (fun x => x ∈ S))).toEmbedding = Q := by
   ext e
-  simp only [restrictPairGraph, mem_map, mem_image, RelEmbedding.coe_toEmbedding, mapEmbedding_apply]
+  simp only [restrictPairGraph, mem_map, mem_image, RelEmbedding.coe_toEmbedding,
+    mapEmbedding_apply]
   constructor
   · rintro ⟨q, ⟨r, hr, rfl⟩, rfl⟩
     simpa only [subtype_map_of_mem (fun x hx => hQS r hr hx)] using hr
@@ -99,7 +99,8 @@ lemma IsRootedPairAbsorber.map_fresh {k : ℕ} {L : Finset (Finset α)}
     {A : Finset (Finset (α ⊕ β))} (h : IsRootedPairAbsorber k L A)
     (g : β ↪ γ) :
     IsRootedPairAbsorber k L
-      (A.map (mapEmbedding (Function.Embedding.sumMap (Function.Embedding.refl α) g)).toEmbedding) := by
+      (A.map (mapEmbedding (Function.Embedding.sumMap (Function.Embedding.refl α)
+        g)).toEmbedding) := by
   let f : α ⊕ β ↪ α ⊕ γ := Function.Embedding.sumMap (Function.Embedding.refl α) g
   have hL : (L.map (mapEmbedding Function.Embedding.inl).toEmbedding).map
       (mapEmbedding f).toEmbedding = L.map (mapEmbedding Function.Embedding.inl).toEmbedding := by
@@ -129,11 +130,13 @@ lemma IsRootedPairAbsorber.map_roots {k : ℕ} {L : Finset (Finset α)}
     {A : Finset (Finset (α ⊕ γ))} (h : IsRootedPairAbsorber k L A)
     (g : α ↪ β) :
     IsRootedPairAbsorber k (L.map (mapEmbedding g).toEmbedding)
-      (A.map (mapEmbedding (Function.Embedding.sumMap g (Function.Embedding.refl γ))).toEmbedding) := by
+      (A.map (mapEmbedding (Function.Embedding.sumMap g (Function.Embedding.refl
+        γ))).toEmbedding) := by
   let f : α ⊕ γ ↪ β ⊕ γ := Function.Embedding.sumMap g (Function.Embedding.refl γ)
   have hL : (L.map (mapEmbedding Function.Embedding.inl).toEmbedding).map
       (mapEmbedding f).toEmbedding =
-      (L.map (mapEmbedding g).toEmbedding).map (mapEmbedding Function.Embedding.inl).toEmbedding := by
+      (L.map (mapEmbedding g).toEmbedding).map (mapEmbedding
+        Function.Embedding.inl).toEmbedding := by
     rw [map_map, map_map]
     congr 1
     ext e

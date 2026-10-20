@@ -5,8 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerFlatComposition
-public import ExistenceOfDesigns.UniformRefinerLogBudget
+public import ExistenceOfDesigns.UniformRefinerFlatStep
 
 /-! # Enlarging common constants for finitely many flatness phases -/
 

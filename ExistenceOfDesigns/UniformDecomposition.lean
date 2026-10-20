@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.PairDecomposition
+public import PseudorandomLib.Defs
 
 /-! # Decompositions into complete uniform hypergraphs
 

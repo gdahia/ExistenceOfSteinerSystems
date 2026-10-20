@@ -6,7 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerWeakStep
-public import ExistenceOfDesigns.UniformRefinerLogBudget
+public import ExistenceOfDesigns.UniformRefinerOmniBounds
 
 /-! # Shrinking refinement with uniform logarithmic multiplicity bounds -/
 

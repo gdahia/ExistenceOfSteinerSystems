@@ -5,7 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformSignedAlgebra
+public import ExistenceOfDesigns.SignedCliqueAlgebra
+public import ExistenceOfDesigns.UniformIncidence
 
 /-! # Positive and negative clique occurrences
 

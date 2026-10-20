@@ -5,7 +5,46 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformSubsetCounting
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Floor.Semifield
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Volume.Basic
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.Basify
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.Inclusion.Extension.Core.Core
+public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
+public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Topology.Sheaves.Init
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 /-! # Partitioning a bounded-support family into layers of small incidence -/
 
@@ -57,6 +96,7 @@ lemma exists_root_color (I : Finset ι) (root : ι → Finset α) (R : Finset α
       _ = _ := by simp
   exact (not_lt_of_ge (hsum.trans hupper)) hbudget
 
+omit [DecidableEq ι] in
 /-- Bounded roots can be colored into a fixed number of layers so that every
 rank-`d` subset belongs to at most `T` roots in each layer. -/
 theorem exists_root_layers (d h D T q : ℕ)
@@ -66,6 +106,7 @@ theorem exists_root_layers (d h D T q : ℕ)
     (hdegree : ∀ s, s.card = d → (I.filter (fun i => s ⊆ root i)).card ≤ D) :
     ∃ color : ι → Fin q, ∀ a s, s.card = d →
       (I.filter (fun i => color i = a ∧ s ⊆ root i)).card ≤ T := by
+  classical
   have hq : 0 < q := by
     by_contra! hq
     have hzero : q = 0 := by omega
@@ -98,11 +139,11 @@ theorem exists_root_layers (d h D T q : ℕ)
       rw [hold j hj]
     rw [filter_insert, hnew]
     by_cases hmem : a = b ∧ s ⊆ root i
-    · rw [if_pos hmem, hfilter, card_insert_of_notMem (fun h => hi (mem_filter.mp h).1)]
+    · rw [ite_eq_left hmem, hfilter, card_insert_of_notMem (fun h => hi (mem_filter.mp h).1)]
       have hb := ha s (mem_powersetCard.mpr ⟨hmem.2, hs⟩)
       rw [hmem.1] at hb
       omega
-    · rw [if_neg hmem, hfilter]
+    · rw [ite_eq_right hmem, hfilter]
       exact hcolor b s hs
 
 end ExistenceOfDesigns.Uniform

@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformGroupedPartialCliqueEmbedding
+public import ExistenceOfDesigns.UniformGroupedPartialCliqueFamily
 
 /-! # Bounds on all piece roots after one grouped embedding round -/
 
@@ -29,7 +29,7 @@ omit [DecidableEq τ] in
 lemma fresh_subset_enlarged (j : τ) (hj : j ∈ I) (i : ι) (hi : i ∈ group j) :
     E.fresh j ⊆ E.enlargedRoots i := by
   have hi' : i ∈ I.biUnion group := mem_biUnion.mpr ⟨j, hj, hi⟩
-  simp only [enlargedRoots, hi', if_pos, E.shared j hj i hi]
+  simp only [enlargedRoots, hi', ite_eq_left, E.shared j hj i hi]
   exact subset_union_right
 
 omit [DecidableEq τ] in
@@ -41,7 +41,7 @@ lemma enlarged_subset (V : Finset α) (hY : Y ⊆ V) (i : ι) (hi : roots i ⊆ 
   · exact empty_subset _
 
 omit [DecidableEq τ] in
-lemma enlarged_card (i : ι) : (E.enlargedRoots i).card ≤ (roots i).card+N := by
+lemma enlarged_card (i : ι) : (E.enlargedRoots i).card ≤ (roots i).card + N := by
   unfold enlargedRoots
   split_ifs with h
   · exact (card_union_le _ _).trans (by rw [E.pieceFresh_card i h])
@@ -49,26 +49,27 @@ lemma enlarged_card (i : ι) : (E.enlargedRoots i).card ≤ (roots i).card+N := 
 
 omit [DecidableEq τ] in
 lemma enlarged_degree_le (J : Finset ι) (D : ℕ)
-    (hD : ∀ s, s.card = r-1 → (J.filter (fun i => s ⊆ roots i)).card ≤ D)
-    (s : Finset α) (hs : s.card = r-1) :
-    (J.filter (fun i => s ⊆ E.enlargedRoots i)).card ≤ D+2^(r-1)*T := by
-  have hsub : J.filter (fun i => s ⊆ E.enlargedRoots i) ⊆
-      J.filter (fun i => s ⊆ roots i) ∪
+    (hD : ∀ s, s.card = r - 1 → (J.filter (fun i => s ⊆ roots i)).card ≤ D)
+    (s : Finset α) (hs : s.card = r - 1) :
+    (J.filter (fun i => s ⊆ E.enlargedRoots i)).card ≤ D + 2 ^ (r - 1) * T := by
+  have hsub : J.filter (fun i => s ⊆ E.enlargedRoots i) ⊆ J.filter (fun i => s ⊆ roots i) ∪
       (I.biUnion group).filter (fun i => s ⊆ roots i ∪ E.pieceFresh i) := by
     intro i hi
     obtain ⟨hiJ, hsi⟩ := mem_filter.mp hi
     by_cases hi' : i ∈ I.biUnion group
     · exact mem_union_right _ (mem_filter.mpr ⟨hi', by
-        simpa only [enlargedRoots, hi', if_pos] using hsi⟩)
+        simpa only [enlargedRoots, hi', ite_eq_left] using hsi⟩)
     · exact mem_union_left _ (mem_filter.mpr ⟨hiJ, by
         simpa [enlargedRoots, hi'] using hsi⟩)
   exact (card_le_card hsub).trans ((card_union_le _ _).trans
     (Nat.add_le_add (hD s hs) (E.mixed.support_degree_le s hs)))
 
+omit [DecidableEq τ] in
 /-- Exact expression of the enlarged root in terms of incident requests. -/
 lemma enlarged_eq (i : ι)
     (hgroups : (I : Set τ).Pairwise (fun j l => Disjoint (group j) (group l))) :
     E.enlargedRoots i = roots i ∪ (I.filter (fun j => i ∈ group j)).biUnion E.fresh := by
+  classical
   by_cases hi : i ∈ I.biUnion group
   · obtain ⟨j, hj, hij⟩ := mem_biUnion.mp hi
     have hsingle : I.filter (fun l => i ∈ group l) = {j} := by

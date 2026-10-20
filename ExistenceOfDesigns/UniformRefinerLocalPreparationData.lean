@@ -5,8 +5,9 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerLocalPreparationMap
-public import ExistenceOfDesigns.UniformRefinerOmniLocal
+public import ExistenceOfDesigns.RefinerParticipation
+public import ExistenceOfDesigns.UniformRefinerFlatness
+public import ExistenceOfDesigns.UniformRefinerLocal
 
 /-! # A normalized local component with geometric and algebraic certificates -/
 
@@ -29,8 +30,10 @@ structure PreparedLocalRefiner (α ι κ : Type) [DecidableEq α] [DecidableEq �
   family : Finset (Finset (ι ⊕ κ))
   /-- The vertex root assigned to each refinement piece. -/
   root : Finset (ι ⊕ κ) → Finset α
-  local_refiner : IsLocalRefiner r k S support reserve (X.map Function.Embedding.inl) remainder family
-  participation : HasRefinementParticipation C reserve (X.map Function.Embedding.inl) remainder family
+  local_refiner : IsLocalRefiner r k S support reserve (X.map Function.Embedding.inl) remainder
+    family
+  participation : HasRefinementParticipation C reserve (X.map Function.Embedding.inl) remainder
+    family
   new_labels : ∀ e ∈ reserve, ∃ a, e = Sum.inr a
   reserve_uniform : ∀ e ∈ reserve, (support e).card = r ∧ support e ⊆ S ∪ Z
   reserve_fresh : ∀ e ∈ reserve, (support e ∩ (Z \ Y)).Nonempty

@@ -7,7 +7,6 @@ module
 
 public import ExistenceOfDesigns.UniformRefinerMultiplicityGlobal
 public import ExistenceOfDesigns.UniformRefinerParticipation
-public import ExistenceOfDesigns.UniformRefinerLabelMap
 public import ExistenceOfDesigns.UniformRefinerFlatness
 public import ExistenceOfDesigns.RefinerMultiplicityGlobalParticipation
 public import ExistenceOfDesigns.RefinerParticipationAssembly
@@ -26,7 +25,7 @@ lemma multiplicityReserve_disjoint_old (X E : Finset ι) (q : ℕ) :
   apply disjoint_left.mpr
   intro a haR haE
   obtain ⟨e, he, rfl⟩ := mem_map.mp haE
-  simpa [multiplicityReserve] using haR
+  simp [multiplicityReserve] at haR
 
 omit [DecidableEq α] [DecidableEq ι] in
 lemma multiplicityReserve_support {p : ι → Finset α} {X : Finset ι} {q : ℕ}
@@ -82,7 +81,8 @@ theorem cap_refiner_remainder {r k C q : ℕ} (p : ι → Finset α)
   have hJ' : IsLabeledRefinerWithRemainder r k (multiplicitySupport p q)
       (multiplicityReserve Y q) (Y.map Function.Embedding.inl) T J := hJ
   have hcomp := hmap.trans hJ' hnew
-  have hcmap := (hC.map_labels (Function.Embedding.inl : ι ↪ MultiplicityLabel ι q)).mono (le_max_left C (2 * 2 ^ (2 * q + 1)))
+  have hcmap := (hC.map_labels (Function.Embedding.inl : ι ↪ MultiplicityLabel ι q)).mono
+    (le_max_left C (2 * 2 ^ (2 * q + 1)))
   have hcJ := (multiplicity_refinement_participation Y q T J hT hQ hpart).mono
     (le_max_right C (2 * 2 ^ (2 * q + 1)))
   have hccomp := refinementParticipation_trans hmap hJ' hcmap hcJ hnew

@@ -5,7 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerPlacementChoice
+public import Mathlib.Tactic.Linarith -- shake: keep
+public import PseudorandomLib.FiniteProb
 
 /-! # Concentration of bounded local loads using their actual expectations -/
 
@@ -36,7 +37,7 @@ lemma bounded_load_mgf (P : ι → α → ℝ) (hP : IsPMF P)
         apply mul_le_mul_of_nonneg_left _ (hP.1 i a)
         have h := exp_le_one_add_twice (div_nonneg (hload i a).1 (by positivity))
           ((div_le_iff₀ (by positivity : 0 < 2 * B)).mpr (by linarith [(hload i a).2]))
-        convert h using 1 <;> field_simp <;> ring
+        convert h using 1; field_simp
       _ = 1 + (∑ a, P i a * load i a) / B := by
         simp_rw [mul_add, mul_one, ← mul_div_assoc]
         rw [sum_add_distrib, hP.2 i, ← sum_div]
@@ -65,7 +66,7 @@ lemma bounded_load_tail (P : ι → α → ℝ) (hP : IsPMF P)
       Real.exp (μ / B + t) ≤ Real.exp ((∑ i, load i (ω i)) / (2 * B)) := by
     apply Real.exp_le_exp.mpr
     apply (le_div_iff₀ (by positivity : 0 < 2 * B)).mpr
-    have heq : (μ / B + t) * (2 * B) = 2 * μ + 2 * B * t := by field_simp <;> ring
+    have heq : (μ / B + t) * (2 * B) = 2 * μ + 2 * B * t := by field_simp
     rwa [heq]
   apply (pProb_mono hP hevent).trans
   apply (pProb_ge_le_markov hP (fun _ => Real.exp_nonneg _) (Real.exp_pos _)).trans
@@ -78,6 +79,7 @@ lemma bounded_load_tail (P : ι → α → ℝ) (hP : IsPMF P)
     _ = Real.exp (-t) := by rw [← Real.exp_sub]; congr 1; ring
 
 omit [DecidableEq α] in
+omit [DecidableEq ι] in
 theorem exists_bounded_load_choice
     (P : ι → α → ℝ) (hP : IsPMF P)
     (load : τ → ι → α → ℝ) (B : ℝ) (hB : 0 < B)

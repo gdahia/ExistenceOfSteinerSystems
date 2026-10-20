@@ -45,12 +45,14 @@ lemma ofFn_toFn_of_degree_lt {r : ℕ} {p : F[X]} (hp : p.degree < r) :
 
 variable [DecidableEq ι]
 
+omit [DecidableEq ι] in
 /-- Specifying values at `r` distinct nodes determines exactly one choice of
 lower coefficients when the degree-`r` coefficient is fixed. -/
 theorem existsUnique_transversal_interpolation {r : ℕ}
     (S : Finset ι) (hS : S.card = r) (x : ι → F) (hx : Set.InjOn x S)
     (y : ι → F) (c : F) :
     ∃! a : Fin r → F, ∀ i ∈ S, (transversalPolynomial r c a).eval (x i) = y i := by
+  classical
   let p := Lagrange.interpolate S x (fun i => y i - c * (x i) ^ r)
   have hp : p.degree < r := hS ▸ Lagrange.degree_interpolate_lt _ hx
   have hrepr := ofFn_toFn_of_degree_lt hp

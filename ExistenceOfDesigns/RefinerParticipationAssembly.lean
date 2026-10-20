@@ -6,8 +6,13 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.RefinerParticipation
-public import ExistenceOfDesigns.RefinerLabelMap
 public import ExistenceOfDesigns.AbsorberEmbedding
+
+/-!
+# Assembling refinement participation bounds
+
+Participation bounds are preserved by label maps and composition of refiners.
+-/
 
 @[expose] public section
 
@@ -78,10 +83,12 @@ lemma HasRefinementParticipation.add_untouched {C : ℕ} {R X Y U : Finset ι}
       · simp [hzero i hi]
     · exact h.degree i (mem_union_right _ hi)
 
+omit [DecidableEq τ] in
 lemma component_inter_biUnion {I : Finset τ} {S E : τ → Finset ι}
     (hdisj : (I : Set τ).PairwiseDisjoint S) (hE : ∀ j ∈ I, E j ⊆ S j)
     {i : τ} (hi : i ∈ I) {Q : Finset ι} (hQ : Q ⊆ S i) :
     Q ∩ I.biUnion E = Q ∩ E i := by
+  classical
   ext x
   simp only [mem_inter, mem_biUnion]
   constructor
@@ -92,11 +99,13 @@ lemma component_inter_biUnion {I : Finset τ} {S E : τ → Finset ι}
   · rintro ⟨hxQ,hxE⟩
     exact ⟨hxQ,i,hi,hxE⟩
 
+omit [DecidableEq τ] in
 lemma component_degree_biUnion {I : Finset τ} {S : τ → Finset ι}
     {H : τ → Finset (Finset ι)} (hdisj : (I : Set τ).PairwiseDisjoint S)
     (hsub : ∀ j ∈ I, ∀ Q ∈ H j, Q ⊆ S j) {i : τ} (hi : i ∈ I)
     {x : ι} (hx : x ∈ S i) :
     Pseudorandom.degree (I.biUnion H) x = Pseudorandom.degree (H i) x := by
+  classical
   unfold Pseudorandom.degree
   congr 1
   ext Q
@@ -109,6 +118,7 @@ lemma component_degree_biUnion {I : Finset τ} {S : τ → Finset ι}
   · rintro ⟨hQ,hxQ⟩
     exact ⟨⟨i,hi,hQ⟩,hxQ⟩
 
+omit [DecidableEq τ] in
 lemma HasRefinementParticipation.biUnion (C : ℕ) (I : Finset τ)
     (R X Y : τ → Finset ι) (H : τ → Finset (Finset ι))
     (h : ∀ i ∈ I, HasRefinementParticipation C (R i) (X i) (Y i) (H i))
@@ -116,6 +126,7 @@ lemma HasRefinementParticipation.biUnion (C : ℕ) (I : Finset τ)
     (hY : ∀ i ∈ I, Y i ⊆ X i ∪ R i)
     (hdisj : (I : Set τ).PairwiseDisjoint (fun i => X i ∪ R i)) :
     HasRefinementParticipation C (I.biUnion R) (I.biUnion X) (I.biUnion Y) (I.biUnion H) := by
+  classical
   have hX : ∀ i ∈ I, X i ⊆ X i ∪ R i := fun i _ => subset_union_left
   constructor
   · intro Q hQ

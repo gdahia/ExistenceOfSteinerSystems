@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerEdgePushGlobalPool
 public import ExistenceOfDesigns.UniformPartialCliquePoolFractionDense
+public import ExistenceOfDesigns.UniformRefinerCompletionBounds
 
 /-! # Bounded-incidence clique completions for arbitrary bounded multiplicity -/
 

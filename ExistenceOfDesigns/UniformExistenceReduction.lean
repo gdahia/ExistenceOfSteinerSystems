@@ -41,7 +41,7 @@ theorem eventually_exists_of_absorbers_reserves_packings
     (mul_le_mul_of_nonneg_right (min_le_right _ _) (Nat.cast_nonneg n))
   obtain ⟨A, hAE, hA, hAdeg⟩ := hnabs R hRE hRρ
   have hFdeg : HasCodegreeBound r (A ∪ R) (ε*n) := by
-    convert hAdeg.union hRε using 1 <;> ring
+    convert hAdeg.union hRε using 1; ring
   obtain ⟨P, B, hPE, hP, hleave⟩ := hnpack (A ∪ R) (union_subset hAE hRE) hFdeg
   let E := (univ : Finset (Fin n)).powersetCard r
   let L := (E \ (A ∪ R)) \ P

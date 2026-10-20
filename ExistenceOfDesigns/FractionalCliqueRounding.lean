@@ -5,8 +5,13 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.RegularityBoostCopies
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic.Linarith -- shake: keep
 
 /-!
 # Deterministic rounding of fractional hypergraph degrees
@@ -20,7 +25,7 @@ vertices then allow the ordinary simple-hypergraph matching theorem to apply.
 
 namespace ExistenceOfDesigns
 
-open Finset Pseudorandom
+open Finset
 
 variable {V : Type} [DecidableEq V]
 

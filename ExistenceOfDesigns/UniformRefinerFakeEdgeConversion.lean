@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerFakeEdgeReplacement
+public import ExistenceOfDesigns.UniformRefinerFakeEdgeEmbedding
 
 /-! # Converting a labeled refiner in supplied private partial cliques -/
 

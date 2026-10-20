@@ -5,7 +5,9 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformRefinerPlacementGeometry
+public import ExistenceOfDesigns.UniformRefinerPlacement
 
 /-! # Simultaneous placement in a shared pool with all old vertices fixed -/
 
@@ -16,6 +18,7 @@ variable {α κ ι τ : Type*} [DecidableEq α] [DecidableEq κ]
   [Fintype ι] [DecidableEq ι] [Fintype τ]
 
 omit [DecidableEq κ] in
+omit [DecidableEq ι] in
 theorem exists_pool_permutations_with_loads
     (W : Finset α) (s : τ → Finset α) (E : ι → Finset κ)
     (root : ι → κ → Finset α) (C B : ℕ)
@@ -31,6 +34,7 @@ theorem exists_pool_permutations_with_loads
     (hbudget : (∑ t, Real.exp (-u t / 4)) < 1) :
     ∃ σ : ι → Equiv.Perm ↥W, ∀ t,
       (∑ i, (load t i (σ i) : ℝ)) ≤ 2 * B * u t := by
+  classical
   apply exists_permutation_placements_with_loads
     (fun t => (s t).subtype (· ∈ W))
     (fun t i => poolPlacementPatterns W (s t) (E i) (root i)) C B
@@ -49,6 +53,7 @@ theorem exists_pool_permutations_with_loads
   · exact hbudget
 
 omit [DecidableEq κ] in
+omit [DecidableEq ι] in
 /-- A logarithmic buffer makes the simultaneous probability budget automatic. -/
 theorem exists_pool_permutations_with_logarithmic_loads
     (W : Finset α) (s : τ → Finset α) (E : ι → Finset κ)
@@ -65,6 +70,7 @@ theorem exists_pool_permutations_with_logarithmic_loads
     ∃ σ : ι → Equiv.Perm ↥W, ∀ t,
       (∑ i, (load t i (σ i) : ℝ)) ≤
         2 * B * (μ + 4 * Real.log (Fintype.card τ + 1) + 4) := by
+  classical
   have hlog : 0 ≤ Real.log (Fintype.card τ + 1 : ℝ) :=
     Real.log_nonneg (by have := Nat.cast_nonneg (α := ℝ) (Fintype.card τ); linarith)
   exact exists_pool_permutations_with_loads W s E root C B hC hW hs load hB hzero

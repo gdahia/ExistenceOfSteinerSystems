@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformRefinerRemainder
+public import ExistenceOfDesigns.UniformRefinerMultigraph
 
 /-! # Counting subset degrees in finite labeled families -/
 
@@ -100,9 +100,9 @@ lemma labeledSubsetDegree_biUnion_root_bound (p : ι → Finset α) (I : Finset 
       apply sum_le_sum
       intro i hi
       by_cases hsi : s ⊆ root i
-      · rw [if_pos hsi]
+      · rw [ite_eq_left hsi]
         exact (card_filter_le _ _).trans (hcard i hi)
-      · rw [if_neg hsi]
+      · rw [ite_eq_right hsi]
         apply Nat.le_zero.mpr
         apply card_eq_zero.mpr
         apply filter_eq_empty_iff.mpr

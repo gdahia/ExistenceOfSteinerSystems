@@ -24,18 +24,21 @@ open Finset
 
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 /-- Combine a finite family of decompositions of disjoint edge sets. -/
 lemma IsPairDecomposition.biUnion {k : ℕ} (I : Finset ι)
     (E B : ι → Finset (Finset α))
     (hB : ∀ i ∈ I, IsPairDecomposition k (E i) (B i))
     (hdisj : (I : Set ι).PairwiseDisjoint E) :
     IsPairDecomposition k (I.biUnion E) (I.biUnion B) := by
+  classical
   induction I using Finset.induction_on with
   | empty => simp [IsPairDecomposition, Pseudorandom.IsUniform, Pseudorandom.IsMatching]
   | @insert i I hi ih =>
     rw [biUnion_insert, biUnion_insert]
     apply (hB i (mem_insert_self _ _)).union
-      (ih (fun j hj => hB j (mem_insert_of_mem hj)) (fun j hj l hl hjl => hdisj (mem_insert_of_mem hj) (mem_insert_of_mem hl) hjl))
+      (ih (fun j hj => hB j (mem_insert_of_mem hj)) (fun j hj l hl hjl => hdisj
+        (mem_insert_of_mem hj) (mem_insert_of_mem hl) hjl))
     apply disjoint_left.mpr
     intro e hei heI
     obtain ⟨j, hj, hej⟩ := mem_biUnion.mp heI

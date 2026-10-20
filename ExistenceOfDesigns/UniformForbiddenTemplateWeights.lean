@@ -5,9 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformFractionalTemplates
-public import ExistenceOfDesigns.UniformSparsity
 public import ExistenceOfDesigns.RobustCliquePacking
+public import ExistenceOfDesigns.UniformDivisibility
 
 /-! # Removing forbidden blocks from fractional template weights -/
 

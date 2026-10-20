@@ -16,12 +16,14 @@ namespace ExistenceOfDesigns.Uniform
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι] [Fintype α]
 
+omit [Fintype α] in
 /-- Parallel input edges can be absorbed while retaining their distinct labels. -/
-theorem exists_finite_labeled_absorber (r k : ℕ) (hr : 0 < r) (hrk : r ≤ k)
+theorem exists_finite_labeled_absorber [Finite α] (r k : ℕ) (hr : 0 < r) (hrk : r ≤ k)
     (p : ι → Finset α) (X : Finset ι) (hp : ∀ i ∈ X, (p i).card = r)
     (hdiv : IsLabeledDivisible r k p X) :
     ∃ N m : ℕ, ∃ p' : (ι ⊕ Fin m) → Finset (α ⊕ Fin N), ∃ A,
       IsRootedLabeledAbsorber r k p X N m p' A := by
+  let := Fintype.ofFinite α
   classical
   let ν := Σ _i : X, Fin (k-r)
   let β := α ⊕ ν
@@ -38,9 +40,9 @@ theorem exists_finite_labeled_absorber (r k : ℕ) (hr : 0 < r) (hrk : r ≤ k)
   have hGdiv : IsDivisible r k G := privateComplement_divisible hrk p X hp hdiv
   obtain ⟨M, A, hA⟩ := exists_finite_absorber r k hr hrk G hGuni hGdiv
   let β' := β ⊕ Fin M
-  letI : DecidableEq β' := inferInstance
-  letI : DecidableEq (Finset β') := inferInstance
-  letI : DecidableEq (ι ⊕ Finset β') := inferInstance
+  let : DecidableEq β' := inferInstance
+  let : DecidableEq (Finset β') := inferInstance
+  let : DecidableEq (ι ⊕ Finset β') := inferInstance
   let j : β ↪ β' := Function.Embedding.inl
   let p₀ : ι → Finset β := fun i => (p i).map Function.Embedding.inl
   let p₁ : ι → Finset β' := fun i => (p₀ i).map j

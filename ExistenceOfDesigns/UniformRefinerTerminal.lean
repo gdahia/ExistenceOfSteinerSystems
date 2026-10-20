@@ -7,7 +7,6 @@ module
 
 public import ExistenceOfDesigns.UniformRefinerRemainder
 public import ExistenceOfDesigns.UniformRefinerDegree
-public import ExistenceOfDesigns.RefinerParticipation
 
 /-! # Closing a refiner with bounded remainder
 

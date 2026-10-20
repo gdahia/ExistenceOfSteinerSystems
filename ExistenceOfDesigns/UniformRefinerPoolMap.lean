@@ -7,7 +7,6 @@ module
 
 public import ExistenceOfDesigns.UniformRefinerVertexMap
 public import ExistenceOfDesigns.UniformRefinerFlatness
-public import Mathlib.GroupTheory.Perm.Finite
 
 /-! # Permuting a fresh pool preserves local refinement and flatness -/
 

@@ -6,7 +6,6 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.RefinerAssembly
-public import Mathlib.Algebra.BigOperators.ModEq
 
 /-!
 # Labeled multigraphs and replacement of parallel edges
@@ -56,7 +55,8 @@ lemma degree_biUnion_eq (I : Finset ι) (G : ι → Finset (Finset α))
     simp only [mem_filter, mem_biUnion]
     aesop
   rw [hfilter]
-  exact card_biUnion (fun i hi j hj hij => (hG hi hj hij).mono (filter_subset _ _) (filter_subset _ _))
+  exact card_biUnion (fun i hi j hj hij => (hG hi hj hij).mono (filter_subset _ _)
+    (filter_subset _ _))
 
 omit [DecidableEq ι] in
 /-- Replacement preserves the two divisibility conditions. -/

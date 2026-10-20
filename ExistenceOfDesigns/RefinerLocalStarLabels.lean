@@ -6,7 +6,6 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.RefinerRemainder
-public import ExistenceOfDesigns.RefinerMatchingTemplate
 
 /-!
 # Labels for a local star refiner
@@ -73,7 +72,7 @@ lemma localStarPiece_parts_disjoint (M : ℕ) (T : Finset β) (j : Fin (M + 1)) 
   apply disjoint_left.mpr
   intro x hx hy
   obtain ⟨v, _, rfl⟩ := mem_map.mp hx
-  simpa [localStarInternalEmbedding] using hy
+  simp [localStarInternalEmbedding] at hy
 
 lemma card_localStarPiece (M : ℕ) (T : Finset β) (j : Fin (M + 1)) :
     (localStarPiece M T j).card = (T.card + 1).choose 2 := by
@@ -90,14 +89,16 @@ lemma labeledPairDegree_map {α ι κ : Type*} [DecidableEq α]
 
 lemma localStarPiece_center_degree (M : ℕ) (T : Finset β) (j : Fin (M + 1)) :
     labeledPairDegree (localStarSupport M) (localStarPiece M T j) none = T.card := by
-  rw [localStarPiece, labeledPairDegree_union (localStarSupport M) (localStarPiece_parts_disjoint M T j),
+  rw [localStarPiece, labeledPairDegree_union (localStarSupport M)
+    (localStarPiece_parts_disjoint M T j),
     labeledPairDegree_map, labeledPairDegree_map]
   simp [localStarInternalEmbedding, localStarSupport]
 
 lemma localStarPiece_leaf_degree (M : ℕ) (T : Finset β) (j : Fin (M + 1)) (v : β) :
     labeledPairDegree (localStarSupport M) (localStarPiece M T j) (some v) =
       if v ∈ T then T.card else 0 := by
-  rw [localStarPiece, labeledPairDegree_union (localStarSupport M) (localStarPiece_parts_disjoint M T j),
+  rw [localStarPiece, labeledPairDegree_union (localStarSupport M)
+    (localStarPiece_parts_disjoint M T j),
     labeledPairDegree_map, labeledPairDegree_map]
   change (T.filter (fun w => some v ∈ localStarSupport M (Sum.inl w))).card +
     ((T.powersetCard 2).filter

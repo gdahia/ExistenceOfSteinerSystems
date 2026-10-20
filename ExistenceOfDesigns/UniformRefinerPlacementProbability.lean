@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import PseudorandomLib.Bernstein
 
 /-! # Simultaneous bounds for independent local placement choices -/
@@ -83,6 +84,7 @@ lemma placementHits_tail (P : ι → α → ℝ) (hP : IsPMF P)
     nlinarith
   linarith
 
+omit [DecidableEq ι] in
 /-- Simultaneous indicator bounds for independent choices drawn from arbitrary
 finite coordinate distributions. The resulting choice has positive probability. -/
 theorem exists_placement_of_exponential_budget

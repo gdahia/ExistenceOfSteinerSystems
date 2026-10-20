@@ -6,7 +6,6 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfDesigns.UniformRefinerLocal
-public import ExistenceOfDesigns.UniformRefinerLabelMap
 
 /-! # Relabeling local refiners while preserving their input edges -/
 

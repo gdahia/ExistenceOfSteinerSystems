@@ -5,7 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.FractionalCliqueRounding
+public import Mathlib.Tactic.Linarith -- shake: keep
+public import ExistenceOfDesigns.RegularityBoostCopies
 
 /-!
 # Matchings from bounded fractional degrees

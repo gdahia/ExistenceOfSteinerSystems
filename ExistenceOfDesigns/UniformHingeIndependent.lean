@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformHingeRooted
+public import ExistenceOfDesigns.UniformHinge
 
 /-!
 # Independent clique hinges

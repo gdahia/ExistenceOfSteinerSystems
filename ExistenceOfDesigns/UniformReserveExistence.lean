@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.UniformReserveAsymptotics
 public import ExistenceOfDesigns.UniformReserveMatching
 public import ExistenceOfDesigns.UniformProofObligations

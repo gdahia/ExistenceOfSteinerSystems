@@ -5,10 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.UniformSignedPresentation
 public import ExistenceOfDesigns.UniformHinge
 public import ExistenceOfDesigns.UniformBoosterBase
 public import ExistenceOfDesigns.SignedCliqueSwitching
+public import ExistenceOfDesigns.UniformSignedAlgebra
 
 /-! # Signed clique switching
 
@@ -38,9 +38,10 @@ lemma IsCliqueHinge.left_integral_incidence {r k : ℕ} (hr : 0 < r) (hrk : r �
   rw [hB.integral_incidence hr hrk, integerIndicator_union hd, integerIndicator_erase he]
   abel
 
+omit [Fintype α] in
 /-- The two global switching states. Every negative root incidence gets a
 hinge, while distinct positive ports account for the matched positive incidences. -/
-theorem signed_clique_switching {P N : Type*} [Fintype P] [Fintype N]
+theorem signed_clique_switching [Finite α] {P N : Type*} [Fintype P] [Fintype N]
     (r k : ℕ) (hr : 0 < r) (hrk : r ≤ k)
     (sp : P → Finset α) (sn : N → Finset α)
     (AP : P → Finset (Finset α)) (AN : N → Finset (Finset α))
@@ -64,6 +65,7 @@ theorem signed_clique_switching {P N : Type*} [Fintype P] [Fintype N]
       (∑ i, integerIndicator ((sn i).powersetCard r)) = integerIndicator L) :
     (∃ B, IsDecomposition r k A B) ∧
       ∃ B, IsDecomposition r k (A ∪ L) B := by
+  let := Fintype.ofFinite α
   classical
   choose OP hOP using fun i => (hAP i).off
   choose ON hON using fun i => (hAN i).off
