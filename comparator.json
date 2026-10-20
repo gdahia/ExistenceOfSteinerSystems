@@ -2,12 +2,14 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "Hypergraph.eventually_exists_isSteinerSystem_of_admissible'",
-    "SimpleGraph.eventually_exists_isCliqueDecomposition_of_admissible'",
-    "Hypergraph.eventually_exists_isSteinerSystem'",
-    "SimpleGraph.eventually_exists_isCliqueDecomposition'"
+    "Hypergraph.eventually_exists_isDesign_of_admissible'",
+    "SimpleGraph.eventually_exists_isCliqueDecomposition_of_admissible'"
   ],
   "definition_names": [],
-  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
   "enable_nanoda": true
 }

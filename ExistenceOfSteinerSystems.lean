@@ -12,6 +12,8 @@ public import ExistenceOfSteinerSystems.CliqueOverlap
 public import ExistenceOfSteinerSystems.CliquePacking
 public import ExistenceOfSteinerSystems.CliqueReserve
 public import ExistenceOfSteinerSystems.Divisibility
+public import ExistenceOfSteinerSystems.DesignCorollaries
+public import ExistenceOfSteinerSystems.DesignExistence
 public import ExistenceOfSteinerSystems.ExistenceReduction
 public import ExistenceOfSteinerSystems.FiniteExtension
 public import ExistenceOfSteinerSystems.FractionalCliqueCorrection
@@ -44,5 +46,6 @@ public import ExistenceOfSteinerSystems.UniformAdmissibility
 public import ExistenceOfSteinerSystems.UniformExistence
 public import ExistenceOfSteinerSystems.UniformFiniteAbsorberExistence
 public import ExistenceOfSteinerSystems.UniformFiniteLabeledBounds
+public import ExistenceOfSteinerSystems.UniformMultiplicityPacking
 public import ExistenceOfSteinerSystems.UniformSteinerSystem
 public import ExistenceOfSteinerSystems.Wilson

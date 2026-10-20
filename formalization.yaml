@@ -2,11 +2,12 @@
 version: "v0.4"
 
 project:
-  name: "Existence of Steiner systems"
+  name: "Existence of combinatorial designs"
   description: >-
-    Lean 4 formalization of the existence of Steiner systems: for every 0 < r ≤ k
-    and every sufficiently large n satisfying binom(k-i, r-i) dividing binom(n-i, r-i)
-    for all i < r, there is a Steiner system S(r, k, n).
+    Lean 4 formalization of the existence conjecture for combinatorial designs:
+    for every fixed 2 ≤ r < k and positive index lambda, every sufficiently large n
+    satisfying binom(k-i, r-i) dividing lambda * binom(n-i, r-i) for all i < r
+    admits a family of distinct k-subsets covering each r-subset exactly lambda times.
   authors:
     - "Gabriel Dahia"
   license: "Apache-2.0"
@@ -111,41 +112,21 @@ related_formalizations:
 
 status:
   scope: >-
-    The project proves the existence of S(r, k, n) for every 0 < r ≤ k and every
-    sufficiently large order satisfying all binomial divisibility conditions.
-    The general proof constructs dense and sparse omni-absorbers by induction on
-    uniformity, obtains sparse labeled refiners by geometric iteration, and removes
-    parallel labels using grouped and colored placement with controlled codegrees.
-    Finite absorbers give sparse universal absorbers. Sparse reserves and robust
-    clique packings complete the proof; r = 1 and r = k are handled directly.
-    The project proves Wilson's theorem for every sufficiently large admissible order:
-    k - 1 divides n - 1 and binom(k, 2) divides binom(n, 2). Both the Steiner-system and
-    complete-graph clique-decomposition forms are proved, with the second derived from
-    the first. The original declarations for n ≡ 1 (mod k(k - 1)) remain as corollaries.
-    The cases k ≤ 2, the finite pair-decomposition bridge, divisibility preservation,
-    and absorber assembly are proved. Complete graphs eventually admit clique packings
-    with arbitrarily small relative leftover maximum degree, and sparse reserves with
-    many completions through every pair. Clique overlap estimates discharge the
-    resource-usage bound in the reserve-covering theorem, and one reserve covers every
-    sufficiently sparse disjoint leftover. Finite orthogonal boosters are constructed
-    from affine and quadratic transversal decompositions and attached to prescribed
-    cliques with fresh vertices. Integral decompositions and private booster/hinge
-    switching prove finite absorbers for every divisible graph. Fractional regularity
-    boosting and repeated-edge rounding prove robust clique packings after sparse
-    deletion, with deletion tolerance independent of leftover tolerance.
-    Edge-pushing, star refinement, and multiplicity reduction prove a finite step
-    that halves the remainder's vertex set. Iteration preserves bounded label
-    participation and gives sparse labeled refiners. Private fake-edge replacement
-    and bounded-load absorber embeddings give sparse universal absorbers.
-    These ingredients complete both all-admissible-order existence theorems and their
-    congruence-class corollaries.
-    The definitions of Steiner systems, decompositions, divisibility, admissibility,
-    and absorbers also cover arbitrary uniformity. Every divisible finite r-uniform
-    hypergraph has a finite rooted absorber for 0 < r ≤ k, with uniform size bounds
-    for bounded input orders. Labeled finite absorbers allow parallel input edges
-    and bound both fresh vertices and fresh labels for bounded input sizes.
-    The sorry count below refers to the
-    library and Solution.lean; Challenge.lean contains four statement placeholders.
+    The main result is the full existence conjecture for simple designs: for every
+    fixed 2 ≤ r < k and positive index lambda, all sufficiently large orders satisfying
+    the binomial divisibility conditions admit a design with distinct blocks.
+    The proof combines finite absorbers, sparse refiners with bounded participation,
+    refined sparse absorbers with a fixed bounded-incidence block family, robust
+    multiplicity packings, and reserve completion. Forbidden-block avoidance and
+    exact incidence accounting ensure that the final blocks are distinct.
+    Complete-graph clique decomposition at all sufficiently large admissible orders
+    is retained as a corollary of the main result, specializing to r = 2 and lambda = 1
+    and handling k ≤ 2 directly. The library also retains the general Steiner-system
+    theorem for 0 < r ≤ k and the earlier pairwise and congruence-class results.
+    Challenge.lean states the main theorem and clique-decomposition corollary using
+    two placeholders and imports Mathlib alone. Solution.lean proves both statements.
+    The comparator checks both theorem statements and the three shared definitions.
+    The sorry counts below refer to the library and Solution.lean.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -170,37 +151,38 @@ automation:
       models: ["GPT-6"]
       framework: "Codex"
       tool_setup: >-
-        Searched Palomar's public registry for reusable matching, design, and absorption
-        results; integrated a pinned matching library; ported the attributed Haxell module;
-        derived local-leftover and reserve-covering lemmas, the finite pair-decomposition
-        bridge, divisibility preservation, and absorber assembly; proved eventual locally
-        sparse clique packings using exact clique counts and asymptotic estimates;
-        constructed sparse clique reserves from cylinder concentration, with probability
-        estimates and maximum-degree bounds; proved universal sparse-leftover covering,
-        clique deletion bounds, orthogonal boosters over finite fields, their attachment
-        to prescribed roots, and hinge extraction and composition;
-        checked the proofs with Lean and inspected their transitive axioms.
+        Integrated a pinned pseudorandom matching library and an attributed Haxell
+        proof. Formalized finite absorbers, integral decompositions, refiners,
+        sparse absorption, and robust packing, first for pairs and then for arbitrary
+        uniformity. Extended packing and reserve completion to bounded multiplicities
+        with forbidden-block avoidance, and proved exact design assembly for every
+        fixed positive index. Used parallel proof tasks, Lean compilation, and
+        transitive axiom audits. Updated the challenge and solution to make full
+        design existence the main result and clique decomposition its corollary.
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
         Asked to reuse pseudorandom-hypergraph-matchings, search other Palomar submissions,
-        and proceed toward the shortest formalization route, including dependencies.
+        and complete all admissible pair orders, arbitrary-uniformity absorbers, and
+        the full design existence theorem with arbitrary fixed positive index.
   spend_usd: "not tracked"
   notes: >-
     Claude Code set up the original statement. Codex developed the absorption proof
     at the request of Gabriel Dahia, reusing matching prerequisites and completing the
-    finite refinement, sparse absorption, and robust packing steps. The resulting
-    existence theorem covers all sufficiently large admissible orders.
+    finite refinement, sparse absorption, robust multiplicity packing, and reserve
+    completion steps. The resulting existence theorem covers all sufficiently large
+    admissible orders for every fixed 2 ≤ r < k and positive index.
 
 fidelity:
   divergences: >-
-    The general Lean statement assumes 0 < r ≤ k and uses the admissibility
-    conditions binom(k-i, r-i) dividing binom(n-i, r-i) for every i < r.
-    The vertex set is Fin n, and the Steiner system is a hypergraph on it with
-    all of Fin n as vertex set. The sufficiently-large threshold is existential;
-    the statement does not give an explicit numerical bound.
+    The general design statement assumes 2 ≤ r < k and positive index lambda,
+    with binom(k-i, r-i) dividing lambda * binom(n-i, r-i) for every i < r.
+    Designs are simple hypergraphs on Fin n with all of Fin n as vertex set;
+    blocks cannot repeat. The Steiner-system theorem additionally includes
+    the boundary cases r = 1 and r = k. The sufficiently-large threshold is
+    existential; the statement does not give an explicit numerical bound.
 
 review:
   status: "not reviewed"
@@ -211,6 +193,43 @@ review:
 alignment:
   namespace: "Hypergraph"
   statements:
+    - source: "The existence conjecture for combinatorial designs of arbitrary fixed positive index"
+      lean: "Hypergraph.eventually_exists_isDesign_of_admissible"
+      module: "ExistenceOfSteinerSystems.DesignExistence"
+      status: "proved"
+      note: >-
+        Main statement in Challenge.lean and Solution.lean, named
+        Hypergraph.eventually_exists_isDesign_of_admissible'.
+    - source: "Complete-graph clique decomposition at every sufficiently large admissible order"
+      lean: "SimpleGraph.eventually_exists_isCliqueDecomposition_of_designs"
+      module: "ExistenceOfSteinerSystems.DesignCorollaries"
+      status: "proved"
+      note: >-
+        Corollary of the full design theorem at r = 2 and index one, with k ≤ 2
+        handled directly. Restated in Challenge.lean and Solution.lean as
+        SimpleGraph.eventually_exists_isCliqueDecomposition_of_admissible'.
+    - source: "The binomial divisibility conditions for a design of index lambda"
+      lean: "SteinerSystems.Uniform.IsMultiplicityAdmissible"
+      module: "ExistenceOfSteinerSystems.UniformMultiplicityDivisibility"
+    - source: "A simple design with every r-subset contained in exactly lambda distinct k-blocks"
+      lean: "Hypergraph.IsDesign"
+      module: "ExistenceOfSteinerSystems.UniformDesign"
+    - source: "Sparse refined absorbers with a fixed bounded-incidence decomposition family"
+      lean: "SteinerSystems.Uniform.has_refined_sparse_absorbers"
+      module: "ExistenceOfSteinerSystems.UniformRefinedSparseAbsorberExistence"
+      status: "proved"
+    - source: "Simple reserves completing bounded multiplicity demands while avoiding forbidden blocks"
+      lean: "SteinerSystems.Uniform.has_multiplicity_sparse_reserves"
+      module: "ExistenceOfSteinerSystems.UniformMultiplicityReserveExistence"
+      status: "proved"
+    - source: "Robust approximate packings for bounded multiplicities with distinct blocks and forbidden-block avoidance"
+      lean: "SteinerSystems.Uniform.has_robust_multiplicity_packings"
+      module: "ExistenceOfSteinerSystems.UniformMultiplicityPacking"
+      status: "proved"
+    - source: "Robust simple packings avoiding bounded-incidence block families"
+      lean: "SteinerSystems.Uniform.has_forbidden_robust_clique_packings"
+      module: "ExistenceOfSteinerSystems.UniformForbiddenCliquePacking"
+      status: "proved"
     - source: "Existence of Steiner systems for every positive uniformity and sufficiently large admissible order"
       lean: "Hypergraph.eventually_exists_isSteinerSystemOf_of_admissible"
       module: "ExistenceOfSteinerSystems.UniformExistence"
@@ -246,32 +265,26 @@ alignment:
       lean: "Hypergraph.eventually_exists_isSteinerSystem_of_admissible"
       module: "ExistenceOfSteinerSystems.Wilson"
       status: "proved"
-      note: >-
-        Restated in Challenge.lean and Solution.lean as
-        Hypergraph.eventually_exists_isSteinerSystem_of_admissible'.
-    - source: "Wilson's theorem for all admissible orders, as a clique decomposition of K_n"
+    - source: "Wilson's theorem for sufficiently large admissible orders, as a clique decomposition of K_n"
       lean: "SimpleGraph.eventually_exists_isCliqueDecomposition_of_admissible"
       module: "ExistenceOfSteinerSystems.Wilson"
       status: "proved"
       note: >-
-        Derived from Hypergraph.eventually_exists_isSteinerSystem_of_admissible.
-        Restated in Challenge.lean and Solution.lean as
-        SimpleGraph.eventually_exists_isCliqueDecomposition_of_admissible'.
+        Earlier library declaration derived from
+        Hypergraph.eventually_exists_isSteinerSystem_of_admissible.
     - source: "Wilson's theorem, for n ≡ 1 (mod k(k - 1))"
       lean: "Hypergraph.eventually_exists_isSteinerSystem"
       module: "ExistenceOfSteinerSystems.Wilson"
       status: "proved"
       note: >-
-        Corollary of the all-admissible-order theorem. Restated in Challenge.lean and Solution.lean as
-        Hypergraph.eventually_exists_isSteinerSystem'.
+        Library corollary of the all-admissible-order theorem.
     - source: "Wilson's theorem, for n ≡ 1 (mod k(k - 1)), as a clique decomposition of K_n"
       lean: "SimpleGraph.eventually_exists_isCliqueDecomposition"
       module: "ExistenceOfSteinerSystems.Wilson"
       status: "proved"
       note: >-
-        Congruence-class corollary, derived from Hypergraph.eventually_exists_isSteinerSystem.
-        Restated in Challenge.lean
-        and Solution.lean as SimpleGraph.eventually_exists_isCliqueDecomposition'.
+        Library congruence-class corollary, derived from
+        Hypergraph.eventually_exists_isSteinerSystem.
     - source: "The edges of an S(2, k, n) decompose K_n into cliques of size k"
       lean: "Hypergraph.IsSteinerSystem.isCliqueDecomposition"
       module: "ExistenceOfSteinerSystems.CliqueDecomposition"
