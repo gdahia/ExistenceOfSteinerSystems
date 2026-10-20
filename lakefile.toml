@@ -1,0 +1,36 @@
+name = "ExistenceOfSteinerSystems"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["ExistenceOfSteinerSystems", "Challenge", "Solution"]
+lintDriver = "batteries/runLinter"
+lintDriverArgs = ["ExistenceOfSteinerSystems"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "egj_pseudorandom"
+git = "https://github.com/jtraverso/pseudorandom-hypergraph-matchings.git"
+rev = "3957f3c0dbc34fd310cb5fecf7941fddc9ef6c8f"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+# The proof development; `Solution.lean` imports it.
+[[lean_lib]]
+name = "ExistenceOfSteinerSystems"
+
+# The statement-only surface a reader audits.
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+# Proves the declarations stated in `Challenge.lean`; Comparator checks the two agree.
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

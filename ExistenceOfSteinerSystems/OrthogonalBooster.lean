@@ -1,0 +1,77 @@
+/-
+Copyright (c) 2026 Gabriel Dahia. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Gabriel Dahia
+-/
+module
+
+public import ExistenceOfSteinerSystems.AffineTransversal
+
+/-!
+# Orthogonal clique boosters
+
+A booster decomposes both with and without a distinguished clique. In the
+decomposition that includes its pairs, each block meets the distinguished
+clique in at most one pair.
+
+For pair designs, affine and quadratic transversal decompositions give this
+directly. This is the booster ingredient used in the absorber construction
+of Delcourt, Kelly, and Postle, arXiv:2412.09710, specialized to pairs.
+-/
+
+@[expose] public section
+
+namespace SteinerSystems
+
+open Finset
+
+variable {α : Type*} [DecidableEq α]
+
+/-- A decomposable graph that can also absorb a distinguished clique, spreading
+that clique's pairs among distinct blocks in its second decomposition. -/
+structure IsOrthogonalBooster (k : ℕ) (s : Finset α) (A : Finset (Finset α)) : Prop where
+  root_card : s.card = k
+  disjoint : Disjoint A (s.powersetCard 2)
+  off : ∃ B, IsPairDecomposition k A B
+  on : ∃ B, IsPairDecomposition k (A ∪ s.powersetCard 2) B ∧
+    ∀ b ∈ B, (b.powersetCard 2 ∩ s.powersetCard 2).card ≤ 1
+
+variable {F ι : Type*} [Field F] [Fintype F] [DecidableEq F]
+  [Fintype ι] [DecidableEq ι]
+
+/-- Remove the zero affine block from a transversal design. Quadratic blocks
+give the orthogonal decomposition after restoring that block's pairs. -/
+theorem transversal_orthogonal_booster (x : ι ↪ F) (hk : 3 ≤ Fintype.card ι) :
+    IsOrthogonalBooster (Fintype.card ι) (transversalBlock x 0 0 0)
+      (transversalPairs \ (transversalBlock x 0 0 0).powersetCard 2) := by
+  have hroot : transversalBlock x 0 0 0 ∈ transversalBlocks x 0 :=
+    mem_image.mpr ⟨(0, 0), mem_univ _, rfl⟩
+  have hsub := transversalBlock_pairs_subset x 0 0 0
+  refine ⟨transversalBlock_card x 0 0 0, disjoint_sdiff_self_left, ?_, ?_⟩
+  · exact ⟨(transversalBlocks x 0).erase (transversalBlock x 0 0 0),
+      (transversalBlocks_decompose x 0).erase_block (by omega) hroot⟩
+  · refine ⟨transversalBlocks x 1, ?_, ?_⟩
+    · rw [sdiff_union_of_subset hsub]
+      exact transversalBlocks_decompose x 1
+    · intro b hb
+      obtain ⟨ab, _, rfl⟩ := mem_image.mp hb
+      rw [← powersetCard_inter, card_powersetCard]
+      have h := Nat.choose_le_choose 2
+        (transversalBlock_inter_card_le x 1 ab.1 ab.2 0 0 0 one_ne_zero)
+      simpa using h
+
+/-- Every block size at least three admits a finite orthogonal booster. -/
+theorem exists_orthogonal_booster (k : ℕ) (hk : 3 ≤ k) :
+    ∃ p : ℕ, p.Prime ∧ ∃ s : Finset (Fin k × ZMod p),
+      ∃ A : Finset (Finset (Fin k × ZMod p)), IsOrthogonalBooster k s A := by
+  obtain ⟨p, hkp, hp⟩ := Nat.exists_infinite_primes k
+  let _ : Fact p.Prime := ⟨hp⟩
+  let _ : NeZero p := ⟨hp.ne_zero⟩
+  have hcard : Fintype.card (Fin k) ≤ Fintype.card (ZMod p) := by
+    simpa using hkp
+  obtain ⟨x⟩ := Function.Embedding.nonempty_of_card_le hcard
+  refine ⟨p, hp, transversalBlock x 0 0 0,
+    transversalPairs \ (transversalBlock x 0 0 0).powersetCard 2, ?_⟩
+  simpa only [Fintype.card_fin] using transversal_orthogonal_booster x (by simpa using hk)
+
+end SteinerSystems

@@ -1,0 +1,344 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Existence of Steiner systems"
+  description: >-
+    Lean 4 formalization of the existence of Steiner systems: for every 0 < r ≤ k
+    and every sufficiently large n satisfying binom(k-i, r-i) dividing binom(n-i, r-i)
+    for all i < r, there is a Steiner system S(r, k, n).
+  authors:
+    - "Gabriel Dahia"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Gabriel Dahia"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05B05", "05B07", "05C70"]
+
+sources:
+  - title: "Refined Absorption: A New Proof of the Existence Conjecture"
+    authors:
+      - "Michelle Delcourt"
+      - "Luke Postle"
+    id: "arxiv:2402.17855"
+    type: "paper"
+    location: "https://arxiv.org/abs/2402.17855"
+    relationship: "formalizes"
+    note: >-
+      Refined absorption supplies the general existence proof. Induction on uniformity,
+      finite refinement phases, and geometric iteration construct sparse labeled refiners.
+      Grouped placement and private fake-edge replacement give simple refiners and sparse
+      universal absorbers. Sparse reserves and robust approximate decompositions complete
+      the proof.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "An existence theory for pairwise balanced designs I. Composition theorems and morphisms"
+    authors:
+      - "Richard M. Wilson"
+    id: "doi:10.1016/0097-3165(72)90028-3"
+    type: "paper"
+    location: "https://doi.org/10.1016/0097-3165(72)90028-3"
+    relationship: "formalizes"
+    note: "J. Combin. Theory Ser. A 13 (1972), 220-245."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "A Short Proof of the Existence of K_q^r-absorbers"
+    authors:
+      - "Michelle Delcourt"
+      - "Tom Kelly"
+      - "Luke Postle"
+    id: "arxiv:2412.09710"
+    type: "paper"
+    location: "https://arxiv.org/abs/2412.09710"
+    relationship: "formalizes"
+    note: >-
+      Finite absorbers are formalized for every positive uniformity r and block
+      size k at least r. Polynomial transversal decompositions provide orthogonal
+      boosters. General integral decompositions, independent hinges, private booster
+      ports, and signed-clique switching prove finite absorber existence, including
+      padding for small input orders and uniform bounds on finite absorber size.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: >-
+      An existence theory for pairwise balanced designs II. The structure of PBD-closed sets and
+      the existence conjectures
+    authors:
+      - "Richard M. Wilson"
+    id: "doi:10.1016/0097-3165(72)90029-5"
+    type: "paper"
+    location: "https://doi.org/10.1016/0097-3165(72)90029-5"
+    relationship: "formalizes"
+    note: "J. Combin. Theory Ser. A 13 (1972), 246-273."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "An existence theory for pairwise balanced designs, III: Proof of the existence conjectures"
+    authors:
+      - "Richard M. Wilson"
+    id: "doi:10.1016/0097-3165(75)90067-9"
+    type: "paper"
+    location: "https://doi.org/10.1016/0097-3165(75)90067-9"
+    relationship: "formalizes"
+    note: "J. Combin. Theory Ser. A 18 (1975), 71-79."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+    note: >-
+      Mathlib provides hypergraphs, Hypergraph, linear hypergraphs, Hypergraph.IsLinear, cliques
+      of simple graphs, SimpleGraph.IsNClique, the cardinality of sets, Set.ncard, and the
+      filter atTop.
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-10-17-000004&version=1"
+    relationship: "builds-on"
+    note: >-
+      Juan Pablo Traverso Gianini's Ehard-Glock-Joos formalization, pinned at
+      3957f3c0dbc34fd310cb5fecf7941fddc9ef6c8f, provides Pseudorandom.theorem_1_2.
+      Matching.lean derives simultaneous local bounds on uncovered vertices from it.
+      RandomSubset.lean also reuses its cylinder concentration estimates to construct
+      sparse reserves with many clique completions.
+      It builds against this project's Lean/Mathlib v4.35.0 without proof changes.
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-09-26-000003&version=1"
+    relationship: "builds-on"
+    note: >-
+      The Haxell proof from Shengtong Zhang's lovasz-opus, pinned at
+      ee0085ddec79996279c7b52044659032e5cf8431, is adapted in Prerequisites/Haxell.lean
+      under Apache-2.0. Only its module header and imports are changed.
+      ReserveMatching.lean derives a candidate-count criterion and an exact
+      demand-covering matching from it. No Cayley-graph theorem is used.
+
+status:
+  scope: >-
+    The project proves the existence of S(r, k, n) for every 0 < r ≤ k and every
+    sufficiently large order satisfying all binomial divisibility conditions.
+    The general proof constructs dense and sparse omni-absorbers by induction on
+    uniformity, obtains sparse labeled refiners by geometric iteration, and removes
+    parallel labels using grouped and colored placement with controlled codegrees.
+    Finite absorbers give sparse universal absorbers. Sparse reserves and robust
+    clique packings complete the proof; r = 1 and r = k are handled directly.
+    The project proves Wilson's theorem for every sufficiently large admissible order:
+    k - 1 divides n - 1 and binom(k, 2) divides binom(n, 2). Both the Steiner-system and
+    complete-graph clique-decomposition forms are proved, with the second derived from
+    the first. The original declarations for n ≡ 1 (mod k(k - 1)) remain as corollaries.
+    The cases k ≤ 2, the finite pair-decomposition bridge, divisibility preservation,
+    and absorber assembly are proved. Complete graphs eventually admit clique packings
+    with arbitrarily small relative leftover maximum degree, and sparse reserves with
+    many completions through every pair. Clique overlap estimates discharge the
+    resource-usage bound in the reserve-covering theorem, and one reserve covers every
+    sufficiently sparse disjoint leftover. Finite orthogonal boosters are constructed
+    from affine and quadratic transversal decompositions and attached to prescribed
+    cliques with fresh vertices. Integral decompositions and private booster/hinge
+    switching prove finite absorbers for every divisible graph. Fractional regularity
+    boosting and repeated-edge rounding prove robust clique packings after sparse
+    deletion, with deletion tolerance independent of leftover tolerance.
+    Edge-pushing, star refinement, and multiplicity reduction prove a finite step
+    that halves the remainder's vertex set. Iteration preserves bounded label
+    participation and gives sparse labeled refiners. Private fake-edge replacement
+    and bounded-load absorber embeddings give sparse universal absorbers.
+    These ingredients complete both all-admissible-order existence theorems and their
+    congruence-class corollaries.
+    The definitions of Steiner systems, decompositions, divisibility, admissibility,
+    and absorbers also cover arbitrary uniformity. Every divisible finite r-uniform
+    hypergraph has a finite rooted absorber for 0 < r ≤ k, with uniform size bounds
+    for bounded input orders. Labeled finite absorbers allow parallel input edges
+    and bound both fresh vertices and fresh labels for bounded input sizes.
+    The sorry count below refers to the
+    library and Solution.lean; Challenge.lean contains four statement placeholders.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Lean 4, Mathlib and a shell. The agent set up the repository, wrote the definition and
+        the statement and checked them with the Lean compiler.
+      cost:
+        wall_time: "one session"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        One instruction to adapt the repository to a future Palomar submission, with the
+        statement of Wilson's theorem for n - 1 divisible by k(k - 1) given by the author, and
+        one instruction to add its form for clique decompositions.
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "Codex"
+      tool_setup: >-
+        Searched Palomar's public registry for reusable matching, design, and absorption
+        results; integrated a pinned matching library; ported the attributed Haxell module;
+        derived local-leftover and reserve-covering lemmas, the finite pair-decomposition
+        bridge, divisibility preservation, and absorber assembly; proved eventual locally
+        sparse clique packings using exact clique counts and asymptotic estimates;
+        constructed sparse clique reserves from cylinder concentration, with probability
+        estimates and maximum-degree bounds; proved universal sparse-leftover covering,
+        clique deletion bounds, orthogonal boosters over finite fields, their attachment
+        to prescribed roots, and hinge extraction and composition;
+        checked the proofs with Lean and inspected their transitive axioms.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        Asked to reuse pseudorandom-hypergraph-matchings, search other Palomar submissions,
+        and proceed toward the shortest formalization route, including dependencies.
+  spend_usd: "not tracked"
+  notes: >-
+    Claude Code set up the original statement. Codex developed the absorption proof
+    at the request of Gabriel Dahia, reusing matching prerequisites and completing the
+    finite refinement, sparse absorption, and robust packing steps. The resulting
+    existence theorem covers all sufficiently large admissible orders.
+
+fidelity:
+  divergences: >-
+    The general Lean statement assumes 0 < r ≤ k and uses the admissibility
+    conditions binom(k-i, r-i) dividing binom(n-i, r-i) for every i < r.
+    The vertex set is Fin n, and the Steiner system is a hypergraph on it with
+    all of Fin n as vertex set. The sufficiently-large threshold is existential;
+    the statement does not give an explicit numerical bound.
+
+review:
+  status: "not reviewed"
+  reviewers: []
+  notes: >-
+    The statement has not been reviewed yet.
+
+alignment:
+  namespace: "Hypergraph"
+  statements:
+    - source: "Existence of Steiner systems for every positive uniformity and sufficiently large admissible order"
+      lean: "Hypergraph.eventually_exists_isSteinerSystemOf_of_admissible"
+      module: "ExistenceOfSteinerSystems.UniformExistence"
+      status: "proved"
+    - source: "Sparse simple refiners in every uniformity at least two"
+      lean: "SteinerSystems.Uniform.has_sparse_refiners"
+      module: "ExistenceOfSteinerSystems.UniformExistence"
+      status: "proved"
+    - source: "Sparse universal absorbers in every uniformity at least two"
+      lean: "SteinerSystems.Uniform.has_sparse_absorbers"
+      module: "ExistenceOfSteinerSystems.UniformExistence"
+      status: "proved"
+    - source: "Steiner systems of arbitrary uniformity"
+      lean: "Hypergraph.IsSteinerSystemOf"
+      module: "ExistenceOfSteinerSystems.UniformSteinerSystem"
+    - source: "Finite absorbers for every divisible r-uniform hypergraph, for 0 < r ≤ k"
+      lean: "SteinerSystems.Uniform.exists_finite_absorber"
+      module: "ExistenceOfSteinerSystems.UniformFiniteAbsorberExistence"
+      status: "proved"
+    - source: "Uniform bounds for finite absorbers on bounded root sets"
+      lean: "SteinerSystems.Uniform.HasFiniteAbsorbers.exists_uniform_size_le"
+      module: "ExistenceOfSteinerSystems.UniformAbsorberBounds"
+      status: "proved"
+    - source: "Finite absorbers for divisible labeled uniform hypergraphs"
+      lean: "SteinerSystems.Uniform.exists_finite_labeled_absorber"
+      module: "ExistenceOfSteinerSystems.UniformFiniteLabeledAbsorber"
+      status: "proved"
+    - source: "Uniform vertex and label bounds for finite labeled absorbers"
+      lean: "SteinerSystems.Uniform.exists_bounded_finite_labeled_absorber"
+      module: "ExistenceOfSteinerSystems.UniformFiniteLabeledBounds"
+      status: "proved"
+    - source: "Wilson's theorem, for all sufficiently large admissible orders"
+      lean: "Hypergraph.eventually_exists_isSteinerSystem_of_admissible"
+      module: "ExistenceOfSteinerSystems.Wilson"
+      status: "proved"
+      note: >-
+        Restated in Challenge.lean and Solution.lean as
+        Hypergraph.eventually_exists_isSteinerSystem_of_admissible'.
+    - source: "Wilson's theorem for all admissible orders, as a clique decomposition of K_n"
+      lean: "SimpleGraph.eventually_exists_isCliqueDecomposition_of_admissible"
+      module: "ExistenceOfSteinerSystems.Wilson"
+      status: "proved"
+      note: >-
+        Derived from Hypergraph.eventually_exists_isSteinerSystem_of_admissible.
+        Restated in Challenge.lean and Solution.lean as
+        SimpleGraph.eventually_exists_isCliqueDecomposition_of_admissible'.
+    - source: "Wilson's theorem, for n ≡ 1 (mod k(k - 1))"
+      lean: "Hypergraph.eventually_exists_isSteinerSystem"
+      module: "ExistenceOfSteinerSystems.Wilson"
+      status: "proved"
+      note: >-
+        Corollary of the all-admissible-order theorem. Restated in Challenge.lean and Solution.lean as
+        Hypergraph.eventually_exists_isSteinerSystem'.
+    - source: "Wilson's theorem, for n ≡ 1 (mod k(k - 1)), as a clique decomposition of K_n"
+      lean: "SimpleGraph.eventually_exists_isCliqueDecomposition"
+      module: "ExistenceOfSteinerSystems.Wilson"
+      status: "proved"
+      note: >-
+        Congruence-class corollary, derived from Hypergraph.eventually_exists_isSteinerSystem.
+        Restated in Challenge.lean
+        and Solution.lean as SimpleGraph.eventually_exists_isCliqueDecomposition'.
+    - source: "The edges of an S(2, k, n) decompose K_n into cliques of size k"
+      lean: "Hypergraph.IsSteinerSystem.isCliqueDecomposition"
+      module: "ExistenceOfSteinerSystems.CliqueDecomposition"
+      status: "proved"
+    - source: "Steiner system S(2, k, n), a balanced incomplete block design with λ = 1"
+      lean: "Hypergraph.IsSteinerSystem"
+      module: "ExistenceOfSteinerSystems.SteinerSystem"
+    - source: "Decomposition of a graph into cliques of size k"
+      lean: "SimpleGraph.IsCliqueDecomposition"
+      module: "ExistenceOfSteinerSystems.CliqueDecomposition"
+    - source: "Ehard-Glock-Joos Theorem 1.2, applied to intersection weights"
+      lean: "Pseudorandom.exists_matching_with_local_leave_bound"
+      module: "ExistenceOfSteinerSystems.Matching"
+      status: "proved"
+    - source: "Haxell's matching theorem, a candidate-count corollary"
+      lean: "SteinerSystems.exists_matching_covering_demands"
+      module: "ExistenceOfSteinerSystems.ReserveMatching"
+      status: "proved"
+    - source: "Orthogonal boosters attached to prescribed cliques"
+      lean: "SteinerSystems.exists_rooted_orthogonal_booster"
+      module: "ExistenceOfSteinerSystems.RootedBooster"
+      status: "proved"
+    - source: "A hinge extracted from an orthogonal booster"
+      lean: "SteinerSystems.IsOrthogonalBooster.exists_hinge"
+      module: "ExistenceOfSteinerSystems.CliqueHinge"
+      status: "proved"
+    - source: "Composition of two hinges through an intermediate clique"
+      lean: "SteinerSystems.IsCliqueHinge.join"
+      module: "ExistenceOfSteinerSystems.CliqueHinge"
+      status: "proved"
+    - source: "A partition of all pairs into k-cliques is a Steiner system"
+      lean: "SteinerSystems.IsPairDecomposition.isSteinerSystem"
+      module: "ExistenceOfSteinerSystems.PairDecomposition"
+      status: "proved"
+    - source: "Divisibility is preserved when removing a clique packing"
+      lean: "SteinerSystems.IsPairDivisible.sdiff"
+      module: "ExistenceOfSteinerSystems.Divisibility"
+      status: "proved"
+    - source: "An absorber completes a packing with leftover in its prescribed edge set"
+      lean: "SteinerSystems.IsAbsorber.decompose_of_packing"
+      module: "ExistenceOfSteinerSystems.Absorption"
+      status: "proved"
+    - source: "Complete graphs eventually admit clique packings with locally sparse leftovers"
+      lean: "SteinerSystems.eventually_exists_cliquePacking"
+      module: "ExistenceOfSteinerSystems.CliqueAsymptotics"
+      status: "proved"
+    - source: "Sparse leftovers can be covered by sufficiently many reserve completions"
+      lean: "SteinerSystems.exists_cliquePacking_covering_sparse_leftover"
+      module: "ExistenceOfSteinerSystems.CliqueReserve"
+      status: "proved"
+    - source: "Sparse clique reserves with many completions exist for sufficiently large orders"
+      lean: "SteinerSystems.eventually_exists_cliqueReserve"
+      module: "ExistenceOfSteinerSystems.ReserveAsymptotics"
+      status: "proved"
+    - source: "One reserve covers all sufficiently sparse disjoint leftovers"
+      lean: "SteinerSystems.eventually_exists_reserve_covering_all_sparse_leftovers"
+      module: "ExistenceOfSteinerSystems.ReserveCovering"
+      status: "proved"
+    - source: "Reduction to an absorber and a sparse-leftover packing outside it and the reserve"
+      lean: "SteinerSystems.eventually_exists_absorption_reserve"
+      module: "ExistenceOfSteinerSystems.AbsorptionReduction"
+      status: "proved"
+    - source: "Orthogonal clique boosters, specialized to pairs"
+      lean: "SteinerSystems.exists_orthogonal_booster"
+      module: "ExistenceOfSteinerSystems.OrthogonalBooster"
+      status: "proved"
+
+acknowledgements: >-
+  Lean 4 and Mathlib; the Palomar registry template; Juan Pablo Traverso Gianini's
+  pseudorandom matching formalization; Shengtong Zhang and contributors' Haxell proof.
