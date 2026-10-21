@@ -5,7 +5,6 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.RefinerLabeledCounts
 public import ExistenceOfDesigns.RefinerPoolPartition
 public import ExistenceOfDesigns.RefinerExtensionComposition

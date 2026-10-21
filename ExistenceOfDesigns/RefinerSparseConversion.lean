@@ -5,7 +5,6 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import Mathlib.Tactic.Linarith -- shake: keep
 public import ExistenceOfDesigns.RefinerFakeEdgeEmbedding
 public import ExistenceOfDesigns.SparseAbsorberAsymptotics
 

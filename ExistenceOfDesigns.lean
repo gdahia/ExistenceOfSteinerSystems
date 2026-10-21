@@ -1,51 +1,50 @@
-module -- shake: keep-all
+/-
+Copyright (c) 2026 Gabriel Dahia. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Gabriel Dahia
+-/
+module
 
-public import ExistenceOfDesigns.Absorption
-public import ExistenceOfDesigns.AbsorptionReduction
-public import ExistenceOfDesigns.AffineTransversal
-public import ExistenceOfDesigns.CliqueAsymptotics
-public import ExistenceOfDesigns.CliqueDecomposition
-public import ExistenceOfDesigns.CliqueDeletion
-public import ExistenceOfDesigns.CliqueHypergraph
-public import ExistenceOfDesigns.CliqueHinge
-public import ExistenceOfDesigns.CliqueOverlap
-public import ExistenceOfDesigns.CliquePacking
-public import ExistenceOfDesigns.CliqueReserve
-public import ExistenceOfDesigns.Divisibility
-public import ExistenceOfDesigns.DesignCorollaries
-public import ExistenceOfDesigns.DesignExistence
-public import ExistenceOfDesigns.ExistenceReduction
-public import ExistenceOfDesigns.FiniteExtension
-public import ExistenceOfDesigns.FractionalCliqueCorrection
-public import ExistenceOfDesigns.IntegralDecomposition
-public import ExistenceOfDesigns.Matching
-public import ExistenceOfDesigns.OrthogonalBooster
-public import ExistenceOfDesigns.PairDecomposition
-public import ExistenceOfDesigns.PrivateBoosters
-public import ExistenceOfDesigns.PrivateHinges
-public import ExistenceOfDesigns.RandomCliqueReserve
-public import ExistenceOfDesigns.RandomSubset
-public import ExistenceOfDesigns.RefinerEdgePushGlobalPool
-public import ExistenceOfDesigns.RefinerExistenceReduction
-public import ExistenceOfDesigns.RefinerSparseIteration
-public import ExistenceOfDesigns.RefinerStarEnumeration
-public import ExistenceOfDesigns.RegularityBoostAsymptotics
-public import ExistenceOfDesigns.RegularityBoostWeighted
-public import ExistenceOfDesigns.Relabeling
-public import ExistenceOfDesigns.ReserveAsymptotics
-public import ExistenceOfDesigns.ReserveCovering
-public import ExistenceOfDesigns.ReserveMatching
-public import ExistenceOfDesigns.RootedBooster
-public import ExistenceOfDesigns.SignedCliquePresentation
-public import ExistenceOfDesigns.SparseAbsorberAsymptotics
+public import ExistenceOfDesigns.DecompositionCounts
+public import ExistenceOfDesigns.IntegerSpanCharacterization
+public import ExistenceOfDesigns.IterationThreshold
+public import ExistenceOfDesigns.SwitchIntersections
+public import ExistenceOfDesigns.GraphGluing
+public import ExistenceOfDesigns.CliqueDecompositionGluing
+public import ExistenceOfDesigns.CliqueDecompositionMap
+public import ExistenceOfDesigns.CancellationRoots
+public import ExistenceOfDesigns.CancellationDecompositions
+public import ExistenceOfDesigns.RootedCancellationSwitch
+public import ExistenceOfDesigns.CliqueGraphMap
+public import ExistenceOfDesigns.FinsetPairEquiv
+public import ExistenceOfDesigns.RootRelabeling
+public import ExistenceOfDesigns.SignedCliqueSums
+public import ExistenceOfDesigns.DecompositionVectors
+public import ExistenceOfDesigns.DecompositionFromVectors
+public import ExistenceOfDesigns.CliqueCopies
+public import ExistenceOfDesigns.SplittingFamilyIntersections
+public import ExistenceOfDesigns.GraphFamilyGluing
+public import ExistenceOfDesigns.EdgeCopyPairing
+public import ExistenceOfDesigns.IncidenceVectorMap
+public import ExistenceOfDesigns.SplittingVectors
+public import ExistenceOfDesigns.SignedSplitting
+public import ExistenceOfDesigns.SignedSplittingIntersections
+public import ExistenceOfDesigns.FiniteAbsorberExistence
 public import ExistenceOfDesigns.SparseAbsorberExistence
-public import ExistenceOfDesigns.SteinerSystem
-public import ExistenceOfDesigns.UniformAbsorberBounds
-public import ExistenceOfDesigns.UniformAbsorption
-public import ExistenceOfDesigns.UniformAdmissibility
-public import ExistenceOfDesigns.UniformExistence
-public import ExistenceOfDesigns.UniformFiniteAbsorberExistence
-public import ExistenceOfDesigns.UniformFiniteLabeledBounds
-public import ExistenceOfDesigns.UniformMultiplicityPacking
-public import ExistenceOfDesigns.UniformSteinerSystem
-public import ExistenceOfDesigns.Wilson
+public import ExistenceOfDesigns.RobustCliquePacking
+public import ExistenceOfDesigns.RandomCliqueReserve
+public import ExistenceOfDesigns.AbsorptionReduction
+public import ExistenceOfDesigns.ExistenceReduction
+public import ExistenceOfDesigns.CliqueDecompositionDivisibility
+public import ExistenceOfDesigns.WilsonExistence
+public import ExistenceOfDesigns.CancellationSwitchBlocks
+public import ExistenceOfDesigns.RootedCancellationSwitchBlocks
+public import ExistenceOfDesigns.SplittingOldVertices
+
+/-!
+# Wilson's clique decomposition theorem
+
+The development follows `wilson_clique_decompositions.tex`.
+-/
+
+public section

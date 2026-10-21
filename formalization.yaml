@@ -4,354 +4,208 @@ version: "v0.4"
 project:
   name: "ExistenceOfDesigns"
   description: >-
-    Lean 4 formalization of the existence conjecture for combinatorial designs:
-    for every fixed 2 ≤ r < k and positive index lambda, every sufficiently large n
-    satisfying binom(k-i, r-i) dividing lambda * binom(n-i, r-i) for all i < r
-    admits a family of distinct k-subsets covering each r-subset exactly lambda times.
-  authors:
-    - "Gabriel Dahia"
+    Wilson's theorem for clique decompositions: for each q at least two,
+    a sufficiently large complete graph K_n decomposes into q-cliques exactly when
+    q-1 divides n-1 and binom(q,2) divides binom(n,2).
+    The library proves the integer-span characterization of divisible graphs, the two
+    finite switches of the source note, a construction of finite and sparse universal
+    absorbers, robust approximate clique packings, and a reserve that covers every
+    sufficiently sparse leftover.
+  authors: ["Gabriel Dahia"]
+  responsible_maintainers: ["Gabriel Dahia"]
   license: "Apache-2.0"
-  responsible_maintainers:
-    - "Gabriel Dahia"
 
 classification:
   arxiv: ["math.CO"]
-  msc2020: ["05B05", "05B07", "05C70"]
+  msc2020: ["05B05", "05C70"]
 
 sources:
-  - title: "Refined Absorption: A New Proof of the Existence Conjecture"
-    authors:
-      - "Michelle Delcourt"
-      - "Luke Postle"
-    id: "arxiv:2402.17855"
-    type: "paper"
-    location: "https://arxiv.org/abs/2402.17855"
+  - title: "Wilson's theorem for clique decompositions: A self-contained proof by finite switches and absorption"
+    type: "other"
+    location: "wilson_clique_decompositions.tex"
     relationship: "formalizes"
-    note: >-
-      Refined absorption supplies the general existence proof. Induction on uniformity,
-      finite refinement phases, and geometric iteration construct sparse labeled refiners.
-      Grouped placement and private fake-edge replacement give simple refiners and sparse
-      universal absorbers. Sparse reserves and robust approximate decompositions complete
-      the proof.
-    license: "unknown"
-    author_endorsement: "not-contacted"
-  - title: "An existence theory for pairwise balanced designs I. Composition theorems and morphisms"
-    authors:
-      - "Richard M. Wilson"
-    id: "doi:10.1016/0097-3165(72)90028-3"
-    type: "paper"
-    location: "https://doi.org/10.1016/0097-3165(72)90028-3"
-    relationship: "formalizes"
-    note: "J. Combin. Theory Ser. A 13 (1972), 220-245."
-    license: "unknown"
-    author_endorsement: "not-contacted"
-  - title: "A Short Proof of the Existence of K_q^r-absorbers"
-    authors:
-      - "Michelle Delcourt"
-      - "Tom Kelly"
-      - "Luke Postle"
-    id: "arxiv:2412.09710"
-    type: "paper"
-    location: "https://arxiv.org/abs/2412.09710"
-    relationship: "formalizes"
-    note: >-
-      Finite absorbers are formalized for every positive uniformity r and block
-      size k at least r. Polynomial transversal decompositions provide orthogonal
-      boosters. General integral decompositions, independent hinges, private booster
-      ports, and signed-clique switching prove finite absorber existence, including
-      padding for small input orders and uniform bounds on finite absorber size.
-    license: "unknown"
-    author_endorsement: "not-contacted"
-  - title: >-
-      An existence theory for pairwise balanced designs II. The structure of PBD-closed sets and
-      the existence conjectures
-    authors:
-      - "Richard M. Wilson"
-    id: "doi:10.1016/0097-3165(72)90029-5"
-    type: "paper"
-    location: "https://doi.org/10.1016/0097-3165(72)90029-5"
-    relationship: "formalizes"
-    note: "J. Combin. Theory Ser. A 13 (1972), 246-273."
-    license: "unknown"
-    author_endorsement: "not-contacted"
+    note: "The source note supplied with the repository. It states Theorem 1.1 and the finite switches of Lemma 2.2."
   - title: "An existence theory for pairwise balanced designs, III: Proof of the existence conjectures"
-    authors:
-      - "Richard M. Wilson"
+    authors: ["Richard M. Wilson"]
     id: "doi:10.1016/0097-3165(75)90067-9"
     type: "paper"
     location: "https://doi.org/10.1016/0097-3165(75)90067-9"
     relationship: "formalizes"
-    note: "J. Combin. Theory Ser. A 18 (1975), 71-79."
-    license: "unknown"
-    author_endorsement: "not-contacted"
+    note: "The clique decomposition theorem attributed to Wilson in the source note."
+  - title: "A Short Proof of the Existence of $K_q^r$-absorbers"
+    authors: ["Michelle Delcourt", "Tom Kelly", "Luke Postle"]
+    id: "arXiv:2412.09710"
+    type: "paper"
+    location: "https://arxiv.org/abs/2412.09710"
+    relationship: "adapts"
+    note: "The absorber construction used for the sufficiency direction, specialized to pairs."
 
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
-    note: >-
-      Mathlib provides hypergraphs, Hypergraph, linear hypergraphs, Hypergraph.IsLinear, cliques
-      of simple graphs, SimpleGraph.IsNClique, the cardinality of sets, Set.ncard, and the
-      filter atTop.
-  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-10-17-000004&version=1"
+    note: "Mathlib supplies simple graphs, finite cliques, hypergraphs, arithmetic, and filters."
+  - id: "https://github.com/jtraverso/pseudorandom-hypergraph-matchings"
     relationship: "builds-on"
-    note: >-
-      Juan Pablo Traverso Gianini's Ehard-Glock-Joos formalization, pinned at
-      3957f3c0dbc34fd310cb5fecf7941fddc9ef6c8f, provides Pseudorandom.theorem_1_2.
-      Matching.lean derives simultaneous local bounds on uncovered vertices from it.
-      RandomSubset.lean also reuses its cylinder concentration estimates to construct
-      sparse reserves with many clique completions.
-      It builds against this project's Lean/Mathlib v4.35.0 without proof changes.
-  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-09-26-000003&version=1"
-    relationship: "builds-on"
-    note: >-
-      The Haxell proof from Shengtong Zhang's lovasz-opus, pinned at
-      ee0085ddec79996279c7b52044659032e5cf8431, is adapted in Prerequisites/Haxell.lean
-      under Apache-2.0. Only its module header and imports are changed.
-      ReserveMatching.lean derives a candidate-count criterion and an exact
-      demand-covering matching from it. No Cayley-graph theorem is used.
+    note: "The pseudorandom hypergraph library supplies the concentration estimates and the matching theorem used by the approximate packing and by the reserve covering."
 
 status:
   scope: >-
-    The main result is the full existence conjecture for simple designs: for every
-    fixed 2 ≤ r < k and positive index lambda, all sufficiently large orders satisfying
-    the binomial divisibility conditions admit a design with distinct blocks.
-    The proof combines finite absorbers, sparse refiners with bounded participation,
-    refined sparse absorbers with a fixed bounded-incidence block family, robust
-    multiplicity packings, and reserve completion. Forbidden-block avoidance and
-    exact incidence accounting ensure that the final blocks are distinct.
-    Complete-graph clique decomposition at all sufficiently large admissible orders
-    is retained as a corollary of the main result, specializing to r = 2 and lambda = 1
-    and handling k ≤ 2 directly. The library also retains the general Steiner-system
-    theorem for 0 < r ≤ k and the earlier pairwise and congruence-class results.
-    Challenge.lean states the main theorem and clique-decomposition corollary using
-    two placeholders and imports Mathlib alone. Solution.lean proves both statements.
-    The comparator checks both theorem statements and the three shared definitions.
-    The sorry counts below refer to the library and Solution.lean.
+    The target is Theorem 1.1 of the source note, and it is proved in full.
+    The necessity is a counting argument on the blocks of a clique decomposition.
+    The sufficiency follows the absorption approach that the source note describes.
+    An integral lattice argument represents every q-divisible graph as a signed sum of
+    q-cliques, and orthogonal boosters with private hinges turn the representation into
+    a finite graph that decomizes both alone and together with the divisible graph.
+    Efficient refiners place such absorbers inside the same complete graph with
+    arbitrarily small relative maximum degree, so they absorb every sparse graph.
+    A robust approximate packing of the complete graph outside the absorber leaves a
+    graph of small maximum degree, a random reserve covers every such leftover with
+    reserve edges, and the absorber absorbs the reserve. The case q of two is the
+    decomposition into single edges.
+    The source note replaces the absorber of Lemma 2.3 by an explicit construction from
+    two finite switches. The library proves the ingredients of that construction as
+    well: the integer-span characterization of Lemma 2.1, the splitting switch of
+    Lemma 2.2(i) with both decompositions and both intersection bounds, and the
+    cancellation switch of Lemma 2.2(ii) on prescribed roots with fresh vertices
+    outside the roots. Those results are not used in the sufficiency argument.
+    The threshold is not made explicit. The library has no unresolved sorry, and
+    Challenge.lean carries the single deliberate placeholder of the submitted statement.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "SimpleGraph.eventually_exists_isCliqueDecomposition_iff_dvd"
+      file: "ExistenceOfDesigns/WilsonExistence.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "ExistenceOfDesigns.isCliqueDecomposition_top_dvd"
+      file: "ExistenceOfDesigns/CliqueDecompositionDivisibility.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
 
 automation:
   methods:
     - method: "agent"
-      models: ["Claude Opus 5.5"]
-      framework: "Claude Code"
-      tool_setup: >-
-        Lean 4, Mathlib and a shell. The agent set up the repository, wrote the definition and
-        the statement and checked them with the Lean compiler.
-      cost:
-        wall_time: "one session"
-        spend_usd: "not tracked"
-        hardware: "local machine"
+      models: ["GPT-6", "Claude Opus 5.5"]
+      framework: "Codex and Claude Code"
+      tool_setup: "Lean 4, Mathlib, file editing, and shell commands."
       prompting_notes: >-
-        One instruction to adapt the repository to a future Palomar submission, with the
-        statement of Wilson's theorem for n - 1 divisible by k(k - 1) given by the author, and
-        one instruction to add its form for clique decompositions.
-    - method: "agent"
-      models: ["GPT-6"]
-      framework: "Codex"
-      tool_setup: >-
-        Integrated a pinned pseudorandom matching library and an attributed Haxell
-        proof. Formalized finite absorbers, integral decompositions, refiners,
-        sparse absorption, and robust packing, first for pairs and then for arbitrary
-        uniformity. Extended packing and reserve completion to bounded multiplicities
-        with forbidden-block avoidance, and proved exact design assembly for every
-        fixed positive index. Used parallel proof tasks, Lean compilation, and
-        transitive axiom audits. Updated the challenge and solution to make full
-        design existence the main result and clique decomposition its corollary.
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "local machine"
-      prompting_notes: >-
-        Asked to reuse pseudorandom-hypergraph-matchings, search other Palomar submissions,
-        and complete all admissible pair orders, arbitrary-uniformity absorbers, and
-        the full design existence theorem with arbitrary fixed positive index.
-  spend_usd: "not tracked"
-  notes: >-
-    Claude Code set up the original statement. Codex developed the absorption proof
-    at the request of Gabriel Dahia, reusing matching prerequisites and completing the
-    finite refinement, sparse absorption, robust multiplicity packing, and reserve
-    completion steps. The resulting existence theorem covers all sufficiently large
-    admissible orders for every fixed 2 ≤ r < k and positive index.
+        Formalize Wilson's theorem for clique decompositions following the supplied
+        LaTeX note, keep the Palomar submission layout, and reuse the absorber
+        development of an earlier commit of the repository.
+  notes: "The development was written with AI assistance."
 
 fidelity:
-  divergences: >-
-    The general design statement assumes 2 ≤ r < k and positive index lambda,
-    with binom(k-i, r-i) dividing lambda * binom(n-i, r-i) for every i < r.
-    Designs are simple hypergraphs on Fin n with all of Fin n as vertex set;
-    blocks cannot repeat. The Steiner-system theorem additionally includes
-    the boundary cases r = 1 and r = k. The sufficiently-large threshold is
-    existential; the statement does not give an explicit numerical bound.
+  divergences: "None."
 
 review:
-  status: "not reviewed"
+  status: "unchecked"
   reviewers: []
-  notes: >-
-    The statement has not been reviewed yet.
+  notes: "Unreviewed"
 
 alignment:
-  namespace: "Hypergraph"
+  namespace: "SimpleGraph"
   statements:
-    - source: "The existence conjecture for combinatorial designs of arbitrary fixed positive index"
-      lean: "Hypergraph.eventually_exists_isDesign_of_admissible"
-      module: "ExistenceOfDesigns.DesignExistence"
+    - source: "Theorem 1.1"
+      lean: "SimpleGraph.eventually_exists_isCliqueDecomposition_iff_dvd'"
+      module: "Challenge"
       status: "proved"
-      note: >-
-        Main statement in Challenge.lean and Solution.lean, named
-        Hypergraph.eventually_exists_isDesign_of_admissible'.
-    - source: "Complete-graph clique decomposition at every sufficiently large admissible order"
-      lean: "SimpleGraph.eventually_exists_isCliqueDecomposition_of_designs"
-      module: "ExistenceOfDesigns.DesignCorollaries"
+      note: "The library theorem is SimpleGraph.eventually_exists_isCliqueDecomposition_iff_dvd."
+    - source: "Necessity in Theorem 1.1"
+      lean: "ExistenceOfDesigns.isCliqueDecomposition_top_dvd"
+      module: "ExistenceOfDesigns.CliqueDecompositionDivisibility"
       status: "proved"
-      note: >-
-        Corollary of the full design theorem at r = 2 and index one, with k ≤ 2
-        handled directly. Restated in Challenge.lean and Solution.lean as
-        SimpleGraph.eventually_exists_isCliqueDecomposition_of_admissible'.
-    - source: "The binomial divisibility conditions for a design of index lambda"
-      lean: "ExistenceOfDesigns.Uniform.IsMultiplicityAdmissible"
-      module: "ExistenceOfDesigns.UniformMultiplicityDivisibility"
-    - source: "A simple design with every r-subset contained in exactly lambda distinct k-blocks"
-      lean: "Hypergraph.IsDesign"
-      module: "ExistenceOfDesigns.UniformDesign"
-    - source: "Sparse refined absorbers with a fixed bounded-incidence decomposition family"
-      lean: "ExistenceOfDesigns.Uniform.has_refined_sparse_absorbers"
-      module: "ExistenceOfDesigns.UniformRefinedSparseAbsorberExistence"
+    - source: "Lemma 2.1, the integer span"
+      lean: "SimpleGraph.mem_cliqueSpan_iff_isCliqueDivisibleVector"
+      module: "ExistenceOfDesigns.IntegerSpanCharacterization"
       status: "proved"
-    - source: "Simple reserves completing bounded multiplicity demands while avoiding forbidden blocks"
-      lean: "ExistenceOfDesigns.Uniform.has_multiplicity_sparse_reserves"
-      module: "ExistenceOfDesigns.UniformMultiplicityReserveExistence"
+    - source: "The four-cycle identity in Lemma 2.1"
+      lean: "SimpleGraph.four_cycle_mem_cliqueSpan"
+      module: "ExistenceOfDesigns.IntegerSpan"
       status: "proved"
-    - source: "Robust approximate packings for bounded multiplicities with distinct blocks and forbidden-block avoidance"
-      lean: "ExistenceOfDesigns.Uniform.has_robust_multiplicity_packings"
-      module: "ExistenceOfDesigns.UniformMultiplicityPacking"
+    - source: "Necessity in Lemma 2.1"
+      lean: "SimpleGraph.isCliqueDivisibleVector_of_mem_cliqueSpan"
+      module: "ExistenceOfDesigns.IntegerDivisibility"
       status: "proved"
-    - source: "Robust simple packings avoiding bounded-incidence block families"
-      lean: "ExistenceOfDesigns.Uniform.has_forbidden_robust_clique_packings"
-      module: "ExistenceOfDesigns.UniformForbiddenCliquePacking"
+    - source: "Reduction to zero-degree vectors in Lemma 2.1"
+      lean: "SimpleGraph.exists_mem_cliqueSpan_sub_diag_eq_zero_edgeDegree_eq_zero"
+      module: "ExistenceOfDesigns.IntegerDegreeReduction"
       status: "proved"
-    - source: "Existence of Steiner systems for every positive uniformity and sufficiently large admissible order"
-      lean: "Hypergraph.eventually_exists_isSteinerSystemOf_of_admissible"
-      module: "ExistenceOfDesigns.UniformExistence"
+    - source: "Lemma 2.2(i), the first splitting-switch decomposition"
+      lean: "SimpleGraph.SplittingSwitch.isCliqueDecomposition_Q₀"
+      module: "ExistenceOfDesigns.SplittingSwitch"
       status: "proved"
-    - source: "Sparse simple refiners in every uniformity at least two"
-      lean: "ExistenceOfDesigns.Uniform.has_sparse_refiners"
-      module: "ExistenceOfDesigns.UniformExistence"
+    - source: "Lemma 2.2(i), the second splitting-switch decomposition"
+      lean: "SimpleGraph.SplittingSwitch.isCliqueDecomposition_Q₁"
+      module: "ExistenceOfDesigns.SplittingSwitch"
       status: "proved"
-    - source: "Sparse universal absorbers in every uniformity at least two"
-      lean: "ExistenceOfDesigns.Uniform.has_sparse_absorbers"
-      module: "ExistenceOfDesigns.UniformExistence"
+    - source: "Lemma 2.2(i), the quadratic intersection bound"
+      lean: "SimpleGraph.SplittingSwitch.card_inter_Q₁_Q₀_le_two"
+      module: "ExistenceOfDesigns.SwitchIntersections"
       status: "proved"
-    - source: "Steiner systems of arbitrary uniformity"
-      lean: "Hypergraph.IsSteinerSystemOf"
-      module: "ExistenceOfDesigns.UniformSteinerSystem"
-    - source: "Finite absorbers for every divisible r-uniform hypergraph, for 0 < r ≤ k"
-      lean: "ExistenceOfDesigns.Uniform.exists_finite_absorber"
-      module: "ExistenceOfDesigns.UniformFiniteAbsorberExistence"
+    - source: "Lemma 2.2(ii), the positive decomposition in the canonical construction"
+      lean: "SimpleGraph.CancellationSwitch.isCliqueDecomposition_Dplus"
+      module: "ExistenceOfDesigns.CancellationDecompositions"
       status: "proved"
-    - source: "Uniform bounds for finite absorbers on bounded root sets"
-      lean: "ExistenceOfDesigns.Uniform.HasFiniteAbsorbers.exists_uniform_size_le"
-      module: "ExistenceOfDesigns.UniformAbsorberBounds"
+    - source: "Lemma 2.2(ii), the negative decomposition in the canonical construction"
+      lean: "SimpleGraph.CancellationSwitch.isCliqueDecomposition_Dminus"
+      module: "ExistenceOfDesigns.CancellationDecompositions"
       status: "proved"
-    - source: "Finite absorbers for divisible labeled uniform hypergraphs"
-      lean: "ExistenceOfDesigns.Uniform.exists_finite_labeled_absorber"
-      module: "ExistenceOfDesigns.UniformFiniteLabeledAbsorber"
+    - source: "Lemma 2.2(ii), the induced graph on the canonical roots"
+      lean: "SimpleGraph.CancellationSwitch.inf_cliqueGraph_union_roots"
+      module: "ExistenceOfDesigns.CancellationRoots"
       status: "proved"
-    - source: "Uniform vertex and label bounds for finite labeled absorbers"
-      lean: "ExistenceOfDesigns.Uniform.exists_bounded_finite_labeled_absorber"
-      module: "ExistenceOfDesigns.UniformFiniteLabeledBounds"
+    - source: "Lemma 2.2(ii), the cancellation switch on prescribed roots"
+      lean: "SimpleGraph.CancellationSwitch.exists_isCliqueDecomposition_pair_of_card_inter_eq_two"
+      module: "ExistenceOfDesigns.RootedCancellationSwitch"
       status: "proved"
-    - source: "Wilson's theorem, for all sufficiently large admissible orders"
-      lean: "Hypergraph.eventually_exists_isSteinerSystem_of_admissible"
-      module: "ExistenceOfDesigns.Wilson"
+    - source: "Finite absorber proof, the initial signed clique representation"
+      lean: "SimpleGraph.IsCliqueDivisible.exists_sum_cliqueVector"
+      module: "ExistenceOfDesigns.SignedCliqueSums"
       status: "proved"
-    - source: "Wilson's theorem for sufficiently large admissible orders, as a clique decomposition of K_n"
-      lean: "SimpleGraph.eventually_exists_isCliqueDecomposition_of_admissible"
-      module: "ExistenceOfDesigns.Wilson"
+    - source: "Finite absorber proof, the splitting identity"
+      lean: "SimpleGraph.IsCliqueDecomposition.cliqueVector_eq_sub_sum_erase"
+      module: "ExistenceOfDesigns.DecompositionVectors"
       status: "proved"
-      note: >-
-        Earlier library declaration derived from
-        Hypergraph.eventually_exists_isSteinerSystem_of_admissible.
-    - source: "Wilson's theorem, for n ≡ 1 (mod k(k - 1))"
-      lean: "Hypergraph.eventually_exists_isSteinerSystem"
-      module: "ExistenceOfDesigns.Wilson"
+    - source: "Finite absorber proof, the cancellation identity"
+      lean: "SimpleGraph.IsCliqueDecomposition.sub_cliqueVector_eq_sub_sum_erase"
+      module: "ExistenceOfDesigns.DecompositionVectors"
       status: "proved"
-      note: >-
-        Library corollary of the all-admissible-order theorem.
-    - source: "Wilson's theorem, for n ≡ 1 (mod k(k - 1)), as a clique decomposition of K_n"
-      lean: "SimpleGraph.eventually_exists_isCliqueDecomposition"
-      module: "ExistenceOfDesigns.Wilson"
+    - source: "Finite absorber proof, conversion of the positive sum into a decomposition"
+      lean: "SimpleGraph.isCliqueDecomposition_range_of_sum_cliqueVector_eq"
+      module: "ExistenceOfDesigns.DecompositionFromVectors"
       status: "proved"
-      note: >-
-        Library congruence-class corollary, derived from
-        Hypergraph.eventually_exists_isSteinerSystem.
-    - source: "The edges of an S(2, k, n) decompose K_n into cliques of size k"
-      lean: "Hypergraph.IsSteinerSystem.isCliqueDecomposition"
-      module: "ExistenceOfDesigns.CliqueDecomposition"
+    - source: "Finite absorber proof, splitting-switch attachments on prescribed clique copies"
+      lean: "SimpleGraph.SplittingFamily.map_zero_eq_map_root"
+      module: "ExistenceOfDesigns.SplittingFamily"
       status: "proved"
-    - source: "Steiner system S(2, k, n), a balanced incomplete block design with λ = 1"
-      lean: "Hypergraph.IsSteinerSystem"
-      module: "ExistenceOfDesigns.SteinerSystem"
-    - source: "Decomposition of a graph into cliques of size k"
-      lean: "SimpleGraph.IsCliqueDecomposition"
-      module: "ExistenceOfDesigns.CliqueDecomposition"
-    - source: "Ehard-Glock-Joos Theorem 1.2, applied to intersection weights"
-      lean: "Pseudorandom.exists_matching_with_local_leave_bound"
-      module: "ExistenceOfDesigns.Matching"
+    - source: "Finite absorber proof, disjoint edges of different attachments outside the old vertices"
+      lean: "SimpleGraph.SplittingFamily.disjoint_sdiff_cliqueGraph_oldVertices"
+      module: "ExistenceOfDesigns.SplittingFamilyIntersections"
       status: "proved"
-    - source: "Haxell's matching theorem, a candidate-count corollary"
-      lean: "ExistenceOfDesigns.exists_matching_covering_demands"
-      module: "ExistenceOfDesigns.ReserveMatching"
+    - source: "Finite absorber proof, the signed identity after all splitting attachments"
+      lean: "SimpleGraph.SplittingFamily.sum_smul_sub_eq_graphVector"
+      module: "ExistenceOfDesigns.SplittingVectors"
       status: "proved"
-    - source: "Orthogonal boosters attached to prescribed cliques"
-      lean: "ExistenceOfDesigns.exists_rooted_orthogonal_booster"
-      module: "ExistenceOfDesigns.RootedBooster"
+    - source: "Lemma 2.3, a finite absorber for every divisible graph"
+      lean: "ExistenceOfDesigns.exists_finite_pair_absorber"
+      module: "ExistenceOfDesigns.FiniteAbsorberExistence"
       status: "proved"
-    - source: "A hinge extracted from an orthogonal booster"
-      lean: "ExistenceOfDesigns.IsOrthogonalBooster.exists_hinge"
-      module: "ExistenceOfDesigns.CliqueHinge"
+    - source: "Lemma 4.1, an approximate packing"
+      lean: "ExistenceOfDesigns.has_robust_clique_packings"
+      module: "ExistenceOfDesigns.RobustCliquePacking"
       status: "proved"
-    - source: "Composition of two hinges through an intermediate clique"
-      lean: "ExistenceOfDesigns.IsCliqueHinge.join"
-      module: "ExistenceOfDesigns.CliqueHinge"
-      status: "proved"
-    - source: "A partition of all pairs into k-cliques is a Steiner system"
-      lean: "ExistenceOfDesigns.IsPairDecomposition.isSteinerSystem"
-      module: "ExistenceOfDesigns.PairDecomposition"
-      status: "proved"
-    - source: "Divisibility is preserved when removing a clique packing"
-      lean: "ExistenceOfDesigns.IsPairDivisible.sdiff"
-      module: "ExistenceOfDesigns.Divisibility"
-      status: "proved"
-    - source: "An absorber completes a packing with leftover in its prescribed edge set"
-      lean: "ExistenceOfDesigns.IsAbsorber.decompose_of_packing"
-      module: "ExistenceOfDesigns.Absorption"
-      status: "proved"
-    - source: "Complete graphs eventually admit clique packings with locally sparse leftovers"
-      lean: "ExistenceOfDesigns.eventually_exists_cliquePacking"
-      module: "ExistenceOfDesigns.CliqueAsymptotics"
-      status: "proved"
-    - source: "Sparse leftovers can be covered by sufficiently many reserve completions"
-      lean: "ExistenceOfDesigns.exists_cliquePacking_covering_sparse_leftover"
-      module: "ExistenceOfDesigns.CliqueReserve"
-      status: "proved"
-    - source: "Sparse clique reserves with many completions exist for sufficiently large orders"
-      lean: "ExistenceOfDesigns.eventually_exists_cliqueReserve"
-      module: "ExistenceOfDesigns.ReserveAsymptotics"
-      status: "proved"
-    - source: "One reserve covers all sufficiently sparse disjoint leftovers"
+    - source: "Lemma 5.2, the reserve covering sparse leftovers"
       lean: "ExistenceOfDesigns.eventually_exists_reserve_covering_all_sparse_leftovers"
       module: "ExistenceOfDesigns.ReserveCovering"
       status: "proved"
-    - source: "Reduction to an absorber and a sparse-leftover packing outside it and the reserve"
-      lean: "ExistenceOfDesigns.eventually_exists_absorption_reserve"
-      module: "ExistenceOfDesigns.AbsorptionReduction"
-      status: "proved"
-    - source: "Orthogonal clique boosters, specialized to pairs"
-      lean: "ExistenceOfDesigns.exists_orthogonal_booster"
-      module: "ExistenceOfDesigns.OrthogonalBooster"
+    - source: "The final iteration"
+      lean: "ExistenceOfDesigns.eventually_exists_of_sparse_absorbers_of_robust_packings_of_admissible"
+      module: "ExistenceOfDesigns.ExistenceReduction"
       status: "proved"
 
 acknowledgements: >-
-  Lean 4 and Mathlib; the Palomar registry template; Juan Pablo Traverso Gianini's
-  pseudorandom matching formalization; Shengtong Zhang and contributors' Haxell proof.
+  The repository reuses the pseudorandom hypergraph library of Juan Pablo Traverso Gianini
+  for the concentration estimates and the matching theorem.

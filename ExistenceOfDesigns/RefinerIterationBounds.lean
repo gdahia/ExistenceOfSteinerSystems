@@ -6,9 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Analysis.SpecificLimits.Basic
-public import Mathlib.Tactic.Linarith -- shake: keep
 public import Mathlib.Tactic.Positivity -- shake: keep
-public import Mathlib.Tactic.Ring -- shake: keep
 
 /-! # Summing the loads of a plain refiner iteration
 

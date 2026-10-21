@@ -5,38 +5,28 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.DesignCorollaries
+public import ExistenceOfDesigns
 
 /-!
-# Proof of the existence conjecture and its clique-decomposition corollary
+# Proof of Wilson's theorem for clique decompositions
 
-The main theorem is supplied by `DesignExistence.lean`. `DesignCorollaries.lean`
-specializes it to strength two and index one, then converts the resulting
-Steiner system into a clique decomposition. Both statements match `Challenge.lean`.
+The library proves the existence of a clique decomposition of every sufficiently large
+admissible complete graph, and the divisibility conditions that such a decomposition
+forces. `ExistenceOfDesigns.WilsonExistence` supplies both directions; the theorem below
+restates the statement of `Challenge.lean`.
 -/
 
 @[expose] public section
-open Filter
-
-namespace Hypergraph
-
-/-- **The existence conjecture for combinatorial designs.** Every sufficiently
-large admissible order admits a simple design of the prescribed parameters. -/
-theorem eventually_exists_isDesign_of_admissible'
-    (r k ℓ : ℕ) (hr : 2 ≤ r) (hrk : r < k) (hℓ : 0 < ℓ) :
-    ∀ᶠ n : ℕ in atTop, ExistenceOfDesigns.Uniform.IsMultiplicityAdmissible r k ℓ n →
-      ∃ H : Hypergraph (Fin n), H.vertexSet = Set.univ ∧ H.IsDesign r k ℓ :=
-  eventually_exists_isDesign_of_admissible r k ℓ hr hrk hℓ
-
-end Hypergraph
 
 namespace SimpleGraph
 
-/-- **Clique-decomposition corollary.** Every sufficiently large complete graph
-satisfying the degree and edge-count divisibility conditions decomposes into `k`-cliques. -/
-theorem eventually_exists_isCliqueDecomposition_of_admissible' (k : ℕ) :
-    ∀ᶠ n : ℕ in atTop, k - 1 ∣ n - 1 → k.choose 2 ∣ n.choose 2 →
-      ∃ 𝒞 : Set (Finset (Fin n)), (⊤ : SimpleGraph (Fin n)).IsCliqueDecomposition k 𝒞 :=
-  eventually_exists_isCliqueDecomposition_of_designs k
+/-- **Wilson's theorem for clique decompositions.** For every fixed $q \ge 2$, all sufficiently
+large complete graphs admit a decomposition into $q$-cliques exactly when the two divisibility
+conditions hold. -/
+theorem eventually_exists_isCliqueDecomposition_iff_dvd' (q : ℕ) (hq : 2 ≤ q) :
+    ∀ᶠ n : ℕ in Filter.atTop,
+      (∃ 𝒞 : Set (Finset (Fin n)), (⊤ : SimpleGraph (Fin n)).IsCliqueDecomposition q 𝒞) ↔
+        q - 1 ∣ n - 1 ∧ q.choose 2 ∣ n.choose 2 :=
+  eventually_exists_isCliqueDecomposition_iff_dvd q hq
 
 end SimpleGraph
