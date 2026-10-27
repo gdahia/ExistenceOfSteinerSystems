@@ -7,7 +7,7 @@ into copies of $K_q$ exactly when $q-1$ divides $n-1$ and $\binom q2$ divides $\
 
 ## Results
 
-**Theorem 1.1** (`SimpleGraph.eventually_exists_isCliqueDecomposition_iff_dvd'`).
+**Theorem 1.1** (`SimpleGraph.exists_isCliqueDecomposition_iff_dvd'`).
 For each integer $q\ge2$, there exists $n_0$ such that, for every $n\ge n_0$,
 
 $$
@@ -17,7 +17,13 @@ q-1\mid n-1\ \text{ and }\ \binom q2\mid\binom n2.
 $$
 
 `Challenge.lean` contains this statement with a placeholder. `Solution.lean` imports the
-library and proves it by a reference to `SimpleGraph.eventually_exists_isCliqueDecomposition_iff_dvd`.
+library and proves it by a reference to `SimpleGraph.exists_isCliqueDecomposition_iff_dvd`.
+The library also names the least such threshold as
+`SimpleGraph.cliqueDecompositionThreshold` and proves the equivalence at every order above it
+in `SimpleGraph.exists_isCliqueDecomposition_iff_dvd_of_ge`. The threshold is not evaluated:
+the approximate packing that the sufficiency proof uses comes from a matching theorem stated
+with an existential degree scale, and the source note does not attempt a numerical threshold
+either.
 
 The necessity is a counting argument. A clique decomposition of $K_n$ is a Steiner system
 $S(2,q,n)$, so the pairs of the blocks partition the pairs of the vertices. Each block
@@ -47,6 +53,9 @@ Postle.
 | Other library declarations | Meaning |
 | --- | --- |
 | `SimpleGraph.IsCliqueDecomposition` | A family of cliques covering every edge exactly once |
+| `SimpleGraph.IsCliqueDecompositionThreshold` | The threshold of the theorem: the equivalence holds at every order above it |
+| `SimpleGraph.cliqueDecompositionThreshold` | The least threshold of the theorem for a given clique size |
+| `SimpleGraph.exists_isCliqueDecomposition_iff_dvd_of_ge` | The equivalence at every order above the threshold |
 | `ExistenceOfDesigns.IsPairDecomposition` | The same notion written with finite sets of pairs |
 | `ExistenceOfDesigns.isPairDecomposition_of_isCliqueDecomposition` | A clique decomposition of a complete graph is a pair decomposition |
 | `ExistenceOfDesigns.isCliqueDecomposition_top_dvd` | A clique decomposition of $K_n$ forces the two divisibility conditions |

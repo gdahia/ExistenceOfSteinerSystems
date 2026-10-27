@@ -2,7 +2,7 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "SimpleGraph.eventually_exists_isCliqueDecomposition_iff_dvd'"
+    "SimpleGraph.exists_isCliqueDecomposition_iff_dvd'"
   ],
   "definition_names": [],
   "permitted_axioms": [

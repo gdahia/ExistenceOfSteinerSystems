@@ -68,18 +68,28 @@ status:
     Lemma 2.2(i) with both decompositions and both intersection bounds, and the
     cancellation switch of Lemma 2.2(ii) on prescribed roots with fresh vertices
     outside the roots. Those results are not used in the sufficiency argument.
-    The threshold is not made explicit. The library has no unresolved sorry, and
-    Challenge.lean carries the single deliberate placeholder of the submitted statement.
+    The threshold is part of the statement: for each clique size there is a threshold
+    n_0 such that the equivalence holds at every order above it, and the library names
+    the least such threshold. Its value is not computed, because the approximate
+    packing used by the sufficiency proof rests on a matching theorem stated with an
+    existential degree scale, and because the size of the finite absorbers is not
+    bounded. The source note makes no attempt at a numerical threshold either.
+    The library has no unresolved sorry, and Challenge.lean carries the single
+    deliberate placeholder of the submitted statement.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
   main_results:
-    - declaration: "SimpleGraph.eventually_exists_isCliqueDecomposition_iff_dvd"
+    - declaration: "SimpleGraph.exists_isCliqueDecomposition_iff_dvd"
       file: "ExistenceOfDesigns/WilsonExistence.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
       literature_dependencies: []
+    - declaration: "SimpleGraph.exists_isCliqueDecomposition_iff_dvd_of_ge"
+      file: "ExistenceOfDesigns/WilsonExistence.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
     - declaration: "ExistenceOfDesigns.isCliqueDecomposition_top_dvd"
       file: "ExistenceOfDesigns/CliqueDecompositionDivisibility.lean"
       sorry_count: 0
@@ -109,10 +119,10 @@ alignment:
   namespace: "SimpleGraph"
   statements:
     - source: "Theorem 1.1"
-      lean: "SimpleGraph.eventually_exists_isCliqueDecomposition_iff_dvd'"
+      lean: "SimpleGraph.exists_isCliqueDecomposition_iff_dvd'"
       module: "Challenge"
       status: "proved"
-      note: "The library theorem is SimpleGraph.eventually_exists_isCliqueDecomposition_iff_dvd."
+      note: "The library theorem is SimpleGraph.exists_isCliqueDecomposition_iff_dvd."
     - source: "Necessity in Theorem 1.1"
       lean: "ExistenceOfDesigns.isCliqueDecomposition_top_dvd"
       module: "ExistenceOfDesigns.CliqueDecompositionDivisibility"
