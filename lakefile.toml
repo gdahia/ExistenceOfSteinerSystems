@@ -1,7 +1,7 @@
 name = "ExistenceOfDesigns"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["ExistenceOfDesigns", "Challenge", "Solution"]
+defaultTargets = ["ExistenceOfDesigns", "Solution"]
 lintDriver = "batteries/runLinter"
 lintDriverArgs = ["ExistenceOfDesigns"]
 
@@ -11,11 +11,13 @@ relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 
+# Source of the pseudorandom matching theorem and of the concentration inequalities.
 [[require]]
 name = "egj_pseudorandom"
 git = "https://github.com/jtraverso/pseudorandom-hypergraph-matchings.git"
 rev = "3957f3c0dbc34fd310cb5fecf7941fddc9ef6c8f"
 
+# Last, so that its pins of the shared dependencies take precedence on `lake update`.
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
@@ -25,12 +27,13 @@ rev = "v4.35.0"
 [[lean_lib]]
 name = "ExistenceOfDesigns"
 
-# The statement-only surface a reader audits.
+# The statement-only surface a reader audits. Not a default target, so that `lake build` does not
+# build its `sorry`; the comparator job builds it by name.
 [[lean_lib]]
 name = "Challenge"
-roots = ["Challenge"]
+roots = ["ExistenceOfDesignsPalomar.Challenge"]
 
 # Proves the declarations stated in `Challenge.lean`; Comparator checks the two agree.
 [[lean_lib]]
 name = "Solution"
-roots = ["Solution"]
+roots = ["ExistenceOfDesignsPalomar.Solution"]

@@ -1,6 +1,6 @@
 {
-  "challenge_module": "Challenge",
-  "solution_module": "Solution",
+  "challenge_module": "ExistenceOfDesignsPalomar.Challenge",
+  "solution_module": "ExistenceOfDesignsPalomar.Solution",
   "theorem_names": [
     "SimpleGraph.exists_isCliqueDecomposition_iff_dvd'"
   ],

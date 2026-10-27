@@ -1,29 +1,9 @@
 # Wilson's clique decomposition theorem
 
-This Lean 4 project formalizes Wilson's theorem for clique decompositions. The statement is
-the one of [`wilson_clique_decompositions.tex`](wilson_clique_decompositions.tex): for each
-fixed $q\ge 2$, all sufficiently large complete graphs $K_n$ admit a partition of their edges
-into copies of $K_q$ exactly when $q-1$ divides $n-1$ and $\binom q2$ divides $\binom n2$.
-
-## Results
-
-**Theorem 1.1** (`SimpleGraph.exists_isCliqueDecomposition_iff_dvd'`).
-For each integer $q\ge2$, there exists $n_0$ such that, for every $n\ge n_0$,
-
-$$
-K_n\text{ has a }K_q\text{-decomposition}
-\quad\Longleftrightarrow\quad
-q-1\mid n-1\ \text{ and }\ \binom q2\mid\binom n2.
-$$
-
-`Challenge.lean` contains this statement with a placeholder. `Solution.lean` imports the
-library and proves it by a reference to `SimpleGraph.exists_isCliqueDecomposition_iff_dvd`.
-The library also names the least such threshold as
-`SimpleGraph.cliqueDecompositionThreshold` and proves the equivalence at every order above it
-in `SimpleGraph.exists_isCliqueDecomposition_iff_dvd_of_ge`. The threshold is not evaluated:
-the approximate packing that the sufficiency proof uses comes from a matching theorem stated
-with an existential degree scale, and the source note does not attempt a numerical threshold
-either.
+This Lean 4 project formalizes Wilson's theorem for clique decompositions, in the form of
+Theorem 1.1 of the note [`wilson_clique_decompositions.tex`](wilson_clique_decompositions.tex):
+for each fixed $q\ge 2$, every sufficiently large complete graph $K_n$ has a partition of its
+edges into copies of $K_q$ exactly when $q-1$ divides $n-1$ and $\binom q2$ divides $\binom n2$.
 
 The necessity is a counting argument. A clique decomposition of $K_n$ is a Steiner system
 $S(2,q,n)$, so the pairs of the blocks partition the pairs of the vertices. Each block
@@ -50,12 +30,37 @@ Lemma 2.2(ii) on prescribed roots, with fresh vertices outside the roots. These 
 not used in the sufficiency argument above, which uses the absorbers of Delcourt, Kelly and
 Postle.
 
+## Results
+
+**Theorem 1** (`SimpleGraph.exists_isCliqueDecomposition_iff_dvd'`). Let $q\ge2$ be an
+integer. Then there is $n_0$ such that, for every $n\ge n_0$,
+
+$$
+K_n\text{ has a }K_q\text{-decomposition}
+\quad\Longleftrightarrow\quad
+q-1\mid n-1\ \text{ and }\ \binom q2\mid\binom n2,
+$$
+
+where a $K_q$-decomposition of a graph $G$ is a family of $q$-cliques of $G$ such that every
+edge of $G$ lies in exactly one of them (`SimpleGraph.IsCliqueDecomposition`), and $K_n$ is
+the complete graph on `Fin n`.
+
+This is Theorem 1.1 of the source note. The threshold $n_0$ is not evaluated: the approximate
+packing that the sufficiency proof uses comes from a matching theorem stated with an
+existential degree scale, and the source note does not attempt a numerical threshold either.
+
+[Challenge.lean](ExistenceOfDesignsPalomar/Challenge.lean) contains this statement, under the
+library name with a prime and with a `sorry` placeholder, together with the definition of
+`SimpleGraph.IsCliqueDecomposition`. [Solution.lean](ExistenceOfDesignsPalomar/Solution.lean)
+proves it by the library theorem `SimpleGraph.exists_isCliqueDecomposition_iff_dvd`. The
+library and the solution contain no `sorry`, and the theorem depends on no axioms other than
+`propext`, `Classical.choice` and `Quot.sound`.
+
 | Other library declarations | Meaning |
 | --- | --- |
-| `SimpleGraph.IsCliqueDecomposition` | A family of cliques covering every edge exactly once |
 | `SimpleGraph.IsCliqueDecompositionThreshold` | The threshold of the theorem: the equivalence holds at every order above it |
 | `SimpleGraph.cliqueDecompositionThreshold` | The least threshold of the theorem for a given clique size |
-| `SimpleGraph.exists_isCliqueDecomposition_iff_dvd_of_ge` | The equivalence at every order above the threshold |
+| `SimpleGraph.exists_isCliqueDecomposition_iff_dvd_of_ge` | The equivalence at every order above the least threshold |
 | `ExistenceOfDesigns.IsPairDecomposition` | The same notion written with finite sets of pairs |
 | `ExistenceOfDesigns.isPairDecomposition_of_isCliqueDecomposition` | A clique decomposition of a complete graph is a pair decomposition |
 | `ExistenceOfDesigns.isCliqueDecomposition_top_dvd` | A clique decomposition of $K_n$ forces the two divisibility conditions |
@@ -81,136 +86,61 @@ Postle.
 
 ## Files
 
+The library directories hold the general theory first, then the stages of the proof. The
+headline result is in a top-level file.
+
 | File | Contents |
 | --- | --- |
 | `wilson_clique_decompositions.tex` | Source note |
-| `ExistenceOfDesigns/CliqueDecomposition.lean` | Graph decomposition predicate and elementary cases |
-| `ExistenceOfDesigns/GraphDivisibility.lean` | Divisibility and subtraction of subgraphs |
-| `ExistenceOfDesigns/Divisibility.lean` | Divisibility of pair decompositions |
-| `ExistenceOfDesigns/CliqueDecompositionDivisibility.lean` | The bridge to pair decompositions and the necessity argument |
-| `ExistenceOfDesigns/WilsonExistence.lean` | Wilson's theorem for clique decompositions |
-| `ExistenceOfDesigns/DecompositionCounts.lean` | Degree counts, edge counts, and necessity |
-| `ExistenceOfDesigns/IntegerSpan.lean` | Clique vectors and the four-cycle identity from Lemma 2.1 |
-| `ExistenceOfDesigns/IntegerDegrees.lean` | Weighted degrees, total weight, and clique differences |
-| `ExistenceOfDesigns/IntegerDivisibility.lean` | Divisibility of integer clique combinations |
-| `ExistenceOfDesigns/IntegerDegreeReduction.lean` | Reduction to loop-free zero-degree vectors |
-| `ExistenceOfDesigns/FourCycles.lean` | Alternating four-cycles and differences of weighted stars |
-| `ExistenceOfDesigns/ZeroDegreeSpan.lean` | Elimination of edges away from two fixed vertices |
-| `ExistenceOfDesigns/IntegerSpanCharacterization.lean` | The full integer-span characterization |
-| `ExistenceOfDesigns/IterationThreshold.lean` | Threshold arithmetic for the final iteration |
-| `ExistenceOfDesigns/SwitchParameters.lean` | The explicit prime used in finite switches |
-| `ExistenceOfDesigns/AffineBlocks.lean` | Affine interpolation and multipartite decompositions |
-| `ExistenceOfDesigns/SplittingSwitch.lean` | The two decompositions and vertex bound |
-| `ExistenceOfDesigns/SwitchIntersections.lean` | Quadratic root counts and the intersection bound |
-| `ExistenceOfDesigns/CliqueGraph.lean` | Clique graphs on specified vertex sets |
-| `ExistenceOfDesigns/CliqueDecompositionMap.lean` | Transport of decompositions by vertex embeddings |
-| `ExistenceOfDesigns/CliqueDecompositionGluing.lean` | Removing blocks and combining decompositions |
-| `ExistenceOfDesigns/VertexGluing.lean` | Finite vertex gluing and its exact size |
-| `ExistenceOfDesigns/GraphGluing.lean` | Intersection and decomposition of the embedded graphs |
-| `ExistenceOfDesigns/CancellationSwitch.lean` | The canonical cancellation switch and its explicit size |
-| `ExistenceOfDesigns/CancellationDecompositions.lean` | The two decompositions and their designated roots |
-| `ExistenceOfDesigns/CancellationRoots.lean` | The common edge and the absence of extra edges between roots |
-| `ExistenceOfDesigns/CancellationSwitchBlocks.lean` | Blocks of the cancellation switch and their intersections |
-| `ExistenceOfDesigns/FinsetPairEquiv.lean` | Bijections preserving a pair of finite sets |
-| `ExistenceOfDesigns/RootRelabeling.lean` | Extension of root bijections to fresh vertices |
-| `ExistenceOfDesigns/CliqueGraphMap.lean` | Transport of the induced-root condition by graph maps |
-| `ExistenceOfDesigns/RootedCancellationSwitch.lean` | Cancellation switches on prescribed roots |
-| `ExistenceOfDesigns/RootedCancellationSwitchBlocks.lean` | Blocks of a rooted cancellation switch |
-| `ExistenceOfDesigns/FreshEmbedding.lean` | Embeddings with fresh vertices |
-| `ExistenceOfDesigns/FreshSwitches.lean` | Both switches on fresh vertices |
-| `ExistenceOfDesigns/GraphVectors.lean` | Graph incidence vectors, counts, and divisibility |
-| `ExistenceOfDesigns/SignedCliqueSums.lean` | Signed clique sums and positive and negative multiplicities |
-| `ExistenceOfDesigns/CliqueSums.lean` | Incidence sums of clique multisets |
-| `ExistenceOfDesigns/DecompositionVectors.lean` | Incidence sums and the two switch identities |
-| `ExistenceOfDesigns/DecompositionFromVectors.lean` | Conversion of graph-valued clique sums into decompositions |
-| `ExistenceOfDesigns/CliqueCopies.lean` | Indexed occurrences of cliques with natural multiplicities |
-| `ExistenceOfDesigns/EdgeCopyPairing.lean` | Pairing copies through each edge and uniqueness of a near clique's old edge |
-| `ExistenceOfDesigns/IncidenceVectorMap.lean` | Linear transport of clique and graph incidence vectors |
-| `ExistenceOfDesigns/SplittingVectors.lean` | Finite switch block families, size bounds, and the attached signed identity |
-| `ExistenceOfDesigns/SplittingOldVertices.lean` | Old vertices of an attached block |
-| `ExistenceOfDesigns/SignedSplitting.lean` | Positive and negative copies after splitting |
-| `ExistenceOfDesigns/SignedSplittingIntersections.lean` | Intersections of the split copies |
-| `ExistenceOfDesigns/VertexFamilyGluing.lean` | Simultaneous attachment with fresh vertices for every copy |
-| `ExistenceOfDesigns/GraphFamilyGluing.lean` | Intersections and edge-disjointness of distinct attachments |
-| `ExistenceOfDesigns/SplittingFamily.lean` | Splitting switches on an indexed family of prescribed roots |
-| `ExistenceOfDesigns/SplittingFamilyIntersections.lean` | Old-vertex intersection bounds for the attached switches |
-| `ExistenceOfDesigns/PairDecomposition.lean` | Pair decompositions and their Steiner-system reading |
-| `ExistenceOfDesigns/SteinerSystem.lean` | Steiner systems on a hypergraph |
-| `ExistenceOfDesigns/IntegralDecomposition.lean` | The integral clique-design lattice |
-| `ExistenceOfDesigns/IntegralDecompositionAlgebra.lean` | Algebra of the integral clique-design lattice |
-| `ExistenceOfDesigns/SignedCliqueAlgebra.lean` | Nonnegative integer clique decompositions |
-| `ExistenceOfDesigns/SignedCliquePresentation.lean` | Positive and negative clique occurrences with their matching |
-| `ExistenceOfDesigns/AffineTransversal.lean` | Transversal designs and their orthogonal decompositions |
-| `ExistenceOfDesigns/OrthogonalBooster.lean` | Orthogonal clique boosters |
-| `ExistenceOfDesigns/CliqueHinge.lean` | Clique hinges and their joins |
-| `ExistenceOfDesigns/IndependentHinge.lean` | Independent hinges |
-| `ExistenceOfDesigns/IndependentHingeConstruction.lean` | Construction of independent hinges |
-| `ExistenceOfDesigns/IndependentHingeExistence.lean` | Existence of independent hinges |
-| `ExistenceOfDesigns/RootedHinge.lean` | Rooted hinges |
-| `ExistenceOfDesigns/PrivateGadgets.lean` | Private gadgets for boosters and hinges |
-| `ExistenceOfDesigns/PrivateBoosters.lean` | Private boosters for each occurrence |
-| `ExistenceOfDesigns/PrivateHinges.lean` | Private hinges for each matched pair |
-| `ExistenceOfDesigns/BoosterPorts.lean` | Ports of a booster |
-| `ExistenceOfDesigns/RootedBooster.lean` | Rooted boosters |
-| `ExistenceOfDesigns/TwoRootEmbedding.lean` | Embeddings of two roots with fresh other vertices |
-| `ExistenceOfDesigns/Relabeling.lean` | Relabeling of root sets |
-| `ExistenceOfDesigns/FiniteExtension.lean` | Flattening of extensions |
-| `ExistenceOfDesigns/SignedCliqueSwitching.lean` | The global switching step of the absorber construction |
-| `ExistenceOfDesigns/FiniteAbsorberAssembly.lean` | Assembly of finite signed absorbers |
-| `ExistenceOfDesigns/FiniteAbsorber.lean` | Finite absorbers from signed clique presentations |
-| `ExistenceOfDesigns/FiniteAbsorberExistence.lean` | Existence of a finite absorber for every divisible graph |
-| `ExistenceOfDesigns/AbsorberEmbedding.lean` | Embedding of finite absorbers |
-| `ExistenceOfDesigns/AbsorberEmbeddingGreedy.lean` | Greedy embedding of finite absorbers |
-| `ExistenceOfDesigns/AbsorberEmbeddingLoad.lean` | Bounded load in the embedding of finite absorbers |
-| `ExistenceOfDesigns/SparseAbsorberReduction.lean` | Reduction to efficient refiners |
-| `ExistenceOfDesigns/SparseAbsorberAsymptotics.lean` | Asymptotics of the refiner iteration |
-| `ExistenceOfDesigns/SparseAbsorberExistence.lean` | Sparse universal absorbers |
-| `ExistenceOfDesigns/Absorption.lean` | Absorbers and the assembly of a decomposition |
-| `ExistenceOfDesigns/ProofObligations.lean` | The interfaces of the existence argument |
-| `ExistenceOfDesigns/CliqueHypergraph.lean` | The hypergraph of cliques on a vertex set |
-| `ExistenceOfDesigns/CliqueOverlap.lean` | Overlap coefficients of clique families |
-| `ExistenceOfDesigns/CliquePacking.lean` | Packing cliques with a local leave bound |
-| `ExistenceOfDesigns/CliqueDeletion.lean` | Deleting vertices from a clique family |
-| `ExistenceOfDesigns/CliqueReserve.lean` | Covering uncovered pairs inside a reserve |
-| `ExistenceOfDesigns/ReserveMatching.lean` | Matchings that cover prescribed demands |
-| `ExistenceOfDesigns/ReserveAsymptotics.lean` | Asymptotics of the reserve construction |
-| `ExistenceOfDesigns/ReserveCovering.lean` | Reserves cover every sufficiently sparse leftover |
-| `ExistenceOfDesigns/RandomSubset.lean` | Random subsets with controlled degrees and codegrees |
-| `ExistenceOfDesigns/RandomCliqueReserve.lean` | Choosing a clique reserve |
-| `ExistenceOfDesigns/RegularityBoost.lean` | Positive fractional template weights |
-| `ExistenceOfDesigns/RegularityBoostWeighted.lean` | Weighted template weights |
-| `ExistenceOfDesigns/RegularityBoostCopies.lean` | Copies of the fractional template |
-| `ExistenceOfDesigns/RegularityBoostAsymptotics.lean` | Asymptotics of the fractional correction |
-| `ExistenceOfDesigns/FractionalCliqueTemplates.lean` | Templates of local clique corrections |
-| `ExistenceOfDesigns/FractionalCliqueCorrection.lean` | The local correction of a deficit |
-| `ExistenceOfDesigns/RobustCliquePacking.lean` | Robust approximate clique packings |
-| `ExistenceOfDesigns/AbsorptionReduction.lean` | Reduction to an absorber and a packing outside it |
-| `ExistenceOfDesigns/ExistenceReduction.lean` | The final assembly of the existence argument |
-| `ExistenceOfDesigns/Matching.lean` | The matching theorem used by the reserve covering |
-| `ExistenceOfDesigns/Refiner*.lean` | The refiner machinery that turns finite absorbers into sparse universal absorbers |
+| `ExistenceOfDesigns/Hypergraph/` | Steiner systems, clique hypergraphs and their overlaps, Haxell's hypergraph matching theorem, and the matching theorem used by the approximate packing |
+| `ExistenceOfDesigns/SimpleGraph/` | Clique graphs on specified vertex sets, their transport by graph maps, and degree and edge-count divisibility |
+| `ExistenceOfDesigns/PairDecomposition/` | Pair decompositions, their Steiner-system reading, their divisibility and relabeling, and absorbers with the assembly step that uses them |
+| `ExistenceOfDesigns/CliqueDecomposition/` | The decomposition predicate, its transport and gluing, degree and edge counts, incidence vectors and sums, and the necessity of the divisibility conditions |
+| `ExistenceOfDesigns/Gluing/` | Attachment of graphs on fresh vertices, singly and in families, and the edge-disjointness of the attachments |
+| `ExistenceOfDesigns/Embedding/` | Embeddings with fresh vertices, extension of root bijections, flattening of finite extensions, and private fresh vertices for families of gadgets |
+| `ExistenceOfDesigns/IntegerSpan/` | Clique and graph incidence vectors, weighted degrees, four-cycles, and the integer-span characterization of Lemma 2.1 |
+| `ExistenceOfDesigns/Switch/` | The splitting switch of Lemma 2.2(i) with its prime and affine blocks, the cancellation switch of Lemma 2.2(ii) on prescribed roots, and both switches on fresh vertices |
+| `ExistenceOfDesigns/SplittingFamily/` | Splitting switches on an indexed family of roots, their intersections, and the signed identity of the attached copies |
+| `ExistenceOfDesigns/IntegralDecomposition/` | The integral clique-design lattice, nonnegative integer decompositions, and signed clique presentations |
+| `ExistenceOfDesigns/Booster/` | Transversal designs, orthogonal clique boosters, their ports, and rooted and private boosters |
+| `ExistenceOfDesigns/Hinge/` | Clique hinges, independent and rooted hinges, private hinges, and relabeling of root sets |
+| `ExistenceOfDesigns/FiniteAbsorber/` | Signed clique switching, a finite absorber for every divisible graph, and uniform bounds on its size |
+| `ExistenceOfDesigns/SparseAbsorber/` | Placement of finite absorbers with bounded load, sparse universal absorbers, and in `Refiner/` the efficient refiners: matchings, local stars, the star phase, edge pushes, multiplicity reduction, fake edges, and the iteration that yields sparse refiners |
+| `ExistenceOfDesigns/ApproximatePacking/` | Clique packings with a local leave bound, fractional corrections, regularity boosting, and robust approximate packings |
+| `ExistenceOfDesigns/Reserve/` | Random clique reserves with controlled degrees, and the covering of every sparse leftover |
+| `ExistenceOfDesigns/Absorption/` | The reduction to an absorber and a packing outside it, the iteration threshold, and the final assembly of the existence argument, also from sparse refiners |
+| `ExistenceOfDesigns/CompleteGraph.lean` | Wilson's theorem for clique decompositions of complete graphs |
 | `ExistenceOfDesigns.lean` | Library entry point |
-| `Challenge.lean` | Wilson's theorem with a proof placeholder |
-| `Solution.lean` | Submission proof entry point |
+| `ExistenceOfDesignsPalomar/Challenge.lean` | Wilson's theorem with a proof placeholder |
+| `ExistenceOfDesignsPalomar/Solution.lean` | The proof of the statement of `Challenge.lean` |
 | `comparator.json` | Target theorem and permitted axioms |
 
-Source attribution, scope, automation, and review status are in
-[`formalization.yaml`](formalization.yaml).
-
-## Verification
-
-`Challenge.lean` contains the complete target theorem using Mathlib and a graph decomposition
-predicate. `comparator.json` specifies that theorem and permits `propext`, `Quot.sound`, and
-`Classical.choice`. `Solution.lean` proves the same statement from the library.
+[formalization.yaml](formalization.yaml) records the sources, the scope, the use of
+automation and the review status.
 
 ## Build
 
-Use the Lean version in `lean-toolchain`.
+The Lean and Mathlib versions and the commit of `egj_pseudorandom` are pinned in
+`lean-toolchain`, `lakefile.toml` and `lake-manifest.json`.
 
 ```sh
 lake exe cache get
 lake build
 lake lint
-lake shake ExistenceOfDesigns
-ruby scripts/validate-formalization.rb
-python3 scripts/check-lean-sources.py
 ```
+
+The default build includes the library and the solution. `lake build Challenge` builds the
+challenge, and its `sorry` warning is expected.
+
+## Verification
+
+`Challenge.lean` imports only the Mathlib module `Mathlib.Combinatorics.SimpleGraph.Clique`. It
+defines `SimpleGraph.IsCliqueDecomposition` as the library does and states Theorem 1 with
+`sorry`. [comparator.json](comparator.json) names this theorem,
+`ExistenceOfDesignsPalomar.Challenge` and `ExistenceOfDesignsPalomar.Solution` as the modules
+to compare, and `propext`, `Quot.sound` and `Classical.choice` as the permitted axioms. The two
+modules sit in `ExistenceOfDesignsPalomar/` rather than at the root, so that they do not clash
+with the `Challenge` and `Solution` modules of `egj_pseudorandom`, which this project requires.
+
+CI also runs `scripts/check-lean-sources.py`, `scripts/validate-formalization.rb` and
+`scripts/verify-comparator.sh`. The last one needs Linux with `bwrap`.

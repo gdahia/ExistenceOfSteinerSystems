@@ -5,46 +5,61 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfDesigns.DecompositionCounts
-public import ExistenceOfDesigns.IntegerSpanCharacterization
-public import ExistenceOfDesigns.IterationThreshold
-public import ExistenceOfDesigns.SwitchIntersections
-public import ExistenceOfDesigns.GraphGluing
-public import ExistenceOfDesigns.CliqueDecompositionGluing
-public import ExistenceOfDesigns.CliqueDecompositionMap
-public import ExistenceOfDesigns.CancellationRoots
-public import ExistenceOfDesigns.CancellationDecompositions
-public import ExistenceOfDesigns.RootedCancellationSwitch
-public import ExistenceOfDesigns.CliqueGraphMap
-public import ExistenceOfDesigns.FinsetPairEquiv
-public import ExistenceOfDesigns.RootRelabeling
-public import ExistenceOfDesigns.SignedCliqueSums
-public import ExistenceOfDesigns.DecompositionVectors
-public import ExistenceOfDesigns.DecompositionFromVectors
-public import ExistenceOfDesigns.CliqueCopies
-public import ExistenceOfDesigns.SplittingFamilyIntersections
-public import ExistenceOfDesigns.GraphFamilyGluing
-public import ExistenceOfDesigns.EdgeCopyPairing
-public import ExistenceOfDesigns.IncidenceVectorMap
-public import ExistenceOfDesigns.SplittingVectors
-public import ExistenceOfDesigns.SignedSplitting
-public import ExistenceOfDesigns.SignedSplittingIntersections
-public import ExistenceOfDesigns.FiniteAbsorberExistence
-public import ExistenceOfDesigns.SparseAbsorberExistence
-public import ExistenceOfDesigns.RobustCliquePacking
-public import ExistenceOfDesigns.RandomCliqueReserve
-public import ExistenceOfDesigns.AbsorptionReduction
-public import ExistenceOfDesigns.ExistenceReduction
-public import ExistenceOfDesigns.CliqueDecompositionDivisibility
-public import ExistenceOfDesigns.WilsonExistence
-public import ExistenceOfDesigns.CancellationSwitchBlocks
-public import ExistenceOfDesigns.RootedCancellationSwitchBlocks
-public import ExistenceOfDesigns.SplittingOldVertices
+public import ExistenceOfDesigns.Absorption.Existence
+public import ExistenceOfDesigns.Absorption.IterationThreshold
+public import ExistenceOfDesigns.Absorption.Reduction
+public import ExistenceOfDesigns.Absorption.SparseRefiner
+public import ExistenceOfDesigns.ApproximatePacking.Robust
+public import ExistenceOfDesigns.CliqueDecomposition.Counts
+public import ExistenceOfDesigns.CliqueDecomposition.Divisibility
+public import ExistenceOfDesigns.CliqueDecomposition.Gluing
+public import ExistenceOfDesigns.CliqueDecomposition.IncidenceSum
+public import ExistenceOfDesigns.CliqueDecomposition.IncidenceVector
+public import ExistenceOfDesigns.CliqueDecomposition.Map
+public import ExistenceOfDesigns.CliqueDecomposition.OfIncidenceVector
+public import ExistenceOfDesigns.CompleteGraph
+public import ExistenceOfDesigns.Embedding.FinsetPairEquiv
+public import ExistenceOfDesigns.Embedding.Fresh
+public import ExistenceOfDesigns.Embedding.RootRelabeling
+public import ExistenceOfDesigns.FiniteAbsorber.Existence
+public import ExistenceOfDesigns.Gluing.Graph
+public import ExistenceOfDesigns.Gluing.GraphFamily
+public import ExistenceOfDesigns.IntegerSpan.Characterization
+public import ExistenceOfDesigns.IntegerSpan.Map
+public import ExistenceOfDesigns.IntegerSpan.SignedCliqueSum
+public import ExistenceOfDesigns.Reserve.Random
+public import ExistenceOfDesigns.SimpleGraph.CliqueGraphMap
+public import ExistenceOfDesigns.SparseAbsorber.Existence
+public import ExistenceOfDesigns.SplittingFamily.CliqueCopies
+public import ExistenceOfDesigns.SplittingFamily.EdgeCopyPairing
+public import ExistenceOfDesigns.SplittingFamily.IncidenceVector
+public import ExistenceOfDesigns.SplittingFamily.Intersections
+public import ExistenceOfDesigns.SplittingFamily.OldVertices
+public import ExistenceOfDesigns.SplittingFamily.Signed
+public import ExistenceOfDesigns.SplittingFamily.SignedIntersections
+public import ExistenceOfDesigns.Switch.Cancellation.Blocks
+public import ExistenceOfDesigns.Switch.Cancellation.Decompositions
+public import ExistenceOfDesigns.Switch.Cancellation.Rooted
+public import ExistenceOfDesigns.Switch.Cancellation.RootedBlocks
+public import ExistenceOfDesigns.Switch.Cancellation.Roots
+public import ExistenceOfDesigns.Switch.Fresh
+public import ExistenceOfDesigns.Switch.Splitting.Intersections
 
 /-!
-# Wilson's clique decomposition theorem
+# Wilson's theorem for clique decompositions
 
-The development follows `wilson_clique_decompositions.tex`.
+The library root. The development follows `wilson_clique_decompositions.tex`. The general theory
+of hypergraphs, graphs, clique decompositions, gluing, embeddings and integer spans comes first.
+The stages of the proof follow: switches, splitting families, integral decompositions, boosters,
+hinges, finite absorbers, sparse absorbers with their refiners, approximate packings, reserves and
+the absorption argument. The headline result is in `ExistenceOfDesigns.CompleteGraph`.
+
+## Main statements
+
+* `SimpleGraph.exists_isCliqueDecomposition_iff_dvd`: Wilson's theorem for clique decompositions
+  of complete graphs.
+* `ExistenceOfDesigns.eventually_exists_of_sparse_absorbers_of_robust_packings_of_admissible`:
+  the existence theorem for Steiner systems of strength two.
 -/
 
 public section
