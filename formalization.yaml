@@ -57,7 +57,7 @@ related_formalizations:
   - id: "https://github.com/ShengtongZhang-alt/lovasz-opus"
     relationship: "adapts"
     note: >-
-      ExistenceOfDesigns/Hypergraph/Haxell.lean adapts the proof of Haxell's hypergraph
+      ExistenceOfSteinerSystems/Hypergraph/Haxell.lean adapts the proof of Haxell's hypergraph
       matching theorem in Lovasz/Haxell.lean at commit
       ee0085ddec79996279c7b52044659032e5cf8431 to the module system. The reserve covering
       uses it to cover the leftover pairs with reserve cliques.
@@ -95,17 +95,17 @@ status:
   axioms: ["propext", "Classical.choice", "Quot.sound"]
   main_results:
     - declaration: "SimpleGraph.exists_isCliqueDecomposition_iff_dvd"
-      file: "ExistenceOfDesigns/CompleteGraph.lean"
+      file: "ExistenceOfSteinerSystems/CompleteGraph.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
       literature_dependencies: []
     - declaration: "SimpleGraph.exists_isCliqueDecomposition_iff_dvd_of_ge"
-      file: "ExistenceOfDesigns/CompleteGraph.lean"
+      file: "ExistenceOfSteinerSystems/CompleteGraph.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
-    - declaration: "ExistenceOfDesigns.isCliqueDecomposition_top_dvd"
-      file: "ExistenceOfDesigns/CliqueDecomposition/Divisibility.lean"
+    - declaration: "ExistenceOfSteinerSystems.isCliqueDecomposition_top_dvd"
+      file: "ExistenceOfSteinerSystems/CliqueDecomposition/Divisibility.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
 
@@ -123,27 +123,30 @@ automation:
         Challenge.lean stating only Theorem 1.1. Later, one instruction to finish the import
         minimization and the docstrings that the previous instruction left unchanged. Later, one
         instruction to organize the library in modules. Later, one instruction to make the
-        final adjustments that the maintainer's requirements mandate.
+        final adjustments that the maintainer's requirements mandate. Later, one instruction to
+        merge the work into the main branch, rename the repository and the project, and push.
   notes: >-
     Codex and Claude Code agents, directed by Gabriel Dahia, wrote the library,
     Challenge.lean, Solution.lean, the README and this file. Later, the agent moved
-    Challenge.lean and Solution.lean to ExistenceOfDesignsPalomar/, replaced the import of all
-    of Mathlib in Challenge.lean by the module its statement needs, left Challenge out of the
+    Challenge.lean and Solution.lean to a Palomar directory, replaced the import of all of
+    Mathlib in Challenge.lean by the module its statement needs, left Challenge out of the
     default build targets, and made the root file import the three library modules that no
     other module imported, repairing the imports of one of them. Later, the agent minimized
     the imports of the library with lake shake, replacing three blocks of unrelated Mathlib
     imports by the modules those files use, and wrote the mathematics in the module
     docstrings as Lean code. Later, the agent moved the flat library into one directory per
     mathematical object and per stage of the proof, with the headline result in
-    ExistenceOfDesigns/CompleteGraph.lean, and merged the file of the prime used by the
-    switches into the splitting switch. Later, the agent removed the imports of later stages by
-    earlier ones: it dissolved the file of existence predicates into the stages that use them,
-    moved the absorber definition and the relabeling lemmas into the general theory, nested the
-    refiners in the sparse-absorber stage, and added the Main definitions and Main statements
-    sections to the module docstrings. Separately from that refactor, and at the maintainer's
-    request, the agent replaced the unused Fintype and DecidableEq assumptions of
-    Function.Embedding.exists_extend_fresh by Finite, a more general statement. Every proof is
-    checked by Lean.
+    CompleteGraph.lean, and merged the file of the prime used by the switches into the
+    splitting switch. Later, the agent removed the imports of later stages by earlier ones: it
+    dissolved the file of existence predicates into the stages that use them, moved the
+    absorber definition and the relabeling lemmas into the general theory, nested the refiners
+    in the sparse-absorber stage, and added the Main definitions and Main statements sections
+    to the module docstrings. Separately from that refactor, and at the maintainer's request,
+    the agent replaced the unused Fintype and DecidableEq assumptions of
+    Function.Embedding.exists_extend_fresh by Finite, a more general statement. Later, the
+    agent renamed the repository, the Lake package, the library and Palomar directories and
+    the namespace from ExistenceOfDesigns to ExistenceOfSteinerSystems, and merged the work
+    into the main branch. Every proof is checked by Lean.
 
 fidelity:
   divergences: "None."
@@ -158,100 +161,100 @@ alignment:
   statements:
     - source: "Theorem 1.1"
       lean: "SimpleGraph.exists_isCliqueDecomposition_iff_dvd'"
-      module: "ExistenceOfDesignsPalomar.Challenge"
+      module: "ExistenceOfSteinerSystemsPalomar.Challenge"
       status: "proved"
       note: "The library theorem is SimpleGraph.exists_isCliqueDecomposition_iff_dvd."
     - source: "Necessity in Theorem 1.1"
-      lean: "ExistenceOfDesigns.isCliqueDecomposition_top_dvd"
-      module: "ExistenceOfDesigns.CliqueDecomposition.Divisibility"
+      lean: "ExistenceOfSteinerSystems.isCliqueDecomposition_top_dvd"
+      module: "ExistenceOfSteinerSystems.CliqueDecomposition.Divisibility"
       status: "proved"
     - source: "Lemma 2.1, the integer span"
       lean: "SimpleGraph.mem_cliqueSpan_iff_isCliqueDivisibleVector"
-      module: "ExistenceOfDesigns.IntegerSpan.Characterization"
+      module: "ExistenceOfSteinerSystems.IntegerSpan.Characterization"
       status: "proved"
     - source: "The four-cycle identity in Lemma 2.1"
       lean: "SimpleGraph.four_cycle_mem_cliqueSpan"
-      module: "ExistenceOfDesigns.IntegerSpan.Basic"
+      module: "ExistenceOfSteinerSystems.IntegerSpan.Basic"
       status: "proved"
     - source: "Necessity in Lemma 2.1"
       lean: "SimpleGraph.isCliqueDivisibleVector_of_mem_cliqueSpan"
-      module: "ExistenceOfDesigns.IntegerSpan.Divisibility"
+      module: "ExistenceOfSteinerSystems.IntegerSpan.Divisibility"
       status: "proved"
     - source: "Reduction to zero-degree vectors in Lemma 2.1"
       lean: "SimpleGraph.exists_mem_cliqueSpan_sub_diag_eq_zero_edgeDegree_eq_zero"
-      module: "ExistenceOfDesigns.IntegerSpan.DegreeReduction"
+      module: "ExistenceOfSteinerSystems.IntegerSpan.DegreeReduction"
       status: "proved"
     - source: "Lemma 2.2(i), the first splitting-switch decomposition"
       lean: "SimpleGraph.SplittingSwitch.isCliqueDecomposition_Q₀"
-      module: "ExistenceOfDesigns.Switch.Splitting.Basic"
+      module: "ExistenceOfSteinerSystems.Switch.Splitting.Basic"
       status: "proved"
     - source: "Lemma 2.2(i), the second splitting-switch decomposition"
       lean: "SimpleGraph.SplittingSwitch.isCliqueDecomposition_Q₁"
-      module: "ExistenceOfDesigns.Switch.Splitting.Basic"
+      module: "ExistenceOfSteinerSystems.Switch.Splitting.Basic"
       status: "proved"
     - source: "Lemma 2.2(i), the quadratic intersection bound"
       lean: "SimpleGraph.SplittingSwitch.card_inter_Q₁_Q₀_le_two"
-      module: "ExistenceOfDesigns.Switch.Splitting.Intersections"
+      module: "ExistenceOfSteinerSystems.Switch.Splitting.Intersections"
       status: "proved"
     - source: "Lemma 2.2(ii), the positive decomposition in the canonical construction"
       lean: "SimpleGraph.CancellationSwitch.isCliqueDecomposition_Dplus"
-      module: "ExistenceOfDesigns.Switch.Cancellation.Decompositions"
+      module: "ExistenceOfSteinerSystems.Switch.Cancellation.Decompositions"
       status: "proved"
     - source: "Lemma 2.2(ii), the negative decomposition in the canonical construction"
       lean: "SimpleGraph.CancellationSwitch.isCliqueDecomposition_Dminus"
-      module: "ExistenceOfDesigns.Switch.Cancellation.Decompositions"
+      module: "ExistenceOfSteinerSystems.Switch.Cancellation.Decompositions"
       status: "proved"
     - source: "Lemma 2.2(ii), the induced graph on the canonical roots"
       lean: "SimpleGraph.CancellationSwitch.inf_cliqueGraph_union_roots"
-      module: "ExistenceOfDesigns.Switch.Cancellation.Roots"
+      module: "ExistenceOfSteinerSystems.Switch.Cancellation.Roots"
       status: "proved"
     - source: "Lemma 2.2(ii), the cancellation switch on prescribed roots"
       lean: "SimpleGraph.CancellationSwitch.exists_isCliqueDecomposition_pair_of_card_inter_eq_two"
-      module: "ExistenceOfDesigns.Switch.Cancellation.Rooted"
+      module: "ExistenceOfSteinerSystems.Switch.Cancellation.Rooted"
       status: "proved"
     - source: "Finite absorber proof, the initial signed clique representation"
       lean: "SimpleGraph.IsCliqueDivisible.exists_sum_cliqueVector"
-      module: "ExistenceOfDesigns.IntegerSpan.SignedCliqueSum"
+      module: "ExistenceOfSteinerSystems.IntegerSpan.SignedCliqueSum"
       status: "proved"
     - source: "Finite absorber proof, the splitting identity"
       lean: "SimpleGraph.IsCliqueDecomposition.cliqueVector_eq_sub_sum_erase"
-      module: "ExistenceOfDesigns.CliqueDecomposition.IncidenceVector"
+      module: "ExistenceOfSteinerSystems.CliqueDecomposition.IncidenceVector"
       status: "proved"
     - source: "Finite absorber proof, the cancellation identity"
       lean: "SimpleGraph.IsCliqueDecomposition.sub_cliqueVector_eq_sub_sum_erase"
-      module: "ExistenceOfDesigns.CliqueDecomposition.IncidenceVector"
+      module: "ExistenceOfSteinerSystems.CliqueDecomposition.IncidenceVector"
       status: "proved"
     - source: "Finite absorber proof, conversion of the positive sum into a decomposition"
       lean: "SimpleGraph.isCliqueDecomposition_range_of_sum_cliqueVector_eq"
-      module: "ExistenceOfDesigns.CliqueDecomposition.OfIncidenceVector"
+      module: "ExistenceOfSteinerSystems.CliqueDecomposition.OfIncidenceVector"
       status: "proved"
     - source: "Finite absorber proof, splitting-switch attachments on prescribed clique copies"
       lean: "SimpleGraph.SplittingFamily.map_zero_eq_map_root"
-      module: "ExistenceOfDesigns.SplittingFamily.Basic"
+      module: "ExistenceOfSteinerSystems.SplittingFamily.Basic"
       status: "proved"
     - source: "Finite absorber proof, disjoint edges of different attachments outside the old vertices"
       lean: "SimpleGraph.SplittingFamily.disjoint_sdiff_cliqueGraph_oldVertices"
-      module: "ExistenceOfDesigns.SplittingFamily.Intersections"
+      module: "ExistenceOfSteinerSystems.SplittingFamily.Intersections"
       status: "proved"
     - source: "Finite absorber proof, the signed identity after all splitting attachments"
       lean: "SimpleGraph.SplittingFamily.sum_smul_sub_eq_graphVector"
-      module: "ExistenceOfDesigns.SplittingFamily.IncidenceVector"
+      module: "ExistenceOfSteinerSystems.SplittingFamily.IncidenceVector"
       status: "proved"
     - source: "Lemma 2.3, a finite absorber for every divisible graph"
-      lean: "ExistenceOfDesigns.exists_finite_pair_absorber"
-      module: "ExistenceOfDesigns.FiniteAbsorber.Existence"
+      lean: "ExistenceOfSteinerSystems.exists_finite_pair_absorber"
+      module: "ExistenceOfSteinerSystems.FiniteAbsorber.Existence"
       status: "proved"
     - source: "Lemma 4.1, an approximate packing"
-      lean: "ExistenceOfDesigns.has_robust_clique_packings"
-      module: "ExistenceOfDesigns.ApproximatePacking.Robust"
+      lean: "ExistenceOfSteinerSystems.has_robust_clique_packings"
+      module: "ExistenceOfSteinerSystems.ApproximatePacking.Robust"
       status: "proved"
     - source: "Lemma 5.2, the reserve covering sparse leftovers"
-      lean: "ExistenceOfDesigns.eventually_exists_reserve_covering_all_sparse_leftovers"
-      module: "ExistenceOfDesigns.Reserve.Covering"
+      lean: "ExistenceOfSteinerSystems.eventually_exists_reserve_covering_all_sparse_leftovers"
+      module: "ExistenceOfSteinerSystems.Reserve.Covering"
       status: "proved"
     - source: "The final iteration"
-      lean: "ExistenceOfDesigns.eventually_exists_of_sparse_absorbers_of_robust_packings_of_admissible"
-      module: "ExistenceOfDesigns.Absorption.Existence"
+      lean: "ExistenceOfSteinerSystems.eventually_exists_of_sparse_absorbers_of_robust_packings_of_admissible"
+      module: "ExistenceOfSteinerSystems.Absorption.Existence"
       status: "proved"
 
 acknowledgements: >-

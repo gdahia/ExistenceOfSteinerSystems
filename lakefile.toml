@@ -1,9 +1,9 @@
-name = "ExistenceOfDesigns"
+name = "ExistenceOfSteinerSystems"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["ExistenceOfDesigns", "Solution"]
+defaultTargets = ["ExistenceOfSteinerSystems", "Solution"]
 lintDriver = "batteries/runLinter"
-lintDriverArgs = ["ExistenceOfDesigns"]
+lintDriverArgs = ["ExistenceOfSteinerSystems"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -25,15 +25,15 @@ rev = "v4.35.0"
 
 # The proof development; `Solution.lean` imports it.
 [[lean_lib]]
-name = "ExistenceOfDesigns"
+name = "ExistenceOfSteinerSystems"
 
 # The statement-only surface a reader audits. Not a default target, so that `lake build` does not
 # build its `sorry`; the comparator job builds it by name.
 [[lean_lib]]
 name = "Challenge"
-roots = ["ExistenceOfDesignsPalomar.Challenge"]
+roots = ["ExistenceOfSteinerSystemsPalomar.Challenge"]
 
 # Proves the declarations stated in `Challenge.lean`; Comparator checks the two agree.
 [[lean_lib]]
 name = "Solution"
-roots = ["ExistenceOfDesignsPalomar.Solution"]
+roots = ["ExistenceOfSteinerSystemsPalomar.Solution"]

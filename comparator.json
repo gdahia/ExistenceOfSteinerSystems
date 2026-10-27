@@ -1,6 +1,6 @@
 {
-  "challenge_module": "ExistenceOfDesignsPalomar.Challenge",
-  "solution_module": "ExistenceOfDesignsPalomar.Solution",
+  "challenge_module": "ExistenceOfSteinerSystemsPalomar.Challenge",
+  "solution_module": "ExistenceOfSteinerSystemsPalomar.Solution",
   "theorem_names": [
     "SimpleGraph.exists_isCliqueDecomposition_iff_dvd'"
   ],
