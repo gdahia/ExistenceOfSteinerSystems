@@ -29,10 +29,11 @@ namespace Function.Embedding
 variable {W V : Type*}
 
 /-- Extend an embedding of a root set by vertices outside a prescribed finite set. -/
-lemma exists_extend_fresh [Fintype W] [DecidableEq W] [Infinite V] (r : Finset W) (g : r ↪ V)
+lemma exists_extend_fresh [Finite W] [Infinite V] (r : Finset W) (g : r ↪ V)
     {U : Set V} (hU : U.Finite) :
     ∃ f : W ↪ V, (∀ w : r, f w = g w) ∧ ∀ w ∉ r, f w ∉ U := by
   classical
+  have := Fintype.ofFinite W
   have : Infinite ↥(U ∪ Set.range g)ᶜ :=
     ((hU.union (Set.finite_range g)).infinite_compl).to_subtype
   let h : {w // w ∉ r} ↪ ↥(U ∪ Set.range g)ᶜ :=

@@ -140,7 +140,10 @@ automation:
     earlier ones: it dissolved the file of existence predicates into the stages that use them,
     moved the absorber definition and the relabeling lemmas into the general theory, nested the
     refiners in the sparse-absorber stage, and added the Main definitions and Main statements
-    sections to the module docstrings. Every proof is checked by Lean.
+    sections to the module docstrings. Separately from that refactor, and at the maintainer's
+    request, the agent replaced the unused Fintype and DecidableEq assumptions of
+    Function.Embedding.exists_extend_fresh by Finite, a more general statement. Every proof is
+    checked by Lean.
 
 fidelity:
   divergences: "None."
