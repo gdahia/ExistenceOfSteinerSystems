@@ -104,7 +104,7 @@ lemma mem_cliqueSpan_of_edgeDegree_eq_zero_of_distinct {q : ℕ} (hq : 2 ≤ q)
     (w : Sym2 α → ℤ) (hdiag : ∀ v, w s(v, v) = 0)
     (hdegree : ∀ v, edgeDegree w v = 0) : w ∈ cliqueSpan α q := by
   induction hn : (awaySupport a c w).card using Nat.strong_induction_on generalizing w with
-  | h n ih =>
+  | ind n ih =>
     by_cases hs : (awaySupport a c w).Nonempty
     · obtain ⟨e, he⟩ := hs
       obtain ⟨⟨i, k⟩, rfl⟩ := Sym2.mk_surjective e

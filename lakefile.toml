@@ -22,7 +22,7 @@ rev = "3957f3c0dbc34fd310cb5fecf7941fddc9ef6c8f"
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.35.0"
+rev = "v4.36.0"
 
 # The proof development; `Solution.lean` imports it.
 [[lean_lib]]

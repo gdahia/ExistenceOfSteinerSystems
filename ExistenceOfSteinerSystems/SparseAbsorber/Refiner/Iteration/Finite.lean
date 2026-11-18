@@ -179,7 +179,7 @@ theorem exists_bounded_refinement {k C s₀ : ℕ}
         p X S (refinerPotential C (multiplicityPacketSize k) s d)) := by
   intro s
   induction s using Nat.strong_induction_on with
-  | h s ih =>
+  | ind s ih =>
     intro α ι _ _ _ _ p X S d hScard hs hq hd
     let := Fintype.ofFinite α
     let := Fintype.ofFinite ι

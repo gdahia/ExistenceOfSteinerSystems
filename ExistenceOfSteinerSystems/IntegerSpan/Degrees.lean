@@ -60,7 +60,7 @@ lemma edgeDegree_smul (m : ℤ) (w : Sym2 α → ℤ) (v : α) :
 
 lemma edgeDegree_sum {ι : Type*} (s : Finset ι) (w : ι → Sym2 α → ℤ) (v : α) :
     edgeDegree (∑ i ∈ s, w i) v = ∑ i ∈ s, edgeDegree (w i) v := by
-  simp only [edgeDegree, sum_apply]
+  simp only [edgeDegree, Finset.sum_apply]
   rw [sum_comm]
 
 @[simp] lemma totalEdgeWeight_zero : totalEdgeWeight (0 : Sym2 α → ℤ) = 0 := by
@@ -80,7 +80,7 @@ lemma totalEdgeWeight_smul (m : ℤ) (w : Sym2 α → ℤ) :
 
 lemma totalEdgeWeight_sum {ι : Type*} (s : Finset ι) (w : ι → Sym2 α → ℤ) :
     totalEdgeWeight (∑ i ∈ s, w i) = ∑ i ∈ s, totalEdgeWeight (w i) := by
-  simp only [totalEdgeWeight, sum_apply]
+  simp only [totalEdgeWeight, Finset.sum_apply]
   rw [sum_comm]
 
 variable [DecidableEq α]
