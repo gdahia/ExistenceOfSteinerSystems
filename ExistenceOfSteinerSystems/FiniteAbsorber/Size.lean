@@ -8,31 +8,31 @@ module
 public import ExistenceOfSteinerSystems.PairDecomposition.Divisibility
 import ExistenceOfSteinerSystems.PairDecomposition.Map
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.Order
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 
 /-!
 # Finite absorber size bounds
 
-The finite absorber theorem yields a uniform number of additional vertices
-for all divisible graphs on a bounded root set. The bound need not be explicit:
-there are only finitely many such graphs. Enlarging the fresh vertex set does
-not affect any root or decomposition.
+A divisible graph on `n` roots has an absorber on at most `2 ^ 11 * k ^ 4 * (n + 1) ^ 2`
+additional vertices. The bound is monotone in `n`, and enlarging the fresh vertex set does not
+affect any root or decomposition, so the bound for `s` roots works for every root set of size at
+most `s`.
 
 ## Main definitions
 
 * `restrictPairGraph`: a graph supported on `S` as a graph whose vertex type is `S`.
 * `IsRootedPairAbsorber`: an absorber for one graph, with every absorber edge meeting the fresh
   summand.
-* `HasFiniteAbsorbers`: each divisible graph has an absorber on finitely many additional vertices.
+* `HasFiniteAbsorbers`: each divisible graph on `n` roots has an absorber on at most
+  `2 ^ 11 * k ^ 4 * (n + 1) ^ 2` additional vertices.
 
 ## Main statements
 
-* `HasFiniteAbsorbers.exists_uniform_size_le`: one bound on the absorber size works for all root
-  sets of bounded size.
-* `HasFiniteAbsorbers.exists_bounded_rooted`: uniformly bounded absorbers on any finite type of
-  roots.
+* `HasFiniteAbsorbers.exists_uniform_size_le`: the bound `2 ^ 11 * k ^ 4 * (s + 1) ^ 2` works for
+  all root sets of size at most `s`.
+* `HasFiniteAbsorbers.exists_bounded_rooted`: absorbers on `2 ^ 11 * k ^ 4 * (s + 1) ^ 2`
+  additional vertices on any finite type of at most `s` roots.
 -/
 
 public section
@@ -171,69 +171,43 @@ private lemma IsRootedPairAbsorber.map_roots {k : ℕ} {L : Finset (Finset α)}
   · obtain ⟨B, hB⟩ := h.on
     exact ⟨_, by simpa only [map_union, hL] using hB.map f⟩
 
-/-- Each divisible graph has an absorber on finitely many additional vertices. -/
+/-- Each divisible graph on `n` roots has an absorber on at most `2 ^ 11 * k ^ 4 * (n + 1) ^ 2`
+additional vertices. -/
 @[expose] def HasFiniteAbsorbers (k : ℕ) : Prop :=
   ∀ n : ℕ, ∀ L : Finset (Finset (Fin n)),
     L ⊆ univ.powersetCard 2 → IsPairDivisible k L →
-      ∃ N : ℕ, ∃ A : Finset (Finset (Fin n ⊕ Fin N)),
+      ∃ N ≤ 2 ^ 11 * k ^ 4 * (n + 1) ^ 2, ∃ A : Finset (Finset (Fin n ⊕ Fin N)),
         (∀ e ∈ A, ∃ v, Sum.inr v ∈ e) ∧
         (∃ B, IsPairDecomposition k A B) ∧
         ∃ B, IsPairDecomposition k
           (A ∪ L.map (mapEmbedding Function.Embedding.inl).toEmbedding) B
 
-/-- Finitely many root graphs permit a common finite bound on absorber size. -/
-private theorem HasFiniteAbsorbers.exists_uniform_size {k : ℕ} (h : HasFiniteAbsorbers k)
-    (s : ℕ) : ∃ N : ℕ, ∀ L : Finset (Finset (Fin s)),
-      L ⊆ univ.powersetCard 2 → IsPairDivisible k L →
-        ∃ A : Finset (Finset (Fin s ⊕ Fin N)), IsRootedPairAbsorber k L A := by
-  classical
-  let T := {L : Finset (Finset (Fin s)) //
-    L ⊆ univ.powersetCard 2 ∧ IsPairDivisible k L}
-  have hT : ∀ L : T, ∃ N : ℕ, ∃ A : Finset (Finset (Fin s ⊕ Fin N)),
-      IsRootedPairAbsorber k L.val A := by
-    intro L
-    obtain ⟨N, A, hfresh, hoff, hon⟩ := h s L.val L.property.1 L.property.2
-    exact ⟨N, A, ⟨hfresh, hoff, hon⟩⟩
-  choose n A hA using hT
-  obtain ⟨N, hN⟩ := Finite.exists_le n
-  refine ⟨N, fun L hL hdiv => ?_⟩
-  let Q : T := ⟨L, hL, hdiv⟩
-  let f : Fin (n Q) ↪ Fin N := ⟨fun i => ⟨i.val, lt_of_lt_of_le i.isLt (hN Q)⟩,
-    fun i j hij => Fin.ext (congrArg (fun x : Fin N => x.val) hij)⟩
-  exact ⟨_, (hA Q).map_fresh f⟩
-
-/-- A single bound works for all root-set sizes up to a fixed constant. -/
+/-- The bound `2 ^ 11 * k ^ 4 * (s + 1) ^ 2` works for all root sets of size at most `s`. -/
 theorem HasFiniteAbsorbers.exists_uniform_size_le {k : ℕ} (h : HasFiniteAbsorbers k)
-    (s : ℕ) : ∃ N : ℕ, ∀ m ≤ s, ∀ L : Finset (Finset (Fin m)),
-      L ⊆ univ.powersetCard 2 → IsPairDivisible k L →
-        ∃ A : Finset (Finset (Fin m ⊕ Fin N)), IsRootedPairAbsorber k L A := by
-  classical
-  have hs := fun m : Fin (s + 1) => h.exists_uniform_size m.val
-  choose n hn using hs
-  obtain ⟨N, hN⟩ := Finite.exists_le n
-  refine ⟨N, fun m hm L hL hdiv => ?_⟩
-  let j : Fin (s + 1) := ⟨m, by omega⟩
-  obtain ⟨A, hA⟩ := hn j L hL hdiv
-  let f : Fin (n j) ↪ Fin N := ⟨fun i => ⟨i.val, lt_of_lt_of_le i.isLt (hN j)⟩,
-    fun i j hij => Fin.ext (congrArg (fun x : Fin N => x.val) hij)⟩
-  exact ⟨_, hA.map_fresh f⟩
+    {s m : ℕ} (hm : m ≤ s) {L : Finset (Finset (Fin m))} (hL : L ⊆ univ.powersetCard 2)
+    (hdiv : IsPairDivisible k L) :
+    ∃ A : Finset (Finset (Fin m ⊕ Fin (2 ^ 11 * k ^ 4 * (s + 1) ^ 2))),
+      IsRootedPairAbsorber k L A := by
+  obtain ⟨N, hN, A, hfresh, hoff, hon⟩ := h m L hL hdiv
+  have hNs : N ≤ 2 ^ 11 * k ^ 4 * (s + 1) ^ 2 := by
+    grw [hN, hm]
+  exact ⟨_, IsRootedPairAbsorber.map_fresh ⟨hfresh, hoff, hon⟩ (Fin.castLEEmb hNs)⟩
 
-/-- Uniformly bounded absorbers are available on any finite type of roots. -/
+/-- Absorbers on at most `2 ^ 11 * k ^ 4 * (s + 1) ^ 2` additional vertices are available on any
+finite type of at most `s` roots. -/
 theorem HasFiniteAbsorbers.exists_bounded_rooted {k : ℕ} (h : HasFiniteAbsorbers k)
-    (s : ℕ) : ∃ N : ℕ, ∀ (α : Type) [Fintype α] [DecidableEq α],
-      Fintype.card α ≤ s → ∀ L : Finset (Finset α),
-      Pseudorandom.IsUniform L 2 → IsPairDivisible k L →
-        ∃ A : Finset (Finset (α ⊕ Fin N)), IsRootedPairAbsorber k L A := by
+    {s : ℕ} {α : Type*} [Fintype α] [DecidableEq α] (hs : Fintype.card α ≤ s)
+    {L : Finset (Finset α)} (hL : Pseudorandom.IsUniform L 2) (hdiv : IsPairDivisible k L) :
+    ∃ A : Finset (Finset (α ⊕ Fin (2 ^ 11 * k ^ 4 * (s + 1) ^ 2))),
+      IsRootedPairAbsorber k L A := by
   classical
-  obtain ⟨N, hN⟩ := h.exists_uniform_size_le s
-  refine ⟨N, fun α _ _ hs L hL hdiv => ?_⟩
   let f : α ≃ Fin (Fintype.card α) := Fintype.equivFin α
   let L' := L.map (mapEmbedding f.toEmbedding).toEmbedding
   have hL' : L' ⊆ univ.powersetCard 2 := by
     intro e he
     obtain ⟨e, heL, rfl⟩ := mem_map.mp he
     exact mem_powersetCard.mpr ⟨subset_univ _, by simpa using hL e heL⟩
-  obtain ⟨A, hA⟩ := hN (Fintype.card α) hs L' hL' (hdiv.map f.toEmbedding)
+  obtain ⟨A, hA⟩ := h.exists_uniform_size_le hs hL' (hdiv.map f.toEmbedding)
   have hback : L'.map (mapEmbedding f.symm.toEmbedding).toEmbedding = L := by
     ext e
     simp only [L', mem_map, RelEmbedding.coe_toEmbedding, mapEmbedding_apply]

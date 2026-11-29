@@ -25,7 +25,8 @@ occurrences intersect exactly in the intersection of their prescribed pairs.
 
 ## Main statements
 
-* `exists_private_boosters`: a finite family of cliques admits pairwise private boosters.
+* `exists_private_boosters`: a finite family of cliques admits pairwise private boosters with at
+  most `2 * k ^ 2` fresh vertices each.
 -/
 
 public section
@@ -56,14 +57,14 @@ structure PrivateBoosterFamily (k : ℕ) (s : ι → Finset α) (N : ℕ) where
   port_inter : ∀ i j, i ≠ j → ∀ e f,
     port i e ∩ port j f = (e.val ∩ f.val).map Function.Embedding.inl
 
-omit [DecidableEq ι] [Fintype ι] in
-/-- A finite family of cliques admits pairwise private boosters. -/
-theorem exists_private_boosters [Finite ι] (k : ℕ) (hk : 3 ≤ k)
+omit [DecidableEq ι] in
+/-- A finite family of cliques admits pairwise private boosters, with at most `2 * k ^ 2` fresh
+vertices per booster. -/
+theorem exists_private_boosters (k : ℕ) (hk : 3 ≤ k)
     (s : ι → Finset α) (hs : ∀ i, (s i).card = k) :
-    ∃ N, Nonempty (PrivateBoosterFamily k s N) := by
-  let := Fintype.ofFinite ι
+    ∃ N ≤ Fintype.card ι * (2 * k ^ 2), Nonempty (PrivateBoosterFamily k s N) := by
   classical
-  choose p hp A hA hfresh using fun i => exists_rooted_orthogonal_booster k hk (s i) (hs i)
+  choose p hp hpk A hA hfresh using fun i => exists_rooted_orthogonal_booster k hk (s i) (hs i)
   let β := fun i => Fin k × ZMod (p i)
   let : ∀ i, NeZero (p i) := fun i => ⟨(hp i).ne_zero⟩
   choose B hB C hC hOld hInj using fun i => (hA i).exists_ports (by omega) (hfresh i)
@@ -80,7 +81,7 @@ theorem exists_private_boosters [Finite ι] (k : ℕ) (hk : 3 ≤ k)
       (t.map Function.Embedding.inl).map g = t.map Function.Embedding.inl := by
     rw [map_map]
     rfl
-  refine ⟨N, ⟨{
+  refine ⟨N, ?_, ⟨{
     graph := fun i => (A i).map (mapEmbedding (f i)).toEmbedding
     blocks := fun i => (B i).map (mapEmbedding (f i)).toEmbedding
     port := fun i e => (C i e).map (f i)
@@ -93,6 +94,10 @@ theorem exists_private_boosters [Finite ι] (k : ℕ) (hk : 3 ≤ k)
     port_injective := ?_
     port_inter := ?_
   }⟩⟩
+  · have hle (i : ι) : k * p i ≤ 2 * k ^ 2 := by
+      grw [hpk i]
+      grind
+    simpa [N, Γ, β] using sum_le_card_nsmul univ _ _ (fun i _ => hle i)
   · intro i
     simpa only [hold] using (hA i).map (f i)
   · intro i q hq

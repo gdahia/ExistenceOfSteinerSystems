@@ -25,8 +25,8 @@ Subtracting such a combination preserves these conditions.
 ## Main statements
 
 * `isCliqueDivisibleVector_of_mem_cliqueSpan`: vectors in the clique span are divisible.
-* `exists_mem_cliqueSpan_totalEdgeWeight_sub_eq_zero`: subtracting a multiple of one clique makes
-  the total weight zero.
+* `exists_hasBoundedCliqueCombination_totalEdgeWeight_sub_eq_zero`: subtracting a multiple of one
+  clique makes the total weight zero.
 -/
 
 public section
@@ -100,15 +100,23 @@ lemma isCliqueDivisibleVector_of_mem_cliqueSpan {q : ℕ} {w : Sym2 α → ℤ}
   | add w z _ _ hw hz => exact hw.add hz
   | smul m w _ hw => exact hw.smul m
 
-/-- Subtracting a multiple of one clique makes the total weight zero. -/
-lemma exists_mem_cliqueSpan_totalEdgeWeight_sub_eq_zero {q : ℕ}
+/-- Subtracting a multiple of one clique makes the total weight zero. Both the number of cliques
+and the total absolute weight of the subtracted vector are at most the total absolute weight. -/
+lemma exists_hasBoundedCliqueCombination_totalEdgeWeight_sub_eq_zero {q : ℕ} (hq : 2 ≤ q)
     (hcard : q ≤ Fintype.card α) {w : Sym2 α → ℤ}
     (hw : (q.choose 2 : ℤ) ∣ totalEdgeWeight w) :
-    ∃ z ∈ cliqueSpan α q, totalEdgeWeight (w - z) = 0 := by
+    ∃ z, HasBoundedCliqueCombination q (totalAbsEdgeWeight w) z ∧
+      totalAbsEdgeWeight z ≤ totalAbsEdgeWeight w ∧ totalEdgeWeight (w - z) = 0 := by
   obtain ⟨s, _, hs⟩ := Finset.exists_subset_card_eq
     (s := Finset.univ) (by simpa using hcard)
   obtain ⟨m, hm⟩ := hw
-  refine ⟨m • cliqueVector s, (cliqueSpan α q).smul_mem m (cliqueVector_mem_cliqueSpan hs), ?_⟩
-  simp [totalEdgeWeight_smul, totalEdgeWeight_cliqueVector, hs, hm, mul_comm]
+  have hmw : m.natAbs * q.choose 2 ≤ totalAbsEdgeWeight w := by
+    have h := natAbs_totalEdgeWeight_le w
+    rwa [hm, Int.natAbs_mul, Int.natAbs_natCast, mul_comm] at h
+  refine ⟨m • cliqueVector s, ?_, ?_, ?_⟩
+  · apply ((hasBoundedCliqueCombination_cliqueVector hs).smul m).mono
+    exact le_trans (Nat.mul_le_mul_left _ (Nat.choose_pos hq)) hmw
+  · rwa [totalAbsEdgeWeight_smul, totalAbsEdgeWeight_cliqueVector, hs]
+  · simp [totalEdgeWeight_smul, totalEdgeWeight_cliqueVector, hs, hm, mul_comm]
 
 end SimpleGraph

@@ -46,7 +46,11 @@ theorem HasFiniteAbsorbers.absorber_of_bounded_refiner {k : ℕ}
         IsAbsorber k A X ∧ ∀ v, Pseudorandom.degree A v ≤
           Pseudorandom.degree R v + T + M + M * d := by
   classical
-  obtain ⟨N, hN⟩ := hfinite.exists_bounded_rooted C
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, ∀ (α : Type) [Fintype α] [DecidableEq α],
+      Fintype.card α ≤ C → ∀ L : Finset (Finset α),
+      Pseudorandom.IsUniform L 2 → IsPairDivisible k L →
+        ∃ A : Finset (Finset (α ⊕ Fin N)), IsRootedPairAbsorber k L A :=
+    ⟨_, fun _ _ _ hs _ hL hdiv ↦ hfinite.exists_bounded_rooted hs hL hdiv⟩
   let M := 2 ^ (C + N)
   refine ⟨N, M, fun n X R H T Z D d href hunif hC hD hd hT hbudget hspace => ?_⟩
   let S : Finset (Finset (Fin n)) → Finset (Fin n) := fun Q => Q.biUnion id

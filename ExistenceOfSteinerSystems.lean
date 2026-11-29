@@ -81,7 +81,6 @@ public import ExistenceOfSteinerSystems.IntegerSpan.Map
 public import ExistenceOfSteinerSystems.IntegerSpan.SignedCliqueSum
 public import ExistenceOfSteinerSystems.IntegerSpan.ZeroDegree
 public import ExistenceOfSteinerSystems.IntegralDecomposition.Basic
-public import ExistenceOfSteinerSystems.IntegralDecomposition.Identities
 public import ExistenceOfSteinerSystems.IntegralDecomposition.Nonnegative
 public import ExistenceOfSteinerSystems.IntegralDecomposition.SignedPresentation
 public import ExistenceOfSteinerSystems.PairDecomposition.Absorber

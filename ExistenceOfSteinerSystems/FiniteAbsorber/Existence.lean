@@ -10,6 +10,8 @@ import ExistenceOfSteinerSystems.Embedding.FiniteExtension
 import ExistenceOfSteinerSystems.FiniteAbsorber.Basic
 import ExistenceOfSteinerSystems.PairDecomposition.Map
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Nat.Choose.Bounds
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.TypeStar
 
 /-!
@@ -17,10 +19,13 @@ import Mathlib.Tactic.TypeStar
 
 Add isolated vertices to meet the integral lattice theorem's size condition,
 apply signed clique switching, and absorb the padding into the fresh summand.
+The `k + 2` padding vertices, at most `2 ^ 8 * L.card` signed clique copies and at most
+`7 * k ^ 4` fresh vertices per copy bound the size of the absorber.
 
 ## Main statements
 
-* `exists_finite_pair_absorber`: every divisible pair graph has a finite absorber.
+* `exists_finite_pair_absorber`: every divisible pair graph `L` has an absorber on at most
+  `k + 2 + 2 ^ 8 * L.card * (7 * k ^ 4)` additional vertices.
 * `has_finite_absorbers`: finite absorbers exist for every block size at least three.
 -/
 
@@ -34,11 +39,13 @@ variable {α : Type*} [DecidableEq α] [Fintype α]
 
 omit [Fintype α] in
 /-- Finite absorbers exist for every divisible pair graph, without a lower
-bound on the size of its original vertex set. -/
+bound on the size of its original vertex set. At most `k + 2 + 2 ^ 8 * L.card * (7 * k ^ 4)`
+vertices are added. -/
 theorem exists_finite_pair_absorber [Finite α] (k : ℕ) (hk : 3 ≤ k)
     (L : Finset (Finset α)) (hL : Pseudorandom.IsUniform L 2)
     (hdiv : IsPairDivisible k L) :
-    ∃ N : ℕ, ∃ A : Finset (Finset (α ⊕ Fin N)), IsRootedPairAbsorber k L A := by
+    ∃ N ≤ k + 2 + 2 ^ 8 * L.card * (7 * k ^ 4), ∃ A : Finset (Finset (α ⊕ Fin N)),
+      IsRootedPairAbsorber k L A := by
   let := Fintype.ofFinite α
   classical
   let β := α ⊕ Fin (k + 2)
@@ -48,9 +55,9 @@ theorem exists_finite_pair_absorber [Finite α] (k : ℕ) (hk : 3 ≤ k)
     intro e he
     obtain ⟨e, heL, rfl⟩ := mem_map.mp he
     exact mem_powersetCard.mpr ⟨subset_univ _, by simpa using hL e heL⟩
-  obtain ⟨S⟩ := exists_signedCliquePresentation k hk (α := β)
+  obtain ⟨S, hS⟩ := exists_signedCliquePresentation k hk (α := β)
     (by simp [β, Fintype.card_sum]) hL' (hdiv.map i)
-  obtain ⟨N, A, hfresh, ⟨BO, hBO⟩, ⟨BI, hBI⟩⟩ :=
+  obtain ⟨N, hN, A, hfresh, ⟨BO, hBO⟩, ⟨BI, hBI⟩⟩ :=
     exists_finite_absorber_of_signedCliquePresentation k hk L'
       (fun e he => (mem_powersetCard.mp (hL' he)).2) S
   let flat := flattenExtension α (k + 2) N
@@ -66,7 +73,9 @@ theorem exists_finite_pair_absorber [Finite α] (k : ℕ) (hk : 3 ≤ k)
     · rintro ⟨s, hs, rfl⟩
       exact ⟨(s.map i).map Function.Embedding.inl,
         ⟨s.map i, ⟨s, hs, rfl⟩, rfl⟩, flattenExtension_map_old α (k + 2) N s⟩
-  refine ⟨k + 2 + N, Aflat, ?_, ⟨_, hBO.map flat.toEmbedding⟩, ?_⟩
+  refine ⟨k + 2 + N, ?_, Aflat, ?_, ⟨_, hBO.map flat.toEmbedding⟩, ?_⟩
+  · grw [hN, hS]
+    simp [L']
   · intro q hq
     obtain ⟨q, hqA, rfl⟩ := mem_map.mp hq
     obtain ⟨v, hv⟩ := hfresh q hqA
@@ -79,8 +88,13 @@ theorem exists_finite_pair_absorber [Finite α] (k : ℕ) (hk : 3 ≤ k)
 /-- The finite-absorber obligation is discharged for every block size at least three. -/
 theorem has_finite_absorbers (k : ℕ) (hk : 3 ≤ k) : HasFiniteAbsorbers k := by
   intro n L hL hdiv
-  obtain ⟨N, A, hA⟩ := exists_finite_pair_absorber k hk L
+  obtain ⟨N, hN, A, hA⟩ := exists_finite_pair_absorber k hk L
     (fun e he => (mem_powersetCard.mp (hL he)).2) hdiv
-  exact ⟨N, A, hA.fresh, hA.off, hA.on⟩
+  refine ⟨N, hN.trans ?_, A, hA.fresh, hA.off, hA.on⟩
+  have hLn : L.card ≤ n ^ 2 := by
+    grw [card_le_card hL, card_powersetCard, card_univ, Fintype.card_fin, Nat.choose_le_pow]
+  grw [hLn]
+  nlinarith [Nat.le_self_pow (by norm_num : 4 ≠ 0) k, Nat.one_le_pow 4 k (by omega),
+    Nat.zero_le (k ^ 4 * n)]
 
 end ExistenceOfSteinerSystems

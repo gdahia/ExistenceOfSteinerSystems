@@ -20,7 +20,8 @@ every old vertex outside the two prescribed cliques.
 ## Main statements
 
 * `IsCliqueHinge.attach`: a hinge attaches along both roots without other old vertices.
-* `exists_rooted_hinge`: two cliques sharing one pair admit a hinge on a finite extension.
+* `exists_rooted_hinge`: two cliques sharing one pair admit a hinge whose fresh vertices are
+  indexed by `Fin k × ZMod p` for a prime `p ≤ 2 * k`.
 -/
 
 public section
@@ -62,16 +63,16 @@ The only old vertices used are in the prescribed roots. -/
 theorem exists_rooted_hinge (k : ℕ) (hk : 3 ≤ k)
     (s t e : Finset β) (hs : s.card = k) (ht : t.card = k)
     (he : e.card = 2) (hst : s ∩ t = e) :
-    ∃ p : ℕ, p.Prime ∧ ∃ H : Finset (Finset (β ⊕ (Fin k × ZMod p))),
+    ∃ p : ℕ, p.Prime ∧ p ≤ 2 * k ∧ ∃ H : Finset (Finset (β ⊕ (Fin k × ZMod p))),
       IsCliqueHinge k (s.map Function.Embedding.inl) (t.map Function.Embedding.inl)
         (e.map Function.Embedding.inl) H ∧
       ∀ q ∈ H, ∀ b, Sum.inl b ∈ q → b ∈ s ∪ t := by
   classical
-  obtain ⟨p, hp, u, A, hA⟩ := exists_orthogonal_booster k hk
+  obtain ⟨p, hp, hpk, u, A, hA⟩ := exists_orthogonal_booster k hk
   obtain ⟨d, hd⟩ := powersetCard_nonempty.mpr
     (show 2 ≤ u.card by rw [hA.root_card]; omega)
   obtain ⟨v, hH⟩ := hA.exists_hinge (by omega) hd
   obtain ⟨H, hh, hv⟩ := hH.attach s t e hs ht he hst
-  exact ⟨p, hp, H, hh, hv⟩
+  exact ⟨p, hp, hpk, H, hh, hv⟩
 
 end ExistenceOfSteinerSystems

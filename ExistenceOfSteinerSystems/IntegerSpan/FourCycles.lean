@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.IntegerSpan.Degrees
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Module.BigOperators
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
@@ -25,8 +26,9 @@ express the remaining vector as a difference of weighted stars.
 
 * `eq_starVector_sub_of_edgeDegree_eq_zero_of_supported_on_pair`: a zero-degree vector supported
   at two vertices is a difference of weighted stars.
-* `mem_cliqueSpan_of_edgeDegree_eq_zero_of_supported_on_pair`: such a vector lies in the integer
-  clique span.
+* `hasBoundedCliqueCombination_of_edgeDegree_eq_zero_of_supported_on_pair`: such a vector is a
+  combination of at most four times as many cliques as its total absolute weight at one of the two
+  vertices.
 -/
 
 public section
@@ -75,10 +77,19 @@ lemma edgeDegree_fourCycleVector {a c i j : α} (h : [a, c, i, j].Nodup) (v : α
     edgeDegree_edgeVector (by grind), edgeDegree_edgeVector (by grind)]
   grind
 
-lemma fourCycleVector_mem_cliqueSpan {q : ℕ} (hq : 2 ≤ q)
+lemma hasBoundedCliqueCombination_fourCycleVector {q : ℕ} (hq : 2 ≤ q)
     (hcard : q + 2 ≤ Fintype.card α) {a c i j : α} (h : [a, c, i, j].Nodup) :
-    fourCycleVector a c i j ∈ cliqueSpan α q :=
-  four_cycle_mem_cliqueSpan hq hcard h
+    HasBoundedCliqueCombination q 4 (fourCycleVector a c i j) :=
+  hasBoundedCliqueCombination_four_cycle hq hcard h
+
+/-- An alternating four-cycle has total absolute weight at most four. -/
+lemma totalAbsEdgeWeight_fourCycleVector_le (a c i j : α) :
+    totalAbsEdgeWeight (fourCycleVector a c i j) ≤ 4 := by
+  have h₁ := totalAbsEdgeWeight_sub_le (edgeVector i j + edgeVector a c - edgeVector i a)
+    (edgeVector j c)
+  have h₂ := totalAbsEdgeWeight_sub_le (edgeVector i j + edgeVector a c) (edgeVector i a)
+  have h₃ := totalAbsEdgeWeight_add_le (edgeVector i j) (edgeVector a c)
+  grind [fourCycleVector, totalAbsEdgeWeight_edgeVector_le]
 
 /-- The integer vector of a star with prescribed weights on its edges. -/
 def starVector (a : α) (f : α → ℤ) : Sym2 α → ℤ := ∑ x, f x • edgeVector a x
@@ -207,30 +218,38 @@ private lemma starVector_sub_eq_sum_smul_fourCycleVector (a c j : α) (f : α �
   rw [← sum_smul, ← sum_smul, hf]
   simp
 
-/-- A zero-degree vector supported at two vertices belongs to the integer clique span. -/
-lemma mem_cliqueSpan_of_edgeDegree_eq_zero_of_supported_on_pair {q : ℕ} (hq : 2 ≤ q)
-    (hcard : q + 2 ≤ Fintype.card α) (w : Sym2 α → ℤ) {a c j : α}
+/-- A zero-degree vector supported at two vertices `a` and `c` is a combination of at most four
+times as many cliques as the total absolute weight at `a`. -/
+lemma hasBoundedCliqueCombination_of_edgeDegree_eq_zero_of_supported_on_pair {q : ℕ}
+    (hq : 2 ≤ q) (hcard : q + 2 ≤ Fintype.card α) (w : Sym2 α → ℤ) {a c j : α}
     (hac : a ≠ c) (hja : j ≠ a) (hjc : j ≠ c)
     (hdiag : ∀ v, w s(v, v) = 0) (hdegree : ∀ v, edgeDegree w v = 0)
     (haway : ∀ x y, x ≠ a → x ≠ c → y ≠ a → y ≠ c → w s(x, y) = 0) :
-    w ∈ cliqueSpan α q := by
+    HasBoundedCliqueCombination q (4 * ∑ x, (w s(a, x)).natAbs) w := by
   have haczero := apply_mk_eq_zero_of_edgeDegree_eq_zero_of_supported_on_pair
     w hac hdiag hdegree haway
-  rw [eq_starVector_sub_of_edgeDegree_eq_zero_of_supported_on_pair w hac hdiag hdegree haway,
-    starVector_sub_eq_sum_smul_fourCycleVector a c j _ (hdegree a)]
-  apply (cliqueSpan α q).sum_mem
+  have hw := eq_starVector_sub_of_edgeDegree_eq_zero_of_supported_on_pair w hac hdiag hdegree haway
+  rw [starVector_sub_eq_sum_smul_fourCycleVector a c j _ (hdegree a)] at hw
+  suffices h : HasBoundedCliqueCombination q (4 * ∑ x, (w s(a, x)).natAbs)
+      (∑ i, w s(a, i) • fourCycleVector c j i a) by rwa [← hw] at h
+  rw [mul_sum]
+  apply HasBoundedCliqueCombination.sum
   intro i _
   by_cases hia : i = a
   · subst i
-    simp [hdiag]
+    simpa [hdiag] using HasBoundedCliqueCombination.zero (α := α) q 0
   · by_cases hic : i = c
     · subst i
-      simp [haczero]
+      simpa [haczero] using HasBoundedCliqueCombination.zero (α := α) q 0
     · by_cases hij : i = j
       · subst i
-        simp [fourCycleVector, edgeVector_comm j a, edgeVector_comm j c]
-      · apply (cliqueSpan α q).smul_mem
-        apply fourCycleVector_mem_cliqueSpan hq hcard
+        have hzero : fourCycleVector c j j a = 0 := by
+          simp [fourCycleVector, edgeVector_comm j a, edgeVector_comm j c]
+        rw [hzero, smul_zero]
+        exact HasBoundedCliqueCombination.zero q _
+      · rw [mul_comm]
+        apply HasBoundedCliqueCombination.smul
+        apply hasBoundedCliqueCombination_fourCycleVector hq hcard
         simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil,
           List.nodup_nil, not_false_eq_true, and_true, not_or]
         grind

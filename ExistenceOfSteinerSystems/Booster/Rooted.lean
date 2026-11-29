@@ -25,8 +25,8 @@ vertex, so the entire original vertex set remains independent.
 
 * `IsOrthogonalBooster.attach`: attaching a booster along its root leaves the original vertices
   independent.
-* `exists_rooted_orthogonal_booster`: a prescribed clique has a finite booster whose other
-  vertices are fresh.
+* `exists_rooted_orthogonal_booster`: a prescribed clique has a booster whose other vertices are
+  fresh and indexed by `Fin k × ZMod p` for a prime `p ≤ 2 * k`.
 -/
 
 public section
@@ -95,13 +95,13 @@ theorem IsOrthogonalBooster.attach {k : ℕ} {s : Finset α} {A : Finset (Finset
 the clique. The ambient original type need not itself be finite. -/
 theorem exists_rooted_orthogonal_booster (k : ℕ) (hk : 3 ≤ k)
     (t : Finset β) (ht : t.card = k) :
-    ∃ p : ℕ, p.Prime ∧
+    ∃ p : ℕ, p.Prime ∧ p ≤ 2 * k ∧
       ∃ A : Finset (Finset (β ⊕ (Fin k × ZMod p))),
         IsOrthogonalBooster k (t.map Function.Embedding.inl) A ∧
           ∀ e ∈ A, ∃ v, Sum.inr v ∈ e := by
   classical
-  obtain ⟨p, hp, s, A, hA⟩ := exists_orthogonal_booster k hk
+  obtain ⟨p, hp, hpk, s, A, hA⟩ := exists_orthogonal_booster k hk
   let f : s ≃ t := Finset.equivOfCardEq (hA.root_card.trans ht.symm)
-  exact ⟨p, hp, _, hA.attach t f⟩
+  exact ⟨p, hp, hpk, _, hA.attach t f⟩
 
 end ExistenceOfSteinerSystems

@@ -9,7 +9,7 @@ public import ExistenceOfSteinerSystems.Booster.AffineTransversal
 public import Mathlib.Data.Nat.Prime.Defs
 import ExistenceOfSteinerSystems.PairDecomposition.Map
 import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.NumberTheory.Bertrand
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 
@@ -33,7 +33,8 @@ of Delcourt, Kelly, and Postle, arXiv:2412.09710, specialized to pairs.
 
 * `transversal_orthogonal_booster`: a transversal design without its zero affine block is a
   booster.
-* `exists_orthogonal_booster`: every block size at least three admits a finite orthogonal booster.
+* `exists_orthogonal_booster`: every block size `k ≥ 3` admits an orthogonal booster over a prime
+  field of order at most `2 * k`.
 * `IsOrthogonalBooster.map`: an injective vertex map preserves orthogonal boosters.
 -/
 
@@ -78,17 +79,18 @@ theorem transversal_orthogonal_booster (x : ι ↪ F) (hk : 3 ≤ Fintype.card �
         (transversalBlock_inter_card_le x 1 ab.1 ab.2 0 0 0 one_ne_zero)
       simpa using h
 
-/-- Every block size at least three admits a finite orthogonal booster. -/
+/-- Every block size at least three admits a finite orthogonal booster over a prime field of
+order at most `2 * k`. -/
 theorem exists_orthogonal_booster (k : ℕ) (hk : 3 ≤ k) :
-    ∃ p : ℕ, p.Prime ∧ ∃ s : Finset (Fin k × ZMod p),
+    ∃ p : ℕ, p.Prime ∧ p ≤ 2 * k ∧ ∃ s : Finset (Fin k × ZMod p),
       ∃ A : Finset (Finset (Fin k × ZMod p)), IsOrthogonalBooster k s A := by
-  obtain ⟨p, hkp, hp⟩ := Nat.exists_infinite_primes k
+  obtain ⟨p, hp, hkp, hp2⟩ := Nat.exists_prime_lt_and_le_two_mul k (by grind)
   let _ : Fact p.Prime := ⟨hp⟩
   let _ : NeZero p := ⟨hp.ne_zero⟩
   have hcard : Fintype.card (Fin k) ≤ Fintype.card (ZMod p) := by
-    simpa using hkp
+    simpa using hkp.le
   obtain ⟨x⟩ := Function.Embedding.nonempty_of_card_le hcard
-  refine ⟨p, hp, transversalBlock x 0 0 0,
+  refine ⟨p, hp, hp2, transversalBlock x 0 0 0,
     transversalPairs \ (transversalBlock x 0 0 0).powersetCard 2, ?_⟩
   simpa only [Fintype.card_fin] using transversal_orthogonal_booster x (by simpa using hk)
 
