@@ -6,23 +6,34 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.Global
-public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Participation
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Existence
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Data.Nat.Choose.Bounds
-import Mathlib.Tactic.Linarith
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
 
 /-!
 # The finite weak refine-down interface
 
 A step halves the vertex set supporting the remainder. Its auxiliary degree
 is bounded by a constant multiple of the current maximum degree plus one.
-Fresh labels are explicitly separated from every pre-existing label.
+Fresh labels are explicitly separated from every pre-existing label. The constant of the step is
+the explicit `weakRefinementConstant k ≤ 2 ^ (8 * k ^ 2)`, above the pool size `8 * k + 8`.
 
 ## Main definitions
 
 * `WeakPairRefineDownStep`: the weak pair refinement assertion above a pool-size threshold.
-* `HasWeakPairRefineDown`: the existence of positive constants for weak pair refinement.
+* `weakRefinementConstant`: the degree and participation constant of the weak refinement step.
+* `HasWeakPairRefineDown`: the weak pair refinement step with the constant
+  `weakRefinementConstant k` above the pool size `8 * k + 8`.
+
+## Main statements
+
+* `weakRefinementConstant_add_two_le`: `weakRefinementConstant k + 2 ≤ 2 ^ (8 * k ^ 2)`.
 -/
 
 public section

@@ -13,9 +13,12 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Degrees
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Participation
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Data.Nat.Choose.Bounds
+import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.Lemma
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity.Basic
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
 
 /-!
 # Existence of a star phase for a prescribed placement
@@ -26,6 +29,7 @@ import Mathlib.Tactic.Positivity.Basic
 
 ## Main statements
 
+* `starPhaseConstant_le`: `starPhaseConstant k ≤ 2 ^ (7 * k)`.
 * `exists_star_phase_of_load`: all local refiners are chosen and assembled.
 -/
 

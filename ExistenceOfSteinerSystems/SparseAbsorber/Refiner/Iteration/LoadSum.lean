@@ -5,10 +5,9 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Nat.Log
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.Lemma
 
@@ -69,7 +68,7 @@ private lemma sum_min_geometric_le_cutoff {A B n Δ : ℝ}
 /-- With a cutoff `J` such that `4 * B ≤ ε * 2 ^ J`, an initial load `Δ` with
 `2 * Δ * ∑ t ∈ range J, A ^ t ≤ ε * n` makes the total iteration load at most `ε * n`,
 uniformly over all iteration lengths. -/
-theorem sum_min_geometric_le {A B ε n Δ : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hn : 0 ≤ n)
+lemma sum_min_geometric_le {A B ε n Δ : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hn : 0 ≤ n)
     (hΔ : 0 ≤ Δ) {J : ℕ} (hJ : 4 * B ≤ ε * 2 ^ J) (hΔJ : 2 * Δ * ∑ t ∈ range J, A ^ t ≤ ε * n)
     (T : ℕ) : ∑ t ∈ range T, min (A ^ t * Δ) (B * n * (1 / 2 : ℝ) ^ t) ≤ ε * n := by
   grw [sum_min_geometric_le_cutoff hA hB hn hΔ J T]
@@ -83,13 +82,13 @@ theorem sum_min_geometric_le {A B ε n Δ : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (
   rw [heq]
   nlinarith
 
-/-- The cutoff `Nat.log 2 ⌈x⌉₊ + 1` exceeds `log₂ x`. -/
+/-- The cutoff `J = Nat.log 2 ⌈x⌉₊ + 1` satisfies `x < 2 ^ J`. -/
 lemma lt_two_pow_log_ceil_add_one (x : ℝ) : x < 2 ^ (Nat.log 2 ⌈x⌉₊ + 1) := by
   calc
     x ≤ ⌈x⌉₊ := Nat.le_ceil x
     _ < _ := by exact_mod_cast Nat.lt_pow_succ_log_self Nat.one_lt_two _
 
-/-- The cutoff `Nat.log 2 ⌈x⌉₊ + 1` is at most `log₂ (2 * x + 2)`. -/
+/-- For `0 < x`, the cutoff `J = Nat.log 2 ⌈x⌉₊ + 1` satisfies `2 ^ J ≤ 2 * x + 2`. -/
 lemma two_pow_log_ceil_add_one_le {x : ℝ} (hx : 0 < x) :
     (2 : ℝ) ^ (Nat.log 2 ⌈x⌉₊ + 1) ≤ 2 * x + 2 := by
   have hlog : (2 : ℝ) ^ Nat.log 2 ⌈x⌉₊ ≤ ⌈x⌉₊ := by

@@ -24,9 +24,8 @@ whose pieces and participations are at most `2 ^ (48 * k ^ 4)`, at every relativ
 
 ## Main statements
 
-* `HasWeakPairRefineDown.hasSparseLabeledPairRefinersAt`: the weak refinement step gives sparse
-  labeled refiners with explicit constants.
-* `HasWeakPairRefineDown.toSparse`: the weak refinement step gives sparse pair refiners.
+* `HasWeakPairRefineDown.toSparse`: the weak refinement step gives sparse pair refiners with the
+  explicit constants of `HasSparsePairRefiners`.
 -/
 
 public section
@@ -48,7 +47,8 @@ private lemma labeled_pair_card_le_real_degree {α ι : Type*}
   have hx : (0 : ℝ) ≤ X.card := Nat.cast_nonneg _
   linarith
 
-private lemma nine_mul_sq_le_pow_four {k : ℕ} (hk : 3 ≤ k) : 9 ≤ k ^ 2 ∧ 9 * k ^ 2 ≤ k ^ 4 := by
+private lemma nine_le_sq_and_nine_mul_sq_le_pow_four {k : ℕ} (hk : 3 ≤ k) :
+    9 ≤ k ^ 2 ∧ 9 * k ^ 2 ≤ k ^ 4 := by
   have h9 : 9 ≤ k ^ 2 := by nlinarith
   exact ⟨h9, by nlinarith⟩
 
@@ -69,7 +69,7 @@ private lemma labeled_refiner_constant_le {k : ℕ} (hk : 3 ≤ k) :
       (2 * weakRefinementConstant k + 2 ^ (multiplicityPacketSize k * (8 * k + 8).choose 2)) ≤
       2 ^ (48 * k ^ 4) := by
   have hB := multiplicityPacketSize_mul_choose_le hk
-  obtain ⟨h9, h94⟩ := nine_mul_sq_le_pow_four hk
+  obtain ⟨h9, h94⟩ := nine_le_sq_and_nine_mul_sq_le_pow_four hk
   have hC : weakRefinementConstant k ≤ 2 ^ (40 * k ^ 4) := by
     grw [(by omega : weakRefinementConstant k ≤ weakRefinementConstant k + 2),
       weakRefinementConstant_add_two_le hk]
@@ -93,7 +93,7 @@ private lemma refinerPotential_weakRefinementConstant_le {k n d : ℕ} {ρ η : 
     refinerPotential (weakRefinementConstant k) (multiplicityPacketSize k) n d ≤ η / 2 * n := by
   set C := weakRefinementConstant k
   set q := multiplicityPacketSize k
-  obtain ⟨h9, h94⟩ := nine_mul_sq_le_pow_four hk
+  obtain ⟨h9, h94⟩ := nine_le_sq_and_nine_mul_sq_le_pow_four hk
   have hρ : 0 ≤ ρ := by
     by_contra hneg
     nlinarith [Nat.cast_nonneg (α := ℝ) n]
@@ -163,10 +163,10 @@ private lemma div_pow_le_pow_div {x c : ℝ} (hx : 0 ≤ x) (hx₁ : x ≤ 1) (h
 
 /-- The closed-form density bound gives the density bound of
 `refinerPotential_weakRefinementConstant_le` at `η = δ / (2 * (2 ^ (48 * k ^ 4) + 1))`. -/
-private lemma density_le_of_le {k : ℕ} {ρ δ : ℝ} (hk : 3 ≤ k) (hδ : 0 < δ) (hδ₁ : δ ≤ 1)
+private lemma two_pow_mul_le_pow_of_le {k : ℕ} {ρ δ : ℝ} (hk : 3 ≤ k) (hδ : 0 < δ) (hδ₁ : δ ≤ 1)
     (hρδ : ρ ≤ (δ / 2 ^ (2 ^ 8 * k ^ 4)) ^ (2 ^ 4 * k ^ 2)) :
     2 ^ (128 * k ^ 4) * ρ ≤ (δ / (2 * (2 ^ (48 * k ^ 4) + 1))) ^ (8 * k ^ 2 + 1) := by
-  obtain ⟨h9, h94⟩ := nine_mul_sq_le_pow_four hk
+  obtain ⟨h9, h94⟩ := nine_le_sq_and_nine_mul_sq_le_pow_four hk
   have hD : (1 : ℝ) ≤ 2 * (2 ^ (48 * k ^ 4) + 1) := by
     have : (0 : ℝ) ≤ 2 ^ (48 * k ^ 4) := by positivity
     linarith
@@ -189,8 +189,8 @@ private lemma density_le_of_le {k : ℕ} {ρ δ : ℝ} (hk : 3 ≤ k) (hδ : 0 <
 /-- The weak refinement step gives labeled refiners whose pieces and participations are at most
 `2 ^ (48 * k ^ 4)`, at relative degree `δ`, for graphs of relative maximum degree
 `ρ ≤ (δ / 2 ^ (2 ^ 8 * k ^ 4)) ^ (2 ^ 4 * k ^ 2)` on at least `1 / ρ` vertices. -/
-theorem HasWeakPairRefineDown.hasSparseLabeledPairRefinersAt {k n : ℕ} {ρ δ : ℝ} (hk : 3 ≤ k)
-    (h : HasWeakPairRefineDown k) (hδ : 0 < δ) (hδ₁ : δ ≤ 1)
+private lemma HasWeakPairRefineDown.hasSparseLabeledPairRefinersAt {k n : ℕ} {ρ δ : ℝ}
+    (hk : 3 ≤ k) (h : HasWeakPairRefineDown k) (hδ : 0 < δ) (hδ₁ : δ ≤ 1)
     (hρδ : ρ ≤ (δ / 2 ^ (2 ^ 8 * k ^ 4)) ^ (2 ^ 4 * k ^ 2)) (hn : 1 ≤ ρ * n) :
     HasSparseLabeledPairRefinersAt k (2 ^ (48 * k ^ 4)) ρ δ n := by
   classical
@@ -211,7 +211,7 @@ theorem HasWeakPairRefineDown.hasSparseLabeledPairRefinersAt {k n : ℕ} {ρ δ 
   have hDη : (D : ℝ) * η ≤ δ / 2 := by nlinarith
   have hηδ : η ≤ δ / 2 := by nlinarith [Nat.cast_nonneg (α := ℝ) D]
   have hρη : 2 ^ (128 * k ^ 4) * ρ ≤ η ^ (8 * k ^ 2 + 1) := by
-    simpa [η, D] using density_le_of_le hk hδ hδ₁ hρδ
+    simpa [η, D] using two_pow_mul_le_pow_of_le hk hδ hδ₁ hρδ
   have hη₁ : η ≤ 1 := by linarith
   have hρ : ρ ≤ η / 2 := by
     have h1 : η ^ (8 * k ^ 2 + 1) ≤ η := pow_le_of_le_one hη.le hη₁ (by positivity)
@@ -295,7 +295,7 @@ private lemma pow_five_add_eight_le {k : ℕ} (hk : 3 ≤ k) : k ^ 5 + 8 ≤ 2 ^
     exact Nat.pow_le_pow_left Nat.lt_two_pow_self.le 5
   have h8 : 8 ≤ 2 ^ (5 * k) := (by norm_num : 8 ≤ 2 ^ 3).trans
     (Nat.pow_le_pow_right (by norm_num) (by omega))
-  obtain ⟨h9, h94⟩ := nine_mul_sq_le_pow_four hk
+  obtain ⟨h9, h94⟩ := nine_le_sq_and_nine_mul_sq_le_pow_four hk
   calc
     k ^ 5 + 8 ≤ 2 ^ (5 * k + 1) := by rw [pow_succ 2 (5 * k)]; omega
     _ ≤ _ := Nat.pow_le_pow_right (by norm_num) (by nlinarith)
@@ -304,7 +304,7 @@ private lemma pow_five_add_eight_le {k : ℕ} (hk : 3 ≤ k) : k ^ 5 + 8 ≤ 2 ^
 theorem HasWeakPairRefineDown.toSparse {k : ℕ} (hk : 3 ≤ k)
     (h : HasWeakPairRefineDown k) : HasSparsePairRefiners k := by
   intro δ hδ hδ₁ n hn
-  obtain ⟨h9, h94⟩ := nine_mul_sq_le_pow_four hk
+  obtain ⟨h9, h94⟩ := nine_le_sq_and_nine_mul_sq_le_pow_four hk
   have hk₄ : k ^ 4 + 3 ≤ 2 ^ k ^ 4 := by
     grw [← pow_five_add_eight_le hk, Nat.pow_le_pow_right (by omega : 1 ≤ k) (by norm_num : 4 ≤ 5)]
     omega

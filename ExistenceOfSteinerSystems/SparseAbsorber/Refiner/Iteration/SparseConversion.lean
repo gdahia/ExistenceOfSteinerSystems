@@ -43,7 +43,7 @@ labeled edges whose pieces and label participations are at most `C`, with maximu
 most `δ * n` and with at most `δ * n ^ 2` reserve labels and pieces. -/
 @[expose] def HasSparseLabeledPairRefinersAt (k C : ℕ) (ρ δ : ℝ) (n : ℕ) : Prop :=
   ∀ X : Finset (Finset (Fin n)), X ⊆ univ.powersetCard 2 →
-    (∀ v, (Pseudorandom.degree X v : ℝ) ≤ ρ * n) →
+    (∀ v, Pseudorandom.degree X v ≤ ρ * n) →
     ∃ m : ℕ, ∃ p : Finset (Fin n) ⊕ Fin m → Finset (Fin n),
     ∃ R : Finset (Finset (Fin n) ⊕ Fin m),
     ∃ H : Finset (Finset (Finset (Fin n) ⊕ Fin m)),
@@ -52,8 +52,8 @@ most `δ * n` and with at most `δ * n ^ 2` reserve labels and pieces. -/
       (∀ i ∈ X.map Function.Embedding.inl ∪ R, (p i).card = 2) ∧
       (∀ Q ∈ H, Q.card ≤ C) ∧
       (∀ i ∈ X.map Function.Embedding.inl ∪ R, (H.filter (i ∈ ·)).card ≤ C) ∧
-      (∀ v, (labeledPairDegree p (X.map Function.Embedding.inl ∪ R) v : ℝ) ≤ δ * n) ∧
-      (R.card : ℝ) ≤ δ * (n : ℝ) ^ 2 ∧ (H.card : ℝ) ≤ δ * (n : ℝ) ^ 2
+      (∀ v, labeledPairDegree p (X.map Function.Embedding.inl ∪ R) v ≤ δ * n) ∧
+      R.card ≤ δ * n ^ 2 ∧ H.card ≤ δ * n ^ 2
 
 private lemma image_original_labels {α β : Type*} [DecidableEq α] (X : Finset (Finset α))
     (p : Finset α ⊕ β → Finset α)

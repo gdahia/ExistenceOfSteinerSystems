@@ -15,21 +15,24 @@ import Mathlib.Tactic.Lemma
 /-!
 # From sparse refiners to sparse absorbers
 
-The refiner hypothesis records the structural result still needed from the
-refined-absorption construction. The conversion below proves all finite
-absorber placement and asymptotic parameter choices.
+The refiner hypothesis records the output of the refined-absorption construction, with explicit
+constants. The conversion below proves all finite absorber placement and asymptotic parameter
+choices.
 
 ## Main definitions
 
-* `HasSparsePairRefiners`: refiners with bounded pieces and arbitrarily small relative
-  refinement degree.
+* `HasSparsePairRefinersAt`: at a fixed order, every sparse graph has a pair refiner with
+  bounded pieces and small relative refinement degree.
+* `HasSparsePairRefiners`: refiners with pieces on at most `2 ^ (2 ^ 6 * k ^ 4)` vertices at every
+  relative refinement degree `δ ≤ 1`, for graphs of relative maximum degree
+  `(δ / 2 ^ (2 ^ 9 * k ^ 4)) ^ (2 ^ 4 * k ^ 2)` on at least the inverse of that many vertices.
 * `HasSparseAbsorbers`: every sparse graph has a universal absorber of arbitrarily small relative
   maximum degree.
 
 ## Main statements
 
-* `eventually_sparse_embedding_budgets`: the degree and space budgets of the embedding theorem
-  hold eventually.
+* `sparse_embedding_budgets`: the degree and space budgets of the embedding theorem at an
+  explicit relative degree, above an explicit order.
 * `HasSparsePairRefiners.hasSparseAbsorbers`: sparse refiners and finite absorbers give sparse
   absorbers.
 -/
@@ -45,15 +48,15 @@ span at most `C` vertices, with maximum degree and vertex participation at most 
 at most `δ * n ^ 2` pieces. -/
 @[expose] def HasSparsePairRefinersAt (k C : ℕ) (ρ δ : ℝ) (n : ℕ) : Prop :=
   ∀ X : Finset (Finset (Fin n)), X ⊆ univ.powersetCard 2 →
-    (∀ v, (Pseudorandom.degree X v : ℝ) ≤ ρ * n) →
+    (∀ v, Pseudorandom.degree X v ≤ ρ * n) →
     ∃ R : Finset (Finset (Fin n)), ∃ H : Finset (Finset (Finset (Fin n))),
       IsPairRefiner k R X H ∧ Pseudorandom.IsUniform (X ∪ R) 2 ∧
       (∀ Q ∈ H, (Q.biUnion id).card ≤ C) ∧
-      (∀ v, (Pseudorandom.degree (X ∪ R) v : ℝ) ≤ δ * n) ∧
-      (∀ v, ((H.filter (fun Q => v ∈ Q.biUnion id)).card : ℝ) ≤ δ * n) ∧
-      (H.card : ℝ) ≤ δ * (n : ℝ) ^ 2
+      (∀ v, Pseudorandom.degree (X ∪ R) v ≤ δ * n) ∧
+      (∀ v, (H.filter (fun Q => v ∈ Q.biUnion id)).card ≤ δ * n) ∧
+      H.card ≤ δ * n ^ 2
 
-lemma HasSparsePairRefinersAt.mono {k C n : ℕ} {ρ δ δ' : ℝ}
+private lemma HasSparsePairRefinersAt.mono {k C n : ℕ} {ρ δ δ' : ℝ}
     (h : HasSparsePairRefinersAt k C ρ δ n) (hδ : δ ≤ δ') : HasSparsePairRefinersAt k C ρ δ' n := by
   intro X hX hXdeg
   obtain ⟨R, H, href, hunif, hsize, hdeg, hinc, hcard⟩ := h X hX hXdeg
@@ -138,7 +141,7 @@ private lemma sparse_embedding_budgets_of_constants (C N M : ℕ) {ε τ δ : �
 
 /-- Explicit degree and space budgets for the simultaneous embedding theorem at the relative
 degree `ε / (2 ^ 10 * (C + N + 1) * (M + 1))`, once `16 * (C + N + 1) * (M + 8) ≤ ε * n`. -/
-theorem sparse_embedding_budgets (C N M : ℕ) {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1) {n : ℕ}
+lemma sparse_embedding_budgets (C N M : ℕ) {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1) {n : ℕ}
     (hn : 16 * (C + N + 1) * (M + 8) ≤ ε * n) :
     ∃ T Z D : ℕ, 0 < T ∧
       (∀ a : ℕ, (a : ℝ) ≤ ε / (2 ^ 10 * (C + N + 1) * (M + 1)) * n → a ≤ D) ∧
@@ -165,7 +168,7 @@ theorem sparse_embedding_budgets (C N M : ℕ) {ε : ℝ} (hε : 0 < ε) (hε₁
 
 /-- Explicit degree and space budgets for the simultaneous embedding theorem
 hold eventually at fixed positive density. -/
-theorem eventually_sparse_embedding_budgets (C N M : ℕ) (ε : ℝ) (hε : 0 < ε) :
+private lemma eventually_sparse_embedding_budgets (C N M : ℕ) (ε : ℝ) (hε : 0 < ε) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n : ℕ in atTop,
       ∃ T Z D : ℕ, 0 < T ∧
         (∀ a : ℕ, (a : ℝ) ≤ δ * n → a ≤ D) ∧
