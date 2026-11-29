@@ -26,8 +26,8 @@ leaving exactly one positive occurrence when the pair belongs to the graph.
 
 ## Main statements
 
-* `exists_signedCliquePresentation`: an integral decomposition expands into finitely many signed
-  clique copies.
+* `exists_signedCliquePresentation`: an integral decomposition expands into at most
+  `2 ^ 8 * L.card` signed clique copies.
 -/
 
 public section
@@ -67,9 +67,10 @@ variable [Fintype α]
 private lemma exists_integralCliqueIncidence (k : ℕ) (hk : 3 ≤ k)
     (hn : k + 2 ≤ Fintype.card α) {L : Finset (Finset α)}
     (hL : L ⊆ univ.powersetCard 2) (hdiv : IsPairDivisible k L) :
-    ∃ w, integralCliqueIncidence k w = integerIndicator L := by
-  obtain ⟨w, hw⟩ := exists_integral_clique_decomposition k hk hn hL hdiv
-  refine ⟨w, ?_⟩
+    ∃ w, ∑ b ∈ univ.powersetCard k, (w b).natAbs ≤ 2 ^ 8 * L.card ∧
+      integralCliqueIncidence k w = integerIndicator L := by
+  obtain ⟨w, hwL, hw⟩ := exists_integral_clique_decomposition k hk hn hL hdiv
+  refine ⟨w, hwL, ?_⟩
   ext e
   by_cases he : e.card = 2
   · have h := hw e (mem_powersetCard.mpr ⟨subset_univ _, he⟩)
@@ -93,12 +94,13 @@ private lemma clique_occurrence_sum (k : ℕ) (m : Finset α → ℕ) :
   simp only [integerIndicator]
   split_ifs <;> simp
 
-/-- Expand the integral decomposition into finitely many signed clique copies. -/
+/-- Expand the integral decomposition into at most `2 ^ 8 * L.card` signed clique copies. -/
 theorem exists_signedCliquePresentation (k : ℕ) (hk : 3 ≤ k)
     (hn : k + 2 ≤ Fintype.card α) {L : Finset (Finset α)}
     (hL : L ⊆ univ.powersetCard 2) (hdiv : IsPairDivisible k L) :
-    Nonempty (SignedCliquePresentation k L) := by
-  obtain ⟨w, hw⟩ := exists_integralCliqueIncidence k hk hn hL hdiv
+    ∃ S : SignedCliquePresentation k L,
+      Fintype.card S.Positive + Fintype.card S.Negative ≤ 2 ^ 8 * L.card := by
+  obtain ⟨w, hwL, hw⟩ := exists_integralCliqueIncidence k hk hn hL hdiv
   let P := Σ b : {b : Finset α // b ∈ univ.powersetCard k}, Fin (w b).toNat
   let N := Σ b : {b : Finset α // b ∈ univ.powersetCard k}, Fin (-w b).toNat
   refine ⟨{
@@ -108,13 +110,16 @@ theorem exists_signedCliquePresentation (k : ℕ) (hk : 3 ≤ k)
     negative := fun i => i.1.val
     positive_card := fun i => (mem_powersetCard.mp i.1.property).2
     negative_card := fun i => (mem_powersetCard.mp i.1.property).2
-    balance := ?_ }⟩
-  rw [clique_occurrence_sum k (fun b => (w b).toNat),
-    clique_occurrence_sum k (fun b => (-w b).toNat), ← map_sub]
-  convert hw using 1
-  congr 1
-  ext b
-  exact Int.toNat_sub_toNat_neg (w b)
+    balance := ?_ }, ?_⟩
+  · rw [clique_occurrence_sum k (fun b => (w b).toNat),
+      clique_occurrence_sum k (fun b => (-w b).toNat), ← map_sub]
+    convert hw using 1
+    congr 1
+    ext b
+    exact Int.toNat_sub_toNat_neg (w b)
+  · simp only [P, N, Fintype.card_sigma, Fintype.card_fin, ← sum_add_distrib,
+      Int.toNat_add_toNat_neg_eq_natAbs]
+    rwa [sum_coe_sort (univ.powersetCard k) (fun b ↦ (w b).natAbs)]
 
 end Construction
 

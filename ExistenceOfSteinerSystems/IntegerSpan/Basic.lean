@@ -114,7 +114,7 @@ variable [Fintype α]
 
 /-- An integer combination of cliques of size `q` whose coefficients have absolute values summing
 to at most `M`. -/
-def HasBoundedCliqueCombination (q M : ℕ) (w : Sym2 α → ℤ) : Prop :=
+@[expose] def HasBoundedCliqueCombination (q M : ℕ) (w : Sym2 α → ℤ) : Prop :=
   ∃ c : Finset α → ℤ, (∀ s, c s ≠ 0 → s.card = q) ∧ ∑ s, (c s).natAbs ≤ M ∧
     ∑ s, c s • cliqueVector s = w
 
