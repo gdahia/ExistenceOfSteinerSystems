@@ -36,7 +36,7 @@ intersection with either endpoint is the shared pair. -/
 theorem exists_independent_hinge_with_middle (k : ℕ) (hk : 3 ≤ k)
     (s m t e : Finset α) (hs : s.card = k) (hm : m.card = k) (ht : t.card = k)
     (he : e.card = 2) (hsm : s ∩ m = e) (hmt : m ∩ t = e) (hst : s ∩ t = e) :
-    ∃ p q : ℕ, p.Prime ∧ q.Prime ∧
+    ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p ≤ 2 * k ∧ q ≤ 2 * k ∧
       ∃ H : Finset (Finset ((α ⊕ (Fin k × ZMod p)) ⊕ (Fin k × ZMod q))),
         IsIndependentCliqueHinge k
           ((s.map Function.Embedding.inl).map Function.Embedding.inl)
@@ -44,9 +44,9 @@ theorem exists_independent_hinge_with_middle (k : ℕ) (hk : 3 ≤ k)
           ((e.map Function.Embedding.inl).map Function.Embedding.inl) H ∧
         ∀ f ∈ H, ∀ a, Sum.inl (Sum.inl a) ∈ f → a ∈ s ∪ m ∪ t := by
   classical
-  obtain ⟨p, hp, H₁, h₁, h₁V⟩ := exists_rooted_hinge k hk s m e hs hm he hsm
+  obtain ⟨p, hp, hpk, H₁, h₁, h₁V⟩ := exists_rooted_hinge k hk s m e hs hm he hsm
   let j : α ↪ α ⊕ (Fin k × ZMod p) := Function.Embedding.inl
-  obtain ⟨q, hq, H₂, h₂, h₂V⟩ :=
+  obtain ⟨q, hq, hqk, H₂, h₂, h₂V⟩ :=
     exists_rooted_hinge k hk (m.map j) (t.map j) (e.map j)
       (by simpa using hm) (by simpa using ht) (by simpa using he)
       (by rw [← map_inter, hmt])
@@ -73,7 +73,7 @@ theorem exists_independent_hinge_with_middle (k : ℕ) (hk : 3 ≤ k)
     simpa only [union_comm] using intersection_union_subset_left hsm' het'
   let H := H₁.map (mapEmbedding l).toEmbedding ∪ H₂ ∪
     (((m.map j).map l).powersetCard 2).erase ((e.map j).map l)
-  refine ⟨p, q, hp, hq, H, ?_, ?_⟩
+  refine ⟨p, q, hp, hq, hpk, hqk, H, ?_, ?_⟩
   · apply (h₁.map l).join_independent h₂
     · change (s.map j).map l ∩ (t.map j).map l = (e.map j).map l
       rw [← map_inter, ← map_inter, hst]

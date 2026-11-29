@@ -50,7 +50,7 @@ theorem exists_finite_pair_absorber [Finite α] (k : ℕ) (hk : 3 ≤ k)
     exact mem_powersetCard.mpr ⟨subset_univ _, by simpa using hL e heL⟩
   obtain ⟨S⟩ := exists_signedCliquePresentation k hk (α := β)
     (by simp [β, Fintype.card_sum]) hL' (hdiv.map i)
-  obtain ⟨N, A, hfresh, ⟨BO, hBO⟩, ⟨BI, hBI⟩⟩ :=
+  obtain ⟨N, -, A, hfresh, ⟨BO, hBO⟩, ⟨BI, hBI⟩⟩ :=
     exists_finite_absorber_of_signedCliquePresentation k hk L'
       (fun e he => (mem_powersetCard.mp (hL' he)).2) S
   let flat := flattenExtension α (k + 2) N

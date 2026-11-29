@@ -8,6 +8,7 @@ module
 public import ExistenceOfSteinerSystems.Hinge.Independent
 import ExistenceOfSteinerSystems.Hinge.IndependentConstruction
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.TypeStar
 
 /-!
@@ -15,12 +16,13 @@ import Mathlib.Tactic.TypeStar
 
 Add an intermediate clique consisting of the common pair and fresh vertices,
 join two rooted hinges through it, and label all added vertices by a finite
-type. Every resulting edge contains a fresh vertex.
+type. Every resulting edge contains a fresh vertex. The two rooted hinges come from boosters over
+prime fields of order at most `2 * k`, so at most `5 * k ^ 2` vertices are added.
 
 ## Main statements
 
-* `exists_independent_hinge`: two cliques sharing one pair admit an independent hinge on a finite
-  extension.
+* `exists_independent_hinge`: two cliques sharing one pair admit an independent hinge on at most
+  `5 * k ^ 2` fresh vertices.
 -/
 
 public section
@@ -31,12 +33,12 @@ open Finset
 
 variable {α : Type*} [DecidableEq α]
 
-/-- Two cliques sharing one pair admit an independent hinge on a finite
-extension, with no edge entirely in the original vertex set. -/
+/-- Two cliques sharing one pair admit an independent hinge on at most `5 * k ^ 2` fresh vertices,
+with no edge entirely in the original vertex set. -/
 theorem exists_independent_hinge (k : ℕ) (hk : 3 ≤ k)
     (s t e : Finset α) (hs : s.card = k) (ht : t.card = k)
     (he : e.card = 2) (hst : s ∩ t = e) :
-    ∃ N : ℕ, ∃ H : Finset (Finset (α ⊕ Fin N)),
+    ∃ N ≤ 5 * k ^ 2, ∃ H : Finset (Finset (α ⊕ Fin N)),
       IsIndependentCliqueHinge k (s.map Function.Embedding.inl)
         (t.map Function.Embedding.inl) (e.map Function.Embedding.inl) H ∧
       ∀ q ∈ H, ∃ v, Sum.inr v ∈ q := by
@@ -65,7 +67,7 @@ theorem exists_independent_hinge (k : ℕ) (hk : 3 ≤ k)
     dsimp only [m]
     rw [union_inter_distrib_right, ← map_inter, disjoint_iff_inter_eq_empty.mp hd.symm,
       union_empty, inter_eq_left.mpr het]
-  obtain ⟨p, q, hp, hq, H, hH, hV⟩ :=
+  obtain ⟨p, q, hp, hq, hpk, hqk, H, hH, hV⟩ :=
     exists_independent_hinge_with_middle k hk (s.map j) m (t.map j) (e.map j)
       (by simpa using hs) hm (by simpa using ht) (by simpa using he) hsm hmt
       (by rw [← map_inter, hst])
@@ -99,7 +101,9 @@ theorem exists_independent_hinge (k : ℕ) (hk : 3 ≤ k)
     · exact mem_union_left _ has
     · exact mem_union_left _ (hes hae)
     · exact mem_union_right _ hat
-  refine ⟨Fintype.card Γ, K, hK, ?_⟩
+  refine ⟨Fintype.card Γ, ?_, K, hK, ?_⟩
+  · simp only [Γ, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, ZMod.card]
+    nlinarith [Nat.mul_le_mul_left k hpk, Nat.mul_le_mul_left k hqk, Nat.sub_le k 2]
   intro Q hQ
   by_contra hno
   have hsub : Q ⊆ (s ∪ t).map Function.Embedding.inl := by

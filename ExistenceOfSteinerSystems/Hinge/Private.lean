@@ -19,7 +19,8 @@ for every request and pairwise edge-disjoint hinge graphs.
 
 ## Main statements
 
-* `exists_private_hinges`: all hinges live on a common finite extension and are edge-disjoint.
+* `exists_private_hinges`: all hinges live on a common extension by at most `5 * k ^ 2` fresh
+  vertices per hinge and are edge-disjoint.
 -/
 
 public section
@@ -30,20 +31,19 @@ open Finset
 
 variable {α ι : Type*} [DecidableEq α] [Fintype ι]
 
-omit [Fintype ι] in
-/-- All hinge graphs live on a common finite extension and have disjoint edges. -/
-theorem exists_private_hinges [Finite ι] (k : ℕ) (hk : 3 ≤ k)
+/-- All hinge graphs live on a common extension by at most `5 * k ^ 2` fresh vertices per hinge
+and have disjoint edges. -/
+theorem exists_private_hinges (k : ℕ) (hk : 3 ≤ k)
     (s t e : ι → Finset α) (hs : ∀ i, (s i).card = k)
     (ht : ∀ i, (t i).card = k) (he : ∀ i, (e i).card = 2)
     (hst : ∀ i, s i ∩ t i = e i) :
-    ∃ N, ∃ H : ι → Finset (Finset (α ⊕ Fin N)),
+    ∃ N ≤ Fintype.card ι * (5 * k ^ 2), ∃ H : ι → Finset (Finset (α ⊕ Fin N)),
       (∀ i, IsIndependentCliqueHinge k ((s i).map Function.Embedding.inl)
         ((t i).map Function.Embedding.inl) ((e i).map Function.Embedding.inl) (H i)) ∧
       (∀ i, ∀ q ∈ H i, ∃ v, Sum.inr v ∈ q) ∧
       Pairwise (fun i j => Disjoint (H i) (H j)) := by
-  let := Fintype.ofFinite ι
   classical
-  choose n H hH hfresh using fun i =>
+  choose n hn H hH hfresh using fun i =>
     exists_independent_hinge k hk (s i) (t i) (e i) (hs i) (ht i) (he i) (hst i)
   let β := fun i => Fin (n i)
   let Γ := Σ i, β i
@@ -55,7 +55,8 @@ theorem exists_private_hinges [Finite ι] (k : ℕ) (hk : 3 ≤ k)
       (u.map Function.Embedding.inl).map (f i) = u.map Function.Embedding.inl := by
     rw [map_map]
     rfl
-  refine ⟨N, fun i => (H i).map (mapEmbedding (f i)).toEmbedding, ?_, ?_, ?_⟩
+  refine ⟨N, ?_, fun i => (H i).map (mapEmbedding (f i)).toEmbedding, ?_, ?_, ?_⟩
+  · simpa [N, Γ, β] using sum_le_card_nsmul univ n _ (fun i _ => hn i)
   · intro i
     simpa only [hold] using (hH i).map (f i)
   · intro i q hq

@@ -13,6 +13,8 @@ import ExistenceOfSteinerSystems.FiniteAbsorber.Switching
 import ExistenceOfSteinerSystems.Hinge.Private
 import ExistenceOfSteinerSystems.PairDecomposition.Map
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Nat.Choose.Bounds
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.TypeStar
 
 /-!
@@ -34,15 +36,17 @@ variable {α : Type*} [DecidableEq α] [Fintype α]
 
 omit [Fintype α] in
 /-- Orthogonal boosters and independent hinges turn an integral presentation
-into a finite absorber with the whole original vertex set independent. -/
+into a finite absorber with the whole original vertex set independent. Each signed clique copy
+contributes at most `7 * k ^ 4` fresh vertices. -/
 theorem exists_finite_absorber_of_signedCliquePresentation [Finite α] (k : ℕ) (hk : 3 ≤ k)
     (L : Finset (Finset α)) (hL : Pseudorandom.IsUniform L 2)
     (S : SignedCliquePresentation k L) :
-    ∃ N : ℕ, ∃ A : Finset (Finset (α ⊕ Fin N)),
-      (∀ e ∈ A, ∃ v, Sum.inr v ∈ e) ∧
-      (∃ B, IsPairDecomposition k A B) ∧
-      ∃ B, IsPairDecomposition k
-        (A ∪ L.map (mapEmbedding Function.Embedding.inl).toEmbedding) B := by
+    ∃ N ≤ (Fintype.card S.Positive + Fintype.card S.Negative) * (7 * k ^ 4),
+      ∃ A : Finset (Finset (α ⊕ Fin N)),
+        (∀ e ∈ A, ∃ v, Sum.inr v ∈ e) ∧
+        (∃ B, IsPairDecomposition k A B) ∧
+        ∃ B, IsPairDecomposition k
+          (A ∪ L.map (mapEmbedding Function.Embedding.inl).toEmbedding) B := by
   let := Fintype.ofFinite α
   classical
   let I := S.Positive ⊕ S.Negative
@@ -52,7 +56,7 @@ theorem exists_finite_absorber_of_signedCliquePresentation [Finite α] (k : ℕ)
     cases i with
     | inl i => exact S.positive_card i
     | inr i => exact S.negative_card i
-  obtain ⟨N, ⟨F⟩⟩ := exists_private_boosters k hk root hroot
+  obtain ⟨N, hN, ⟨F⟩⟩ := exists_private_boosters k hk root hroot
   let β := α ⊕ Fin N
   let J := S.NegativeIncidence
   let negPort : J → Finset β := fun j => F.port (Sum.inr j.1) j.2
@@ -69,7 +73,7 @@ theorem exists_finite_absorber_of_signedCliquePresentation [Finite α] (k : ℕ)
     have h := F.port_inter (Sum.inr j.1) (Sum.inl (S.matchedPositive j).1)
       (by simp) j.2 (S.matchedPositive j).2
     simpa only [S.matchedPositive_edge j, inter_self] using h
-  obtain ⟨M, H, hH, hfreshH, hdisjH⟩ :=
+  obtain ⟨M, hM, H, hH, hfreshH, hdisjH⟩ :=
     exists_private_hinges k hk negPort posPort edge hnegCard hposCard heCard hports
   let Γ := β ⊕ Fin M
   let iB : β ↪ Γ := Function.Embedding.inl
@@ -182,7 +186,14 @@ theorem exists_finite_absorber_of_signedCliquePresentation [Finite α] (k : ℕ)
       exact ⟨r, hr, (hold r).symm⟩
     · rintro ⟨r, hr, rfl⟩
       exact ⟨r.map iA, ⟨r, hr, rfl⟩, hold r⟩
-  refine ⟨N + M, Aflat, ?_, ⟨_, hBO.map flat.toEmbedding⟩, ?_⟩
+  refine ⟨N + M, ?_, Aflat, ?_, ⟨_, hBO.map flat.toEmbedding⟩, ?_⟩
+  · have hJ : Fintype.card J = Fintype.card S.Negative * k.choose 2 := by
+      simp only [J, Fintype.card_sigma, Fintype.card_coe, card_powersetCard, S.negative_card,
+        sum_const, card_univ, smul_eq_mul]
+    rw [hJ] at hM
+    rw [Fintype.card_sum] at hN
+    grw [hN, hM, Nat.choose_le_pow k 2]
+    nlinarith [Nat.pow_le_pow_right (by omega : 0 < k) (by omega : 2 ≤ 4)]
   · intro q hq
     obtain ⟨q, hqA, rfl⟩ := mem_map.mp hq
     have hfresh : ∃ v ∈ q, ∀ a : α, v ≠ Sum.inl (Sum.inl a) := by
