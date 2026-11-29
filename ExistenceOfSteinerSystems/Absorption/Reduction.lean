@@ -6,51 +6,48 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.PairDecomposition.Absorber
-public import Mathlib.Order.Filter.AtTopBot.Defs
 import ExistenceOfSteinerSystems.Reserve.Covering
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
 # Reduction to an absorber and a packing outside it
 
-Choose a reserve that covers all sufficiently sparse leftovers. An absorber
-for that reserve, together with a packing outside both whose leftover has
-small maximum degree, then gives an exact Steiner system.
+Choose a reserve that covers all leftovers of maximum degree at most
+`n / (32 * k ^ 4 * m ^ k ^ 2)`. An absorber for that reserve, together with a packing outside
+both whose leftover has such a small maximum degree, then gives an exact Steiner system.
 
 The existence of that absorber and that packing is not asserted here.
 
 ## Main statements
 
-* `eventually_exists_absorption_reserve_of_divisible`: the reserve and Haxell's covering argument
-  reduce existence to an absorber and a packing outside it and the reserve.
-* `eventually_exists_absorption_reserve`: the same under the congruence hypothesis.
+* `exists_absorption_reserve_of_divisible`: for `n ≥ (k * m) ^ (4 * k ^ 2)`, the reserve and
+  Haxell's covering argument reduce existence to an absorber and a packing outside it and the
+  reserve.
+* `exists_absorption_reserve`: the same under the congruence hypothesis.
 -/
 
 public section
 
 namespace ExistenceOfSteinerSystems
 
-open Finset Filter
+open Finset
 
-/-- The probabilistic reserve and Haxell covering arguments reduce exact existence
-to constructing an absorber and an appropriate packing outside it and the reserve. -/
-theorem eventually_exists_absorption_reserve_of_divisible
-    (k m : ℕ) (hk : 3 ≤ k) (hm : 0 < m) :
-    ∃ η : ℝ, 0 < η ∧ ∀ᶠ n : ℕ in atTop,
-      ∃ R : Finset (Finset (Fin n)),
-        R ⊆ univ.powersetCard 2 ∧
-        (∀ v, (Pseudorandom.degree R v : ℝ) ≤ 2 * (((n - 1 : ℕ) : ℝ) / m)) ∧
-        ∀ A : Finset (Finset (Fin n)), A ⊆ univ.powersetCard 2 →
-          IsAbsorber k A R →
-          ∀ P B, IsPairDecomposition k P B → P ⊆ univ.powersetCard 2 \ (A ∪ R) →
-            (∀ v, (Pseudorandom.degree ((univ.powersetCard 2 \ (A ∪ R)) \ P) v : ℝ) ≤ η * n) →
-            IsPairDivisible k ((univ : Finset (Fin n)).powersetCard 2) →
-            ∃ H : Hypergraph (Fin n), H.vertexSet = Set.univ ∧ H.IsSteinerSystem k := by
-  obtain ⟨η, hη, hreserve⟩ :=
-    eventually_exists_reserve_covering_all_sparse_leftovers k m hk hm
-  refine ⟨η, hη, ?_⟩
-  filter_upwards [hreserve] with n hn
-  obtain ⟨R, hR, hRdeg, hcover⟩ := hn
+/-- The probabilistic reserve and Haxell covering arguments reduce exact existence on
+`n ≥ (k * m) ^ (4 * k ^ 2)` vertices to constructing an absorber and a packing outside it and the
+reserve whose leftover has maximum degree at most `n / (32 * k ^ 4 * m ^ k ^ 2)`. -/
+theorem exists_absorption_reserve_of_divisible {k m n : ℕ} (hk : 3 ≤ k) (hm : 0 < m)
+    (hn : (k * m) ^ (4 * k ^ 2) ≤ n) :
+    ∃ R : Finset (Finset (Fin n)),
+      R ⊆ univ.powersetCard 2 ∧
+      (∀ v, (Pseudorandom.degree R v : ℝ) ≤ 2 * (((n - 1 : ℕ) : ℝ) / m)) ∧
+      ∀ A : Finset (Finset (Fin n)), A ⊆ univ.powersetCard 2 →
+        IsAbsorber k A R →
+        ∀ P B, IsPairDecomposition k P B → P ⊆ univ.powersetCard 2 \ (A ∪ R) →
+          (∀ v, (Pseudorandom.degree ((univ.powersetCard 2 \ (A ∪ R)) \ P) v : ℝ) ≤
+            n / (32 * k ^ 4 * m ^ k ^ 2)) →
+          IsPairDivisible k ((univ : Finset (Fin n)).powersetCard 2) →
+          ∃ H : Hypergraph (Fin n), H.vertexSet = Set.univ ∧ H.IsSteinerSystem k := by
+  obtain ⟨R, hR, hRdeg, hcover⟩ := exists_reserve_covering_all_sparse_leftovers hk hm hn
   refine ⟨R, hR, hRdeg, ?_⟩
   intro A hAE hA P B hP hPE hleave hdvd
   let E := (univ : Finset (Fin n)).powersetCard 2
@@ -68,25 +65,21 @@ theorem eventually_exists_absorption_reserve_of_divisible
     hdvd hAE hRE hP hPE hQ hLQ hQE
   exact ⟨blockHypergraph D, rfl, hD.isSteinerSystem (by omega)⟩
 
-/-- The original reserve conclusion under the stronger congruence hypothesis. -/
-theorem eventually_exists_absorption_reserve
-    (k m : ℕ) (hk : 3 ≤ k) (hm : 0 < m) :
-    ∃ η : ℝ, 0 < η ∧ ∀ᶠ n : ℕ in atTop,
-      ∃ R : Finset (Finset (Fin n)),
-        R ⊆ univ.powersetCard 2 ∧
-        (∀ v, (Pseudorandom.degree R v : ℝ) ≤ 2 * (((n - 1 : ℕ) : ℝ) / m)) ∧
-        ∀ A : Finset (Finset (Fin n)), A ⊆ univ.powersetCard 2 →
-          IsAbsorber k A R →
-          ∀ P B, IsPairDecomposition k P B → P ⊆ univ.powersetCard 2 \ (A ∪ R) →
-            (∀ v, (Pseudorandom.degree ((univ.powersetCard 2 \ (A ∪ R)) \ P) v : ℝ)
-              ≤ η * n) →
-            k * (k - 1) ∣ n - 1 →
-            ∃ H : Hypergraph (Fin n), H.vertexSet = Set.univ ∧ H.IsSteinerSystem k := by
-  obtain ⟨η,hη,hreserve⟩ := eventually_exists_absorption_reserve_of_divisible k m hk hm
-  refine ⟨η,hη,?_⟩
-  filter_upwards [hreserve] with n hn
-  obtain ⟨R,hR,hRdeg,hfinish⟩ := hn
-  refine ⟨R,hR,hRdeg,?_⟩
+/-- The reserve reduction under the stronger congruence hypothesis. -/
+theorem exists_absorption_reserve {k m n : ℕ} (hk : 3 ≤ k) (hm : 0 < m)
+    (hn : (k * m) ^ (4 * k ^ 2) ≤ n) :
+    ∃ R : Finset (Finset (Fin n)),
+      R ⊆ univ.powersetCard 2 ∧
+      (∀ v, (Pseudorandom.degree R v : ℝ) ≤ 2 * (((n - 1 : ℕ) : ℝ) / m)) ∧
+      ∀ A : Finset (Finset (Fin n)), A ⊆ univ.powersetCard 2 →
+        IsAbsorber k A R →
+        ∀ P B, IsPairDecomposition k P B → P ⊆ univ.powersetCard 2 \ (A ∪ R) →
+          (∀ v, (Pseudorandom.degree ((univ.powersetCard 2 \ (A ∪ R)) \ P) v : ℝ) ≤
+            n / (32 * k ^ 4 * m ^ k ^ 2)) →
+          k * (k - 1) ∣ n - 1 →
+          ∃ H : Hypergraph (Fin n), H.vertexSet = Set.univ ∧ H.IsSteinerSystem k := by
+  obtain ⟨R, hR, hRdeg, hfinish⟩ := exists_absorption_reserve_of_divisible hk hm hn
+  refine ⟨R, hR, hRdeg, ?_⟩
   intro A hAE hA P B hP hPE hleave hdvd
   exact hfinish A hAE hA P B hP hPE hleave (complete_isPairDivisible hdvd)
 

@@ -6,30 +6,29 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.Reserve.Completion
-public import Mathlib.Order.Filter.AtTopBot.Defs
+import ExistenceOfSteinerSystems.PairDecomposition.Divisibility
 import ExistenceOfSteinerSystems.Reserve.Random
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Tactic.Lemma
 
 /-!
-# Asymptotic existence of clique reserves
+# Existence of clique reserves in large complete graphs
 
-The clique-completion and vertex-degree failure probabilities decay exponentially
-in the number of vertices. Their polynomial union-bound factors therefore tend
-to zero.
+The clique-completion and vertex-degree failure probabilities decay exponentially in the number
+of vertices, with rates at least `(4 * k ^ 3 * m ^ k ^ 2)⁻¹`. Comparing the exponential with its
+cubic Taylor term bounds the union of all failure events by `1` once
+`(k * m) ^ (4 * k ^ 2) ≤ n`.
 
 ## Main statements
 
-* `eventually_exists_cliqueReserve`: large complete graphs have a reserve of any fixed reciprocal
-  density with small maximum degree and many completions of every pair.
+* `two_mul_choose_two_add_three_le`: `2 * k.choose 2 + 3 ≤ k ^ 2` for `3 ≤ k`.
+* `exists_cliqueReserve`: the complete graph on `n ≥ (k * m) ^ (4 * k ^ 2)` vertices has a
+  reserve of reciprocal density `m` with small maximum degree and many completions of every pair.
 -/
 
 public section
 
 namespace ExistenceOfSteinerSystems
-
-open Filter
-open scoped Topology
 
 private lemma clique_degree_codegree_ratio {n k : ℕ} (hk : 3 ≤ k) (hn : k ≤ n) :
     ((n - 2).choose (k - 2) : ℝ) / (n - 3).choose (k - 3) =
@@ -60,43 +59,107 @@ private lemma reserve_vertex_exponent {s m : ℝ} (hs : 0 < s) (hm : 0 < m) :
   field_simp
   ring
 
-private lemma tendsto_nat_pow_mul_exp_neg_sub (a p : ℕ) {c : ℝ} (hc : 0 < c) :
-    Tendsto (fun n : ℕ => (n : ℝ) ^ p * Real.exp (-c * ((n - a : ℕ) : ℝ)))
-      atTop (𝓝 0) := by
-  have hbase : Tendsto (fun n : ℕ => (n : ℝ) ^ p * Real.exp (-c * n))
-      atTop (𝓝 0) := by
-    simpa only [Real.rpow_natCast, Function.comp_def] using
-      (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (p : ℝ) c hc).comp
-        tendsto_natCast_atTop_atTop
-  have hscaled := hbase.const_mul (Real.exp (c * a))
-  rw [mul_zero] at hscaled
-  apply hscaled.congr'
-  filter_upwards [eventually_ge_atTop a] with n hn
-  rw [Nat.cast_sub hn]
-  have heq : -c * ((n : ℝ) - a) = c * a + -c * n := by ring
-  rw [heq, Real.exp_add]
-  ring
+/-- The number of edges of `K_k` is at most `(k ^ 2 - 3) / 2`. -/
+lemma two_mul_choose_two_add_three_le {k : ℕ} (hk : 3 ≤ k) : 2 * k.choose 2 + 3 ≤ k ^ 2 := by
+  have h := two_mul_choose_two k
+  rw [Nat.mul_sub_one] at h
+  grind [Nat.mul_le_mul hk hk]
 
-private lemma eventually_reserve_failure_bound {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    ∀ᶠ n : ℕ in atTop,
-      (n.choose 2 : ℝ) * (2 * Real.exp (-a * ((n - 2 : ℕ) : ℝ))) +
-        (n : ℝ) * (2 * Real.exp (-b * ((n - 1 : ℕ) : ℝ))) < 1 := by
-  have hlim := ((tendsto_nat_pow_mul_exp_neg_sub 2 2 ha).const_mul 2).add
-    ((tendsto_nat_pow_mul_exp_neg_sub 1 1 hb).const_mul 2)
-  simp only [mul_zero, zero_add] at hlim
-  filter_upwards [hlim.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1))] with n hn
-  apply lt_of_le_of_lt _ hn
-  have hchoose : (n.choose 2 : ℝ) ≤ (n : ℝ) ^ 2 := by
-    exact_mod_cast Nat.choose_le_pow n 2
-  have hexp : 0 ≤ 2 * Real.exp (-a * ((n - 2 : ℕ) : ℝ)) := by positivity
-  have hle := mul_le_mul_of_nonneg_right hchoose hexp
-  simp only [pow_one]
-  nlinarith
+/-- The completion rate is at least `(4 * k ^ 3 * m ^ k ^ 2)⁻¹`. -/
+private lemma inv_le_reserve_completion_rate {k m : ℕ} (hk : 3 ≤ k) (hm : 0 < m) :
+    (4 * k ^ 3 * m ^ k ^ 2 : ℝ)⁻¹ ≤
+      ((1 / (m : ℝ)) ^ (k.choose 2 - 1)) ^ 2 /
+        (4 * (2 * ((k.choose 2 - 1 : ℕ) : ℝ) / m + (1 / (m : ℝ)) ^ (k.choose 2 - 1))) /
+          (k - 2 : ℕ) := by
+  have hr := two_mul_choose_two_add_three_le hk
+  have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hkpos : (0 : ℝ) < (k - 2 : ℕ) := by exact_mod_cast (show 0 < k - 2 by omega)
+  have hinv : 1 / (m : ℝ) ≤ 1 := div_le_one_of_le₀ hm1 (by positivity)
+  rw [div_div]
+  calc (4 * k ^ 3 * m ^ k ^ 2 : ℝ)⁻¹ = (1 / (m : ℝ)) ^ k ^ 2 / (4 * k ^ 2 * k) := by
+        rw [one_div_pow]
+        field_simp
+    _ ≤ _ := by
+      apply div_le_div₀ (by positivity) _ (by positivity)
+      · gcongr
+        · linarith [div_le_self (by positivity : (0 : ℝ) ≤ 2 * ((k.choose 2 - 1 : ℕ) : ℝ)) hm1,
+            pow_le_one₀ (n := k.choose 2 - 1) (by positivity) hinv,
+            (by exact_mod_cast (by omega : 2 * (k.choose 2 - 1) + 1 ≤ k ^ 2) :
+              2 * ((k.choose 2 - 1 : ℕ) : ℝ) + 1 ≤ k ^ 2)]
+        · exact_mod_cast Nat.sub_le k 2
+      · rw [← pow_mul]
+        exact pow_le_pow_of_le_one (by positivity) hinv (by omega)
 
-/-- For every fixed reciprocal density, sufficiently large complete graphs have
-a reserve with small maximum degree and many completions of every pair. -/
-theorem eventually_exists_cliqueReserve (k m : ℕ) (hk : 3 ≤ k) (hm : 0 < m) :
-    ∀ᶠ n : ℕ in atTop, ∃ R : Finset (Finset (Fin n)),
+/-- The vertex-degree rate `1 / (4 * m)` is at least `(4 * k ^ 3 * m ^ k ^ 2)⁻¹`. -/
+private lemma inv_le_reserve_vertex_rate {k m : ℕ} (hk : 3 ≤ k) (hm : 0 < m) :
+    (4 * k ^ 3 * m ^ k ^ 2 : ℝ)⁻¹ ≤ 1 / (4 * m) := by
+  have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  rw [one_div]
+  apply inv_anti₀ (by positivity)
+  calc (4 * m : ℝ) = 4 * 1 * m := by ring
+    _ ≤ 4 * k ^ 3 * m ^ k ^ 2 := by
+      gcongr
+      · exact one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ k))
+      · exact le_self_pow₀ hm1 (by positivity)
+
+/-- The exponential dominates its cubic Taylor term: `x ^ 3 * exp (-(x / M)) ≤ 6 * M ^ 3`. -/
+private lemma pow_three_mul_exp_neg_div_le {M x : ℝ} (hM : 0 < M) (hx : 0 ≤ x) :
+    x ^ 3 * Real.exp (-(x / M)) ≤ 6 * M ^ 3 := by
+  have h := Real.pow_div_factorial_le_exp _ (div_nonneg hx hM.le) 3
+  norm_num [Nat.factorial] at h
+  calc x ^ 3 * Real.exp (-(x / M)) = 6 * M ^ 3 * ((x / M) ^ 3 / 6) * Real.exp (-(x / M)) := by
+        field_simp
+    _ ≤ 6 * M ^ 3 * Real.exp (x / M) * Real.exp (-(x / M)) := by gcongr
+    _ = 6 * M ^ 3 := by rw [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
+
+private lemma exp_neg_mul_le_exp_neg_div {c x s M : ℝ} (hM : 0 < M) (hc : M⁻¹ ≤ c)
+    (hs : 0 ≤ s) (hsx : s ≤ x) : Real.exp (-c * x) ≤ Real.exp (-(s / M)) := by
+  rw [Real.exp_le_exp, neg_mul, neg_le_neg_iff, div_eq_inv_mul]
+  exact mul_le_mul hc hsx hs ((inv_pos.mpr hM).le.trans hc)
+
+/-- The union bound over all failure events is less than `1` once `2 ^ 8 * M ^ 3 ≤ n`, where
+`M⁻¹` bounds both exponential rates from below. -/
+private lemma reserve_failure_lt_one {a b M : ℝ} (hM : 1 ≤ M) (ha : M⁻¹ ≤ a) (hb : M⁻¹ ≤ b)
+    {n : ℕ} (hn : 2 ^ 8 * M ^ 3 ≤ n) :
+    (n.choose 2 : ℝ) * (2 * Real.exp (-a * ((n - 2 : ℕ) : ℝ))) +
+      n * (2 * Real.exp (-b * ((n - 1 : ℕ) : ℝ))) < 1 := by
+  have hM0 : 0 < M := by positivity
+  have hn4 : 4 ≤ n := by
+    have : (4 : ℝ) ≤ n := by nlinarith [one_le_pow₀ (n := 3) hM]
+    exact_mod_cast this
+  have hns : (n : ℝ) ≤ 2 * ((n - 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : n ≤ 2 * (n - 2))
+  have hst : ((n - 2 : ℕ) : ℝ) ≤ ((n - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : n - 2 ≤ n - 1)
+  set s : ℝ := ((n - 2 : ℕ) : ℝ)
+  have hs : 0 ≤ s := by positivity
+  have hE := exp_neg_mul_le_exp_neg_div hM0 ha hs le_rfl
+  have hE' := exp_neg_mul_le_exp_neg_div hM0 hb hs hst
+  have hcube := pow_three_mul_exp_neg_div_le hM0 hs
+  have hEpos := Real.exp_pos (-(s / M))
+  calc (n.choose 2 : ℝ) * (2 * Real.exp (-a * s)) + n * (2 * Real.exp (-b * ((n - 1 : ℕ) : ℝ)))
+      ≤ n ^ 2 * (2 * Real.exp (-(s / M))) + n ^ 2 * (2 * Real.exp (-(s / M))) := by
+        gcongr
+        · exact_mod_cast Nat.choose_le_pow n 2
+        · exact le_self_pow₀ (by exact_mod_cast (by omega : 1 ≤ n)) two_ne_zero
+    _ ≤ 16 * s ^ 2 * Real.exp (-(s / M)) := by
+        nlinarith [mul_le_mul_of_nonneg_right
+          (pow_le_pow_left₀ (Nat.cast_nonneg n) hns 2) hEpos.le]
+    _ < 1 := by nlinarith [pow_pos hM0 3]
+
+private lemma reserve_threshold_le {k m : ℕ} (hk : 3 ≤ k) (hm : 0 < m) :
+    2 ^ 8 * (4 * k ^ 3 * m ^ k ^ 2) ^ 3 ≤ (k * m) ^ (4 * k ^ 2) := by
+  have h36 : 36 ≤ 4 * k ^ 2 := by nlinarith
+  calc 2 ^ 8 * (4 * k ^ 3 * m ^ k ^ 2) ^ 3 = 2 ^ 14 * k ^ 9 * m ^ (3 * k ^ 2) := by ring
+    _ ≤ 3 ^ 27 * k ^ 9 * m ^ (3 * k ^ 2) := by grw [(by norm_num : 2 ^ 14 ≤ 3 ^ 27)]
+    _ ≤ k ^ 27 * k ^ 9 * m ^ (4 * k ^ 2) := by gcongr; omega
+    _ = k ^ 36 * m ^ (4 * k ^ 2) := by ring
+    _ ≤ k ^ (4 * k ^ 2) * m ^ (4 * k ^ 2) := by gcongr
+    _ = (k * m) ^ (4 * k ^ 2) := (mul_pow k m _).symm
+
+/-- The complete graph on `n ≥ (k * m) ^ (4 * k ^ 2)` vertices has a reserve of reciprocal
+density `m` with small maximum degree and many completions of every pair. -/
+theorem exists_cliqueReserve {k m n : ℕ} (hk : 3 ≤ k) (hm : 0 < m)
+    (hn : (k * m) ^ (4 * k ^ 2) ≤ n) :
+    ∃ R : Finset (Finset (Fin n)),
       R ⊆ Finset.univ.powersetCard 2 ∧
       (∀ v, (Pseudorandom.degree R v : ℝ) ≤ 2 * (((n - 1 : ℕ) : ℝ) / m)) ∧
       ∀ e ∈ Finset.univ.powersetCard 2,
@@ -105,18 +168,15 @@ theorem eventually_exists_cliqueReserve (k m : ℕ) (hk : 3 ≤ k) (hm : 0 < m) 
   let r := k.choose 2 - 1
   let p : ℝ := (1 / (m : ℝ)) ^ r
   let a : ℝ := (p ^ 2 / (4 * (2 * (r : ℝ) / m + p))) / (k - 2 : ℕ)
-  let b : ℝ := 1 / (4 * m)
   have hmpos : (0 : ℝ) < m := by exact_mod_cast hm
-  have hkpos : (0 : ℝ) < (k - 2 : ℕ) := by
-    exact_mod_cast (show 0 < k - 2 by omega)
   have hp : 0 < p := pow_pos (div_pos zero_lt_one hmpos) r
-  have ha : 0 < a := by
-    dsimp [a]
-    exact div_pos (div_pos (sq_pos_of_pos hp)
-      (mul_pos (by norm_num) (add_pos_of_nonneg_of_pos (by positivity) hp))) hkpos
-  have hb : 0 < b := div_pos zero_lt_one (mul_pos (by norm_num) hmpos)
-  filter_upwards [eventually_ge_atTop k, eventually_reserve_failure_bound ha hb]
-    with n hn hfailure
+  have hkn : k ≤ n := (Nat.le_mul_of_pos_right k hm).trans
+    ((Nat.le_self_pow (by positivity) _).trans hn)
+  have hfailure := reserve_failure_lt_one
+    (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (by positivity))
+    (inv_le_reserve_completion_rate hk hm) (inv_le_reserve_vertex_rate hk hm)
+    (by exact_mod_cast (reserve_threshold_le hk hm).trans hn :
+      2 ^ 8 * (4 * k ^ 3 * m ^ k ^ 2 : ℝ) ^ 3 ≤ n)
   let D : ℝ := (n - 2).choose (k - 2)
   let C : ℝ := (n - 3).choose (k - 3)
   let s : ℝ := (n - 1 : ℕ)
@@ -133,12 +193,12 @@ theorem eventually_exists_cliqueReserve (k m : ℕ) (hk : 3 ≤ k) (hm : 0 < m) 
       (D * p / 2) ^ 2 / (2 * (C * (D * (r : ℝ)) / m + C * (D * p / 2))) =
         a * ((n - 2 : ℕ) : ℝ) := by
     rw [reserve_completion_exponent hD hC hp hmpos (r : ℝ) (Nat.cast_nonneg r),
-      clique_degree_codegree_ratio hk hn]
+      clique_degree_codegree_ratio hk hkn]
     dsimp [a]
     ring
-  have hvertex : (s / m) ^ 2 / (2 * (s / m + s / m)) = b * s :=
+  have hvertex : (s / m) ^ 2 / (2 * (s / m + s / m)) = 1 / (4 * m) * s :=
     reserve_vertex_exponent hs hmpos
-  apply exists_cliqueReserve_of_probability_bound n k m hk hn hm
+  apply exists_cliqueReserve_of_probability_bound n k m hk hkn hm
   change (n.choose 2 : ℝ) *
       (2 * Real.exp (-((D * p / 2) ^ 2 /
         (2 * (C * (D * (r : ℝ)) / m + C * (D * p / 2)))))) +

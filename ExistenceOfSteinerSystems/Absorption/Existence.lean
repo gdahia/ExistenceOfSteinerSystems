@@ -66,11 +66,15 @@ theorem eventually_exists_of_sparse_absorbers_of_robust_packings_of_admissible
     apply (div_le_iff₀ hmpos).mpr
     have h := (div_lt_iff₀ hmin).mp hm
     nlinarith
-  obtain ⟨η, hη, hreserve⟩ := eventually_exists_absorption_reserve_of_divisible k m hk hmnat
-  filter_upwards [habs, eventually_atTop.2 ⟨⌈robustPackingThreshold k η⌉₊,
-    fun n hn ↦ hpack η hη n (Nat.ceil_le.1 hn)⟩, hreserve] with n hnabs hnpack hnreserve
+  have hη : (0 : ℝ) < 1 / (32 * k ^ 4 * m ^ k ^ 2) := div_pos one_pos
+    (mul_pos (mul_pos (by norm_num) (pow_pos (by exact_mod_cast (by omega : 0 < k)) 4))
+      (pow_pos hmpos _))
+  filter_upwards [habs, eventually_atTop.2
+    ⟨⌈robustPackingThreshold k (1 / (32 * k ^ 4 * m ^ k ^ 2))⌉₊,
+      fun n hn ↦ hpack _ hη n (Nat.ceil_le.1 hn)⟩,
+    eventually_ge_atTop ((k * m) ^ (4 * k ^ 2))] with n hnabs hnpack hn
   intro hdegree hcard
-  obtain ⟨R, hRE, hRdeg, hfinish⟩ := hnreserve
+  obtain ⟨R, hRE, hRdeg, hfinish⟩ := exists_absorption_reserve_of_divisible hk hmnat hn
   have hRbound : ∀ v, (Pseudorandom.degree R v : ℝ) ≤ min ρ (ε / 2) * n := by
     intro v
     have hnsub : ((n - 1 : ℕ) : ℝ) ≤ n := by exact_mod_cast Nat.sub_le n 1
@@ -96,7 +100,7 @@ theorem eventually_exists_of_sparse_absorbers_of_robust_packings_of_admissible
       (mul_le_mul_of_nonneg_right (min_le_right _ _) (Nat.cast_nonneg n))
     linarith [hAdeg v]
   obtain ⟨P, B, hPE, hP, hleave⟩ := hnpack (A ∪ R) (union_subset hAE hRE) hFdeg
-  exact hfinish A hAE hA P B hP hPE hleave
+  exact hfinish A hAE hA P B hP hPE (fun v ↦ (hleave v).trans_eq (one_div_mul_eq_div _ _))
     (complete_isPairDivisible_of_dvd hdegree hcard)
 
 /-- The congruence version follows from the full admissibility version. -/
