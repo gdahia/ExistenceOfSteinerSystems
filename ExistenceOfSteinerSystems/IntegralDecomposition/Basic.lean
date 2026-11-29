@@ -123,8 +123,9 @@ private lemma totalAbsEdgeWeight_pairVector {L : Finset (Finset α)}
 private lemma isCliqueDivisibleVector_pairVector {k : ℕ} {L : Finset (Finset α)}
     (hL : L ⊆ univ.powersetCard 2) (hdiv : IsPairDivisible k L) :
     IsCliqueDivisibleVector k (pairVector L) := by
-  refine ⟨pairVector_diag hL, fun v ↦ ?_, ?_⟩
-  · rw [edgeDegree_pairVector hL]
+  refine ⟨pairVector_diag hL, ?_, ?_⟩
+  · intro v
+    rw [edgeDegree_pairVector hL]
     exact_mod_cast hdiv.2 v
   · rw [totalEdgeWeight_pairVector hL]
     exact_mod_cast hdiv.1

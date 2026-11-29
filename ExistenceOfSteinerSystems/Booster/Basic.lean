@@ -9,7 +9,6 @@ public import ExistenceOfSteinerSystems.Booster.AffineTransversal
 public import Mathlib.Data.Nat.Prime.Defs
 import ExistenceOfSteinerSystems.PairDecomposition.Map
 import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.NumberTheory.Bertrand
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar

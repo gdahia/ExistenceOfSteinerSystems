@@ -148,8 +148,8 @@ private lemma hasBoundedCliqueCombination_of_edgeDegree_eq_zero_of_distinct {q :
       have hik : i ≠ k := by grind [List.nodup_cons]
       have hrem := ih (awaySupport a c (subtractFourCycle w a c i k)).card
         (hn ▸ card_awaySupport_subtractFourCycle_lt w a c hik he) (subtractFourCycle w a c i k)
-        (fun v ↦ by rw [subtractFourCycle_diag, hdiag])
-        (fun v ↦ by rw [edgeDegree_subtractFourCycle w hdistinct, hdegree]) rfl
+        (by simp [subtractFourCycle_diag, hdiag])
+        (by simp [edgeDegree_subtractFourCycle w hdistinct, hdegree]) rfl
       have hcycle := (hasBoundedCliqueCombination_fourCycleVector hq hcard hdistinct).smul
         (w s(i, k))
       have h := (hrem.add hcycle).mono (M' := 4 * (totalAbsEdgeWeight w +
