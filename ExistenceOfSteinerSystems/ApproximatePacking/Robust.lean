@@ -5,10 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfSteinerSystems.ApproximatePacking.FractionalTemplates
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import ExistenceOfSteinerSystems.ApproximatePacking.RegularityBoost.Asymptotics
-import ExistenceOfSteinerSystems.ApproximatePacking.RegularityBoost.Basic
+public import ExistenceOfSteinerSystems.ApproximatePacking.RegularityBoost.Asymptotics
+public import ExistenceOfSteinerSystems.ApproximatePacking.RegularityBoost.Basic
 import ExistenceOfSteinerSystems.ApproximatePacking.RegularityBoost.Weighted
 import ExistenceOfSteinerSystems.PairDecomposition.Divisibility
 import Mathlib.Tactic.Lemma
@@ -17,11 +15,13 @@ import Mathlib.Tactic.Lemma
 # Robust clique packings
 
 Positive fractional template weights are rounded to repeated cliques, and the
-weighted matching theorem controls all vertex stars simultaneously.
+weighted matching theorem controls all vertex stars simultaneously. The deletion tolerance
+`robustPackingTolerance k` and the order `robustPackingThreshold k η` are explicit.
 
 ## Main definitions
 
-* `HasRobustCliquePackings`: a fixed deletion tolerance suffices for every packing accuracy.
+* `HasRobustCliquePackings`: the deletion tolerance `robustPackingTolerance k` suffices for every
+  packing accuracy `η` from the order `robustPackingThreshold k η` on.
 
 ## Main statements
 
@@ -34,7 +34,7 @@ public section
 
 namespace ExistenceOfSteinerSystems
 
-open Finset Pseudorandom Filter
+open Finset Pseudorandom
 
 private lemma sum_ite_le_card_mul {I : Type} [Fintype I] (w : I → ℝ) {W : ℝ}
     (hw : ∀ i, w i ≤ W) (p : I → Prop) [DecidablePred p] :
@@ -60,11 +60,11 @@ private lemma dense_pair_star_bounds {n : ℕ} (hn : 4 ≤ n)
   · have := Nat.cast_nonneg (α := ℝ) (degree F v)
     linarith
 
-/-- Finite numerical matching reduction for bounded fractional template weights. -/
+/-- Finite numerical matching reduction for bounded fractional template weights, at a scale `Δ` of
+at least `Real.exp (2 ^ 24 * (k.choose 2 + 1) ^ 4 / δ ^ 2)`. -/
 theorem exists_cliquePacking_of_fractional_boost
-    (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (k : ℕ) (hk : 3 ≤ k) :
-    ∃ Δ₀ : ℝ, ∀ n : ℕ, 4 ≤ n →
-    ∀ Δ : ℝ, Δ₀ ≤ Δ → 1 ≤ Δ →
+    (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (k : ℕ) (hk : 3 ≤ k) {n : ℕ} (hn : 4 ≤ n) {Δ : ℝ}
+    (hΔ : Real.exp (2 ^ 24 * (k.choose 2 + 1 : ℕ) ^ 4 / δ ^ 2) ≤ Δ) :
       let r : ℝ := k.choose 2
       let s : ℝ := (k + 2).choose 2
       let D : ℝ := (n - 2).choose k
@@ -88,14 +88,12 @@ theorem exists_cliquePacking_of_fractional_boost
           (r * D / Δ + Δ ^ (-(δ / (50 * (r + 1) ^ 2)))) * n := by
   have hr : 1 ≤ k.choose 2 := Nat.one_le_iff_ne_zero.mpr
     (Nat.ne_of_gt (Nat.choose_pos (by omega)))
-  obtain ⟨Δ₀, hΔ₀⟩ := exists_matching_of_fractional_edges δ hδ0 hδ1 (k.choose 2) hr
-  refine ⟨Δ₀, ?_⟩
-  intro n hn Δ hΔ hΔ1 r s D hD hround hcode hsize hnsize hmass F hF hdeg w hw hmax hexact
+  intro r s D hD hround hcode hsize hnsize hmass F hF hdeg w hw hmax hexact
   let 𝒯 := cliqueTemplates (univ : Finset (Fin n)) k F
   let L := templateLabel 𝒯
   let E : Finset (Finset (Fin n)) := univ.powersetCard 2 \ F
   let S : Fin n → Finset (Finset (Fin n)) := fun v => E.filter (v ∈ ·)
-  have hΔpos : 0 < Δ := zero_lt_one.trans_le hΔ1
+  have hΔpos : 0 < Δ := (Real.exp_pos _).trans_le hΔ
   have hrpos : 0 < r := by
     dsimp [r]
     exact_mod_cast (Nat.zero_lt_of_lt hr)
@@ -163,7 +161,8 @@ theorem exists_cliquePacking_of_fractional_boost
       mul_le_mul hhalf (hstars v).1 (by positivity) (by linarith)
     nlinarith
   obtain ⟨M, hMsub, hM, hleave⟩ :=
-    hΔ₀ Δ hΔ (Finset (Fin n)) (TemplateIndices 𝒯) L w (r * D) huniform
+    exists_matching_of_fractional_edges δ hδ0 hδ1 (k.choose 2) hr hΔ (Finset (Fin n))
+      (TemplateIndices 𝒯) L w (r * D) huniform
       (fun i => (hw i).1) hmax hcodes hcards
       (Fin n) S
       (fun _ e he => hexact e (mem_filter.mp he).1)
@@ -187,47 +186,37 @@ theorem exists_cliquePacking_of_fractional_boost
     rw [hsets]
     exact (hleave v).trans (mul_le_mul_of_nonneg_left (hstars v).2 (by positivity))
 
-/-- A fixed deletion tolerance suffices for every desired packing accuracy.
-The quantifier order prevents a circular choice of reserve density and error. -/
+/-- The deletion tolerance `robustPackingTolerance k` suffices for every packing accuracy `η`, at
+every order `n ≥ robustPackingThreshold k η`. The tolerance does not depend on `η`, which prevents
+a circular choice of reserve density and error. -/
 @[expose] def HasRobustCliquePackings (k : ℕ) : Prop :=
-  ∃ ε : ℝ, 0 < ε ∧ ∀ η : ℝ, 0 < η → ∀ᶠ n : ℕ in atTop,
+  ∀ η : ℝ, 0 < η → ∀ n : ℕ, robustPackingThreshold k η ≤ n →
     ∀ F : Finset (Finset (Fin n)), F ⊆ univ.powersetCard 2 →
-      (∀ v, (Pseudorandom.degree F v : ℝ) ≤ ε * n) →
+      (∀ v, Pseudorandom.degree F v ≤ robustPackingTolerance k * n) →
       ∃ P B : Finset (Finset (Fin n)),
         P ⊆ univ.powersetCard 2 \ F ∧ IsPairDecomposition k P B ∧
-        ∀ v, (Pseudorandom.degree ((univ.powersetCard 2 \ F) \ P) v : ℝ) ≤ η * n
+        ∀ v, Pseudorandom.degree ((univ.powersetCard 2 \ F) \ P) v ≤ η * n
 
-/-- A deletion tolerance depending only on `k` works for every positive local
-leftover tolerance. -/
+/-- The deletion tolerance `robustPackingTolerance k` works for every positive local leftover
+tolerance `η` from the order `robustPackingThreshold k η` on. -/
 theorem has_robust_clique_packings (k : ℕ) (hk : 3 ≤ k) :
     HasRobustCliquePackings k := by
-  obtain ⟨ε, hε, hεquarter, hboost⟩ := exists_fractional_clique_boost k hk
-  refine ⟨ε, hε, ?_⟩
-  intro η hη
+  intro η hη n hn F hF hdeg
   let δ : ℝ := 1 / (2 * ((k : ℝ) + 2))
-  have hδ0 : 0 < δ := by dsimp [δ]; positivity
+  have hδ0 : 0 < δ := by positivity
   have hδ1 : δ < 1 := by
-    dsimp [δ]
     apply (div_lt_one (by positivity : (0 : ℝ) < 2 * ((k : ℝ) + 2))).mpr
-    have := Nat.cast_nonneg (α := ℝ) k
-    linarith
-  obtain ⟨Δ₀, hmatching⟩ := exists_cliquePacking_of_fractional_boost δ hδ0 hδ1 k hk
-  filter_upwards [eventually_regularity_boost_bounds k hk Δ₀ η hη,
-    eventually_ge_atTop (max (k + 2) 6)] with n hbounds hn
-  obtain ⟨hΔ1, hΔ, hD, hround, hcode, hsize, hnsize, hmass, herr⟩ := hbounds
-  have hnk : k + 2 ≤ n := (le_max_left _ _).trans hn
-  have hn6 : 6 ≤ n := (le_max_right _ _).trans hn
-  intro F hF hdeg
-  obtain ⟨w, hw, hmax, hexact⟩ := hboost n hnk hn6 F hF hdeg
+    linarith [(k.cast_nonneg : (0 : ℝ) ≤ k)]
+  obtain ⟨hn6, hΔ, hD, hround, hcode, hsize, hnsize, hmass, herr⟩ :=
+    regularity_boost_bounds hk hη hn
+  obtain ⟨w, hw, hmax, hexact⟩ := exists_fractional_clique_boost hk (by omega) (by omega) hF hdeg
   have hdeg' : ∀ v, (degree F v : ℝ) ≤ (n : ℝ) / 4 := by
     intro v
-    calc
-      _ ≤ ε * n := hdeg v
-      _ ≤ (1 / 4 : ℝ) * n := mul_le_mul_of_nonneg_right hεquarter (Nat.cast_nonneg n)
-      _ = _ := by ring
+    grw [hdeg v, robustPackingTolerance_le (by omega)]
+    linarith
   obtain ⟨P, B, hP, hB, hleave⟩ :=
-    hmatching n (by omega) ((n : ℝ) ^ (k + 2)) hΔ hΔ1 hD hround hcode hsize hnsize hmass
-      F hF hdeg' w hw hmax hexact
+    exists_cliquePacking_of_fractional_boost δ hδ0 hδ1 k hk (by omega) hΔ hD hround hcode hsize
+      hnsize hmass F hF hdeg' w hw hmax hexact
   refine ⟨P, B, hP, hB, ?_⟩
   intro v
   exact (hleave v).trans (mul_le_mul_of_nonneg_right herr (Nat.cast_nonneg n))

@@ -18,10 +18,15 @@ Larger clique templates have nearuniform pair degrees after deleting a graph
 of sufficiently small fixed maximum degree. Exact local corrections turn
 these counts into positive fractional unit degrees.
 
+## Main definitions
+
+* `robustPackingTolerance`: the deletion tolerance `1 / (256 * (k + 2).choose 2 * k.choose 2 *
+  (k + 2) ^ 2)`.
+
 ## Main statements
 
-* `exists_fractional_clique_boost`: a fixed positive deletion tolerance admits bounded fractional
-  clique weights.
+* `exists_fractional_clique_boost`: the deletion tolerance `robustPackingTolerance k` admits
+  bounded fractional clique weights.
 -/
 
 public section
@@ -84,28 +89,43 @@ private lemma cliqueTemplates_nearregular {n k : ℕ} (hk : 1 ≤ k) (hn : k + 2
     exact_mod_cast hdef
   nlinarith
 
-/-- A fixed positive deletion tolerance admits bounded fractional clique weights.
+/-- The deletion tolerance of robust clique packings,
+`1 / (256 * (k + 2).choose 2 * k.choose 2 * (k + 2) ^ 2)`. -/
+noncomputable def robustPackingTolerance (k : ℕ) : ℝ :=
+  1 / (256 * (k + 2).choose 2 * k.choose 2 * (k + 2) ^ 2)
+
+private lemma one_le_choose_two {k : ℕ} (hk : 2 ≤ k) : 1 ≤ (k.choose 2 : ℝ) := by
+  exact_mod_cast Nat.choose_pos hk
+
+lemma robustPackingTolerance_pos {k : ℕ} (hk : 2 ≤ k) : 0 < robustPackingTolerance k := by
+  have hr := one_le_choose_two hk
+  have hs := one_le_choose_two (by omega : 2 ≤ k + 2)
+  rw [robustPackingTolerance]
+  positivity
+
+lemma robustPackingTolerance_le {k : ℕ} (hk : 2 ≤ k) : robustPackingTolerance k ≤ 1 / 4 := by
+  have hr := one_le_choose_two hk
+  have hs := one_le_choose_two (by omega : 2 ≤ k + 2)
+  have hk2 : (1 : ℝ) ≤ (k + 2) ^ 2 := one_le_pow₀ (by linarith [(k.cast_nonneg : (0 : ℝ) ≤ k)])
+  rw [robustPackingTolerance]
+  gcongr
+  calc (4 : ℝ) ≤ 256 * 1 * 1 * 1 := by norm_num
+    _ ≤ _ := by gcongr
+
+/-- A positive deletion tolerance depending only on `k` admits bounded fractional clique weights.
 The tolerance is independent of the desired eventual matching accuracy. -/
-theorem exists_fractional_clique_boost (k : ℕ) (hk : 3 ≤ k) :
-    ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 / 4 ∧
-      ∀ n : ℕ, k + 2 ≤ n → 6 ≤ n →
-      ∀ F : Finset (Finset (Fin n)), F ⊆ univ.powersetCard 2 →
-        (∀ v, (degree F v : ℝ) ≤ ε * n) →
-      ∃ w : TemplateIndices (cliqueTemplates univ k F) → ℝ,
-        (∀ i, 0 ≤ w i ∧ w i ≤
-          2 / (((n - 2).choose k : ℝ) * (k.choose 2 : ℝ))) ∧
-        (∀ e, (∑ i, if e ∈ templateLabel (cliqueTemplates univ k F) i then w i else 0) ≤ 1) ∧
-        ∀ e ∈ univ.powersetCard 2 \ F,
-          (∑ i, if e ∈ templateLabel (cliqueTemplates univ k F) i then w i else 0) = 1 := by
+theorem exists_fractional_clique_boost {k : ℕ} (hk : 3 ≤ k) {n : ℕ} (hn : k + 2 ≤ n)
+    (hn6 : 6 ≤ n) {F : Finset (Finset (Fin n))} (hF : F ⊆ univ.powersetCard 2)
+    (hdeg : ∀ v, degree F v ≤ robustPackingTolerance k * n) :
+    ∃ w : TemplateIndices (cliqueTemplates univ k F) → ℝ,
+      (∀ i, 0 ≤ w i ∧ w i ≤ 2 / ((n - 2).choose k * k.choose 2)) ∧
+      (∀ e, (∑ i, if e ∈ templateLabel (cliqueTemplates univ k F) i then w i else 0) ≤ 1) ∧
+      ∀ e ∈ univ.powersetCard 2 \ F,
+        (∑ i, if e ∈ templateLabel (cliqueTemplates univ k F) i then w i else 0) = 1 := by
   let r : ℝ := k.choose 2
   let s : ℝ := (k + 2).choose 2
-  have hr : 1 ≤ r := by
-    dsimp [r]
-    exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt (Nat.choose_pos (by omega : 2 ≤ k))))
-  have hs : 1 ≤ s := by
-    dsimp [s]
-    exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt (Nat.choose_pos (by omega : 2 ≤ k
-      + 2))))
+  have hr : 1 ≤ r := one_le_choose_two (by omega)
+  have hs : 1 ≤ s := one_le_choose_two (by omega)
   let ξ : ℝ := 1 / (32 * s * r)
   have hξ : 0 < ξ := by dsimp [ξ]; positivity
   have hξhalf : ξ ≤ 1 / 2 := by
@@ -117,13 +137,11 @@ theorem exists_fractional_clique_boost (k : ℕ) (hk : 3 ≤ k) :
     have heq : 16 * (1 / (32 * s * r)) * s * r = 1 / 2 := by field_simp; ring
     rw [heq]
     norm_num
-  let ε : ℝ := min (1 / 4) (ξ / (8 * ((k + 2 : ℕ) : ℝ) ^ 2))
-  have hε : 0 < ε := lt_min (by norm_num) (div_pos hξ (by positivity))
-  have hscale : ε * (8 * ((k + 2 : ℕ) : ℝ) ^ 2) ≤ ξ := by
-    apply (le_div_iff₀ (by positivity : 0 < 8 * ((k + 2 : ℕ) : ℝ) ^ 2)).mp
-    exact min_le_right _ _
-  refine ⟨ε, hε, min_le_left _ _, ?_⟩
-  intro n hn hn6 F hF hdeg
+  have hscale : robustPackingTolerance k * (8 * ((k + 2 : ℕ) : ℝ) ^ 2) ≤ ξ := by
+    simp only [robustPackingTolerance, ξ, s, r]
+    push_cast
+    field_simp
+    norm_num
   let 𝒯 := cliqueTemplates (univ : Finset (Fin n)) k F
   let D : ℝ := (n - 2).choose k
   have hD : 0 < D := by
@@ -133,7 +151,8 @@ theorem exists_fractional_clique_boost (k : ℕ) (hk : 3 ≤ k) :
     fun i => correctedTemplateWeight 𝒯 k D i.1.val i.2.val
   have hnear : ∀ e ∈ univ.powersetCard 2 \ F,
       (1 - ξ) * D ≤ (templateDegree 𝒯 e : ℝ) ∧ (templateDegree 𝒯 e : ℝ) ≤ D :=
-    fun e he => cliqueTemplates_nearregular (by omega) hn hn6 hε.le hscale hF hdeg he
+    fun e he => cliqueTemplates_nearregular (by omega) hn hn6
+      (robustPackingTolerance_pos (by omega)).le hscale hF hdeg he
   have hpositive : ∀ e ∈ univ.powersetCard 2 \ F, 0 < templateDegree 𝒯 e := by
     intro e he
     have h := (hnear e he).1

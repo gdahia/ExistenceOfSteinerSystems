@@ -42,7 +42,7 @@ private lemma isEquivalent_nat_sub_cast (a : ℕ) :
   rw [isEquivalent_iff_tendsto_one hz, ← tendsto_add_atTop_iff_nat a]
   simpa using tendsto_natCast_div_add_atTop (a : ℝ)
 
-lemma isTheta_shifted_choose (a b : ℕ) :
+private lemma isTheta_shifted_choose (a b : ℕ) :
     (fun n : ℕ => ((n - a).choose b : ℝ)) =Θ[atTop]
       (fun n : ℕ => (n : ℝ) ^ b) := by
   exact ((isTheta_choose b).comp_tendsto (tendsto_sub_atTop_nat a)).trans
@@ -56,7 +56,7 @@ private lemma isTheta_shifted_choose_rpow (a b : ℕ) (c : ℝ) :
     (Eventually.of_forall fun n => pow_nonneg (Nat.cast_nonneg n) b)
   simpa only [Real.rpow_natCast_mul (Nat.cast_nonneg _)] using h
 
-lemma isLittleO_nat_rpow {p q : ℝ} (hpq : p < q) :
+private lemma isLittleO_nat_rpow {p q : ℝ} (hpq : p < q) :
     (fun n : ℕ => (n : ℝ) ^ p) =o[atTop] (fun n : ℕ => (n : ℝ) ^ q) := by
   apply IsLittleO.of_bound
   intro c hc
@@ -73,7 +73,7 @@ private lemma isLittleO_shifted_choose_rpow (a b d e : ℕ) (p q : ℝ)
   ((isTheta_shifted_choose_rpow a b p).trans_isLittleO
     (isLittleO_nat_rpow hpq)).trans_isTheta (isTheta_shifted_choose_rpow d e q).symm
 
-lemma tendsto_shifted_choose_atTop (a b : ℕ) (hb : 0 < b) :
+private lemma tendsto_shifted_choose_atTop (a b : ℕ) (hb : 0 < b) :
     Tendsto (fun n : ℕ => ((n - a).choose b : ℝ)) atTop atTop := by
   have h := (isTheta_shifted_choose a b).tendsto_norm_atTop_iff
   have ht : Tendsto (fun n : ℕ => (n : ℝ) ^ b) atTop atTop :=

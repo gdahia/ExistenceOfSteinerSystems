@@ -97,12 +97,12 @@ private lemma weightedCopies_card_upper (w : I → ℝ) {Δ : ℝ}
   simpa using Nat.floor_le (mul_nonneg hΔ (hw i))
 
 /-- Fractional unit degrees, small weighted codegrees and a polynomial number
-of indices suffice for a matching with simultaneous local leftover bounds.
-All numerical conditions are explicit. -/
+of indices suffice for a matching with simultaneous local leftover bounds, from the scale
+`Real.exp (2 ^ 24 * (r + 1) ^ 4 / δ ^ 2)` on. All numerical conditions are explicit. -/
 theorem exists_matching_of_fractional_edges
-    (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (r : ℕ) (hr : 1 ≤ r) :
-    ∃ Δ₀ : ℝ, ∀ Δ : ℝ, Δ₀ ≤ Δ →
-    ∀ (V I : Type) [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I]
+    (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (r : ℕ) (hr : 1 ≤ r) {Δ : ℝ}
+    (hΔ : Real.exp (2 ^ 24 * (r + 1 : ℕ) ^ 4 / δ ^ 2) ≤ Δ) :
+    ∀ (V I : Type) [Finite V] [DecidableEq V] [Fintype I]
       (L : I → Finset V) (w : I → ℝ) (D : ℝ),
       (∀ i, (L i).card = r) →
       (∀ i, 0 ≤ w i) →
@@ -118,10 +118,8 @@ theorem exists_matching_of_fractional_edges
       ∃ M ⊆ univ.image L, IsMatching M ∧
         ∀ j, ((S j \ M.biUnion id).card : ℝ) ≤
           (D / Δ + Δ ^ (-(δ / (50 * (r + 1) ^ 2)))) * (S j).card := by
-  obtain ⟨Δ₀, hΔ₀⟩ := exists_matching_of_repeated_edges δ hδ0 hδ1 r hr
-  refine ⟨max Δ₀ 1, ?_⟩
-  intro Δ hΔ V I _ _ _ _ L w D huni hw hdegree hcode hcard J _ S hsaturated hD hJ hmass
-  have hΔpos : 0 < Δ := lt_of_lt_of_le zero_lt_one ((le_max_right _ _).trans hΔ)
+  intro V I _ _ _ L w D huni hw hdegree hcode hcard J _ S hsaturated hD hJ hmass
+  have hΔpos : 0 < Δ := (Real.exp_pos _).trans_le hΔ
   let L' := weightedCopyLabel L w Δ
   have huni' : ∀ i, (L' i).card = r := fun i => huni i.1
   have hdegree' : ∀ v,
@@ -150,7 +148,7 @@ theorem exists_matching_of_fractional_edges
     rw [heq]
     exact hmass j
   obtain ⟨M, hMsub, hM, hleave⟩ :=
-    hΔ₀ Δ ((le_max_left _ _).trans hΔ) V (WeightedCopies w Δ) L'
+    exists_matching_of_repeated_edges δ hδ0 hδ1 r hr hΔ V (WeightedCopies w Δ) L'
       huni' hdegree' hcode'
       ((weightedCopies_card_upper w hΔpos.le hw).trans hcard)
       J S (D / Δ) hmin' hJ hmass'
