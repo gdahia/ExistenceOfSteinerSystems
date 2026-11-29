@@ -4,9 +4,9 @@ version: "v0.4"
 project:
   name: "Wilson's theorem for clique decompositions"
   description: >-
-    Lean 4 formalization of Wilson's theorem for clique decompositions. For each q ≥ 2 there
-    is n_0 such that, for every n ≥ n_0, the complete graph K_n decomposes into copies of K_q
-    exactly when q - 1 divides n - 1 and binom(q, 2) divides binom(n, 2).
+    Lean 4 formalization of Wilson's theorem for clique decompositions. For each q ≥ 2 and
+    every n ≥ 2^(2^(2^10 q^3)), the complete graph K_n decomposes into copies of K_q exactly
+    when q - 1 divides n - 1 and binom(q, 2) divides binom(n, 2).
   authors: ["Gabriel Dahia"]
   responsible_maintainers: ["Gabriel Dahia"]
   license: "Apache-2.0"
@@ -76,7 +76,10 @@ related_formalizations:
 
 status:
   scope: >-
-    The target is Theorem 1.1 of the source note, and it is proved in full.
+    The target is Theorem 1.1 of the source note with the explicit threshold
+    2^(2^(2^10 q^3)). The library proves the necessity for every n, the case q of two, and
+    the sufficiency for every sufficiently large n. The sufficiency from the explicit
+    threshold is not yet proved: it is the one sorry, in CompleteGraph.lean.
     The necessity is a counting argument on the blocks of a clique decomposition.
     The sufficiency follows the absorption approach that the source note describes.
     An integral lattice argument represents every q-divisible graph as a signed sum of
@@ -88,19 +91,21 @@ status:
     graph of small maximum degree, a random reserve covers every such leftover with
     reserve edges, and the absorber absorbs the reserve. The case q of two is the
     decomposition into single edges.
-    The threshold n_0 is not computed, because the approximate packing used by the
-    sufficiency proof rests on a matching theorem stated with an existential degree
-    scale, and because the size of the finite absorbers is not bounded. The source note makes no attempt at a numerical threshold either.
+    The proof of the sufficiency for every sufficiently large n does not bound n, because
+    the approximate packing rests on a matching theorem stated with an existential degree
+    scale, and because the size of the finite absorbers is not bounded. The source note
+    does not evaluate its threshold either; the explicit threshold comes from following the
+    constants of its proof.
     Challenge.lean states Theorem 1.1 only. The sorry counts refer to the library and
     Solution.lean; Challenge.lean has one placeholder for its statement.
-  sorry_count: 0
+  sorry_count: 1
   sorry_in_definitions: 0
-  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  axioms: ["propext", "Classical.choice", "Quot.sound", "sorryAx"]
   main_results:
     - declaration: "SimpleGraph.exists_isCliqueDecomposition_iff_dvd"
       file: "ExistenceOfSteinerSystems/CompleteGraph.lean"
-      sorry_count: 0
-      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      sorry_count: 1
+      axioms: ["propext", "Classical.choice", "Quot.sound", "sorryAx"]
       comparator_config: "comparator.json"
       literature_dependencies: []
 
@@ -124,7 +129,10 @@ automation:
         of the maintainer and to copy into it, with credit and in the module system, the
         part of the pseudorandom matching library that the proof needs; one to keep the
         imports of the library small for downstream users and fix the warnings; and one to
-        fix the warnings of the copied files as well.
+        fix the warnings of the copied files as well. Later, two instructions in turn: the
+        first asked the agent to work out the threshold n_0 of the note explicitly, the
+        second to state Theorem 1.1 with that explicit threshold in Challenge.lean and to
+        carry out the formalization of the bound over several sessions.
   notes: >-
     Codex and Claude Code agents, directed by Gabriel Dahia, wrote the library,
     Challenge.lean, Solution.lean, the README and this file. Later, the agent moved
@@ -154,11 +162,17 @@ automation:
     library. It then replaced the imports of all of Mathlib by the modules each file uses,
     exposed only the definitions that later files unfold, made public only the imports
     that statements need, removed the warnings, reduced README.md and this file to the main
-    result, and made the root file import every module of the library. Every proof is
-    checked by Lean.
+    result, and made the root file import every module of the library. After the agent
+    traced the constants of the note's proof to the threshold 2^(2^(2^10 q^3)), the
+    maintainer chose that threshold for the statement. On a separate branch, the agent
+    restated Theorem 1.1 in Challenge.lean, Solution.lean and CompleteGraph.lean with it,
+    proved the necessity and the case q of two there, and left the sufficiency for q ≥ 3 as
+    one sorry. Every proof is checked by Lean.
 
 fidelity:
-  divergences: "None."
+  divergences: >-
+    Theorem 1.1 asserts the existence of a threshold n_0(q). The Lean statement uses the
+    explicit threshold 2^(2^(2^10 q^3)), which the note does not state.
 
 review:
   status: "unchecked"
@@ -171,8 +185,10 @@ alignment:
     - source: "Theorem 1.1"
       lean: "SimpleGraph.exists_isCliqueDecomposition_iff_dvd'"
       module: "ExistenceOfSteinerSystemsPalomar.Challenge"
-      status: "proved"
-      note: "The library theorem is SimpleGraph.exists_isCliqueDecomposition_iff_dvd."
+      status: "stated"
+      note: >-
+        The library theorem is SimpleGraph.exists_isCliqueDecomposition_iff_dvd. It has the
+        explicit threshold 2^(2^(2^10 q^3)), and its sufficiency for q ≥ 3 is not yet proved.
     - source: "The K_q-decompositions of Theorem 1.1"
       lean: "SimpleGraph.IsCliqueDecomposition"
       module: "ExistenceOfSteinerSystemsPalomar.Challenge"

@@ -2,13 +2,13 @@
 
 Lean 4 formalization of Wilson's theorem for clique decompositions, in the form of Theorem 1.1 of
 the note [`wilson_clique_decompositions.tex`](wilson_clique_decompositions.tex): for each fixed
-$q \ge 2$, every sufficiently large complete graph $K_n$ has a partition of its edges into copies
-of $K_q$ exactly when $q - 1$ divides $n - 1$ and $\binom q2$ divides $\binom n2$.
+$q \ge 2$, every complete graph $K_n$ with $n \ge 2^{2^{2^{10} q^3}}$ has a partition of its edges
+into copies of $K_q$ exactly when $q - 1$ divides $n - 1$ and $\binom q2$ divides $\binom n2$.
 
 ## Results
 
 **Theorem 1** (`SimpleGraph.exists_isCliqueDecomposition_iff_dvd`, Theorem 1.1 of the note). Let
-$q \ge 2$ be an integer. Then there is $n_0$ such that, for every $n \ge n_0$,
+$q \ge 2$ be an integer. Then, for every $n \ge 2^{2^{2^{10} q^3}}$,
 
 $$
 K_n\text{ has a }K_q\text{-decomposition}
@@ -20,7 +20,11 @@ where a $K_q$-decomposition of a graph $G$ is a family of $q$-cliques of $G$ suc
 of $G$ lies in exactly one of them (`SimpleGraph.IsCliqueDecomposition`), and $K_n$ is the
 complete graph on `Fin n`.
 
-The threshold $n_0$ is not evaluated, and the note does not attempt a numerical threshold either.
+The note proves the equivalence for every $n$ beyond a threshold $n_0(q)$ that it does not
+evaluate. The explicit threshold $2^{2^{2^{10} q^3}}$ comes from following the constants of its
+proof. The library does not yet prove Theorem 1 with this threshold: the sufficiency for $q \ge 3$
+is a `sorry` in `CompleteGraph.lean`, and the library proves the equivalence for every
+sufficiently large $n$ (`SimpleGraph.eventually_exists_isCliqueDecomposition_iff_dvd`).
 
 ## Files
 
