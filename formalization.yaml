@@ -77,9 +77,7 @@ related_formalizations:
 status:
   scope: >-
     The target is Theorem 1.1 of the source note with the explicit threshold
-    2^(2^(2^10 q^3)). The library proves the necessity for every n, the case q of two, and
-    the sufficiency for every sufficiently large n. The sufficiency from the explicit
-    threshold is not yet proved: it is the one sorry, in CompleteGraph.lean.
+    2^(2^(2^10 q^3)), and it is proved in full.
     The necessity is a counting argument on the blocks of a clique decomposition.
     The sufficiency follows the absorption approach that the source note describes.
     An integral lattice argument represents every q-divisible graph as a signed sum of
@@ -91,21 +89,22 @@ status:
     graph of small maximum degree, a random reserve covers every such leftover with
     reserve edges, and the absorber absorbs the reserve. The case q of two is the
     decomposition into single edges.
-    The proof of the sufficiency for every sufficiently large n does not bound n, because
-    the approximate packing rests on a matching theorem stated with an existential degree
-    scale, and because the size of the finite absorbers is not bounded. The source note
-    does not evaluate its threshold either; the explicit threshold comes from following the
-    constants of its proof.
+    Every constant of the sufficiency proof is explicit: the degree threshold of the
+    pseudorandom matching theorem, the tolerance and threshold of the approximate packing,
+    the density and threshold of the random reserve, the size of the finite absorbers,
+    which comes from an integer clique combination with a bounded sum of absolute
+    coefficients, and the density and threshold of the sparse absorbers. Together they
+    give the threshold 2^(2^(2^10 q^3)).
     Challenge.lean states Theorem 1.1 only. The sorry counts refer to the library and
     Solution.lean; Challenge.lean has one placeholder for its statement.
-  sorry_count: 1
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: ["propext", "Classical.choice", "Quot.sound", "sorryAx"]
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
   main_results:
     - declaration: "SimpleGraph.exists_isCliqueDecomposition_iff_dvd"
       file: "ExistenceOfSteinerSystems/CompleteGraph.lean"
-      sorry_count: 1
-      axioms: ["propext", "Classical.choice", "Quot.sound", "sorryAx"]
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
       literature_dependencies: []
 
@@ -129,10 +128,11 @@ automation:
         of the maintainer and to copy into it, with credit and in the module system, the
         part of the pseudorandom matching library that the proof needs; one to keep the
         imports of the library small for downstream users and fix the warnings; and one to
-        fix the warnings of the copied files as well. Later, two instructions in turn: the
+        fix the warnings of the copied files as well. Later, three instructions in turn: the
         first asked the agent to work out the threshold n_0 of the note explicitly, the
         second to state Theorem 1.1 with that explicit threshold in Challenge.lean and to
-        carry out the formalization of the bound over several sessions.
+        carry out the formalization of the bound over several sessions, and the third to
+        complete the roadmap of that formalization.
   notes: >-
     Codex and Claude Code agents, directed by Gabriel Dahia, wrote the library,
     Challenge.lean, Solution.lean, the README and this file. Later, the agent moved
@@ -165,9 +165,16 @@ automation:
     result, and made the root file import every module of the library. After the agent
     traced the constants of the note's proof to the threshold 2^(2^(2^10 q^3)), the
     maintainer chose that threshold for the statement. On a separate branch, the agent
-    restated Theorem 1.1 in Challenge.lean, Solution.lean and CompleteGraph.lean with it,
-    proved the necessity and the case q of two there, and left the sufficiency for q ≥ 3 as
-    one sorry. Every proof is checked by Lean.
+    restated Theorem 1.1 in Challenge.lean, Solution.lean and CompleteGraph.lean with it.
+    In an audit of the existing proof, it found that every constant could be made explicit
+    without changing the route, and then replaced each eventual statement and existential
+    constant by an explicit one: the degree threshold of Theorem 1.2 of Ehard, Glock and
+    Joos, the tolerance and threshold of the robust packing, the reserve density and
+    threshold, a constructive integer clique combination with bounded coefficients in
+    place of a quotient argument, a prime of Bertrand size for the boosters, the absorber
+    size, the refiner constants, and the sparse absorber density with a polynomial bound
+    on the absorber edges. It then assembled these into the explicit existence theorem
+    and removed two unused modules of the assembly. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
@@ -185,10 +192,10 @@ alignment:
     - source: "Theorem 1.1"
       lean: "SimpleGraph.exists_isCliqueDecomposition_iff_dvd'"
       module: "ExistenceOfSteinerSystemsPalomar.Challenge"
-      status: "stated"
+      status: "proved"
       note: >-
-        The library theorem is SimpleGraph.exists_isCliqueDecomposition_iff_dvd. It has the
-        explicit threshold 2^(2^(2^10 q^3)), and its sufficiency for q ≥ 3 is not yet proved.
+        The library theorem is SimpleGraph.exists_isCliqueDecomposition_iff_dvd, with the
+        explicit threshold 2^(2^(2^10 q^3)).
     - source: "The K_q-decompositions of Theorem 1.1"
       lean: "SimpleGraph.IsCliqueDecomposition"
       module: "ExistenceOfSteinerSystemsPalomar.Challenge"

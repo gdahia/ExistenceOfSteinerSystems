@@ -21,10 +21,10 @@ of $G$ lies in exactly one of them (`SimpleGraph.IsCliqueDecomposition`), and $K
 complete graph on `Fin n`.
 
 The note proves the equivalence for every $n$ beyond a threshold $n_0(q)$ that it does not
-evaluate. The explicit threshold $2^{2^{2^{10} q^3}}$ comes from following the constants of its
-proof. The library does not yet prove Theorem 1 with this threshold: the sufficiency for $q \ge 3$
-is a `sorry` in `CompleteGraph.lean`, and the library proves the equivalence for every
-sufficiently large $n$ (`SimpleGraph.eventually_exists_isCliqueDecomposition_iff_dvd`).
+evaluate. The library makes every constant of the sufficiency proof explicit: the degree threshold
+of the pseudorandom matching theorem, the tolerance and threshold of the approximate packing, the
+density and threshold of the random reserve, the size of the finite absorbers and the density of
+the sparse absorbers. Together they give the threshold $2^{2^{2^{10} q^3}}$.
 
 ## Files
 

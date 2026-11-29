@@ -1,9 +1,8 @@
 module -- shake: keep-all
 
 public import ExistenceOfSteinerSystems.Absorption.Existence
-public import ExistenceOfSteinerSystems.Absorption.IterationThreshold
 public import ExistenceOfSteinerSystems.Absorption.Reduction
-public import ExistenceOfSteinerSystems.Absorption.SparseRefiner
+public import ExistenceOfSteinerSystems.Absorption.Threshold
 public import ExistenceOfSteinerSystems.ApproximatePacking.CliqueAsymptotics
 public import ExistenceOfSteinerSystems.ApproximatePacking.CliqueDeletion
 public import ExistenceOfSteinerSystems.ApproximatePacking.CliquePacking

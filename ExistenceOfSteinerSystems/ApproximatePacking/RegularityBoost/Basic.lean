@@ -9,6 +9,7 @@ public import ExistenceOfSteinerSystems.ApproximatePacking.FractionalTemplates
 import ExistenceOfSteinerSystems.Hypergraph.CliqueOverlap
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Tactic.Lemma
 
 /-!
@@ -111,6 +112,15 @@ lemma robustPackingTolerance_le {k : ℕ} (hk : 2 ≤ k) : robustPackingToleranc
   gcongr
   calc (4 : ℝ) ≤ 256 * 1 * 1 * 1 := by norm_num
     _ ≤ _ := by gcongr
+
+/-- The inverse of the deletion tolerance is at most `2 ^ (6 * k + 20)`. -/
+lemma inv_robustPackingTolerance_le (k : ℕ) : (robustPackingTolerance k)⁻¹ ≤ 2 ^ (6 * k + 20) := by
+  rw [robustPackingTolerance, one_div, inv_inv]
+  have h : 256 * (k + 2).choose 2 * k.choose 2 * (k + 2) ^ 2 ≤ 2 ^ (6 * k + 20) := by
+    grw [Nat.choose_le_pow (k + 2) 2, Nat.choose_le_pow k 2,
+      Nat.pow_le_pow_left (by omega : k ≤ k + 2) 2, (Nat.lt_two_pow_self (n := k + 2)).le]
+    exact le_of_eq (by ring)
+  exact_mod_cast h
 
 /-- A positive deletion tolerance depending only on `k` admits bounded fractional clique weights.
 The tolerance is independent of the desired eventual matching accuracy. -/
