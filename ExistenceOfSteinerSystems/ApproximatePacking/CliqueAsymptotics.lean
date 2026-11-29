@@ -61,7 +61,8 @@ lemma isLittleO_nat_rpow {p q : ℝ} (hpq : p < q) :
   apply IsLittleO.of_bound
   intro c hc
   filter_upwards [(tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ => (n : ℝ))
-    atTop atTop).eventually (Pseudorandom.eventually_rpow_le_mul_rpow hpq hc)] with n hn
+    atTop atTop).eventually ((eventually_ge_atTop _).mono fun _ =>
+      Pseudorandom.rpow_le_mul_rpow hpq hc)] with n hn
   simpa only [Real.norm_eq_abs,
     abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg n) _)] using hn
 

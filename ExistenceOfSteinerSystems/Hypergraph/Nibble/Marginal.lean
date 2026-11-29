@@ -19,10 +19,10 @@ import Mathlib.Tactic.TypeStar
 /-!
 # Almost uniform marginals of the nibble
 
-Let `2 ≤ r`, `0 < ρ`, `0 ≤ κ` and `0 ≤ σ` with `(2 * r + 4) * ρ + κ + σ < 1`. For all large `D`,
-every `r`-uniform hypergraph `H` with degrees at most `D`, codegrees at most `D ^ κ` and at most
-`Real.exp (D ^ σ)` edges carries a probability distribution on its matchings in which every edge
-is used with probability at least `(1 - D ^ (-ρ)) / D`.
+Let `2 ≤ r`, `0 < ρ`, `0 ≤ κ`, `0 ≤ σ` and `0 < s` with `(2 * r + 4) * ρ + κ + σ + s ≤ 1`. For
+`Real.exp (16 * r / (ρ * s ^ 2)) ≤ D`, every `r`-uniform hypergraph `H` with degrees at most `D`,
+codegrees at most `D ^ κ` and at most `Real.exp (D ^ σ)` edges carries a probability distribution
+on its matchings in which every edge is used with probability at least `(1 - D ^ (-ρ)) / D`.
 
 The proof runs the nibble with `θ = D ^ (-(2 * ρ))`, `η = θ ^ 2`, `⌈2 * ρ * Real.log D / θ⌉₊`
 rounds and degree bounds `D * (Real.exp (-((r - 1) * θ)) * (1 + 2 * η)) ^ t`.
@@ -42,7 +42,7 @@ public section
 
 namespace Pseudorandom.Nibble
 
-open Finset Filter
+open Finset
 
 /-! ## The numerical conditions on `D` -/
 
@@ -57,49 +57,95 @@ private structure NibbleFacts (r : ℕ) (ρ κ σ D : ℝ) : Prop where
   h7 : r + 5 ≤ D ^ ρ
   h8 : 2 * ρ * Real.log D * D ^ (2 * ρ) + 1 ≤ D
 
-private lemma eventually_nibbleFacts (r : ℕ) (hr : 1 ≤ r) {ρ κ σ : ℝ} (hρ : 0 < ρ)
-    (hκ : 0 ≤ κ) (hσ : 0 ≤ σ) (hsum : (2 * r + 4) * ρ + κ + σ < 1) :
-    ∀ᶠ D : ℝ in atTop, NibbleFacts r ρ κ σ D := by
-  have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr
-  set C := 24 * (r : ℝ) ^ 2 * Real.exp r with hC
-  have hCpos : 0 < C := by positivity
-  set γ := 1 - (2 * r + 4) * ρ - κ with hγ
-  have hγσ : σ < γ := by rw [hγ]; linarith
-  have hγ0 : 0 < γ := by linarith
-  have e4 : 0 < 1 - κ - 2 * r * ρ := by nlinarith
-  have e5 : 0 < 1 - 2 * (r - 1) * ρ := by nlinarith
-  have e8 : 0 < 1 - 2 * ρ := by nlinarith
-  have hA := eventually_const_le_rpow (c := γ) hγ0 (4 * C * Real.log r)
-  have hB := eventually_mul_log_le_rpow (c := γ) hγ0 (4 * C * (3 + 2 * ρ))
-  have hS :=
-    eventually_rpow_le_mul_rpow (σ := σ) (γ := γ) (c := 1 / (2 * C)) hγσ (by positivity)
-  have hL := eventually_mul_log_le_rpow (c := 1 - 2 * ρ) e8 (4 * ρ)
-  filter_upwards [eventually_ge_atTop (2 : ℝ),
-    eventually_const_le_rpow (by positivity : (0 : ℝ) < 2 * ρ) (4 * r),
-    eventually_const_le_rpow e4 (4 * r ^ 2 * Real.exp r),
-    eventually_const_le_rpow e5 (Real.exp r),
-    eventually_const_le_rpow hρ (r + 5), hA, hB, hS, hL] with D hD2 h2 h4 h5 h7 hA hB hS hL
-  have hD0 : 0 < D := by linarith
-  refine ⟨by linarith, h2, h4, h5, ?_, h7, ?_⟩
-  · have hlog : 0 ≤ Real.log D := Real.log_nonneg (by linarith)
-    have h1 : Real.log r ≤ D ^ γ / (4 * C) := by
-      rw [le_div_iff₀ (by positivity)]; linarith
-    have h2' : (3 + 2 * ρ) * Real.log D ≤ D ^ γ / (4 * C) := by
-      rw [le_div_iff₀ (by positivity)]; nlinarith
-    have h3 : D ^ σ ≤ D ^ γ / (2 * C) := by
-      rw [div_eq_mul_inv, mul_comm]; simpa [one_div] using hS
-    have : D ^ γ / (4 * C) + D ^ γ / (4 * C) + D ^ γ / (2 * C) = D ^ γ / C := by
-      field_simp; ring
+/-- `24 * r ^ 2 * Real.exp r ≤ Real.exp (6 * r)` for `2 ≤ r`. -/
+private lemma mul_sq_mul_exp_le_exp {r : ℝ} (hr : 2 ≤ r) :
+    24 * r ^ 2 * Real.exp r ≤ Real.exp (6 * r) := by
+  have h3 := Real.quadratic_le_exp_of_nonneg (by linarith : (0 : ℝ) ≤ 3 * r)
+  have h2 := Real.quadratic_le_exp_of_nonneg (by linarith : (0 : ℝ) ≤ 2 * r)
+  rw [(by ring : 6 * r = 3 * r + 2 * r + r), Real.exp_add, Real.exp_add]
+  gcongr
+  · nlinarith
+  · nlinarith
+
+/-- The numerical conditions hold for `Real.exp (16 * r / (ρ * s ^ 2)) ≤ D`, where `s` is a slack
+in `(2 * r + 4) * ρ + κ + σ < 1`. -/
+private lemma nibbleFacts_of_exp_le {r : ℕ} (hr : 2 ≤ r) {ρ κ σ s D : ℝ} (hρ : 0 < ρ)
+    (hκ : 0 ≤ κ) (hσ : 0 ≤ σ) (hs : 0 < s) (hsum : (2 * r + 4) * ρ + κ + σ + s ≤ 1)
+    (hD : Real.exp (16 * r / (ρ * s ^ 2)) ≤ D) : NibbleFacts r ρ κ σ D := by
+  have hr' : (2 : ℝ) ≤ r := by exact_mod_cast hr
+  have hρ8 : 8 * ρ ≤ 1 := by nlinarith
+  have hs1 : s ≤ 1 := by nlinarith
+  have hρs : 8 * (ρ * s) ≤ 1 := by nlinarith [mul_le_mul_of_nonneg_left hs1 hρ.le]
+  have hT : 256 ≤ 16 * r / (ρ * s ^ 2) := by
+    rw [le_div_iff₀ (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left hs1 (by positivity : 0 ≤ ρ * s)]
+  have hD1 : 1 ≤ D := (Real.one_le_exp (by linarith)).trans hD
+  have hL : 0 ≤ Real.log D := Real.log_nonneg hD1
+  have hDρ : Real.exp (16 * r) ≤ D ^ ρ := by
+    refine exp_le_rpow hρ ((Real.exp_le_exp.2 ?_).trans hD)
+    exact div_le_div_of_nonneg_left (by positivity) (by positivity)
+      (mul_le_of_le_one_right hρ.le (pow_le_one₀ hs.le hs1))
+  have hDs : Real.exp (128 * r) ≤ D ^ s := by
+    refine exp_le_rpow hs ((Real.exp_le_exp.2 ?_).trans hD)
+    rw [div_le_div_iff₀ hs (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left hρs (by positivity : (0 : ℝ) ≤ 16 * r * s)]
+  have hlog : Real.exp (8 * r) * Real.log D ≤ D ^ s := by
+    refine exp_mul_log_le_rpow (by positivity) hs ((Real.exp_le_exp.2 ?_).trans hD)
+    rw [div_add_div _ _ hs.ne' (by positivity), div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left hρs (by positivity : (0 : ℝ) ≤ 16 * r * s ^ 3),
+      mul_le_mul_of_nonneg_left hρ8 (by positivity : (0 : ℝ) ≤ s ^ 3),
+      (by positivity : (0 : ℝ) ≤ s ^ 3)]
+  have hr5 : r + 5 ≤ D ^ ρ := by linarith [Real.add_one_le_exp (16 * r)]
+  have hrD : r + 5 ≤ D :=
+    hr5.trans (by simpa using Real.rpow_le_rpow_of_exponent_le hD1 (by linarith : ρ ≤ 1))
+  have hDs' : Real.exp (6 * r) * 2 ≤ D ^ s := by
+    grw [← hDs, (by ring : 128 * (r : ℝ) = 6 * r + 122 * r), Real.exp_add]
+    gcongr
+    linarith [Real.add_one_le_exp (122 * r)]
+  have hexp := mul_sq_mul_exp_le_exp hr'
+  refine ⟨hD1, ?_, ?_, ?_, ?_, hr5, ?_⟩
+  · grw [← Real.rpow_le_rpow_of_exponent_le hD1 (by linarith : ρ ≤ 2 * ρ)]
+    linarith [Real.add_one_le_exp (16 * r)]
+  · grw [← Real.rpow_le_rpow_of_exponent_le hD1 (by nlinarith : s ≤ 1 - κ - 2 * r * ρ)]
+    nlinarith [Real.exp_pos r]
+  · grw [← Real.rpow_le_rpow_of_exponent_le hD1 (by nlinarith : s ≤ 1 - 2 * (r - 1) * ρ),
+      ← hDs]
+    gcongr
     linarith
-  · have hpow : D ^ (1 - 2 * ρ) * D ^ (2 * ρ) = D := by
-      rw [← Real.rpow_add hD0]; simp
-    have hpos : 0 < D ^ (2 * ρ) := Real.rpow_pos_of_pos hD0 _
-    have : 4 * ρ * Real.log D * D ^ (2 * ρ) ≤ D := by
-      calc 4 * ρ * Real.log D * D ^ (2 * ρ) ≤ D ^ (1 - 2 * ρ) * D ^ (2 * ρ) :=
-            mul_le_mul_of_nonneg_right hL hpos.le
-        _ = D := hpow
-    have hlog : 0 ≤ Real.log D := Real.log_nonneg (by linarith)
-    nlinarith
+  · have hγ : D ^ s * D ^ σ ≤ D ^ (1 - (2 * r + 4) * ρ - κ) := by
+      rw [← Real.rpow_add (by linarith)]
+      exact Real.rpow_le_rpow_of_exponent_le hD1 (by linarith)
+    have hσ1 : 1 ≤ D ^ σ := Real.one_le_rpow hD1 hσ
+    have hlr : Real.log r ≤ Real.log D := Real.log_le_log (by positivity) (by linarith)
+    have h10 : 10 * Real.exp (6 * r) ≤ Real.exp (8 * r) := by
+      rw [(by ring : 8 * (r : ℝ) = 6 * r + 2 * r), Real.exp_add, mul_comm]
+      gcongr
+      nlinarith [Real.quadratic_le_exp_of_nonneg (by linarith : (0 : ℝ) ≤ 2 * r)]
+    rw [le_div_iff₀ (by positivity)]
+    calc (Real.log r + (3 + 2 * ρ) * Real.log D + D ^ σ) * (24 * r ^ 2 * Real.exp r)
+        = (Real.log r + (3 + 2 * ρ) * Real.log D) * (24 * r ^ 2 * Real.exp r) +
+          D ^ σ * (24 * r ^ 2 * Real.exp r) := by ring
+      _ ≤ 5 * Real.log D * Real.exp (6 * r) + D ^ σ * Real.exp (6 * r) := by
+          exact add_le_add (mul_le_mul (by nlinarith) hexp (by positivity) (by positivity))
+            (mul_le_mul_of_nonneg_left hexp (by positivity))
+      _ ≤ D ^ s * D ^ σ / 2 + D ^ s * D ^ σ / 2 := by
+          gcongr
+          · nlinarith [mul_le_mul_of_nonneg_right h10 hL, le_mul_of_one_le_right
+              (by positivity : (0 : ℝ) ≤ D ^ s) hσ1]
+          · nlinarith [mul_le_mul_of_nonneg_right hDs' (by positivity : (0 : ℝ) ≤ D ^ σ)]
+      _ = D ^ s * D ^ σ := by ring
+      _ ≤ _ := hγ
+  · have hc : 0 < 1 - 2 * ρ := by linarith
+    have h8 : 8 / (1 - 2 * ρ) ^ 2 ≤ 16 * r / (ρ * s ^ 2) := by
+      rw [div_le_iff₀ (by positivity)]
+      nlinarith
+    have hlog' := exp_mul_log_le_rpow le_rfl hc ((Real.exp_le_exp.2 (by simpa using h8)).trans hD)
+    rw [Real.exp_zero, one_mul] at hlog'
+    have hpow : D ^ (1 - 2 * ρ) * D ^ (2 * ρ) = D := by
+      rw [← Real.rpow_add (by linarith)]; simp
+    have hpos : 0 < D ^ (2 * ρ) := Real.rpow_pos_of_pos (by linarith) _
+    nlinarith [mul_le_mul_of_nonneg_right hlog' hpos.le, mul_nonneg hL hpos.le,
+      mul_le_mul_of_nonneg_right hρ8 (mul_nonneg hL hpos.le)]
 
 /-! ## Elementary inequalities -/
 
@@ -319,18 +365,15 @@ private lemma one_sub_exp_div_le {θ : ℝ} (hθ : 0 < θ) :
 /-! ## The main statement -/
 
 /-- **Nibble marginals.** -/
-theorem nibble_marginal (r : ℕ) (hr : 2 ≤ r) {ρ κ σ : ℝ} (hρ : 0 < ρ) (hκ : 0 ≤ κ)
-    (hσ : 0 ≤ σ) (hsum : (2 * r + 4) * ρ + κ + σ < 1) :
-    ∃ D₀ : ℝ, ∀ D : ℝ, D₀ ≤ D → ∀ (V : Type) [Fintype V] [DecidableEq V]
-      (H : Finset (Finset V)), IsUniform H r → (∀ v, (degree H v : ℝ) ≤ D) →
-      (∀ u w, u ≠ w → (codegree H u w : ℝ) ≤ D ^ κ) → (H.card : ℝ) ≤ Real.exp (D ^ σ) →
-      ∃ μ : Finset (Finset V) → ℝ, (∀ M, 0 ≤ μ M) ∧ ∑ M, μ M = 1 ∧
-        (∀ M, μ M ≠ 0 → IsMatching M ∧ M ⊆ H) ∧
-        ∀ e ∈ H, (1 - D ^ (-ρ)) / D ≤ ∑ M, μ M * (if e ∈ M then 1 else 0) := by
-  obtain ⟨D₀, hD₀⟩ := Filter.eventually_atTop.mp
-    (eventually_nibbleFacts r (by omega) hρ hκ hσ hsum)
-  refine ⟨D₀, fun D hD V _ _ H huni hdeg hcod hcard => ?_⟩
-  have F := hD₀ D hD
+theorem nibble_marginal (r : ℕ) (hr : 2 ≤ r) {ρ κ σ s : ℝ} (hρ : 0 < ρ) (hκ : 0 ≤ κ)
+    (hσ : 0 ≤ σ) (hs : 0 < s) (hsum : (2 * r + 4) * ρ + κ + σ + s ≤ 1) {D : ℝ}
+    (hD : Real.exp (16 * r / (ρ * s ^ 2)) ≤ D) (V : Type) [Fintype V] [DecidableEq V]
+    (H : Finset (Finset V)) (huni : IsUniform H r) (hdeg : ∀ v, degree H v ≤ D)
+    (hcod : ∀ u w, u ≠ w → codegree H u w ≤ D ^ κ) (hcard : H.card ≤ Real.exp (D ^ σ)) :
+    ∃ μ : Finset (Finset V) → ℝ, (∀ M, 0 ≤ μ M) ∧ ∑ M, μ M = 1 ∧
+      (∀ M, μ M ≠ 0 → IsMatching M ∧ M ⊆ H) ∧
+      ∀ e ∈ H, (1 - D ^ (-ρ)) / D ≤ ∑ M, μ M * (if e ∈ M then 1 else 0) := by
+  have F := nibbleFacts_of_exp_le hr hρ hκ hσ hs hsum hD
   have hD1 : 1 ≤ D := F.h1
   have hD0 : 0 < D := by linarith
   have hrR : (2 : ℝ) ≤ r := by exact_mod_cast hr

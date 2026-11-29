@@ -76,27 +76,19 @@ private lemma weight_inter_card_matching {M : Finset (Finset V)} (hM : IsMatchin
 The mass hypothesis ensures that each intersection weight qualifies for their theorem.
 In applications, it follows from a lower bound on the size of each prescribed set. -/
 theorem exists_matching_with_local_leave_bound
-    (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (r : ℕ) (hr : 2 ≤ r) :
-    ∃ Δ₀ : ℝ, ∀ Δ : ℝ, Δ₀ ≤ Δ →
-    ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)),
-      IsUniform H r →
-      (∀ v, (degree H v : ℝ) ≤ Δ) →
-      (∀ u v, u ≠ v → (codegree H u v : ℝ) ≤ Δ ^ (1 - δ)) →
-      (H.card : ℝ) ≤ Real.exp (Δ ^ ((δ / (50 * r ^ 2)) ^ 2)) →
-      ∀ (ι : Type) [Fintype ι] (S : ι → Finset V) (η : ℝ),
-      (∀ i, ∀ v ∈ S i, (1 - η) * Δ ≤ (degree H v : ℝ)) →
-      (Fintype.card ι : ℝ) ≤ Real.exp (Δ ^ ((δ / (50 * r ^ 2)) ^ 2)) →
-      (∀ i, (r : ℝ) * Δ ^ (1 + δ) ≤
-        weight (fun e => ((e ∩ S i).card : ℝ)) H) →
-      ∃ M ⊆ H, IsMatching M ∧
-        ∀ i, (((S i \ M.biUnion id).card : ℕ) : ℝ) ≤
-          (η + Δ ^ (-(δ / (50 * r ^ 2)))) * (S i).card := by
-  obtain ⟨Δ₀, hΔ₀⟩ := exists_pseudorandom_matching δ hδ0 hδ1 r hr
-  refine ⟨max Δ₀ 1, ?_⟩
-  intro Δ hΔ V _ _ H huni hdeg hcod hcard ι _ S η hmin hι hmass
-  have hΔ0 : 0 < Δ := lt_of_lt_of_le zero_lt_one ((le_max_right Δ₀ 1).trans hΔ)
+    (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (r : ℕ) (hr : 2 ≤ r) {Δ : ℝ}
+    (hΔ : Real.exp (2 ^ 24 * r ^ 4 / δ ^ 2) ≤ Δ) (V : Type) [Finite V] [DecidableEq V]
+    (H : Finset (Finset V)) (huni : IsUniform H r) (hdeg : ∀ v, degree H v ≤ Δ)
+    (hcod : ∀ u v, u ≠ v → codegree H u v ≤ Δ ^ (1 - δ))
+    (hcard : H.card ≤ Real.exp (Δ ^ ((δ / (50 * r ^ 2)) ^ 2))) (ι : Type) [Fintype ι]
+    (S : ι → Finset V) (η : ℝ) (hmin : ∀ i, ∀ v ∈ S i, (1 - η) * Δ ≤ degree H v)
+    (hι : Fintype.card ι ≤ Real.exp (Δ ^ ((δ / (50 * r ^ 2)) ^ 2)))
+    (hmass : ∀ i, r * Δ ^ (1 + δ) ≤ weight (fun e => ((e ∩ S i).card : ℝ)) H) :
+    ∃ M ⊆ H, IsMatching M ∧
+      ∀ i, (S i \ M.biUnion id).card ≤ (η + Δ ^ (-(δ / (50 * r ^ 2)))) * (S i).card := by
+  have hΔ0 : 0 < Δ := (Real.exp_pos _).trans_le hΔ
   obtain ⟨M, hMH, hM, hw⟩ :=
-    hΔ₀ Δ ((le_max_left Δ₀ 1).trans hΔ) V H huni hdeg hcod hcard
+    exists_pseudorandom_matching δ hδ0 hδ1 r hr hΔ V H huni hdeg hcod hcard
       ι (fun i e => ((e ∩ S i).card : ℝ)) (by intros; positivity) hι
   refine ⟨M, hMH, hM, ?_⟩
   intro i

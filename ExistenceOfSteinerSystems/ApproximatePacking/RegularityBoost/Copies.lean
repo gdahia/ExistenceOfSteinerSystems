@@ -195,9 +195,7 @@ theorem exists_matching_of_repeated_edges
       ∃ M ⊆ univ.image L, IsMatching M ∧
         ∀ j, ((S j \ M.biUnion id).card : ℝ) ≤
           (η + Δ ^ (-(δ / (50 * (r + 1) ^ 2)))) * (S j).card := by
-  obtain ⟨Δ₀, hΔ₀⟩ :=
-    exists_matching_with_local_leave_bound δ hδ0 hδ1 (r + 1) (by omega)
-  refine ⟨max Δ₀ 1, ?_⟩
+  refine ⟨max (Real.exp (2 ^ 24 * (r + 1 : ℕ) ^ 4 / δ ^ 2)) 1, ?_⟩
   intro Δ hΔ V I _ _ _ _ L huni hmax hcode hcard J _ S η hmin hJ hmass
   have hΔ1 : 1 ≤ Δ := (le_max_right _ _).trans hΔ
   have hpow1 : 1 ≤ Δ ^ (1 - δ) :=
@@ -236,7 +234,8 @@ theorem exists_matching_of_repeated_edges
       _ = ∑ _v ∈ T j, (1 - η) * Δ := by simp [T, mul_comm]
       _ ≤ _ := sum_le_sum (fun v hv => htagmin j v hv)
   obtain ⟨M, hMH, hM, hleave⟩ :=
-    hΔ₀ Δ ((le_max_left _ _).trans hΔ) (V ⊕ I) (taggedCopies L)
+    exists_matching_with_local_leave_bound δ hδ0 hδ1 (r + 1) (by omega)
+      ((le_max_left _ _).trans hΔ) (V ⊕ I) (taggedCopies L)
       (taggedCopies_uniform huni) htagmax htagcode (by simpa using hcard)
       J T η htagmin (by simpa using hJ) htagmass
   refine ⟨untagMatching L M, untagMatching_subset L M, untagMatching_isMatching L hM, ?_⟩

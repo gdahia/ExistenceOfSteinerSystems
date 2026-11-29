@@ -52,9 +52,7 @@ theorem exists_cliquePacking_with_local_leave_bound
     have h := Nat.choose_le_choose 2 hk
     norm_num at h
     omega
-  obtain ⟨Δ₀, hΔ₀⟩ :=
-    Pseudorandom.exists_matching_with_local_leave_bound δ hδ0 hδ1 (k.choose 2) hr
-  refine ⟨Δ₀, ?_⟩
+  refine ⟨Real.exp (2 ^ 24 * (k.choose 2 : ℕ) ^ 4 / δ ^ 2), ?_⟩
   intro n Δ r hΔ hcode hsize hn hmass
   let V : Finset (Fin n) := univ
   let H := cliqueHypergraph V k
@@ -102,7 +100,8 @@ theorem exists_cliquePacking_with_local_leave_bound
     rw [hsum]
     exact hmass
   obtain ⟨M, hMH, hM, hleave⟩ :=
-    hΔ₀ Δ hΔ (Finset (Fin n)) H (cliqueHypergraph_uniform V k) hmax hcod hcard
+    Pseudorandom.exists_matching_with_local_leave_bound δ hδ0 hδ1 (k.choose 2) hr hΔ
+      (Finset (Fin n)) H (cliqueHypergraph_uniform V k) hmax hcod hcard
       (Fin n) S 0 hmin (by simpa using hn) hweights
   obtain ⟨B, _, hB⟩ := cliqueHypergraph_matching_decomposition hMH hM
   refine ⟨M.biUnion id, B, ?_, hB, ?_⟩
