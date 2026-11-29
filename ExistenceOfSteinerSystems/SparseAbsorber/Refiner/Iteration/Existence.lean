@@ -8,6 +8,7 @@ module
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.WeakStep
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.ThreePhase
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Basic
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
 # Existence of finite weak pair refiners
@@ -18,7 +19,7 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Basic
   steps that halve the vertex set supporting the remainder.
 -/
 
-@[expose] public section
+public section
 namespace ExistenceOfSteinerSystems
 
 /-- Every clique size at least three admits bounded-degree refinement steps

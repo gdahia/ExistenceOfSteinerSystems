@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Participation
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
 # The finite star-refinement interface used in refine-down
@@ -16,12 +17,12 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Participation
   and degree.
 -/
 
-@[expose] public section
+public section
 namespace ExistenceOfSteinerSystems
 open Finset
 
 /-- The local pair-star refinement assertion with bounded participation and degree. -/
-def PairStarRefinementStep (k C : ℕ) : Prop :=
+@[expose] def PairStarRefinementStep (k C : ℕ) : Prop :=
   ∀ (α ι : Type) [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq ι]
     (p : ι → Finset α) (X : Finset ι) (S U W : Finset α),
     (∀ i ∈ X, p i ∈ S.powersetCard 2) → U ⊆ S → W ⊆ S →

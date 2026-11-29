@@ -6,13 +6,25 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.Reserve.Completion
+public import Mathlib.Analysis.Complex.Exponential
 import ExistenceOfSteinerSystems.PairDecomposition.Divisibility
 import ExistenceOfSteinerSystems.Reserve.RandomSubset
+meta import Lean.Meta.Tactic.NormCast
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.BigOperators.Expect
+import Mathlib.Algebra.Order.Field.Power
+import Mathlib.Analysis.Complex.Order
+import Mathlib.Analysis.Complex.Trigonometric
+import Mathlib.Data.EReal.Inv
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Bound
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Choosing a clique reserve
 
-A random colour class of pairs simultaneously has small vertex degrees and
+A random color class of pairs simultaneously has small vertex degrees and
 many completions of every pair to a clique. The finite theorem records the
 explicit union-bound condition needed for this conclusion.
 
@@ -22,24 +34,24 @@ explicit union-bound condition needed for this conclusion.
   and controlled maximum degree.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
 open Finset Pseudorandom
 
-lemma complete_pair_star_card (n : ℕ) (v : Fin n) :
+private lemma complete_pair_star_card (n : ℕ) (v : Fin n) :
     (((univ : Finset (Fin n)).powersetCard 2).filter (v ∈ ·)).card = n - 1 := by
   change degree (univ.powersetCard 2) v = n - 1
   simp [degree_pairs]
 
-lemma fullCliqueReserve_card_fin {n k : ℕ} (hk : 2 ≤ k) {e : Finset (Fin n)}
+private lemma fullCliqueReserve_card_fin {n k : ℕ} (hk : 2 ≤ k) {e : Finset (Fin n)}
     (he : e ∈ (univ : Finset (Fin n)).powersetCard 2) :
     (cliqueReserveChoices univ k (univ.powersetCard 2) e).card =
       (n - 2).choose (k - 2) := by
   simpa only [card_univ, Fintype.card_fin] using cliqueReserveChoices_full_card hk he
 
-lemma fullCliqueReserve_degree_fin {n k : ℕ} (hk : 3 ≤ k) (e f : Finset (Fin n)) :
+private lemma fullCliqueReserve_degree_fin {n k : ℕ} (hk : 3 ≤ k) (e f : Finset (Fin n)) :
     (degree (cliqueReserveChoices univ k (univ.powersetCard 2) e) f : ℝ) ≤
       ((n - 3).choose (k - 3) : ℝ) := by
   exact_mod_cast (by

@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LocalStar.Labels
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Remainder
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
 
 /-!
 # The divisible reserve for a local star
@@ -27,7 +29,7 @@ divisible baseline independent of the later choice of input subset.
 * `localStarPiece_subset_reserve`: every local piece lies in the input and the reserve.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -36,7 +38,7 @@ open Finset Pseudorandom
 variable {β : Type} [DecidableEq β]
 
 /-- Embed the first `M` copies of internal edges into the local star labels. -/
-def localStarBaseEmbedding (M : ℕ) :
+@[expose] def localStarBaseEmbedding (M : ℕ) :
     (Finset β × Fin M) ↪ LocalStarLabel β M where
   toFun e := Sum.inr (e.1, e.2.castSucc)
   inj' := by
@@ -45,7 +47,7 @@ def localStarBaseEmbedding (M : ℕ) :
     exact Prod.ext h'.1 h'.2
 
 /-- The first `M` labeled copies of the prescribed internal edges. -/
-def localStarBase (M : ℕ) (G : Finset (Finset β)) : Finset (LocalStarLabel β M) :=
+@[expose] def localStarBase (M : ℕ) (G : Finset (Finset β)) : Finset (LocalStarLabel β M) :=
   (G ×ˢ (univ : Finset (Fin M))).map (localStarBaseEmbedding M)
 
 omit [DecidableEq β] in
@@ -70,16 +72,16 @@ omit [DecidableEq β] in
     congr 2
 
 omit [DecidableEq β] in
-lemma localStarBase_card (M : ℕ) (G : Finset (Finset β)) :
+private lemma localStarBase_card (M : ℕ) (G : Finset (Finset β)) :
     (localStarBase M G).card = G.card * M := by
   simp [localStarBase]
 
-lemma localStarBase_center_degree (M : ℕ) (G : Finset (Finset β)) :
+private lemma localStarBase_center_degree (M : ℕ) (G : Finset (Finset β)) :
     labeledPairDegree (localStarSupport M) (localStarBase M G) none = 0 := by
   rw [localStarBase, labeledPairDegree_map]
   simp [localStarBaseEmbedding, localStarSupport]
 
-lemma localStarBase_leaf_degree (M : ℕ) (G : Finset (Finset β)) (v : β) :
+private lemma localStarBase_leaf_degree (M : ℕ) (G : Finset (Finset β)) (v : β) :
     labeledPairDegree (localStarSupport M) (localStarBase M G) (some v) =
       degree G v * M := by
   rw [localStarBase, labeledPairDegree_map]
@@ -91,7 +93,7 @@ lemma localStarBase_leaf_degree (M : ℕ) (G : Finset (Finset β)) (v : β) :
   rw [hfilter, card_product, card_univ, Fintype.card_fin]
   rfl
 
-lemma localStarBase_divisible {k M : ℕ} (hMcard : k.choose 2 ∣ M)
+private lemma localStarBase_divisible {k M : ℕ} (hMcard : k.choose 2 ∣ M)
     (hMdegree : k - 1 ∣ M) (G : Finset (Finset β)) :
     IsLabeledPairDivisible k (localStarSupport M) (localStarBase M G) := by
   constructor
@@ -116,7 +118,7 @@ lemma inl_mem_localStarPiece_union (M : ℕ) (J : Finset (Finset β))
     Sum.inl v ∈ J.biUnion (fun T => localStarPiece M T j) ↔ v ∈ J.biUnion id := by
   simp only [mem_biUnion, inl_mem_localStarPiece, id_eq]
 
-lemma localStarPiece_union_divisible {k M : ℕ} (hk : 2 ≤ k)
+private lemma localStarPiece_union_divisible {k M : ℕ} (hk : 2 ≤ k)
     {J : Finset (Finset β)} (hJ : IsMatching J) (hJsize : IsUniform J (k - 1))
     (j : Fin (M + 1)) :
     IsLabeledPairDivisible k (localStarSupport M) (J.biUnion (fun T => localStarPiece M T j)) := by
@@ -135,7 +137,7 @@ lemma localStarPiece_union_divisible {k M : ℕ} (hk : 2 ≤ k)
   have h := IsLabeledPairDivisible.biUnion _ hdiv hdis
   simpa only [image_biUnion, Function.comp_def, id_eq] using h
 
-lemma localStarBase_disjoint_last_pieces (M : ℕ) (G J : Finset (Finset β)) :
+private lemma localStarBase_disjoint_last_pieces (M : ℕ) (G J : Finset (Finset β)) :
     Disjoint (localStarBase M G) (J.biUnion (fun T => localStarPiece M T (Fin.last M))) := by
   apply disjoint_left.mpr
   intro x hx hy
@@ -149,7 +151,7 @@ lemma localStarBase_disjoint_last_pieces (M : ℕ) (G J : Finset (Finset β)) :
     exact Nat.lt_irrefl _ hbase.2
 
 /-- The base internal edges together with the final copies of the selected pieces. -/
-def localStarReserve (M : ℕ) (H J₀ : Finset (Finset β)) :
+@[expose] def localStarReserve (M : ℕ) (H J₀ : Finset (Finset β)) :
     Finset (LocalStarLabel β M) :=
   localStarBase M (H.biUnion (powersetCard 2)) ∪
     J₀.biUnion (fun T => localStarPiece M T (Fin.last M))

@@ -9,6 +9,8 @@ public import ExistenceOfSteinerSystems.SplittingFamily.Basic
 public import ExistenceOfSteinerSystems.SplittingFamily.EdgeCopyPairing
 import ExistenceOfSteinerSystems.IntegerSpan.Map
 import ExistenceOfSteinerSystems.SplittingFamily.IncidenceVector
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Positive and negative copies after splitting
@@ -30,13 +32,14 @@ of the attachment, even when vertex sets coincide.
   through every edge.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph.SplittingFamily
 
 open SplittingSwitch
 
 /-- The blocks on one side of the splitting identity. -/
+@[expose]
 def blocks (q : ℕ) (positive : Bool) : Finset (Finset (Fin q × ZMod (p q))) :=
   if positive then D₁ q else (D₀ q).erase (Q₀ q 0 0)
 
@@ -47,16 +50,17 @@ abbrev BlockCopies {ι : Type*} (q : ℕ) (positive : ι → Bool) :=
 variable {α ι : Type*} {q : ℕ}
 
 /-- The vertex set of a block in the common ambient graph. -/
+@[expose]
 noncomputable def splitClique (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
     {positive : ι → Bool} : BlockCopies q positive → Finset (Vertex α ι q)
   | ⟨i, s⟩ => s.val.map (embedding C hC i)
 
-lemma card_blocks_le (q : ℕ) (positive : Bool) : (blocks q positive).card ≤ p q ^ 2 := by
+private lemma card_blocks_le (q : ℕ) (positive : Bool) : (blocks q positive).card ≤ p q ^ 2 := by
   cases positive
   · exact Finset.card_erase_le.trans (card_D₀_le q)
   · exact card_D₁_le q
 
-lemma card_blockCopies_le [Fintype ι] (q : ℕ) (positive : ι → Bool) :
+private lemma card_blockCopies_le [Fintype ι] (q : ℕ) (positive : ι → Bool) :
     Fintype.card (BlockCopies q positive) ≤ Fintype.card ι * p q ^ 2 := by
   rw [Fintype.card_sigma]
   simp only [Fintype.card_coe]
@@ -65,7 +69,7 @@ lemma card_blockCopies_le [Fintype ι] (q : ℕ) (positive : ι → Bool) :
   intro i hi
   exact card_blocks_le q (positive i)
 
-lemma card_splitClique (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
+private lemma card_splitClique (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
     {positive : ι → Bool} (b : BlockCopies q positive) : (splitClique C hC b).card = q := by
   obtain ⟨i, s, hs⟩ := b
   simp only [splitClique, Finset.card_map]
@@ -78,7 +82,7 @@ lemma card_splitClique (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
 
 variable [DecidableEq α] [DecidableEq ι]
 
-lemma sum_blocks_sub_sum_blocks_not (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
+private lemma sum_blocks_sub_sum_blocks_not (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
     (i : ι) (positive : Bool) :
     (∑ s ∈ blocks q positive, cliqueVector (s.map (embedding C hC i))) -
       (∑ s ∈ blocks q (!positive), cliqueVector (s.map (embedding C hC i))) =
@@ -87,7 +91,7 @@ lemma sum_blocks_sub_sum_blocks_not (C : ι → Finset α) (hC : ∀ i, (C i).ca
   rw [cliqueVector_root_eq_sub C hC i]
   cases positive <;> simp [blocks, neg_sub]
 
-lemma sum_splitCliqueVector [Fintype ι] (C : ι → Finset α)
+private lemma sum_splitCliqueVector [Fintype ι] (C : ι → Finset α)
     (hC : ∀ i, (C i).card = q) (positive : ι → Bool) :
     (∑ b : BlockCopies q positive, cliqueVector (splitClique C hC b)) =
       ∑ i, ∑ s ∈ blocks q (positive i), cliqueVector (s.map (embedding C hC i)) := by

@@ -6,6 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.PairDecomposition.Basic
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The auxiliary hypergraph of cliques
@@ -24,7 +27,7 @@ edge-disjoint clique packings.
 * `cliqueHypergraph_matching_decomposition`: an auxiliary matching decomposes the pairs it covers.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -33,11 +36,12 @@ open Finset
 variable {α : Type*} [DecidableEq α]
 
 /-- The auxiliary hypergraph encoding all `k`-cliques on `V`. -/
+@[expose]
 def cliqueHypergraph (V : Finset α) (k : ℕ) : Finset (Finset (Finset α)) :=
   (V.powersetCard k).image (fun b => b.powersetCard 2)
 
 omit [DecidableEq α] in
-lemma pairs_injective {V : Finset α} {k : ℕ} (hk : 2 ≤ k) :
+private lemma pairs_injective {V : Finset α} {k : ℕ} (hk : 2 ≤ k) :
     Set.InjOn (fun b : Finset α => b.powersetCard 2) (V.powersetCard k) := by
   intro b hb c hc hbc
   exact eq_of_powersetCard_eq

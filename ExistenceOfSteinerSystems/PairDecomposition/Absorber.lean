@@ -6,6 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.PairDecomposition.Divisibility
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Absorbers
@@ -26,7 +29,7 @@ step; it does not assert the existence of absorbers.
   reserve, together with a reserve completion of its leftover.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -35,12 +38,12 @@ open Finset
 variable {α : Type*} [DecidableEq α]
 
 /-- `A` absorbs every divisible subset of the edge set `X`. -/
-def IsAbsorber (k : ℕ) (A X : Finset (Finset α)) : Prop :=
+@[expose] def IsAbsorber (k : ℕ) (A X : Finset (Finset α)) : Prop :=
   Disjoint A X ∧ ∀ L ⊆ X, IsPairDivisible k L →
     ∃ B, IsPairDecomposition k (A ∪ L) B
 
 /-- An absorber itself has a decomposition, by taking the empty leftover. -/
-lemma IsAbsorber.exists_decomposition {k : ℕ} {A X : Finset (Finset α)}
+private lemma IsAbsorber.exists_decomposition {k : ℕ} {A X : Finset (Finset α)}
     (h : IsAbsorber k A X) : ∃ B, IsPairDecomposition k A B := by
   simpa using h.2 ∅ (empty_subset X) (by
     constructor

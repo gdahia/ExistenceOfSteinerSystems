@@ -6,9 +6,11 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.IntegerSpan.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Degrees of integer edge vectors
@@ -29,7 +31,7 @@ vertex. Clique differences transfer degree between two specified vertices.
   divisible degree.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph
 
@@ -38,10 +40,10 @@ open Finset
 variable {α : Type*} [Fintype α]
 
 /-- The degree of an integer edge vector at a vertex. Diagonal coefficients are included. -/
-def edgeDegree (w : Sym2 α → ℤ) (v : α) : ℤ := ∑ x, w s(v, x)
+@[expose] def edgeDegree (w : Sym2 α → ℤ) (v : α) : ℤ := ∑ x, w s(v, x)
 
 /-- The total weight of an integer edge vector. -/
-def totalEdgeWeight (w : Sym2 α → ℤ) : ℤ := ∑ e, w e
+@[expose] def totalEdgeWeight (w : Sym2 α → ℤ) : ℤ := ∑ e, w e
 
 @[simp] lemma edgeDegree_zero (v : α) : edgeDegree (0 : Sym2 α → ℤ) v = 0 := by
   simp [edgeDegree]
@@ -96,7 +98,7 @@ lemma edgeDegree_cliqueVector (s : Finset α) (v : α) :
     simp [ne_comm, and_comm]
   · simp [edgeDegree, cliqueVector, Sym2.mk_isDiag_iff, hv]
 
-@[simp] lemma totalEdgeWeight_edgeVector (a b : α) :
+@[simp] private lemma totalEdgeWeight_edgeVector (a b : α) :
     totalEdgeWeight (edgeVector a b) = if a = b then 0 else 1 := by
   by_cases hab : a = b <;> simp [totalEdgeWeight, edgeVector, hab]
 
@@ -111,7 +113,7 @@ lemma totalEdgeWeight_cliqueVector (s : Finset α) :
     simp [sum_ite, filter_ne, ha, add_comm]
 
 /-- An unordered pair has its two orientations as ordered representatives. -/
-lemma filter_mk_eq_pair (a b : α) :
+private lemma filter_mk_eq_pair (a b : α) :
     (univ.filter (fun (x, y) ↦ s(x, y) = s(a, b))) = {(a, b), (b, a)} := by
   ext ⟨x, y⟩
   simp
@@ -145,7 +147,7 @@ lemma edgeDegree_cliqueVector_sub_cliqueVector {S : Finset α} {a c : α}
   grind
 
 /-- Replacing one vertex of a clique preserves its total edge weight. -/
-lemma totalEdgeWeight_cliqueVector_sub_cliqueVector {S : Finset α} {a c : α}
+private lemma totalEdgeWeight_cliqueVector_sub_cliqueVector {S : Finset α} {a c : α}
     (ha : a ∉ S) (hc : c ∉ S) :
     totalEdgeWeight (cliqueVector (insert a S) - cliqueVector (insert c S)) = 0 := by
   simp [totalEdgeWeight_cliqueVector, card_insert_of_notMem ha, card_insert_of_notMem hc]

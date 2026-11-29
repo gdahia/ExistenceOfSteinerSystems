@@ -10,6 +10,8 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Matching.Template
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Stages
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Degrees
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.VertexMap
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
 
 /-!
 # Vertex loads under the placement of local stars
@@ -24,7 +26,7 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.VertexMap
 * `star_center_divisibility`: a divisible input has a divisible number of labels at each center.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -34,7 +36,7 @@ variable {α β ι κ : Type} [DecidableEq α] [DecidableEq β]
   [DecidableEq ι] [DecidableEq κ]
 
 omit [DecidableEq ι] [DecidableEq κ] in
-lemma biUnion_map_preserving_support (p : ι → Finset α) (p' : κ → Finset α)
+private lemma biUnion_map_preserving_support (p : ι → Finset α) (p' : κ → Finset α)
     (f : ι ↪ κ) (hf : ∀ i, p' (f i) = p i) (Q : Finset ι) :
     (Q.map f).biUnion p' = Q.biUnion p := by
   ext v
@@ -58,7 +60,7 @@ lemma refinementVertexDegree_map_labels (p : ι → Finset α) (p' : κ → Fins
     biUnion_map_preserving_support p p' f hf Q]
 
 omit [DecidableEq ι] in
-lemma refinementVertexDegree_map_vertices_le [Fintype α]
+private lemma refinementVertexDegree_map_vertices_le [Fintype α]
     (p : ι → Finset α) (H : Finset (Finset ι)) (f : α → β) (v : β) :
     refinementVertexDegree (fun i => (p i).image f) H v ≤
       ∑ a ∈ (univ : Finset α).filter (f · = v), refinementVertexDegree p H a := by
@@ -106,7 +108,7 @@ lemma refinementVertexDegree_map_vertices_le_weight [Fintype α]
 
 /-- A center receives a weight equal to its number of input labels; each
 leaf slot has weight one. -/
-def starPhaseVertexWeight (m : ℕ) {β : Type} : Option β → ℕ
+@[expose] def starPhaseVertexWeight (m : ℕ) {β : Type} : Option β → ℕ
   | none => m
   | some _ => 1
 

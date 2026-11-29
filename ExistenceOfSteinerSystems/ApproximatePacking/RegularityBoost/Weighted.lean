@@ -5,8 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import PseudorandomLib.Defs
+public import ExistenceOfSteinerSystems.Hypergraph.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import ExistenceOfSteinerSystems.ApproximatePacking.RegularityBoost.Copies
+import Mathlib.Tactic.Lemma
 
 /-!
 # Matchings from bounded fractional degrees
@@ -27,7 +29,7 @@ hypergraph.
   polynomially many indices give a matching with local leftover bounds.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -44,7 +46,7 @@ def weightedCopyLabel (L : I → Finset V) (w : I → ℝ) (Δ : ℝ) :
     WeightedCopies w Δ → Finset V := fun i => L i.1
 
 omit [DecidableEq I] [DecidableEq V] in
-lemma weightedCopy_filter_card (L : I → Finset V) (w : I → ℝ) (Δ : ℝ)
+private lemma weightedCopy_filter_card (L : I → Finset V) (w : I → ℝ) (Δ : ℝ)
     (p : Finset V → Prop) [DecidablePred p] :
     (univ.filter (fun i : WeightedCopies w Δ => p (weightedCopyLabel L w Δ i))).card =
       ∑ i : I, if p (L i) then ⌊Δ * w i⌋₊ else 0 := by
@@ -56,7 +58,7 @@ lemma weightedCopy_filter_card (L : I → Finset V) (w : I → ℝ) (Δ : ℝ)
   by_cases hi : p (L i) <;> simp [hi]
 
 omit [DecidableEq I] [DecidableEq V] in
-lemma weightedCopy_filter_upper (L : I → Finset V) (w : I → ℝ) {Δ : ℝ}
+private lemma weightedCopy_filter_upper (L : I → Finset V) (w : I → ℝ) {Δ : ℝ}
     (hΔ : 0 ≤ Δ) (hw : ∀ i, 0 ≤ w i)
     (p : Finset V → Prop) [DecidablePred p] :
     ((univ.filter (fun i : WeightedCopies w Δ =>
@@ -71,7 +73,7 @@ lemma weightedCopy_filter_upper (L : I → Finset V) (w : I → ℝ) {Δ : ℝ}
   · simp [hi]
 
 omit [DecidableEq I] [DecidableEq V] in
-lemma weightedCopy_filter_lower (L : I → Finset V) (w : I → ℝ) (Δ : ℝ)
+private lemma weightedCopy_filter_lower (L : I → Finset V) (w : I → ℝ) (Δ : ℝ)
     (p : Finset V → Prop) [DecidablePred p] :
     Δ * (∑ i : I, if p (L i) then w i else 0) -
       ((univ.filter (fun i => p (L i))).card : ℝ) ≤
@@ -86,7 +88,7 @@ lemma weightedCopy_filter_lower (L : I → Finset V) (w : I → ℝ) (Δ : ℝ)
   · simp [hi]
 
 omit [DecidableEq I] in
-lemma weightedCopies_card_upper (w : I → ℝ) {Δ : ℝ}
+private lemma weightedCopies_card_upper (w : I → ℝ) {Δ : ℝ}
     (hΔ : 0 ≤ Δ) (hw : ∀ i, 0 ≤ w i) :
     (Fintype.card (WeightedCopies w Δ) : ℝ) ≤ Δ * ∑ i, w i := by
   rw [Fintype.card_sigma, Nat.cast_sum, mul_sum]

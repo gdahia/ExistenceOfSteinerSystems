@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.SplittingFamily.Basic
 import ExistenceOfSteinerSystems.Switch.Splitting.Intersections
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The old vertices of an attached block
@@ -26,7 +28,7 @@ vertex it represents, and every other vertex is attached to a fresh one.
 * `embedding_ne_rootInclusion`: a vertex outside the switch root is attached to a fresh vertex.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph.SplittingFamily
 
@@ -40,7 +42,7 @@ noncomputable def blockOld (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (
   (s ∩ Q₀ q 0 0).map (embedding C hC i)
 
 /-- The old vertices of a quadratic block number at most two. -/
-lemma card_blockOld_le_two (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (i : ι)
+private lemma card_blockOld_le_two (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (i : ι)
     {a d : ZMod (p q)} : (blockOld C hC i (Q₁ q a d)).card ≤ 2 := by
   classical
   rw [blockOld, Finset.card_map]
@@ -55,7 +57,7 @@ lemma card_blockOld_le_one (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (
   exact card_inter_Q₀_le_one q a d hne
 
 /-- A vertex of the switch root is attached to the old vertex it represents. -/
-lemma embedding_eq_rootInclusion_iff (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (i : ι)
+private lemma embedding_eq_rootInclusion_iff (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (i : ι)
     {w : Fin q × ZMod (p q)} {x : α} (hw : w ∈ Q₀ q 0 0) :
     embedding C hC i w = rootInclusion α ι q x ↔
       rootEmbedding C hC i ⟨w, hw⟩ = x := by

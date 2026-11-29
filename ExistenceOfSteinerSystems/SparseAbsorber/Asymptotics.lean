@@ -7,8 +7,10 @@ module
 
 public import ExistenceOfSteinerSystems.FiniteAbsorber.Size
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Basic
+public import Mathlib.Order.Filter.AtTopBot.Defs
 import ExistenceOfSteinerSystems.SparseAbsorber.Reduction
-import PseudorandomLib.Counting
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Tactic.Lemma
 
 /-!
 # From sparse refiners to sparse absorbers
@@ -32,7 +34,7 @@ absorber placement and asymptotic parameter choices.
   absorbers.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -40,7 +42,7 @@ open Finset Filter
 
 /-- Bounded-piece refiners of arbitrarily small relative refinement degree.
 This is an outstanding construction, not an assumed theorem. -/
-def HasSparsePairRefiners (k : ℕ) : Prop :=
+@[expose] def HasSparsePairRefiners (k : ℕ) : Prop :=
   ∃ C : ℕ, ∀ δ : ℝ, 0 < δ → ∃ ρ : ℝ, 0 < ρ ∧ ∀ᶠ n : ℕ in atTop,
     ∀ X : Finset (Finset (Fin n)), X ⊆ univ.powersetCard 2 →
       (∀ v, (Pseudorandom.degree X v : ℝ) ≤ ρ * n) →
@@ -129,7 +131,7 @@ theorem eventually_sparse_embedding_budgets (C N M : ℕ) (ε : ℝ) (hε : 0 < 
 
 /-- Every sufficiently sparse graph has a universal absorber of arbitrarily
 small relative maximum degree, within the same complete graph. -/
-def HasSparseAbsorbers (k : ℕ) : Prop :=
+@[expose] def HasSparseAbsorbers (k : ℕ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ ρ : ℝ, 0 < ρ ∧ ∀ᶠ n : ℕ in atTop,
     ∀ X : Finset (Finset (Fin n)), X ⊆ univ.powersetCard 2 →
       (∀ v, (Pseudorandom.degree X v : ℝ) ≤ ρ * n) →

@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.Hinge.Independent
 import ExistenceOfSteinerSystems.Hinge.Rooted
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Constructing independent hinges
@@ -21,7 +23,7 @@ the final roots remain independent.
   meeting either endpoint in the shared pair.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

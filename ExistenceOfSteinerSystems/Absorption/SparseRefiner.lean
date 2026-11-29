@@ -10,6 +10,7 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.WeakSte
 import ExistenceOfSteinerSystems.Absorption.Existence
 import ExistenceOfSteinerSystems.FiniteAbsorber.Existence
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.Sparse
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
 # Existence from sparse pair refiners
@@ -25,7 +26,7 @@ existence theorem. The finite weak refine-down step supplies the sparse refiners
   from the finite weak refine-down step.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -40,7 +41,7 @@ theorem eventually_exists_of_sparse_pair_refiners_of_admissible (k : ℕ) (hk : 
     (href.hasSparseAbsorbers (has_finite_absorbers k hk)) (has_robust_clique_packings k hk)
 
 /-- Sparse pair refiners suffice for the congruence version of existence. -/
-theorem eventually_exists_of_sparse_pair_refiners (k : ℕ) (hk : 3 ≤ k)
+private theorem eventually_exists_of_sparse_pair_refiners (k : ℕ) (hk : 3 ≤ k)
     (href : HasSparsePairRefiners k) :
     ∀ᶠ n : ℕ in atTop, k * (k - 1) ∣ n - 1 →
       ∃ H : Hypergraph (Fin n), H.vertexSet = Set.univ ∧ H.IsSteinerSystem k := by
@@ -55,7 +56,7 @@ theorem eventually_exists_of_weak_pair_refine_down_of_admissible (k : ℕ) (hk :
   eventually_exists_of_sparse_pair_refiners_of_admissible k hk (h.toSparse hk)
 
 /-- All asymptotic and absorption steps follow from the finite refine-down step. -/
-theorem eventually_exists_of_weak_pair_refine_down (k : ℕ) (hk : 3 ≤ k)
+private theorem eventually_exists_of_weak_pair_refine_down (k : ℕ) (hk : 3 ≤ k)
     (h : HasWeakPairRefineDown k) :
     ∀ᶠ n : ℕ in atTop, k * (k - 1) ∣ n - 1 →
       ∃ H : Hypergraph (Fin n), H.vertexSet = Set.univ ∧ H.IsSteinerSystem k :=

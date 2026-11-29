@@ -7,6 +7,9 @@ module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ComponentUnion
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Participation
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Pushing an input edge into a clique completion
@@ -27,7 +30,7 @@ leaving only reserve edges. Distinct labels keep all copies separate.
   leaving only reserve labels.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -39,12 +42,12 @@ variable {α : Type*} [DecidableEq α]
 abbrev EdgePushLabel (α : Type*) (M : ℕ) := Option (Fin M × Finset α)
 
 /-- The vertex support of an edge-push label. -/
-def edgePushSupport (M : ℕ) (e : Finset α) : EdgePushLabel α M → Finset α
+@[expose] def edgePushSupport (M : ℕ) (e : Finset α) : EdgePushLabel α M → Finset α
   | none => e
   | some x => x.2
 
 /-- Indexed copies of all clique edges except the original edge. -/
-def edgePushReserve (M : ℕ) (s e : Finset α) : Finset (EdgePushLabel α M) :=
+@[expose] def edgePushReserve (M : ℕ) (s e : Finset α) : Finset (EdgePushLabel α M) :=
   (univ ×ˢ (s.powersetCard 2).erase e).map Function.Embedding.some
 
 @[simp] lemma mem_edgePushReserve {M : ℕ} {s e : Finset α} {x : Fin M × Finset α} :
@@ -71,7 +74,7 @@ lemma edgePushReserve_degree (M : ℕ) (s e : Finset α) (v : α) :
   rw [hf, card_product]
   simp only [card_univ, Fintype.card_fin, Pseudorandom.degree]
 
-lemma edgePushReserve_divisible (k M : ℕ) (s e : Finset α)
+private lemma edgePushReserve_divisible (k M : ℕ) (s e : Finset α)
     (hMc : k.choose 2 ∣ M) (hMd : k - 1 ∣ M) :
     IsLabeledPairDivisible k (edgePushSupport M e) (edgePushReserve M s e) := by
   constructor
@@ -82,7 +85,7 @@ lemma edgePushReserve_divisible (k M : ℕ) (s e : Finset α)
     exact hMd.mul_right _
 
 /-- The root edge uses the old label; every other pair uses its first copy. -/
-def edgePushCliqueLabel {M : ℕ} (hM : 0 < M) (e : Finset α) :
+@[expose] def edgePushCliqueLabel {M : ℕ} (hM : 0 < M) (e : Finset α) :
     Finset α ↪ EdgePushLabel α M where
   toFun f := if f = e then none else some (⟨0, hM⟩, f)
   inj' := by
@@ -93,7 +96,7 @@ def edgePushCliqueLabel {M : ℕ} (hM : 0 < M) (e : Finset α) :
     · simp [hf, hg] at h
     · simpa [hf, hg] using congrArg (Option.map Prod.snd) h
 
-@[simp] lemma edgePushSupport_cliqueLabel {M : ℕ} (hM : 0 < M) (e f : Finset α) :
+@[simp] private lemma edgePushSupport_cliqueLabel {M : ℕ} (hM : 0 < M) (e f : Finset α) :
     edgePushSupport M e (edgePushCliqueLabel hM e f) = f := by
   by_cases hf : f = e <;> simp [edgePushCliqueLabel, edgePushSupport, hf]
 
@@ -110,7 +113,7 @@ lemma edgePushClique_subset {M : ℕ} (hM : 0 < M) (s e : Finset α) :
   · apply mem_union_right
     simp [edgePushCliqueLabel, hfe, hf]
 
-lemma edgePushClique_support_injective {M : ℕ} (hM : 0 < M) (s e : Finset α) :
+private lemma edgePushClique_support_injective {M : ℕ} (hM : 0 < M) (s e : Finset α) :
     Set.InjOn (edgePushSupport M e) (edgePushClique hM s e) := by
   intro i hi j hj hij
   obtain ⟨f, hf, rfl⟩ := mem_map.mp hi
@@ -118,7 +121,7 @@ lemma edgePushClique_support_injective {M : ℕ} (hM : 0 < M) (s e : Finset α) 
   simp only [edgePushSupport_cliqueLabel] at hij
   exact congrArg (edgePushCliqueLabel hM e) hij
 
-lemma edgePushClique_image {M : ℕ} (hM : 0 < M) (s e : Finset α) :
+private lemma edgePushClique_image {M : ℕ} (hM : 0 < M) (s e : Finset α) :
     (edgePushClique hM s e).image (edgePushSupport M e) = s.powersetCard 2 := by
   ext f
   simp only [edgePushClique, mem_image, mem_map]
@@ -129,7 +132,7 @@ lemma edgePushClique_image {M : ℕ} (hM : 0 < M) (s e : Finset α) :
   · intro hf
     exact ⟨edgePushCliqueLabel hM e f, ⟨f, hf, rfl⟩, edgePushSupport_cliqueLabel hM e f⟩
 
-lemma edgePushClique_divisible {k M : ℕ} (hM : 0 < M) (s e : Finset α)
+private lemma edgePushClique_divisible {k M : ℕ} (hM : 0 < M) (s e : Finset α)
     (hs : s.card = k) : IsLabeledPairDivisible k (edgePushSupport M e) (edgePushClique hM s e) := by
   rw [labeledPairDivisible_iff_image _ _ (edgePushClique_support_injective hM s e),
     edgePushClique_image]

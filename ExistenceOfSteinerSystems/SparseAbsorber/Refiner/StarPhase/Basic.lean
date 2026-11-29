@@ -9,6 +9,7 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Existen
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Step
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.CyclicLoad
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Enumeration
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
 # The finite star-refinement phase
@@ -25,7 +26,7 @@ number of centers and the sizes of their stars.
 * `pairStarRefinementStep`: the star construction satisfies `PairStarRefinementStep`.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

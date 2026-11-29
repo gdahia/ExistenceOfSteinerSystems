@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.CliqueDecomposition.Basic
 public import ExistenceOfSteinerSystems.SimpleGraph.CliqueGraph
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Gluing clique decompositions
@@ -28,7 +30,7 @@ namespace SimpleGraph
 variable {α : Type*} {G H : SimpleGraph α} {q : ℕ} {𝒞 𝒟 : Set (Finset α)}
 
 /-- Removing a block leaves a decomposition of the graph with that clique removed. -/
-lemma IsCliqueDecomposition.sdiff_singleton (h : G.IsCliqueDecomposition q 𝒞)
+private lemma IsCliqueDecomposition.sdiff_singleton (h : G.IsCliqueDecomposition q 𝒞)
     {c : Finset α} (hc : c ∈ 𝒞) :
     (G \ cliqueGraph c).IsCliqueDecomposition q (𝒞 \ {c}) := by
   obtain ⟨hclique, hcover⟩ := h

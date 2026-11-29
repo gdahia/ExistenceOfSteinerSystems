@@ -9,6 +9,8 @@ public import Mathlib.Data.Finset.Sym
 public import Mathlib.LinearAlgebra.Span.Defs
 import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Integer combinations of clique vectors
@@ -28,22 +30,24 @@ four-cycles belong to this span after adjoining a common set of auxiliary vertic
 * `four_cycle_mem_cliqueSpan`: alternating four-cycles lie in the integer clique span.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph
 
 variable {α : Type*} [DecidableEq α]
 
 /-- The incidence vector of a single edge, with zero value on loops. -/
+@[expose]
 def edgeVector (a b : α) (e : Sym2 α) : ℤ :=
   if e = s(a, b) ∧ a ≠ b then 1 else 0
 
 /-- The incidence vector of the complete graph on a finite vertex set. -/
+@[expose]
 def cliqueVector (s : Finset α) (e : Sym2 α) : ℤ :=
   if e ∈ s.sym2 ∧ ¬e.IsDiag then 1 else 0
 
 /-- Integer combinations of the incidence vectors of cliques of size `q`. -/
-def cliqueSpan (α : Type*) [DecidableEq α] (q : ℕ) : Submodule ℤ (Sym2 α → ℤ) :=
+@[expose] def cliqueSpan (α : Type*) [DecidableEq α] (q : ℕ) : Submodule ℤ (Sym2 α → ℤ) :=
   Submodule.span ℤ {w | ∃ s : Finset α, s.card = q ∧ cliqueVector s = w}
 
 lemma cliqueVector_mem_cliqueSpan {s : Finset α} {q : ℕ} (hs : s.card = q) :
@@ -73,7 +77,7 @@ lemma cliqueVector_insert {T : Finset α} {a : α} (ha : a ∉ T) :
           hx, hy]
 
 /-- Adding two vertices adds their mutual edge and their edges to the old clique. -/
-lemma cliqueVector_union_pair {T : Finset α} {a b : α}
+private lemma cliqueVector_union_pair {T : Finset α} {a b : α}
     (ha : a ∉ T) (hb : b ∉ T) (hab : a ≠ b) :
     cliqueVector (T ∪ {a, b}) = cliqueVector T +
       (∑ x ∈ T, edgeVector a x) + (∑ x ∈ T, edgeVector b x) + edgeVector a b := by
@@ -83,7 +87,7 @@ lemma cliqueVector_union_pair {T : Finset α} {a b : α}
   abel
 
 /-- Four clique vectors cancel to an alternating four-cycle. -/
-lemma cliqueVector_add_sub_sub_eq_four_cycle (T : Finset α) {a c i j : α}
+private lemma cliqueVector_add_sub_sub_eq_four_cycle (T : Finset α) {a c i j : α}
     (h : [a, c, i, j].Nodup) (hT : Disjoint T {a, c, i, j}) :
     cliqueVector (T ∪ {i, j}) + cliqueVector (T ∪ {a, c}) -
         cliqueVector (T ∪ {i, a}) - cliqueVector (T ∪ {j, c}) =
@@ -96,14 +100,14 @@ lemma cliqueVector_add_sub_sub_eq_four_cycle (T : Finset α) {a c i j : α}
     cliqueVector_union_pair hi ha (by grind), cliqueVector_union_pair hj hc (by grind)]
   abel
 
-lemma cliqueVector_union_pair_mem_cliqueSpan {T : Finset α} {a b : α} {q : ℕ}
+private lemma cliqueVector_union_pair_mem_cliqueSpan {T : Finset α} {a b : α} {q : ℕ}
     (hcard : T.card + 2 = q) (hab : a ≠ b) (hT : Disjoint T {a, b}) :
     cliqueVector (T ∪ {a, b}) ∈ cliqueSpan α q := by
   apply cliqueVector_mem_cliqueSpan
   rwa [Finset.card_union_of_disjoint hT, Finset.card_pair hab]
 
 /-- A common auxiliary set expresses an alternating four-cycle in the integer clique span. -/
-lemma four_cycle_mem_cliqueSpan_of_disjoint {T : Finset α} {a c i j : α} {q : ℕ}
+private lemma four_cycle_mem_cliqueSpan_of_disjoint {T : Finset α} {a c i j : α} {q : ℕ}
     (hcard : T.card + 2 = q) (h : [a, c, i, j].Nodup)
     (hT : Disjoint T {a, c, i, j}) :
     edgeVector i j + edgeVector a c - edgeVector i a - edgeVector j c ∈ cliqueSpan α q := by

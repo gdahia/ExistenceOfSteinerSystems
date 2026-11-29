@@ -7,6 +7,7 @@ module
 
 public import ExistenceOfSteinerSystems.Switch.Cancellation.Decompositions
 import ExistenceOfSteinerSystems.Switch.Cancellation.Roots
+import Mathlib.Tactic.Lemma
 
 /-!
 # Blocks of the cancellation switch against the two roots
@@ -27,7 +28,7 @@ the roots themselves.
   containing both shared vertices is the negative root.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph.CancellationSwitch
 
@@ -36,14 +37,16 @@ open SplittingSwitch
 variable {q : ℕ}
 
 /-- The first vertex shared by the two roots of the switch. -/
+@[expose]
 def sharedVertex0 (q : ℕ) (hq : 2 ≤ q) : Vertex q := left q (⟨0, by grind⟩, 0)
 
 /-- The second vertex shared by the two roots of the switch. -/
+@[expose]
 def sharedVertex1 (q : ℕ) (hq : 2 ≤ q) : Vertex q := left q (⟨1, by grind⟩, 0)
 
 /-- A vertex of the first copy lies in an affine block of that copy exactly when it is the
 block's value at that coordinate. -/
-lemma mem_left_map_Q₀ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)) :
+private lemma mem_left_map_Q₀ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)) :
     left q (i, v) ∈ (Q₀ q a d).map (left q) ↔ v = a + d * coordinate q i := by
   constructor
   · intro h
@@ -60,7 +63,7 @@ lemma mem_left_map_Q₀ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)
 
 /-- A vertex of the first copy lies in a quadratic block of that copy exactly when it is the
 block's value at that coordinate. -/
-lemma mem_left_map_Q₁ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)) :
+private lemma mem_left_map_Q₁ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)) :
     left q (i, v) ∈ (Q₁ q a d).map (left q) ↔
       v = coordinate q i ^ 2 + a + d * coordinate q i := by
   constructor
@@ -78,7 +81,7 @@ lemma mem_left_map_Q₁ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)
 
 /-- A vertex of the first copy lies in an affine block of the second copy only when the
 block vanishes at that coordinate. -/
-lemma mem_left_map_right_Q₀ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)) :
+private lemma mem_left_map_right_Q₀ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)) :
     left q (i, v) ∈ (Q₀ q a d).map (right q) ↔
       a + d * coordinate q i = 0 ∧ coordinate q i ^ 2 - coordinate q i = v := by
   constructor
@@ -97,7 +100,7 @@ lemma mem_left_map_right_Q₀ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZMod
 
 /-- A vertex of the first copy lies in a quadratic block of the second copy only when the
 block vanishes at that coordinate. -/
-lemma mem_left_map_right_Q₁ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)) :
+private lemma mem_left_map_right_Q₁ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)) :
     left q (i, v) ∈ (Q₁ q a d).map (right q) ↔
       coordinate q i ^ 2 + a + d * coordinate q i = 0 ∧
         coordinate q i ^ 2 - coordinate q i = v := by
@@ -117,56 +120,56 @@ lemma mem_left_map_right_Q₁ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZMod
 
 /-- The first shared vertex lies in an affine block of the first copy exactly when the
 constant coefficient vanishes. -/
-lemma mem_sharedVertex0_map_Q₀_left (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
+private lemma mem_sharedVertex0_map_Q₀_left (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
     sharedVertex0 q hq ∈ (Q₀ q a d).map (left q) ↔ a = 0 := by
   rw [sharedVertex0, mem_left_map_Q₀]
   simp [coordinate, eq_comm]
 
 /-- The second shared vertex lies in an affine block of the first copy exactly when the
 two coefficients cancel at one. -/
-lemma mem_sharedVertex1_map_Q₀_left (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
+private lemma mem_sharedVertex1_map_Q₀_left (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
     sharedVertex1 q hq ∈ (Q₀ q a d).map (left q) ↔ a + d = 0 := by
   rw [sharedVertex1, mem_left_map_Q₀]
   simp [coordinate, eq_comm]
 
 /-- The first shared vertex lies in an affine block of the second copy exactly when the
 constant coefficient vanishes. -/
-lemma mem_sharedVertex0_map_Q₀_right (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
+private lemma mem_sharedVertex0_map_Q₀_right (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
     sharedVertex0 q hq ∈ (Q₀ q a d).map (right q) ↔ a = 0 := by
   rw [sharedVertex0, mem_left_map_right_Q₀]
   simp [coordinate, eq_comm]
 
 /-- The second shared vertex lies in an affine block of the second copy exactly when the
 two coefficients cancel at one. -/
-lemma mem_sharedVertex1_map_Q₀_right (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
+private lemma mem_sharedVertex1_map_Q₀_right (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
     sharedVertex1 q hq ∈ (Q₀ q a d).map (right q) ↔ a + d = 0 := by
   rw [sharedVertex1, mem_left_map_right_Q₀]
   simp [coordinate]
 
 /-- The first shared vertex lies in a quadratic block of the first copy exactly when the
 constant coefficient vanishes. -/
-lemma mem_sharedVertex0_map_Q₁_left (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
+private lemma mem_sharedVertex0_map_Q₁_left (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
     sharedVertex0 q hq ∈ (Q₁ q a d).map (left q) ↔ a = 0 := by
   rw [sharedVertex0, mem_left_map_Q₁]
   simp [coordinate, eq_comm]
 
 /-- The second shared vertex lies in a quadratic block of the first copy exactly when the
 quadratic vanishes at one. -/
-lemma mem_sharedVertex1_map_Q₁_left (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
+private lemma mem_sharedVertex1_map_Q₁_left (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
     sharedVertex1 q hq ∈ (Q₁ q a d).map (left q) ↔ 1 + a + d = 0 := by
   rw [sharedVertex1, mem_left_map_Q₁]
   simp [coordinate, eq_comm]
 
 /-- The first shared vertex lies in a quadratic block of the second copy exactly when the
 constant coefficient vanishes. -/
-lemma mem_sharedVertex0_map_Q₁_right (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
+private lemma mem_sharedVertex0_map_Q₁_right (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
     sharedVertex0 q hq ∈ (Q₁ q a d).map (right q) ↔ a = 0 := by
   rw [sharedVertex0, mem_left_map_right_Q₁]
   simp [coordinate, eq_comm]
 
 /-- The second shared vertex lies in a quadratic block of the second copy exactly when the
 quadratic vanishes at one. -/
-lemma mem_sharedVertex1_map_Q₁_right (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
+private lemma mem_sharedVertex1_map_Q₁_right (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
     sharedVertex1 q hq ∈ (Q₁ q a d).map (right q) ↔ 1 + a + d = 0 := by
   rw [sharedVertex1, mem_left_map_right_Q₁]
   simp [coordinate, eq_comm]

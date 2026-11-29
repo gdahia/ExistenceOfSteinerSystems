@@ -5,10 +5,11 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfSteinerSystems.SimpleGraph.CliqueGraph
 public import ExistenceOfSteinerSystems.SplittingFamily.Basic
 import ExistenceOfSteinerSystems.Gluing.GraphFamily
 import ExistenceOfSteinerSystems.Switch.Splitting.Intersections
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Old vertices and edges in an attached splitting family
@@ -26,7 +27,7 @@ them in at most one. Distinct attachments have disjoint edges outside the old ve
 * `card_map_Q₀_inter_oldVertices_le_one`: an affine block other than the root has at most one.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph.SplittingFamily
 
@@ -35,10 +36,11 @@ open SplittingSwitch
 variable {α ι : Type*} [Fintype α] {q : ℕ}
 
 /-- The finite set of vertices present before attaching the switches. -/
+@[expose]
 def oldVertices (α ι : Type*) [Fintype α] (q : ℕ) : Finset (Vertex α ι q) :=
   Finset.univ.map (rootInclusion α ι q)
 
-lemma disjoint_sdiff_cliqueGraph_oldVertices (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
+private lemma disjoint_sdiff_cliqueGraph_oldVertices (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
     {i j : ι} (hij : i ≠ j) :
     Disjoint (((P q).map (embedding C hC i)) \ cliqueGraph (oldVertices α ι q))
       (((P q).map (embedding C hC j)) \ cliqueGraph (oldVertices α ι q)) := by
@@ -47,7 +49,7 @@ lemma disjoint_sdiff_cliqueGraph_oldVertices (C : ι → Finset α) (hC : ∀ i,
 
 variable [DecidableEq α] [DecidableEq ι]
 
-lemma card_inter_oldVertices (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
+private lemma card_inter_oldVertices (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
     (i : ι) (b : Finset (Fin q × ZMod (p q))) :
     (b.map (embedding C hC i) ∩ oldVertices α ι q).card = (b ∩ Q₀ q 0 0).card := by
   classical

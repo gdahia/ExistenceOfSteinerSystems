@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Construction
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.EnumerationPairs
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
 
 /-!
 # Partitioning the edges meeting a pool into stars
@@ -17,7 +19,7 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.EnumerationPai
   this union.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -26,7 +28,7 @@ open Finset
 variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
 
 omit [DecidableEq ι] in
-lemma star_phase_input_count_le {s : ℕ} {m : Fin s → ℕ}
+private lemma star_phase_input_count_le {s : ℕ} {m : Fin s → ℕ}
     (input : StarPhaseInput m ↪ ι) (X : Finset ι)
     (hinput : ∀ i j, input ⟨i, j⟩ ∈ X) : ∑ i, m i ≤ X.card := by
   have hsub : univ.map input ⊆ X := by
@@ -36,7 +38,7 @@ lemma star_phase_input_count_le {s : ℕ} {m : Fin s → ℕ}
   simpa only [card_map, card_univ, Fintype.card_sigma, Fintype.card_fin] using card_le_card hsub
 
 omit [DecidableEq ι] in
-lemma star_phase_old_load_le {s : ℕ} {m : Fin s → ℕ}
+private lemma star_phase_old_load_le {s : ℕ} {m : Fin s → ℕ}
     (input : StarPhaseInput m ↪ ι) (p : ι → Finset α) (U : Finset α)
     (E : Finset ι) (old : ∀ i, Fin (m i) → U)
     (hinput : ∀ i j, input ⟨i, j⟩ ∈ E)

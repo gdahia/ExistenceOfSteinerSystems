@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.IntegerSpan.Degrees
 import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Alternating four-cycles and weighted stars
@@ -27,7 +29,7 @@ express the remaining vector as a difference of weighted stars.
   clique span.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph
 
@@ -39,12 +41,12 @@ lemma edgeVector_comm (a b : α) : edgeVector a b = edgeVector b a := by
   funext e
   simp only [edgeVector, Sym2.eq_swap (a := b) (b := a), ne_comm]
 
-@[simp] lemma edgeVector_diag (a b v : α) : edgeVector a b s(v, v) = 0 := by
+@[simp] private lemma edgeVector_diag (a b v : α) : edgeVector a b s(v, v) = 0 := by
   simp only [edgeVector, Sym2.eq_iff]
   grind
 
 /-- The alternating edge vector on four specified vertices. -/
-def fourCycleVector (a c i j : α) : Sym2 α → ℤ :=
+@[expose] def fourCycleVector (a c i j : α) : Sym2 α → ℤ :=
   edgeVector i j + edgeVector a c - edgeVector i a - edgeVector j c
 
 @[simp] lemma fourCycleVector_diag (a c i j v : α) : fourCycleVector a c i j s(v, v) = 0 := by
@@ -52,7 +54,7 @@ def fourCycleVector (a c i j : α) : Sym2 α → ℤ :=
 
 variable [Fintype α]
 
-lemma edgeDegree_edgeVector {a b : α} (hab : a ≠ b) (v : α) :
+private lemma edgeDegree_edgeVector {a b : α} (hab : a ≠ b) (v : α) :
     edgeDegree (edgeVector a b) v =
       (if v = a then 1 else 0) + if v = b then 1 else 0 := by
   by_cases hva : v = a
@@ -81,13 +83,13 @@ lemma fourCycleVector_mem_cliqueSpan {q : ℕ} (hq : 2 ≤ q)
 /-- The integer vector of a star with prescribed weights on its edges. -/
 def starVector (a : α) (f : α → ℤ) : Sym2 α → ℤ := ∑ x, f x • edgeVector a x
 
-lemma starVector_eq_sum_smul_edgeVector (a : α) (f : α → ℤ) :
+private lemma starVector_eq_sum_smul_edgeVector (a : α) (f : α → ℤ) :
     starVector a f = ∑ x, f x • edgeVector x a := by
   unfold starVector
   congr 1 with x
   rw [edgeVector_comm]
 
-lemma starVector_apply (a : α) (f : α → ℤ) (x y : α) :
+private lemma starVector_apply (a : α) (f : α → ℤ) (x y : α) :
     starVector a f s(x, y) =
       (if x = a ∧ y ≠ a then f y else 0) + if y = a ∧ x ≠ a then f x else 0 := by
   by_cases hx : x = a
@@ -102,7 +104,7 @@ lemma starVector_apply (a : α) (f : α → ℤ) (x y : α) :
     · simp [starVector, edgeVector, hx, hy]
 
 omit [DecidableEq α] in
-lemma sum_apply_mk_eq_edgeDegree (w : Sym2 α → ℤ) (v : α) :
+private lemma sum_apply_mk_eq_edgeDegree (w : Sym2 α → ℤ) (v : α) :
     ∑ x, w s(x, v) = edgeDegree w v := by
   unfold edgeDegree
   congr 1 with x
@@ -110,7 +112,7 @@ lemma sum_apply_mk_eq_edgeDegree (w : Sym2 α → ℤ) (v : α) :
 
 omit [DecidableEq α] in
 /-- Away from two supporting vertices, the degree has exactly two possible contributions. -/
-lemma edgeDegree_eq_add_of_supported_on_pair (w : Sym2 α → ℤ) {a c : α} (hac : a ≠ c)
+private lemma edgeDegree_eq_add_of_supported_on_pair (w : Sym2 α → ℤ) {a c : α} (hac : a ≠ c)
     (haway : ∀ x y, x ≠ a → x ≠ c → y ≠ a → y ≠ c → w s(x, y) = 0)
     {x : α} (hxa : x ≠ a) (hxc : x ≠ c) :
     edgeDegree w x = w s(x, a) + w s(x, c) := by
@@ -125,7 +127,7 @@ lemma edgeDegree_eq_add_of_supported_on_pair (w : Sym2 α → ℤ) {a c : α} (h
 
 omit [DecidableEq α] in
 /-- The edge between the two supporting vertices has zero weight. -/
-lemma apply_mk_eq_zero_of_edgeDegree_eq_zero_of_supported_on_pair
+private lemma apply_mk_eq_zero_of_edgeDegree_eq_zero_of_supported_on_pair
     (w : Sym2 α → ℤ) {a c : α} (hac : a ≠ c)
     (hdiag : ∀ v, w s(v, v) = 0) (hdegree : ∀ v, edgeDegree w v = 0)
     (haway : ∀ x y, x ≠ a → x ≠ c → y ≠ a → y ≠ c → w s(x, y) = 0) :
@@ -145,7 +147,7 @@ lemma apply_mk_eq_zero_of_edgeDegree_eq_zero_of_supported_on_pair
 
 omit [DecidableEq α] in
 /-- The weights from the two supporting vertices to any other vertex are opposites. -/
-lemma apply_mk_eq_neg_of_edgeDegree_eq_zero_of_supported_on_pair
+private lemma apply_mk_eq_neg_of_edgeDegree_eq_zero_of_supported_on_pair
     (w : Sym2 α → ℤ) {a c : α} (hac : a ≠ c)
     (hdiag : ∀ v, w s(v, v) = 0) (hdegree : ∀ v, edgeDegree w v = 0)
     (haway : ∀ x y, x ≠ a → x ≠ c → y ≠ a → y ≠ c → w s(x, y) = 0) (x : α) :
@@ -197,7 +199,7 @@ lemma eq_starVector_sub_of_edgeDegree_eq_zero_of_supported_on_pair
           · simp [hxa, hxc, hya, hyc, haway x y hxa hxc hya hyc]
 
 /-- Subtracting a fixed star difference does not change a zero-sum combination. -/
-lemma starVector_sub_eq_sum_smul_fourCycleVector (a c j : α) (f : α → ℤ)
+private lemma starVector_sub_eq_sum_smul_fourCycleVector (a c j : α) (f : α → ℤ)
     (hf : ∑ x, f x = 0) :
     starVector a f - starVector c f = ∑ i, f i • fourCycleVector c j i a := by
   rw [starVector_eq_sum_smul_edgeVector, starVector_eq_sum_smul_edgeVector]

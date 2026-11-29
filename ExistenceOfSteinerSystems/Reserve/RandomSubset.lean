@@ -5,14 +5,24 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import PseudorandomLib.Cylinder
-public import PseudorandomLib.Defs
+public import ExistenceOfSteinerSystems.FiniteProductSpace.UniformColoring
+public import ExistenceOfSteinerSystems.Hypergraph.Basic
+meta import Lean.Meta.Tactic.NormCast
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.BigOperators.Expect
+import Mathlib.Algebra.Order.Field.Power
+import Mathlib.Analysis.Complex.Order
+import Mathlib.Data.EReal.Inv
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Simultaneously preserving counts in a random subset
 
-The cylinder concentration theorem from the matching library applies to the
-number of edges of a uniform hypergraph contained in a random colour class.
+The concentration theorem of `ExistenceOfSteinerSystems.FiniteProductSpace.UniformColoring`
+applies to the number of edges of a uniform hypergraph contained in a random color class.
 A union bound makes the estimates hold for a finite family simultaneously.
 This supplies the probabilistic ingredient for choosing a clique reserve.
 
@@ -28,7 +38,7 @@ This supplies the probabilistic ingredient for choosing a clique reserve.
 * `exists_subset_preserving_two_uniform_counts`: the same for two uniform families.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

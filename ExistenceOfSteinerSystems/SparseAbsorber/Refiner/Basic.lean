@@ -6,6 +6,11 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.PairDecomposition.Absorber
+import Aesop.Frontend.Tactic
+import Aesop.Main
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Turning refiners into universal absorbers
@@ -24,7 +29,7 @@ its degree bound; constructing a sparse refiner remains a separate step.
 * `IsPairRefiner.absorber`: private absorbers for the pieces turn a refiner into an absorber.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -34,7 +39,7 @@ variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
 omit [DecidableEq ι] in
 /-- Combine a finite family of decompositions of disjoint edge sets. -/
-lemma IsPairDecomposition.biUnion {k : ℕ} (I : Finset ι)
+private lemma IsPairDecomposition.biUnion {k : ℕ} (I : Finset ι)
     (E B : ι → Finset (Finset α))
     (hB : ∀ i ∈ I, IsPairDecomposition k (E i) (B i))
     (hdisj : (I : Set ι).PairwiseDisjoint E) :
@@ -149,7 +154,7 @@ theorem IsPairRefiner.absorber {k : ℕ} {R X : Finset (Finset α)}
     exact ⟨H.biUnion blocks, hcover ▸ IsPairDecomposition.biUnion H E blocks hblocks hEDisj⟩
 
 /-- The assembled absorber inherits the sum of the private degree costs. -/
-lemma refiner_absorber_degree_le (R : Finset (Finset α))
+private lemma refiner_absorber_degree_le (R : Finset (Finset α))
     (H : Finset (Finset (Finset α)))
     (A : Finset (Finset α) → Finset (Finset α)) (v : α) :
     Pseudorandom.degree (R ∪ H.biUnion A) v ≤

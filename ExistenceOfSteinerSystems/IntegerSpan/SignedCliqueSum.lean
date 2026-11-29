@@ -8,6 +8,8 @@ module
 public import ExistenceOfSteinerSystems.IntegerSpan.GraphVector
 import ExistenceOfSteinerSystems.IntegerSpan.Characterization
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Signed clique representations of divisible graphs
@@ -30,7 +32,7 @@ namespace SimpleGraph
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 omit [Fintype α] in
-lemma cliqueSpan_eq_span_range (q : ℕ) :
+private lemma cliqueSpan_eq_span_range (q : ℕ) :
     cliqueSpan α q = Submodule.span ℤ
       (Set.range (fun s : {s : Finset α // s.card = q} ↦ cliqueVector s.val)) := by
   unfold cliqueSpan
@@ -42,7 +44,7 @@ lemma cliqueSpan_eq_span_range (q : ℕ) :
   · rintro ⟨⟨s, hs⟩, rfl⟩
     exact ⟨s, hs, rfl⟩
 
-lemma mem_cliqueSpan_iff_exists_sum (q : ℕ) (w : Sym2 α → ℤ) :
+private lemma mem_cliqueSpan_iff_exists_sum (q : ℕ) (w : Sym2 α → ℤ) :
     w ∈ cliqueSpan α q ↔
       ∃ c : {s : Finset α // s.card = q} → ℤ,
         ∑ s, c s • cliqueVector s.val = w := by
@@ -59,7 +61,7 @@ lemma IsCliqueDivisible.exists_sum_cliqueVector {q : ℕ} (hq : 2 ≤ q)
     ((isCliqueDivisibleVector_graphVector_iff G q).mpr hG)
 
 /-- Separate an integer clique combination into positive and negative multiplicities. -/
-lemma sum_toNat_sub_sum_neg_toNat_cliqueVector {q : ℕ}
+private lemma sum_toNat_sub_sum_neg_toNat_cliqueVector {q : ℕ}
     (c : {s : Finset α // s.card = q} → ℤ) :
     (∑ s, (c s).toNat • cliqueVector s.val) -
       (∑ s, (-c s).toNat • cliqueVector s.val) = ∑ s, c s • cliqueVector s.val := by

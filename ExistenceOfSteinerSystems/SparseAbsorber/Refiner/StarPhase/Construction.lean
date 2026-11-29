@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LocalStar.Reserve
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Matching.Template
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
 
 /-!
 # Private labels for simultaneously placed stars
@@ -26,7 +28,7 @@ private reserve labels for each center, even when their vertex supports meet.
 * `starPhaseLabelMap_ranges_disjoint`: the local embeddings have disjoint ranges.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -39,6 +41,7 @@ variable {s q M : ℕ} {m : Fin s → ℕ}
 abbrev StarPhaseInput (m : Fin s → ℕ) := Σ i, Fin (m i)
 
 /-- The input labels belonging to the specified component. -/
+@[expose]
 noncomputable def starPhaseInputFiber (input : StarPhaseInput m ↪ ι) (i : Fin s) : Finset ι :=
   univ.image (fun j => input ⟨i, j⟩)
 
@@ -47,7 +50,7 @@ abbrev StarPhaseNewLabel (m : Fin s → ℕ) (q M : ℕ) :=
   Σ i, LocalStarLabel (MatchingTemplateVertex (m i) q) M
 
 /-- Embed a component's local star labels into the global star-phase label space. -/
-def starPhaseLabelMap (input : StarPhaseInput m ↪ ι) (i : Fin s) :
+@[expose] def starPhaseLabelMap (input : StarPhaseInput m ↪ ι) (i : Fin s) :
     LocalStarLabel (MatchingTemplateVertex (m i) q) M ↪ ι ⊕ StarPhaseNewLabel m q M where
   toFun x := match x with
     | Sum.inl (Sum.inl j) => Sum.inl (input ⟨i, j⟩)
@@ -72,7 +75,7 @@ def starPhaseLabelMap (input : StarPhaseInput m ↪ ι) (i : Fin s) :
       simpa using hxy
 
 omit [DecidableEq ι] in
-@[simp] lemma starPhaseLabelMap_old (input : StarPhaseInput m ↪ ι)
+@[simp] private lemma starPhaseLabelMap_old (input : StarPhaseInput m ↪ ι)
     (i : Fin s) (j : Fin (m i)) :
     starPhaseLabelMap (q := q) (M := M) input i (Sum.inl (Sum.inl j)) =
       Sum.inl (input ⟨i, j⟩) := rfl
@@ -132,7 +135,7 @@ lemma starPhaseLabelMap_private (input : StarPhaseInput m ↪ ι)
   exact starPhaseLabelMap_ranges_disjoint input hij x y hxy.symm
 
 /-- The support of original and auxiliary star-phase labels. -/
-def starPhaseSupport (p : ι → Finset α)
+@[expose] def starPhaseSupport (p : ι → Finset α)
     (f : ∀ i, Option (MatchingTemplateVertex (m i) q) → α) :
     ι ⊕ StarPhaseNewLabel m q M → Finset α
   | Sum.inl i => p i

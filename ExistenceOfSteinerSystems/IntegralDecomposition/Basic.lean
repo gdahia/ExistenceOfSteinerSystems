@@ -6,7 +6,14 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.PairDecomposition.Divisibility
+public import Mathlib.Algebra.Module.LinearMap.Defs
 import ExistenceOfSteinerSystems.IntegralDecomposition.Identities
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
+import Mathlib.Algebra.Module.Submodule.Range
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.LinearAlgebra.Quotient.Defs
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Integral decompositions into cliques
@@ -28,7 +35,7 @@ in the quotient produces integer coefficients without choosing a basis.
 * `has_integral_decompositions`: integral decompositions exist for every `k ≥ 3`.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -37,7 +44,7 @@ open Finset
 variable {α : Type*} [DecidableEq α] [Fintype α]
 
 /-- The integer clique-incidence map, with zero coordinates off the pairs. -/
-def integralCliqueIncidence (k : ℕ) : (Finset α → ℤ) →ₗ[ℤ] (Finset α → ℤ) where
+@[expose] def integralCliqueIncidence (k : ℕ) : (Finset α → ℤ) →ₗ[ℤ] (Finset α → ℤ) where
   toFun w e := ∑ b ∈ univ.powersetCard k, if e ∈ b.powersetCard 2 then w b else 0
   map_add' w z := by
     ext e

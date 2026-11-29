@@ -9,6 +9,14 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Remainder
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ExtensionComposition
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LabeledCounts
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.PoolPartition
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Degree bookkeeping for the three finite refinement phases
@@ -19,13 +27,13 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.PoolPartition
 * `three_phase_degree_budget`: the degrees of the three phases add up to a linear bound.
 -/
 
-@[expose] public section
+public section
 namespace ExistenceOfSteinerSystems
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
 omit [DecidableEq ι] in
-lemma labeled_pair_degree_le_of_subset (p : ι → Finset α) {E F : Finset ι}
+private lemma labeled_pair_degree_le_of_subset (p : ι → Finset α) {E F : Finset ι}
     (h : E ⊆ F) (v : α) : labeledPairDegree p E v ≤ labeledPairDegree p F v :=
   card_le_card (filter_subset_filter _ h)
 

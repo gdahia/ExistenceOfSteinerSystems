@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.ApproximatePacking.CliqueDeletion
 public import ExistenceOfSteinerSystems.ApproximatePacking.FractionalCorrection
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
 
 /-!
 # Fractional clique decompositions indexed by larger templates
@@ -26,7 +28,7 @@ regrouping repeated underlying cliques.
 * `templateLabel_fractional_degree`: the corrected indexed family has fractional degree exactly one.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -50,7 +52,7 @@ lemma templateLabel_uniform {𝒯 : Finset (Finset α)} {k : ℕ}
   unfold templateLabel
   rw [card_powersetCard, card_sdiff_of_subset hsub, h𝒯 _ i.1.property, hcard, Nat.add_sub_cancel]
 
-lemma pair_filter_complement (T g : Finset α) :
+private lemma pair_filter_complement (T g : Finset α) :
     (T.powersetCard 2).filter (fun f => g ⊆ T \ f) =
       if g ⊆ T then (T \ g).powersetCard 2 else ∅ := by
   by_cases hg : g ⊆ T
@@ -67,7 +69,7 @@ lemma pair_filter_complement (T g : Finset α) :
 
 /-- Rewrite an indexed incidence sum as a sum over containing templates and
 the omitted pairs disjoint from the prescribed pair. -/
-lemma sum_template_incidence (𝒯 : Finset (Finset α))
+private lemma sum_template_incidence (𝒯 : Finset (Finset α))
     (w : Finset α → Finset α → ℝ) {g : Finset α} (hg : g.card = 2) :
     (∑ i : TemplateIndices 𝒯, if g ∈ templateLabel 𝒯 i then w i.1.val i.2.val else 0) =
       ∑ T ∈ 𝒯.filter (g ⊆ ·), ∑ f ∈ (T \ g).powersetCard 2, w T f := by
@@ -90,7 +92,7 @@ lemma sum_template_incidence (𝒯 : Finset (Finset α))
   rw [← sum_filter, pair_filter_complement]
   split_ifs <;> simp
 
-lemma templateLabel_degree (𝒯 : Finset (Finset α)) {k : ℕ}
+private lemma templateLabel_degree (𝒯 : Finset (Finset α)) {k : ℕ}
     (h𝒯 : ∀ T ∈ 𝒯, T.card = k + 2) {g : Finset α} (hg : g.card = 2) :
     (univ.filter (fun i : TemplateIndices 𝒯 => g ∈ templateLabel 𝒯 i)).card =
       templateDegree 𝒯 g * k.choose 2 := by
@@ -123,7 +125,7 @@ lemma templateIndices_card (𝒯 : Finset (Finset α)) {k : ℕ}
       simp [card_powersetCard, h𝒯 _ T.property]
     _ = _ := by simp
 
-lemma templateLabel_codegree_le (𝒯 : Finset (Finset α)) {k : ℕ}
+private lemma templateLabel_codegree_le (𝒯 : Finset (Finset α)) {k : ℕ}
     (h𝒯 : ∀ T ∈ 𝒯, T.card = k + 2) (e g : Finset α) :
     (univ.filter (fun i : TemplateIndices 𝒯 =>
       e ∈ templateLabel 𝒯 i ∧ g ∈ templateLabel 𝒯 i)).card ≤
@@ -167,7 +169,7 @@ theorem templateLabel_fractional_degree {𝒯 : Finset (Finset α)} {k : ℕ}
   exact correctedTemplateWeight_incidence hk 𝒯 h𝒯 hD hg hdegree
 
 /-- All surviving `(k + 2)`-cliques used as templates. -/
-def cliqueTemplates (V : Finset α) (k : ℕ) (F : Finset (Finset α)) :
+@[expose] def cliqueTemplates (V : Finset α) (k : ℕ) (F : Finset (Finset α)) :
     Finset (Finset α) :=
   (V.powersetCard (k + 2)).filter (fun T => Disjoint (T.powersetCard 2) F)
 
@@ -187,7 +189,7 @@ lemma cliqueTemplates_degree (V : Finset α) (k : ℕ) (F : Finset (Finset α))
   ext T
   simp [he]
 
-lemma cliqueTemplates_union_degree (V : Finset α) (k : ℕ) (F : Finset (Finset α))
+private lemma cliqueTemplates_union_degree (V : Finset α) (k : ℕ) (F : Finset (Finset α))
     {e g : Finset α} (he : e.card = 2) (hg : g.card = 2) :
     templateDegree (cliqueTemplates V k F) (e ∪ g) =
       codegree (survivingCliques V (k + 2) F) e g := by

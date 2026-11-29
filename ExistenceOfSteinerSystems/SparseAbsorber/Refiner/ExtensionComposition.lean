@@ -8,6 +8,9 @@ module
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Participation
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LabelMap
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ParticipationComposition
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Composition after appending fresh edge labels
@@ -18,13 +21,13 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ParticipationComposition
   labels avoids all previous work.
 -/
 
-@[expose] public section
+public section
 namespace ExistenceOfSteinerSystems
 open Finset
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
 omit [DecidableEq ι] [DecidableEq κ] in
-lemma disjoint_old_labels_of_no_inl {R : Finset (ι ⊕ κ)}
+private lemma disjoint_old_labels_of_no_inl {R : Finset (ι ⊕ κ)}
     (h : ∀ i, Sum.inl i ∉ R) (E : Finset ι) :
     Disjoint R (E.map Function.Embedding.inl) := by
   apply disjoint_left.mpr

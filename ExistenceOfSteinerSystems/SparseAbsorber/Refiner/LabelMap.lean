@@ -6,6 +6,12 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Remainder
+import Aesop.Frontend.Tactic
+import Aesop.Main
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Finset.Preimage
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Relabeling refiners
@@ -19,7 +25,7 @@ partition certificates. Vertex supports are unchanged by this operation.
 * `IsLabeledPairRefinerWithRemainder.map_labels`: relabeling edges preserves refiners.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

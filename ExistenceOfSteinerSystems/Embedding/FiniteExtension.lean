@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Logic.Equiv.Fin.Basic
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Flattening finite extensions
@@ -23,7 +25,7 @@ original vertices. Graphs and block families can be transported along it.
 * `flattenExtension_fresh`: flattening sends every new vertex to a new vertex.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -32,10 +34,10 @@ open Finset
 variable (α : Type*) (N M : ℕ)
 
 /-- Flatten two extensions while fixing the old vertices. -/
-def flattenExtension : (α ⊕ Fin N) ⊕ Fin M ≃ α ⊕ Fin (N + M) :=
+@[expose] def flattenExtension : (α ⊕ Fin N) ⊕ Fin M ≃ α ⊕ Fin (N + M) :=
   (Equiv.sumAssoc α (Fin N) (Fin M)).trans (Equiv.sumCongr (Equiv.refl α) finSumFinEquiv)
 
-@[simp] lemma flattenExtension_old (a : α) :
+@[simp] private lemma flattenExtension_old (a : α) :
     flattenExtension α N M (Sum.inl (Sum.inl a)) = Sum.inl a := rfl
 
 lemma flattenExtension_map_old (s : Finset α) :

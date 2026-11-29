@@ -9,6 +9,9 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ComponentUnion
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.Labels
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.SupportClass
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.SupportClassIncidence
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Global bounded-multiplicity reduction
@@ -24,7 +27,7 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.SupportClas
   the clique moduli.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

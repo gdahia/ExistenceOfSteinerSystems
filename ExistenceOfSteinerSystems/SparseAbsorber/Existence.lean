@@ -9,6 +9,7 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Asymptotics
 import ExistenceOfSteinerSystems.FiniteAbsorber.Existence
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.Existence
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.Sparse
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
 # Sparse universal absorbers for clique decompositions
@@ -20,7 +21,7 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.Sparse
 * `has_sparse_absorbers`: sparse absorbers exist for every clique size at least three.
 -/
 
-@[expose] public section
+public section
 namespace ExistenceOfSteinerSystems
 
 /-- Finite absorbers can be placed with arbitrarily small relative maximum

@@ -1,15 +1,25 @@
-/-
-Copyright (c) 2026 Gabriel Dahia. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Gabriel Dahia
--/
-module
+module -- shake: keep-all
 
 public import ExistenceOfSteinerSystems.Absorption.Existence
 public import ExistenceOfSteinerSystems.Absorption.IterationThreshold
 public import ExistenceOfSteinerSystems.Absorption.Reduction
 public import ExistenceOfSteinerSystems.Absorption.SparseRefiner
+public import ExistenceOfSteinerSystems.ApproximatePacking.CliqueAsymptotics
+public import ExistenceOfSteinerSystems.ApproximatePacking.CliqueDeletion
+public import ExistenceOfSteinerSystems.ApproximatePacking.CliquePacking
+public import ExistenceOfSteinerSystems.ApproximatePacking.FractionalCorrection
+public import ExistenceOfSteinerSystems.ApproximatePacking.FractionalTemplates
+public import ExistenceOfSteinerSystems.ApproximatePacking.RegularityBoost.Asymptotics
+public import ExistenceOfSteinerSystems.ApproximatePacking.RegularityBoost.Basic
+public import ExistenceOfSteinerSystems.ApproximatePacking.RegularityBoost.Copies
+public import ExistenceOfSteinerSystems.ApproximatePacking.RegularityBoost.Weighted
 public import ExistenceOfSteinerSystems.ApproximatePacking.Robust
+public import ExistenceOfSteinerSystems.Booster.AffineTransversal
+public import ExistenceOfSteinerSystems.Booster.Basic
+public import ExistenceOfSteinerSystems.Booster.Ports
+public import ExistenceOfSteinerSystems.Booster.Private
+public import ExistenceOfSteinerSystems.Booster.Rooted
+public import ExistenceOfSteinerSystems.CliqueDecomposition.Basic
 public import ExistenceOfSteinerSystems.CliqueDecomposition.Counts
 public import ExistenceOfSteinerSystems.CliqueDecomposition.Divisibility
 public import ExistenceOfSteinerSystems.CliqueDecomposition.Gluing
@@ -18,18 +28,146 @@ public import ExistenceOfSteinerSystems.CliqueDecomposition.IncidenceVector
 public import ExistenceOfSteinerSystems.CliqueDecomposition.Map
 public import ExistenceOfSteinerSystems.CliqueDecomposition.OfIncidenceVector
 public import ExistenceOfSteinerSystems.CompleteGraph
+public import ExistenceOfSteinerSystems.Embedding.FiniteExtension
 public import ExistenceOfSteinerSystems.Embedding.FinsetPairEquiv
 public import ExistenceOfSteinerSystems.Embedding.Fresh
+public import ExistenceOfSteinerSystems.Embedding.Private
 public import ExistenceOfSteinerSystems.Embedding.RootRelabeling
+public import ExistenceOfSteinerSystems.FiniteAbsorber.Basic
 public import ExistenceOfSteinerSystems.FiniteAbsorber.Existence
+public import ExistenceOfSteinerSystems.FiniteAbsorber.Pushforward
+public import ExistenceOfSteinerSystems.FiniteAbsorber.Size
+public import ExistenceOfSteinerSystems.FiniteAbsorber.Switching
+public import ExistenceOfSteinerSystems.FiniteProductSpace.Basic
+public import ExistenceOfSteinerSystems.FiniteProductSpace.Bernstein
+public import ExistenceOfSteinerSystems.FiniteProductSpace.UniformColoring
 public import ExistenceOfSteinerSystems.Gluing.Graph
 public import ExistenceOfSteinerSystems.Gluing.GraphFamily
+public import ExistenceOfSteinerSystems.Gluing.Vertex
+public import ExistenceOfSteinerSystems.Gluing.VertexFamily
+public import ExistenceOfSteinerSystems.Hinge.Basic
+public import ExistenceOfSteinerSystems.Hinge.Independent
+public import ExistenceOfSteinerSystems.Hinge.IndependentConstruction
+public import ExistenceOfSteinerSystems.Hinge.IndependentExistence
+public import ExistenceOfSteinerSystems.Hinge.Private
+public import ExistenceOfSteinerSystems.Hinge.Rooted
+public import ExistenceOfSteinerSystems.Hinge.TwoRootEmbedding
+public import ExistenceOfSteinerSystems.Hypergraph.Basic
+public import ExistenceOfSteinerSystems.Hypergraph.Clique
+public import ExistenceOfSteinerSystems.Hypergraph.CliqueOverlap
+public import ExistenceOfSteinerSystems.Hypergraph.Haxell
+public import ExistenceOfSteinerSystems.Hypergraph.Matching
+public import ExistenceOfSteinerSystems.Hypergraph.Nibble.Degree
+public import ExistenceOfSteinerSystems.Hypergraph.Nibble.Marginal
+public import ExistenceOfSteinerSystems.Hypergraph.Nibble.Process
+public import ExistenceOfSteinerSystems.Hypergraph.Nibble.Round
+public import ExistenceOfSteinerSystems.Hypergraph.PseudorandomMatching.EdgePartition
+public import ExistenceOfSteinerSystems.Hypergraph.PseudorandomMatching.Existence
+public import ExistenceOfSteinerSystems.Hypergraph.PseudorandomMatching.Exponents
+public import ExistenceOfSteinerSystems.Hypergraph.PseudorandomMatching.FixedDegree
+public import ExistenceOfSteinerSystems.Hypergraph.PseudorandomMatching.LargeDegree
+public import ExistenceOfSteinerSystems.Hypergraph.PseudorandomMatching.Thinning
+public import ExistenceOfSteinerSystems.Hypergraph.PseudorandomMatching.UnionOfMatchings
+public import ExistenceOfSteinerSystems.Hypergraph.PseudorandomMatching.VertexPartition
+public import ExistenceOfSteinerSystems.Hypergraph.SteinerSystem
+public import ExistenceOfSteinerSystems.IntegerSpan.Basic
 public import ExistenceOfSteinerSystems.IntegerSpan.Characterization
+public import ExistenceOfSteinerSystems.IntegerSpan.DegreeReduction
+public import ExistenceOfSteinerSystems.IntegerSpan.Degrees
+public import ExistenceOfSteinerSystems.IntegerSpan.Divisibility
+public import ExistenceOfSteinerSystems.IntegerSpan.FourCycles
+public import ExistenceOfSteinerSystems.IntegerSpan.GraphVector
 public import ExistenceOfSteinerSystems.IntegerSpan.Map
 public import ExistenceOfSteinerSystems.IntegerSpan.SignedCliqueSum
+public import ExistenceOfSteinerSystems.IntegerSpan.ZeroDegree
+public import ExistenceOfSteinerSystems.IntegralDecomposition.Basic
+public import ExistenceOfSteinerSystems.IntegralDecomposition.Identities
+public import ExistenceOfSteinerSystems.IntegralDecomposition.Nonnegative
+public import ExistenceOfSteinerSystems.IntegralDecomposition.SignedPresentation
+public import ExistenceOfSteinerSystems.PairDecomposition.Absorber
+public import ExistenceOfSteinerSystems.PairDecomposition.Basic
+public import ExistenceOfSteinerSystems.PairDecomposition.Divisibility
+public import ExistenceOfSteinerSystems.PairDecomposition.Map
+public import ExistenceOfSteinerSystems.Real.Asymptotics
+public import ExistenceOfSteinerSystems.Reserve.Asymptotics
+public import ExistenceOfSteinerSystems.Reserve.Completion
+public import ExistenceOfSteinerSystems.Reserve.Covering
+public import ExistenceOfSteinerSystems.Reserve.Matching
 public import ExistenceOfSteinerSystems.Reserve.Random
+public import ExistenceOfSteinerSystems.Reserve.RandomSubset
+public import ExistenceOfSteinerSystems.SimpleGraph.CliqueDivisible
+public import ExistenceOfSteinerSystems.SimpleGraph.CliqueGraph
 public import ExistenceOfSteinerSystems.SimpleGraph.CliqueGraphMap
+public import ExistenceOfSteinerSystems.SparseAbsorber.Asymptotics
 public import ExistenceOfSteinerSystems.SparseAbsorber.Existence
+public import ExistenceOfSteinerSystems.SparseAbsorber.GreedyPlacement
+public import ExistenceOfSteinerSystems.SparseAbsorber.PlacementLoad
+public import ExistenceOfSteinerSystems.SparseAbsorber.Reduction
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.BalancedEmbedding
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Basic
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ComponentUnion
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.EdgePush.Basic
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.EdgePush.Degrees
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.EdgePush.Global
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.EdgePush.Labels
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.EdgePush.Pool
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.EdgePush.UntouchedLabels
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ExtensionComposition
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.FakeEdge.Basic
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.FakeEdge.Embedding
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.FakeEdge.Relabeling
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.FakeEdge.ReplacementIncidence
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.Existence
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.Finite
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.LoadSum
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.PhaseDegrees
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.Potential
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.Sparse
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.SparseConversion
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.StepRelabeling
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.Terminal
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.ThreePhase
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.WeakStep
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LabelMap
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LabeledCounts
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LocalStar.Basic
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LocalStar.Existence
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LocalStar.Labels
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LocalStar.Reserve
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Matching.Basic
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Matching.Chain
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Matching.Template
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multigraph
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.Basic
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.Global
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.Labels
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.Participation
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.SupportClass
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.SupportClassIncidence
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.PairCompletions
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Participation
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ParticipationComposition
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.PoolPartition
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Remainder
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Stages
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Basic
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Certificates
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Construction
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.CyclicLoad
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Degrees
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Enumeration
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.EnumerationPairs
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Existence
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Labels
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Load
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Map
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Participation
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Placement
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Step
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Union
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.VertexMap
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.WindowEmbedding
+public import ExistenceOfSteinerSystems.SplittingFamily.Basic
 public import ExistenceOfSteinerSystems.SplittingFamily.CliqueCopies
 public import ExistenceOfSteinerSystems.SplittingFamily.EdgeCopyPairing
 public import ExistenceOfSteinerSystems.SplittingFamily.IncidenceVector
@@ -37,29 +175,13 @@ public import ExistenceOfSteinerSystems.SplittingFamily.Intersections
 public import ExistenceOfSteinerSystems.SplittingFamily.OldVertices
 public import ExistenceOfSteinerSystems.SplittingFamily.Signed
 public import ExistenceOfSteinerSystems.SplittingFamily.SignedIntersections
+public import ExistenceOfSteinerSystems.Switch.Cancellation.Basic
 public import ExistenceOfSteinerSystems.Switch.Cancellation.Blocks
 public import ExistenceOfSteinerSystems.Switch.Cancellation.Decompositions
 public import ExistenceOfSteinerSystems.Switch.Cancellation.Rooted
 public import ExistenceOfSteinerSystems.Switch.Cancellation.RootedBlocks
 public import ExistenceOfSteinerSystems.Switch.Cancellation.Roots
 public import ExistenceOfSteinerSystems.Switch.Fresh
+public import ExistenceOfSteinerSystems.Switch.Splitting.AffineBlocks
+public import ExistenceOfSteinerSystems.Switch.Splitting.Basic
 public import ExistenceOfSteinerSystems.Switch.Splitting.Intersections
-
-/-!
-# Wilson's theorem for clique decompositions
-
-The library root. The development follows `wilson_clique_decompositions.tex`. The general theory
-of hypergraphs, graphs, clique decompositions, gluing, embeddings and integer spans comes first.
-The stages of the proof follow: switches, splitting families, integral decompositions, boosters,
-hinges, finite absorbers, sparse absorbers with their refiners, approximate packings, reserves and
-the absorption argument. The headline result is in `ExistenceOfSteinerSystems.CompleteGraph`.
-
-## Main statements
-
-* `SimpleGraph.exists_isCliqueDecomposition_iff_dvd`: Wilson's theorem for clique decompositions
-  of complete graphs.
-* The existence theorem for Steiner systems of strength two:
-  `ExistenceOfSteinerSystems.eventually_exists_of_sparse_absorbers_of_robust_packings_of_admissible`
--/
-
-public section

@@ -7,6 +7,10 @@ module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LocalStar.Basic
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Participation
+import Aesop.Frontend.Tactic
+import Aesop.Main
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
 
 /-!
 # Quantitative bounds for local star reserves
@@ -18,7 +22,7 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Participation
 * `localStarFamily_participation`: local star refiners have bounded participation.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -28,7 +32,7 @@ variable {α β ι κ : Type} [DecidableEq α] [DecidableEq β]
   [DecidableEq ι] [DecidableEq κ]
 
 omit [DecidableEq ι] in
-lemma labeledPairDegree_mono (p : ι → Finset α) {E F : Finset ι}
+private lemma labeledPairDegree_mono (p : ι → Finset α) {E F : Finset ι}
     (h : E ⊆ F) (v : α) : labeledPairDegree p E v ≤ labeledPairDegree p F v :=
   card_le_card (filter_subset_filter _ h)
 
@@ -45,7 +49,7 @@ lemma labeledPairDegree_biUnion_le (p : ι → Finset α) (I : Finset κ)
   rw [heq]
   exact card_biUnion_le
 
-lemma localStarReserve_subset_all_copies {M : ℕ} {H J : Finset (Finset β)}
+private lemma localStarReserve_subset_all_copies {M : ℕ} {H J : Finset (Finset β)}
     (hJ : J ⊆ H) :
     localStarReserve M H J ⊆ H.biUnion
       (fun T => (univ : Finset (Fin (M + 1))).biUnion (localStarPiece M T)) := by
@@ -97,7 +101,7 @@ lemma localStarReserve_leaf_degree_le {M q : ℕ} {H J : Finset (Finset β)}
       rw [sum_congr rfl (fun T hT => by rw [hH T (mem_filter.mp hT).1])]
       simp [degree]
 
-lemma localStarFamily_inl_degree (M : ℕ) (H : Finset (Finset β)) (v : β) :
+private lemma localStarFamily_inl_degree (M : ℕ) (H : Finset (Finset β)) (v : β) :
     degree (localStarFamily M H) (Sum.inl v) = degree H v := by
   unfold degree localStarFamily
   rw [filter_image, card_image_of_injective _ (localStarPiece_injective M 0)]

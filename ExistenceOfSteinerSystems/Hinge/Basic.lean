@@ -7,6 +7,9 @@ module
 
 public import ExistenceOfSteinerSystems.Booster.Basic
 import ExistenceOfSteinerSystems.PairDecomposition.Map
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Clique hinges
@@ -31,7 +34,7 @@ construction (arXiv:2412.09710, Section 2).
 * `IsCliqueHinge.map`: an injective vertex map preserves clique hinges.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -80,7 +83,7 @@ lemma IsCliqueHinge.vertex_intersection {k : ℕ} {s t e : Finset α}
       rw [powersetCard_inter, h.intersection]
     _ = e := by simp
 
-lemma IsCliqueHinge.disjoint_left_erase {k : ℕ} {s t e : Finset α}
+private lemma IsCliqueHinge.disjoint_left_erase {k : ℕ} {s t e : Finset α}
     {H : Finset (Finset α)} (h : IsCliqueHinge k s t e H) :
     Disjoint ((s.powersetCard 2).erase e) (t.powersetCard 2) := by
   apply disjoint_left.mpr

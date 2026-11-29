@@ -9,6 +9,7 @@ public import ExistenceOfSteinerSystems.Gluing.Vertex
 public import ExistenceOfSteinerSystems.SimpleGraph.CliqueGraph
 public import ExistenceOfSteinerSystems.Switch.Splitting.Basic
 import ExistenceOfSteinerSystems.Gluing.Graph
+import Mathlib.Tactic.Lemma
 
 /-!
 # The cancellation switch
@@ -29,24 +30,24 @@ block in the second. The quadratic `x ^ 2 - x` selects the two common root verti
   block of size `q`.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph.CancellationSwitch
 
 open SplittingSwitch
 
 /-- The quadratic block shared by the two splitting switches. -/
-def C (q : ℕ) := Q₁ q 0 (-1)
+@[expose] def C (q : ℕ) := Q₁ q 0 (-1)
 
 /-- The zero block in the second copy is identified with the quadratic block in the first. -/
-def rootEmbedding (q : ℕ) : (Q₀ q 0 0) ↪ (Fin q × ZMod (p q)) where
+@[expose] def rootEmbedding (q : ℕ) : (Q₀ q 0 0) ↪ (Fin q × ZMod (p q)) where
   toFun := fun ⟨(i, _), _⟩ ↦ (i, coordinate q i ^ 2 - coordinate q i)
   inj' := by
     rintro ⟨⟨i, y⟩, hi⟩ ⟨⟨j, z⟩, hj⟩ h
     simp only [mem_Q₀, zero_mul, add_zero] at hi hj
     grind
 
-lemma range_rootEmbedding (q : ℕ) : Set.range (rootEmbedding q) = (C q : Set _) := by
+private lemma range_rootEmbedding (q : ℕ) : Set.range (rootEmbedding q) = (C q : Set _) := by
   ext ⟨i, y⟩
   constructor
   · rintro ⟨⟨⟨j, z⟩, hj⟩, h⟩
@@ -62,20 +63,20 @@ lemma range_rootEmbedding (q : ℕ) : Set.range (rootEmbedding q) = (C q : Set _
 abbrev Vertex (q : ℕ) := VertexGluing.Vertex (Fin q × ZMod (p q)) (Q₀ q 0 0)
 
 /-- The embedding of the first splitting switch. -/
-def left (q : ℕ) : (Fin q × ZMod (p q)) ↪ Vertex q := VertexGluing.left (Q₀ q 0 0)
+@[expose] def left (q : ℕ) : (Fin q × ZMod (p q)) ↪ Vertex q := VertexGluing.left (Q₀ q 0 0)
 
 /-- The embedding of the second splitting switch. -/
-def right (q : ℕ) : (Fin q × ZMod (p q)) ↪ Vertex q :=
+@[expose] def right (q : ℕ) : (Fin q × ZMod (p q)) ↪ Vertex q :=
   VertexGluing.right (Q₀ q 0 0) (rootEmbedding q)
 
 /-- The union of the two splitting switches. -/
-def T (q : ℕ) : SimpleGraph (Vertex q) := (P q).map (left q) ⊔ (P q).map (right q)
+@[expose] def T (q : ℕ) : SimpleGraph (Vertex q) := (P q).map (left q) ⊔ (P q).map (right q)
 
 /-- The positive root is the zero block in the first copy. -/
-def Qplus (q : ℕ) := (Q₀ q 0 0).map (left q)
+@[expose] def Qplus (q : ℕ) := (Q₀ q 0 0).map (left q)
 
 /-- The negative root is the quadratic block in the second copy. -/
-def Qminus (q : ℕ) := (C q).map (right q)
+@[expose] def Qminus (q : ℕ) := (C q).map (right q)
 
 lemma map_zero_right_eq_map_C_left (q : ℕ) :
     (Q₀ q 0 0).map (right q) = (C q).map (left q) := by

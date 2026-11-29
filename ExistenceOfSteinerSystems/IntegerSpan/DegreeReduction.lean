@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.IntegerSpan.Divisibility
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Removing the degrees of a divisible integer vector
@@ -31,7 +33,7 @@ open Finset
 variable {α : Type*} [Fintype α]
 
 /-- The degree multipliers of a loop-free vector of total weight zero sum to zero. -/
-lemma sum_eq_zero_of_edgeDegree_eq_mul {q : ℕ} (hq : 2 ≤ q)
+private lemma sum_eq_zero_of_edgeDegree_eq_mul {q : ℕ} (hq : 2 ≤ q)
     (w : Sym2 α → ℤ) (hdiag : ∀ v, w s(v, v) = 0) (hzero : totalEdgeWeight w = 0)
     (t : α → ℤ) (ht : ∀ v, edgeDegree w v = ((q - 1 : ℕ) : ℤ) * t v) :
     ∑ v, t v = 0 := by
@@ -44,7 +46,7 @@ lemma sum_eq_zero_of_edgeDegree_eq_mul {q : ℕ} (hq : 2 ≤ q)
 variable [DecidableEq α]
 
 /-- A zero-sum combination of transfers has the prescribed degree at every vertex. -/
-lemma edgeDegree_sum_smul_of_transfer (d : ℤ) (c : α)
+private lemma edgeDegree_sum_smul_of_transfer (d : ℤ) (c : α)
     (z : α → Sym2 α → ℤ)
     (hz : ∀ a v, edgeDegree (z a) v = (if v = a then d else 0) - if v = c then d else 0)
     (t : α → ℤ) (ht : ∑ a, t a = 0) (v : α) :

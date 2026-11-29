@@ -10,7 +10,9 @@ public import ExistenceOfSteinerSystems.IntegerSpan.Basic
 import ExistenceOfSteinerSystems.CliqueDecomposition.IncidenceVector
 import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Linarith -- shake: keep (linarith)
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Incidence sums of clique multisets
@@ -30,7 +32,7 @@ outside all cliques has incidence sum zero.
   once.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph
 
@@ -39,40 +41,40 @@ variable {V : Type*} [DecidableEq V]
 /-- The sum of the incidence vectors of a multiset of cliques. -/
 def cliqueSum (N : Multiset (Finset V)) : Sym2 V → ℤ := (N.map cliqueVector).sum
 
-@[simp] lemma cliqueSum_zero : cliqueSum (0 : Multiset (Finset V)) = 0 := by
+@[simp] private lemma cliqueSum_zero : cliqueSum (0 : Multiset (Finset V)) = 0 := by
   simp [cliqueSum]
 
-@[simp] lemma cliqueSum_add (P N : Multiset (Finset V)) :
+@[simp] private lemma cliqueSum_add (P N : Multiset (Finset V)) :
     cliqueSum (P + N) = cliqueSum P + cliqueSum N := by
   simp [cliqueSum]
 
-lemma cliqueSum_val (D : Finset (Finset V)) :
+private lemma cliqueSum_val (D : Finset (Finset V)) :
     cliqueSum D.val = ∑ s ∈ D, cliqueVector s := rfl
 
-lemma cliqueSum_erase {N : Multiset (Finset V)} {s : Finset V} (hs : s ∈ N) :
+private lemma cliqueSum_erase {N : Multiset (Finset V)} {s : Finset V} (hs : s ∈ N) :
     cliqueSum (N.erase s) = cliqueSum N - cliqueVector s := by
   rw [eq_sub_iff_add_eq, add_comm]
   exact Multiset.sum_map_erase hs
 
-lemma cliqueVector_nonneg (s : Finset V) (e : Sym2 V) : 0 ≤ cliqueVector s e := by
+private lemma cliqueVector_nonneg (s : Finset V) (e : Sym2 V) : 0 ≤ cliqueVector s e := by
   unfold cliqueVector
   split_ifs <;> simp
 
-lemma cliqueSum_nonneg (N : Multiset (Finset V)) (e : Sym2 V) : 0 ≤ cliqueSum N e := by
+private lemma cliqueSum_nonneg (N : Multiset (Finset V)) (e : Sym2 V) : 0 ≤ cliqueSum N e := by
   rw [cliqueSum, Pi.multiset_sum_apply, Multiset.map_map]
   apply Multiset.sum_nonneg
   intro x hx
   obtain ⟨s, -, rfl⟩ := Multiset.mem_map.mp hx
   exact cliqueVector_nonneg s e
 
-lemma cliqueVector_le_cliqueSum {N : Multiset (Finset V)} {s : Finset V} (hs : s ∈ N)
+private lemma cliqueVector_le_cliqueSum {N : Multiset (Finset V)} {s : Finset V} (hs : s ∈ N)
     (e : Sym2 V) : cliqueVector s e ≤ cliqueSum N e := by
   have := cliqueSum_nonneg (N.erase s) e
   rw [cliqueSum_erase hs] at this
   simpa using this
 
 /-- A pair with positive incidence sum lies in one of the cliques. -/
-lemma exists_mem_of_cliqueSum_ne_zero {N : Multiset (Finset V)} {e : Sym2 V}
+private lemma exists_mem_of_cliqueSum_ne_zero {N : Multiset (Finset V)} {e : Sym2 V}
     (h : cliqueSum N e ≠ 0) : ∃ s ∈ N, e ∈ s.sym2 ∧ ¬e.IsDiag := by
   by_contra hne
   push Not at hne

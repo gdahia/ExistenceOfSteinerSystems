@@ -6,6 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multigraph
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Vertex maps of labeled graphs
@@ -19,7 +22,7 @@ on each edge, degrees add over its fibers and divisibility is preserved.
 * `IsLabeledPairDivisible.map_vertices`: such a map preserves divisibility.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -28,7 +31,7 @@ open Finset
 variable {α β ι : Type*} [DecidableEq α] [DecidableEq β] [DecidableEq ι]
 
 omit [DecidableEq α] in
-lemma card_filter_fiber_of_injOn (S : Finset α) (f : α → β)
+private lemma card_filter_fiber_of_injOn (S : Finset α) (f : α → β)
     (hf : Set.InjOn f S) (v : β) :
     (S.filter (f · = v)).card = if v ∈ S.image f then 1 else 0 := by
   by_cases hv : v ∈ S.image f

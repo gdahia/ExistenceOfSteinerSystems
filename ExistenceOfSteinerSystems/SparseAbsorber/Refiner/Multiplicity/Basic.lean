@@ -7,6 +7,9 @@ module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Matching.Template
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Remainder
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Reducing parallel-edge multiplicity
@@ -22,7 +25,7 @@ are selected. The refinement therefore applies to arbitrary input subsets.
   and bounded label participation.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -31,14 +34,14 @@ open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
 omit [DecidableEq ι] in
-lemma labeledPairDegree_constant (e : Finset α) (E : Finset ι) (v : α) :
+private lemma labeledPairDegree_constant (e : Finset α) (E : Finset ι) (v : α) :
     labeledPairDegree (fun _ : ι => e) E v = if v ∈ e then E.card else 0 := by
   by_cases hv : v ∈ e <;> simp [labeledPairDegree, hv]
 
 omit [DecidableEq ι] in
 /-- A packet of parallel edges is divisible if its cardinality is divisible
 by both clique moduli. -/
-lemma labeledPairDivisible_constant (k q : ℕ) (e : Finset α) (E : Finset ι)
+private lemma labeledPairDivisible_constant (k q : ℕ) (e : Finset α) (E : Finset ι)
     (hq : q ∣ E.card) (hc : k.choose 2 ∣ q) (hd : k - 1 ∣ q) :
     IsLabeledPairDivisible k (fun _ => e) E := by
   constructor
@@ -50,7 +53,7 @@ lemma labeledPairDivisible_constant (k q : ℕ) (e : Finset α) (E : Finset ι)
     · exact dvd_zero _
 
 /-- All vertices of a matching template lie in its input or reserve. -/
-lemma matchingInput_union_reserve (m q : ℕ) :
+private lemma matchingInput_union_reserve (m q : ℕ) :
     matchingInput m q ∪ matchingReserve m q = univ := by
   ext v
   cases v <;> simp

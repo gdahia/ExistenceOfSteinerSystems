@@ -6,7 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.PairDecomposition.Absorber
+public import Mathlib.Order.Filter.AtTopBot.Defs
 import ExistenceOfSteinerSystems.Reserve.Covering
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
 # Reduction to an absorber and a packing outside it
@@ -24,7 +26,7 @@ The existence of that absorber and that packing is not asserted here.
 * `eventually_exists_absorption_reserve`: the same under the congruence hypothesis.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

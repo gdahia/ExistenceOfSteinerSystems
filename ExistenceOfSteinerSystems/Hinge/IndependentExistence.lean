@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.Hinge.Independent
 import ExistenceOfSteinerSystems.Hinge.IndependentConstruction
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Independent hinges with finitely many fresh vertices
@@ -21,7 +23,7 @@ type. Every resulting edge contains a fresh vertex.
   extension.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

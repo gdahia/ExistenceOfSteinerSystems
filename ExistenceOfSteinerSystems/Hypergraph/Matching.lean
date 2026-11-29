@@ -5,15 +5,25 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import PseudorandomLib.Defs
-import PseudorandomLib.Theorem12
+public import ExistenceOfSteinerSystems.Hypergraph.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Aesop.Frontend.Tactic
+import Aesop.Main
+import ExistenceOfSteinerSystems.Hypergraph.PseudorandomMatching.Existence
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Matchings with locally bounded leftovers
 
-An application of Ehard–Glock–Joos, Theorem 1.2, using Juan Pablo Traverso Gianini's
-formalization. Give a hyperedge weight equal to its intersection with a prescribed vertex
-set. A single matching then leaves few uncovered vertices in each prescribed set.
+An application of Theorem 1.2 of Ehard, Glock and Joos,
+`Pseudorandom.exists_pseudorandom_matching`. Give a hyperedge weight equal to its
+intersection with a prescribed vertex set. A single matching then leaves few uncovered
+vertices in each prescribed set.
 
 For clique packings the auxiliary vertices are graph edges, and the prescribed sets can
 be the stars of the original graph. Thus the conclusion controls the maximum degree of
@@ -28,7 +38,7 @@ the reserve-covering conclusion of Delcourt–Postle's nibble with reserves.
   every prescribed set.
 -/
 
-@[expose] public section
+public section
 
 namespace Pseudorandom
 
@@ -48,7 +58,7 @@ lemma weight_inter_card (H : Finset (Finset V)) (S : Finset V) :
   simpa only [weight, Nat.cast_sum] using congrArg (fun n : ℕ => (n : ℝ)) h.symm
 
 /-- For a matching, incidence weight counts precisely the covered vertices of `S`. -/
-lemma weight_inter_card_matching {M : Finset (Finset V)} (hM : IsMatching M)
+private lemma weight_inter_card_matching {M : Finset (Finset V)} (hM : IsMatching M)
     (S : Finset V) :
     weight (fun e => ((e ∩ S).card : ℝ)) M = ((S ∩ M.biUnion id).card : ℝ) := by
   have hdisj : ∀ e ∈ M, ∀ f ∈ M, e ≠ f → Disjoint (e ∩ S) (f ∩ S) := by
@@ -81,7 +91,7 @@ theorem exists_matching_with_local_leave_bound
       ∃ M ⊆ H, IsMatching M ∧
         ∀ i, (((S i \ M.biUnion id).card : ℕ) : ℝ) ≤
           (η + Δ ^ (-(δ / (50 * r ^ 2)))) * (S i).card := by
-  obtain ⟨Δ₀, hΔ₀⟩ := theorem_1_2 δ hδ0 hδ1 r hr
+  obtain ⟨Δ₀, hΔ₀⟩ := exists_pseudorandom_matching δ hδ0 hδ1 r hr
   refine ⟨max Δ₀ 1, ?_⟩
   intro Δ hΔ V _ _ H huni hdeg hcod hcard ι _ S η hmin hι hmass
   have hΔ0 : 0 < Δ := lt_of_lt_of_le zero_lt_one ((le_max_right Δ₀ 1).trans hΔ)

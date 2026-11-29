@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Data.Finset.Card
 import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Relabeling two finite sets with a prescribed intersection
@@ -25,7 +27,7 @@ of their unions carrying each set to its counterpart.
   relabeling.
 -/
 
-@[expose] public section
+public section
 
 namespace Finset
 
@@ -55,7 +57,7 @@ def pairEquiv {s t : Finset α} {u v : Finset β}
   (unionEquivSum s t).trans
     ((el.sumCongr (ec.sumCongr er)).trans (unionEquivSum u v).symm)
 
-lemma pairEquiv_mem_left_iff {s t : Finset α} {u v : Finset β}
+private lemma pairEquiv_mem_left_iff {s t : Finset α} {u v : Finset β}
     (el : ↥(s \ t) ≃ ↥(u \ v)) (ec : ↥(s ∩ t) ≃ ↥(u ∩ v))
     (er : ↥(t \ s) ≃ ↥(v \ u)) (x : ↥(s ∪ t)) :
     (pairEquiv el ec er x : β) ∈ u ↔ (x : α) ∈ s := by
@@ -65,7 +67,7 @@ lemma pairEquiv_mem_left_iff {s t : Finset α} {u v : Finset β}
       unionEquivSum, Equiv.coe_fn_symm_mk]
   all_goals grind
 
-lemma pairEquiv_mem_right_iff {s t : Finset α} {u v : Finset β}
+private lemma pairEquiv_mem_right_iff {s t : Finset α} {u v : Finset β}
     (el : ↥(s \ t) ≃ ↥(u \ v)) (ec : ↥(s ∩ t) ≃ ↥(u ∩ v))
     (er : ↥(t \ s) ≃ ↥(v \ u)) (x : ↥(s ∪ t)) :
     (pairEquiv el ec er x : β) ∈ v ↔ (x : α) ∈ t := by

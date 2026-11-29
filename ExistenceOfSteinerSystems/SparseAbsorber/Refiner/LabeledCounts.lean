@@ -6,6 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multigraph
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Counting labeled pairs with bounded support multiplicity
@@ -18,13 +21,13 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multigraph
 * `family_card_le_one_add_participation`: a family of pieces is bounded by its participation.
 -/
 
-@[expose] public section
+public section
 namespace ExistenceOfSteinerSystems
 open Finset
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
 omit [DecidableEq ι] in
-lemma card_le_fiber_bound_mul_image (f : ι → κ) (X : Finset ι) (q : ℕ)
+private lemma card_le_fiber_bound_mul_image (f : ι → κ) (X : Finset ι) (q : ℕ)
     (hq : ∀ e, (X.filter (f · = e)).card ≤ q) :
     X.card ≤ q * (X.image f).card := by
   rw [card_eq_sum_card_image f X]
@@ -65,7 +68,7 @@ lemma labeled_pair_degree_le_multiplicity (p : ι → Finset α) (X : Finset ι)
   exact (card_le_fiber_bound_mul_image p E q hEq).trans (Nat.mul_le_mul_left q hdeg)
 
 omit [DecidableEq ι] in
-lemma sum_labeledPairDegree (p : ι → Finset α) (X : Finset ι) (S : Finset α) :
+private lemma sum_labeledPairDegree (p : ι → Finset α) (X : Finset ι) (S : Finset α) :
     ∑ v ∈ S, labeledPairDegree p X v = ∑ i ∈ X, (S ∩ p i).card := by
   unfold labeledPairDegree
   simp only [card_filter]
@@ -76,7 +79,7 @@ lemma sum_labeledPairDegree (p : ι → Finset α) (X : Finset ι) (S : Finset �
   congr 1
 
 omit [DecidableEq ι] in
-lemma sum_labeledPairDegree_of_supported (p : ι → Finset α) (X : Finset ι)
+private lemma sum_labeledPairDegree_of_supported (p : ι → Finset α) (X : Finset ι)
     (S : Finset α) (hs : ∀ i ∈ X, p i ⊆ S) :
     ∑ v ∈ S, labeledPairDegree p X v = ∑ i ∈ X, (p i).card := by
   rw [sum_labeledPairDegree]
@@ -106,7 +109,7 @@ lemma labeled_pair_card_le_degree (p : ι → Finset α) (X : Finset ι)
   omega
 
 omit [DecidableEq ι] in
-lemma labeled_pair_degree_eq_zero_of_not_supported (p : ι → Finset α) (X : Finset ι)
+private lemma labeled_pair_degree_eq_zero_of_not_supported (p : ι → Finset α) (X : Finset ι)
     (S : Finset α) (hs : ∀ i ∈ X, p i ⊆ S) {v : α} (hv : v ∉ S) :
     labeledPairDegree p X v = 0 := by
   apply card_eq_zero.mpr
@@ -115,7 +118,7 @@ lemma labeled_pair_degree_eq_zero_of_not_supported (p : ι → Finset α) (X : F
   exact hv (hs i hi hvi)
 
 omit [DecidableEq ι] in
-lemma family_card_le_one_add_sum_card (H : Finset (Finset ι)) :
+private lemma family_card_le_one_add_sum_card (H : Finset (Finset ι)) :
     H.card ≤ 1 + ∑ Q ∈ H, Q.card := by
   classical
   have hsub : H ⊆ insert ∅ (H.erase ∅) := by

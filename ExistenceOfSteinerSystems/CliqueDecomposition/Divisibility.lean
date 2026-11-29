@@ -6,8 +6,10 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.CliqueDecomposition.Basic
-public import ExistenceOfSteinerSystems.PairDecomposition.Basic
 import ExistenceOfSteinerSystems.PairDecomposition.Divisibility
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Divisibility of clique decompositions
@@ -26,7 +28,7 @@ the two divisibility conditions follow.
   divisibility conditions.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -40,7 +42,7 @@ noncomputable def cliqueDecompositionBlocks {𝒞 : Set (Finset α)} : Finset (F
   exact (univ : Finset (Finset α)).filter (· ∈ 𝒞)
 
 /-- A clique decomposition of a complete graph is a pair decomposition of all pairs. -/
-lemma isPairDecomposition_of_isCliqueDecomposition {G : SimpleGraph α} {q : ℕ}
+private lemma isPairDecomposition_of_isCliqueDecomposition {G : SimpleGraph α} {q : ℕ}
     {𝒞 : Set (Finset α)} (h : G.IsCliqueDecomposition q 𝒞)
     (hcomplete : ∀ x y : α, x ≠ y → G.Adj x y) :
     IsPairDecomposition q (univ.powersetCard 2) (cliqueDecompositionBlocks (𝒞 := 𝒞)) := by

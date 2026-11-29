@@ -5,9 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import PseudorandomLib.Defs
+public import ExistenceOfSteinerSystems.Hypergraph.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import ExistenceOfSteinerSystems.Hypergraph.Matching
-import PseudorandomLib.Counting
+import Mathlib.Tactic.Lemma
 
 /-!
 # Repeated hyperedges with private vertices
@@ -30,7 +31,7 @@ though private vertices have degree one.
   repeated edges.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -42,21 +43,21 @@ variable {V I : Type} [DecidableEq V] [DecidableEq I]
 def taggedEdge (L : I → Finset V) (i : I) : Finset (V ⊕ I) :=
   insert (Sum.inr i) ((L i).map Function.Embedding.inl)
 
-@[simp] lemma inl_mem_taggedEdge (L : I → Finset V) (i : I) (v : V) :
+@[simp] private lemma inl_mem_taggedEdge (L : I → Finset V) (i : I) (v : V) :
     Sum.inl v ∈ taggedEdge L i ↔ v ∈ L i := by
   simp [taggedEdge]
 
-@[simp] lemma inr_mem_taggedEdge (L : I → Finset V) (i j : I) :
+@[simp] private lemma inr_mem_taggedEdge (L : I → Finset V) (i j : I) :
     Sum.inr j ∈ taggedEdge L i ↔ j = i := by
   simp [taggedEdge]
 
-lemma taggedEdge_injective (L : I → Finset V) : Function.Injective (taggedEdge L) := by
+private lemma taggedEdge_injective (L : I → Finset V) : Function.Injective (taggedEdge L) := by
   intro i j h
   have hi : Sum.inr i ∈ taggedEdge L i := by simp
   rw [h] at hi
   simpa using hi
 
-lemma card_taggedEdge (L : I → Finset V) (i : I) :
+private lemma card_taggedEdge (L : I → Finset V) (i : I) :
     (taggedEdge L i).card = (L i).card + 1 := by
   simp [taggedEdge]
 
@@ -66,29 +67,29 @@ variable [Fintype I]
 def taggedCopies (L : I → Finset V) : Finset (Finset (V ⊕ I)) :=
   univ.image (taggedEdge L)
 
-lemma taggedCopies_uniform {L : I → Finset V} {r : ℕ}
+private lemma taggedCopies_uniform {L : I → Finset V} {r : ℕ}
     (hL : ∀ i, (L i).card = r) :
     IsUniform (taggedCopies L) (r + 1) := by
   intro Q hQ
   obtain ⟨i, _, rfl⟩ := mem_image.mp hQ
   rw [card_taggedEdge, hL]
 
-@[simp] lemma card_taggedCopies (L : I → Finset V) :
+@[simp] private lemma card_taggedCopies (L : I → Finset V) :
     (taggedCopies L).card = Fintype.card I := by
   rw [taggedCopies, card_image_of_injective _ (taggedEdge_injective L), card_univ]
 
-lemma taggedCopies_filter_card (L : I → Finset V) (p : Finset (V ⊕ I) → Prop)
+private lemma taggedCopies_filter_card (L : I → Finset V) (p : Finset (V ⊕ I) → Prop)
     [DecidablePred p] :
     ((taggedCopies L).filter p).card = (univ.filter (fun i => p (taggedEdge L i))).card := by
   rw [taggedCopies, filter_image, card_image_of_injective _ (taggedEdge_injective L)]
 
-lemma degree_taggedCopies_inl (L : I → Finset V) (v : V) :
+private lemma degree_taggedCopies_inl (L : I → Finset V) (v : V) :
     degree (taggedCopies L) (Sum.inl v) = (univ.filter (fun i => v ∈ L i)).card := by
   unfold degree
   rw [taggedCopies_filter_card]
   simp only [inl_mem_taggedEdge]
 
-@[simp] lemma degree_taggedCopies_inr (L : I → Finset V) (i : I) :
+@[simp] private lemma degree_taggedCopies_inr (L : I → Finset V) (i : I) :
     degree (taggedCopies L) (Sum.inr i) = 1 := by
   unfold degree
   rw [taggedCopies_filter_card]
@@ -98,18 +99,18 @@ lemma degree_taggedCopies_inl (L : I → Finset V) (v : V) :
     exact eq_comm
   rw [hs, card_singleton]
 
-lemma codegree_taggedCopies_inl (L : I → Finset V) (v w : V) :
+private lemma codegree_taggedCopies_inl (L : I → Finset V) (v w : V) :
     codegree (taggedCopies L) (Sum.inl v) (Sum.inl w) =
       (univ.filter (fun i => v ∈ L i ∧ w ∈ L i)).card := by
   unfold codegree
   rw [taggedCopies_filter_card]
   simp only [inl_mem_taggedEdge]
 
-lemma codegree_taggedCopies_inr_left_le (L : I → Finset V) (i : I) (w : V ⊕ I) :
+private lemma codegree_taggedCopies_inr_left_le (L : I → Finset V) (i : I) (w : V ⊕ I) :
     codegree (taggedCopies L) (Sum.inr i) w ≤ 1 := by
   exact (codegree_le_degree _ _ _).trans_eq (degree_taggedCopies_inr L i)
 
-lemma codegree_taggedCopies_inr_right_le (L : I → Finset V) (v : V ⊕ I) (i : I) :
+private lemma codegree_taggedCopies_inr_right_le (L : I → Finset V) (v : V ⊕ I) (i : I) :
     codegree (taggedCopies L) v (Sum.inr i) ≤ 1 := by
   have hsym : codegree (taggedCopies L) v (Sum.inr i) =
       codegree (taggedCopies L) (Sum.inr i) v := by
@@ -125,11 +126,11 @@ def untagMatching (L : I → Finset V) (M : Finset (Finset (V ⊕ I))) :
     Finset (Finset V) :=
   (univ.filter (fun i => taggedEdge L i ∈ M)).image L
 
-lemma untagMatching_subset (L : I → Finset V) (M : Finset (Finset (V ⊕ I))) :
+private lemma untagMatching_subset (L : I → Finset V) (M : Finset (Finset (V ⊕ I))) :
     untagMatching L M ⊆ univ.image L := by
   exact image_subset_image (filter_subset _ _)
 
-lemma untagMatching_isMatching (L : I → Finset V) {M : Finset (Finset (V ⊕ I))}
+private lemma untagMatching_isMatching (L : I → Finset V) {M : Finset (Finset (V ⊕ I))}
     (hM : IsMatching M) : IsMatching (untagMatching L M) := by
   intro Q hQ R hR hQR
   obtain ⟨i, hi, rfl⟩ := mem_image.mp hQ
@@ -143,7 +144,7 @@ lemma untagMatching_isMatching (L : I → Finset V) {M : Finset (Finset (V ⊕ I
   exact disjoint_left.mp hdis
     ((inl_mem_taggedEdge L i v).mpr hvi) ((inl_mem_taggedEdge L j v).mpr hvj)
 
-lemma mem_untagMatching_union (L : I → Finset V)
+private lemma mem_untagMatching_union (L : I → Finset V)
     {M : Finset (Finset (V ⊕ I))} (hM : M ⊆ taggedCopies L) (v : V) :
     v ∈ (untagMatching L M).biUnion id ↔ Sum.inl v ∈ M.biUnion id := by
   constructor
@@ -158,7 +159,7 @@ lemma mem_untagMatching_union (L : I → Finset V)
     exact mem_biUnion.mpr ⟨L i, mem_image.mpr ⟨i, mem_filter.mpr ⟨mem_univ _, hQ⟩, rfl⟩,
       (inl_mem_taggedEdge L i v).mp hvQ⟩
 
-lemma untagMatching_leave_card (L : I → Finset V)
+private lemma untagMatching_leave_card (L : I → Finset V)
     {M : Finset (Finset (V ⊕ I))} (hM : M ⊆ taggedCopies L) (S : Finset V) :
     (S \ (untagMatching L M).biUnion id).card =
       (S.map Function.Embedding.inl \ M.biUnion id).card := by

@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Data.Rat.Floor
+import Mathlib.Tactic.Lemma
 
 /-!
 # The threshold for the final iteration

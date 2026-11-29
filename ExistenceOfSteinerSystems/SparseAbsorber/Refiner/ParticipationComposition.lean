@@ -7,6 +7,9 @@ module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Participation
 import ExistenceOfSteinerSystems.FiniteAbsorber.Size
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Assembling refinement participation bounds
@@ -19,7 +22,7 @@ Participation bounds are preserved by label maps and composition of refiners.
 * `HasRefinementParticipation.biUnion`: participation bounds of disjoint components combine.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 open Finset
@@ -89,7 +92,7 @@ lemma HasRefinementParticipation.add_untouched {C : ℕ} {R X Y U : Finset ι}
     · exact h.degree i (mem_union_right _ hi)
 
 omit [DecidableEq τ] in
-lemma component_inter_biUnion {I : Finset τ} {S E : τ → Finset ι}
+private lemma component_inter_biUnion {I : Finset τ} {S E : τ → Finset ι}
     (hdisj : (I : Set τ).PairwiseDisjoint S) (hE : ∀ j ∈ I, E j ⊆ S j)
     {i : τ} (hi : i ∈ I) {Q : Finset ι} (hQ : Q ⊆ S i) :
     Q ∩ I.biUnion E = Q ∩ E i := by
@@ -105,7 +108,7 @@ lemma component_inter_biUnion {I : Finset τ} {S E : τ → Finset ι}
     exact ⟨hxQ,i,hi,hxE⟩
 
 omit [DecidableEq τ] in
-lemma component_degree_biUnion {I : Finset τ} {S : τ → Finset ι}
+private lemma component_degree_biUnion {I : Finset τ} {S : τ → Finset ι}
     {H : τ → Finset (Finset ι)} (hdisj : (I : Set τ).PairwiseDisjoint S)
     (hsub : ∀ j ∈ I, ∀ Q ∈ H j, Q ⊆ S j) {i : τ} (hi : i ∈ I)
     {x : ι} (hx : x ∈ S i) :

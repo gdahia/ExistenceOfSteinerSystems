@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import ExistenceOfSteinerSystems.ApproximatePacking.CliqueAsymptotics
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Tactic.Lemma
 
 /-!
 # Asymptotic bounds for repeated clique templates
@@ -20,14 +22,14 @@ round a fractional decomposition and apply weighted hypergraph matching.
   hold eventually.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
 open Filter Asymptotics
 open scoped Topology
 
-lemma isLittleO_pow_choose_div_choose (p a b d e : ℕ) (q : ℝ)
+private lemma isLittleO_pow_choose_div_choose (p a b d e : ℕ) (q : ℝ)
     (h : (p : ℝ) + b - e < q) :
     (fun n : ℕ => (n : ℝ)^p * ((n-a).choose b : ℝ) / ((n-d).choose e : ℝ))
       =o[atTop] (fun n : ℕ => (n : ℝ)^q) := by
@@ -41,7 +43,7 @@ lemma isLittleO_pow_choose_div_choose (p a b d e : ℕ) (q : ℝ)
     simp only [Real.rpow_natCast]
   exact (ht.trans heq.isTheta).trans_isLittleO (isLittleO_nat_rpow h)
 
-lemma eventually_scaled_pow_choose_div_choose_le (p a b d e : ℕ) (c q : ℝ)
+private lemma eventually_scaled_pow_choose_div_choose_le (p a b d e : ℕ) (c q : ℝ)
     (h : (p : ℝ) + b - e < q) :
     ∀ᶠ n : ℕ in atTop,
       c * ((n : ℝ)^p * ((n-a).choose b : ℝ) / ((n-d).choose e : ℝ)) ≤
@@ -52,7 +54,7 @@ lemma eventually_scaled_pow_choose_div_choose_le (p a b d e : ℕ) (c q : ℝ)
   simpa only [Real.norm_eq_abs,
     abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg n) q)] using hn
 
-lemma eventually_pow_le_exp_nat_rpow (p : ℕ) {q : ℝ} (hq : 0 < q) :
+private lemma eventually_pow_le_exp_nat_rpow (p : ℕ) {q : ℝ} (hq : 0 < q) :
     ∀ᶠ n : ℕ in atTop, (n : ℝ)^p ≤ Real.exp ((n : ℝ)^q) := by
   have h := (((isLittleO_log_rpow_atTop hq).comp_tendsto
     tendsto_natCast_atTop_atTop).const_mul_left (p : ℝ)).eventuallyLE
@@ -67,7 +69,7 @@ lemma eventually_pow_le_exp_nat_rpow (p : ℕ) {q : ℝ} (hq : 0 < q) :
       rw [mul_comm, Real.exp_mul, Real.exp_log hnpos, Real.rpow_natCast]
     _ ≤ _ := Real.exp_le_exp.mpr hn
 
-lemma eventually_boost_codegree (k : ℕ) (hk : 3 ≤ k) (r s : ℝ) :
+private lemma eventually_boost_codegree (k : ℕ) (hk : 3 ≤ k) (r s : ℝ) :
     ∀ᶠ n : ℕ in atTop,
       (n : ℝ)^(k+2) * (2 / (((n-2).choose k : ℝ)*r)) * s *
         ((n-3).choose (k-1) : ℝ) ≤
@@ -86,7 +88,7 @@ lemma eventually_boost_codegree (k : ℕ) (hk : 3 ≤ k) (r s : ℝ) :
   rw [Real.rpow_natCast_mul (Nat.cast_nonneg n)] at hn
   convert hn using 1; ring
 
-lemma eventually_boost_size (k : ℕ) (r s a : ℝ) (ha : 0 < a) :
+private lemma eventually_boost_size (k : ℕ) (r s a : ℝ) (ha : 0 < a) :
     ∀ᶠ n : ℕ in atTop,
       (n : ℝ)^(k+2) * (2 / (((n-2).choose k : ℝ)*r)) * s *
         (n.choose (k+2) : ℝ) ≤ Real.exp (((n : ℝ)^(k+2))^(a^2)) ∧
@@ -108,7 +110,7 @@ lemma eventually_boost_size (k : ℕ) (r s a : ℝ) (ha : 0 < a) :
         convert hn using 1; ring)
   · simpa only [pow_one] using hexp1
 
-lemma tendsto_boost_rounding_error (k : ℕ) (r : ℝ) :
+private lemma tendsto_boost_rounding_error (k : ℕ) (r : ℝ) :
     Tendsto (fun n : ℕ => r * ((n-2).choose k : ℝ) / (n : ℝ)^(k+2)) atTop (𝓝 0) := by
   have h := (isTheta_shifted_choose 2 k).trans_isLittleO
     (show (fun n : ℕ => (n : ℝ)^k) =o[atTop] (fun n : ℕ => (n : ℝ)^(k+2)) by
@@ -116,7 +118,7 @@ lemma tendsto_boost_rounding_error (k : ℕ) (r : ℝ) :
         (isLittleO_nat_rpow (p := (k : ℝ)) (q := ((k+2 : ℕ) : ℝ)) (by push_cast; linarith)))
   exact (h.const_mul_left r).tendsto_div_nhds_zero
 
-lemma eventually_boost_vertex_mass (k : ℕ) (r : ℝ) :
+private lemma eventually_boost_vertex_mass (k : ℕ) (r : ℝ) :
     ∀ᶠ n : ℕ in atTop,
       (r+1) * ((n : ℝ)^(k+2))^(1/(2*((k : ℝ)+2))) ≤ (n : ℝ)/4 := by
   have hδ : ((k+2 : ℕ) : ℝ) * (1/(2*((k : ℝ)+2))) = 1/2 := by

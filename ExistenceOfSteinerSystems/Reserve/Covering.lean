@@ -6,8 +6,11 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.PairDecomposition.Basic
+public import Mathlib.Order.Filter.AtTopBot.Defs
 import ExistenceOfSteinerSystems.Hypergraph.CliqueOverlap
 import ExistenceOfSteinerSystems.Reserve.Asymptotics
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Tactic.Lemma
 
 /-!
 # Reserves cover every sufficiently sparse leftover
@@ -22,7 +25,7 @@ maximum degree disjoint from the reserve.
   that covers every sufficiently sparse leftover.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -30,7 +33,7 @@ open Finset Filter
 
 /-- A fixed positive fraction of available completions suffices for a suitably
 small, fixed maximum-degree tolerance on the leftover. -/
-lemma exists_reserve_covering_tolerance (k : ℕ) (hk : 3 ≤ k) (p : ℝ) (hp : 0 < p) :
+private lemma exists_reserve_covering_tolerance (k : ℕ) (hk : 3 ≤ k) (p : ℝ) (hp : 0 < p) :
     ∃ η : ℝ, 0 < η ∧ ∀ n : ℕ, k ≤ n → 6 ≤ n →
       ∀ d : ℕ, (d : ℝ) ≤ η * n →
         (((2 * k.choose 2 - 3) *

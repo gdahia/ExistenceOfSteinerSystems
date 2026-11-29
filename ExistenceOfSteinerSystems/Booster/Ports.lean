@@ -6,6 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.Booster.Basic
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Ports of rooted orthogonal boosters
@@ -19,7 +22,7 @@ independent hinges can be attached.
 * `IsOrthogonalBooster.exists_ports`: all ports can be chosen in one on-decomposition.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -27,7 +30,7 @@ open Finset
 
 variable {α β : Type*} [Fintype α] [DecidableEq α] [DecidableEq β]
 
-lemma on_block_old_intersection {k : ℕ} {s e : Finset α}
+private lemma on_block_old_intersection {k : ℕ} {s e : Finset α}
     {A B : Finset (Finset (α ⊕ β))}
     (hfresh : ∀ q ∈ A, ∃ v, Sum.inr v ∈ q)
     (hB : IsPairDecomposition k (A ∪ (s.map Function.Embedding.inl).powersetCard 2) B)

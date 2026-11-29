@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LocalStar.Basic
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.VertexMap
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
 
 /-!
 # Placing local stars in a common vertex pool
@@ -25,7 +27,7 @@ that every matching window is mapped injectively.
 * `localStarRemainder_mapped_support`: the mapped remainder avoids the center.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -45,12 +47,12 @@ lemma IsLabeledStarRefiner.map_vertices {k : ℕ} {p : ι → Finset α}
     exact (h.divisible Q hQ).map_vertices f (fun i hi => hf i (h.subset Q hQ hi))
 
 /-- Extend a leaf placement by one center outside its image. -/
-def starVertexMap (c : α) (f : β → α) : Option β → α
+@[expose] def starVertexMap (c : α) (f : β → α) : Option β → α
   | none => c
   | some v => f v
 
 omit [DecidableEq α] in
-lemma starVertexMap_injOn (c : α) (f : β → α) (S : Finset β)
+private lemma starVertexMap_injOn (c : α) (f : β → α) (S : Finset β)
     (hf : Set.InjOn f S) (hc : ∀ v ∈ S, f v ≠ c) :
     Set.InjOn (starVertexMap c f) (↑(insert none (S.map ⟨some, Option.some_injective β⟩)) : Set
       (Option β)) := by
@@ -70,7 +72,7 @@ lemma starVertexMap_injOn (c : α) (f : β → α) (S : Finset β)
       have hyS : y ∈ S := by simpa using hy
       exact congrArg some (hf hxS hyS hxy)
 
-lemma localStarSupport_subset_piece_vertices {M : ℕ} {T : Finset β}
+private lemma localStarSupport_subset_piece_vertices {M : ℕ} {T : Finset β}
     {i : LocalStarLabel β M} {j : Fin (M + 1)} (hi : i ∈ localStarPiece M T j) :
     localStarSupport M i ⊆ insert none (T.map ⟨some, Option.some_injective β⟩) := by
   intro v hv

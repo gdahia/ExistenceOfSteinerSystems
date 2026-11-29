@@ -8,6 +8,8 @@ module
 public import ExistenceOfSteinerSystems.IntegerSpan.GraphVector
 import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Transport of incidence vectors
@@ -25,7 +27,7 @@ pairs outside its image. This operation preserves signed clique sums.
   fresh vertices.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph
 
@@ -42,13 +44,13 @@ noncomputable def mapEdgeVector (f : α ↪ β) : (Sym2 α → ℤ) →ₗ[ℤ] 
         ext e
         simp [Finset.sum_apply, Pi.single_apply, Finset.mul_sum, mul_ite] }
 
-@[simp] lemma mapEdgeVector_apply_map (f : α ↪ β) (w : Sym2 α → ℤ) (e : Sym2 α) :
+@[simp] private lemma mapEdgeVector_apply_map (f : α ↪ β) (w : Sym2 α → ℤ) (e : Sym2 α) :
     mapEdgeVector f w (Sym2.map f e) = w e := by
   classical
   simp [mapEdgeVector, Finset.sum_apply, Pi.single_apply,
     (Sym2.map.injective f.injective).eq_iff]
 
-lemma mapEdgeVector_apply_of_not_mem_range (f : α ↪ β) (w : Sym2 α → ℤ)
+private lemma mapEdgeVector_apply_of_not_mem_range (f : α ↪ β) (w : Sym2 α → ℤ)
     {e : Sym2 β} (he : e ∉ Set.range f.sym2Map) : mapEdgeVector f w e = 0 := by
   classical
   change (∑ d, (Pi.single (f.sym2Map d) (w d) : Sym2 β → ℤ)) e = 0

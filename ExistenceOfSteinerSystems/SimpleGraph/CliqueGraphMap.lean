@@ -6,6 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SimpleGraph.CliqueGraph
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Images of clique graphs and graph intersections
@@ -26,13 +28,13 @@ namespace SimpleGraph
 
 variable {α β : Type*}
 
-lemma map_sup (G H : SimpleGraph α) (f : α ↪ β) :
+private lemma map_sup (G H : SimpleGraph α) (f : α ↪ β) :
     (G ⊔ H).map f = G.map f ⊔ H.map f := by
   ext x y
   simp only [map_adj, sup_adj]
   grind
 
-lemma map_inf (G H : SimpleGraph α) (f : α ↪ β) :
+private lemma map_inf (G H : SimpleGraph α) (f : α ↪ β) :
     (G ⊓ H).map f = G.map f ⊓ H.map f := by
   ext x y
   simp only [map_adj, inf_adj]

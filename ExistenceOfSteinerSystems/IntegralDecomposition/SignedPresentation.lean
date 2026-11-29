@@ -6,6 +6,10 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.IntegralDecomposition.Nonnegative
+import Mathlib.Algebra.BigOperators.Pi
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Positive and negative clique occurrences
@@ -26,7 +30,7 @@ leaving exactly one positive occurrence when the pair belongs to the graph.
   clique copies.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -60,7 +64,7 @@ section Construction
 
 variable [Fintype α]
 
-lemma exists_integralCliqueIncidence (k : ℕ) (hk : 3 ≤ k)
+private lemma exists_integralCliqueIncidence (k : ℕ) (hk : 3 ≤ k)
     (hn : k + 2 ≤ Fintype.card α) {L : Finset (Finset α)}
     (hL : L ⊆ univ.powersetCard 2) (hdiv : IsPairDivisible k L) :
     ∃ w, integralCliqueIncidence k w = integerIndicator L := by
@@ -73,7 +77,7 @@ lemma exists_integralCliqueIncidence (k : ℕ) (hk : 3 ≤ k)
   · have heL : e ∉ L := fun h => he (mem_powersetCard.mp (hL h)).2
     simp [integralCliqueIncidence, integerIndicator, mem_powersetCard, he, heL]
 
-lemma clique_occurrence_sum (k : ℕ) (m : Finset α → ℕ) :
+private lemma clique_occurrence_sum (k : ℕ) (m : Finset α → ℕ) :
     (∑ i : (Σ b : {b : Finset α // b ∈ univ.powersetCard k}, Fin (m b)),
       integerIndicator (i.1.val.powersetCard 2)) =
         integralCliqueIncidence k (fun b => (m b : ℤ)) := by
@@ -124,7 +128,7 @@ abbrev PositiveAt (e : Finset α) := {i : S.Positive // e ∈ (S.positive i).pow
 /-- Negative occurrences containing a particular pair. -/
 abbrev NegativeAt (e : Finset α) := {i : S.Negative // e ∈ (S.negative i).powersetCard 2}
 
-lemma sum_integerIndicator_eq_card {ι : Type*} [Fintype ι]
+private lemma sum_integerIndicator_eq_card {ι : Type*} [Fintype ι]
     (b : ι → Finset α) (e : Finset α) :
     (∑ i, integerIndicator ((b i).powersetCard 2) e) =
       (Fintype.card {i : ι // e ∈ (b i).powersetCard 2} : ℤ) := by
@@ -132,7 +136,7 @@ lemma sum_integerIndicator_eq_card {ι : Type*} [Fintype ι]
   rw [Fintype.card_subtype]
   simp [integerIndicator, sum_boole]
 
-lemma incidence_card_balance (e : Finset α) :
+private lemma incidence_card_balance (e : Finset α) :
     Fintype.card (S.NegativeAt e) + Fintype.card {_u : Unit // e ∈ L} =
       Fintype.card (S.PositiveAt e) := by
   classical
@@ -155,7 +159,7 @@ abbrev NegativeIncidence := Σ i : S.Negative, {e : Finset α // e ∈ (S.negati
 abbrev PositiveIncidence := Σ i : S.Positive, {e : Finset α // e ∈ (S.positive i).powersetCard 2}
 
 /-- The edgewise matchings assemble into an injection of all negative incidences. -/
-noncomputable def matchedPositive : S.NegativeIncidence ↪ S.PositiveIncidence := by
+@[expose] noncomputable def matchedPositive : S.NegativeIncidence ↪ S.PositiveIncidence := by
   classical
   let f (j : S.NegativeIncidence) : S.PositiveIncidence :=
     let q := S.edgeMatching j.2.val (Sum.inl ⟨j.1, j.2.property⟩)

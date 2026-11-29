@@ -5,9 +5,11 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import PseudorandomLib.Defs
+public import ExistenceOfSteinerSystems.Hypergraph.Basic
+public import Mathlib.Data.Finset.Union
 import ExistenceOfSteinerSystems.Hypergraph.Haxell
-import PseudorandomLib.Counting
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Disjoint reserve completions
@@ -27,7 +29,7 @@ for a suitable reserve is a separate part of the existence proof.
 * `exists_matching_covering_demands`: all demands are met by pairwise disjoint resource sets.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 

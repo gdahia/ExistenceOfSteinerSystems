@@ -9,6 +9,9 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.EdgePush.Labels
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.EdgePush.UntouchedLabels
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LabelMap
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ParticipationComposition
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Simultaneous clique completions of selected edge labels
@@ -21,7 +24,7 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ParticipationComposition
   `k.choose 2 + 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -29,7 +32,7 @@ open Finset
 
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
-lemma edgePushComponents_disjoint (M : ℕ) (p S : ι → Finset α) :
+private lemma edgePushComponents_disjoint (M : ℕ) (p S : ι → Finset α) :
     Pairwise (fun i j => Disjoint
       ({Sum.inl i} ∪ (edgePushReserve M (S i) (p i)).map (edgePushLabelEmbedding M i))
       ({Sum.inl j} ∪ (edgePushReserve M (S j) (p j)).map (edgePushLabelEmbedding M j))) := by

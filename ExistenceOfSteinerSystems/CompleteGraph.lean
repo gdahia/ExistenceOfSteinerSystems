@@ -10,6 +10,7 @@ public import Mathlib.Order.Filter.AtTopBot.Defs
 import ExistenceOfSteinerSystems.Absorption.Existence
 import ExistenceOfSteinerSystems.CliqueDecomposition.Divisibility
 import ExistenceOfSteinerSystems.SparseAbsorber.Existence
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
 # Wilson's theorem on clique decompositions
@@ -33,7 +34,7 @@ counting argument on the blocks.
   `cliqueDecompositionThreshold q`.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph
 
@@ -92,7 +93,7 @@ noncomputable instance instDecidableIsCliqueDecompositionThreshold (q : ℕ) :
   fun _ => Classical.propDecidable _
 
 /-- Some threshold works for the clique decomposition theorem. -/
-theorem exists_isCliqueDecompositionThreshold (q : ℕ) (hq : 2 ≤ q) :
+private theorem exists_isCliqueDecompositionThreshold (q : ℕ) (hq : 2 ≤ q) :
     ∃ c : ℕ, IsCliqueDecompositionThreshold q c := by
   obtain ⟨c, hc⟩ := Filter.eventually_atTop.mp
     (eventually_exists_isCliqueDecomposition_iff_dvd q hq)

@@ -6,6 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Construction
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
 
 /-!
 # Enumerating edges with one endpoint outside a pool
@@ -20,7 +22,7 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Constru
 * `starFiberEnumeration_fiber`: each fiber of the joined enumeration is the prescribed set.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -54,6 +56,7 @@ lemma pair_outside_pool_unique {e U : Finset α} {c d : α}
   · exact False.elim (hdU (hdv ▸ v.property))
 
 /-- Enumerate the labels in a finite set. -/
+@[expose]
 noncomputable def starEnumerationEmbedding (E : Finset ι) : Fin E.card ↪ ι :=
   E.equivFin.symm.toEmbedding.trans (Function.Embedding.subtype (· ∈ E))
 
@@ -66,7 +69,7 @@ lemma starEnumerationEmbedding_surj (E : Finset ι) {i : ι} (hi : i ∈ E) :
     ∃ j, starEnumerationEmbedding E j = i := by
   exact ⟨E.equivFin ⟨i, hi⟩, by simp [starEnumerationEmbedding]⟩
 
-lemma starEnumerationEmbedding_image (E : Finset ι) :
+private lemma starEnumerationEmbedding_image (E : Finset ι) :
     univ.image (starEnumerationEmbedding E) = E := by
   ext i
   constructor
@@ -78,6 +81,7 @@ lemma starEnumerationEmbedding_image (E : Finset ι) :
     exact mem_image.mpr ⟨j, mem_univ _, rfl⟩
 
 /-- Join enumerations of disjoint finite fibers into one embedding. -/
+@[expose]
 noncomputable def starFiberEnumeration {s : ℕ} (F : Fin s → Finset ι)
     (hF : Pairwise (fun i j => Disjoint (F i) (F j))) :
     StarPhaseInput (fun i => (F i).card) ↪ ι where

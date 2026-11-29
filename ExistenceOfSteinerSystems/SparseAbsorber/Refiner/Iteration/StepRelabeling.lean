@@ -9,6 +9,9 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.Glob
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Participation
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LabelMap
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ParticipationComposition
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Putting a finite refinement step into a standard label type
@@ -22,25 +25,26 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ParticipationComposition
 * `transport_weak_refinement`: relabeling preserves all fields of a weak refinement step.
 -/
 
-@[expose] public section
+public section
 namespace ExistenceOfSteinerSystems
 open Finset
 
 /-- Flatten three successive finite label extensions into a single finite extension. -/
+@[expose]
 noncomputable def normalizeThreeLabelExtensions (ι β γ τ : Type*)
     [Fintype β] [Fintype γ] [Fintype τ] :
     ((ι ⊕ β) ⊕ γ) ⊕ τ ≃ ι ⊕ Fin (Fintype.card (β ⊕ (γ ⊕ τ))) :=
   ((Equiv.sumAssoc (ι ⊕ β) γ τ).trans (Equiv.sumAssoc ι β (γ ⊕ τ))).trans
     (Equiv.sumCongr (Equiv.refl ι) (Fintype.equivFin (β ⊕ (γ ⊕ τ))))
 
-@[simp] lemma normalizeThreeLabelExtensions_old (ι β γ τ : Type*)
+@[simp] private lemma normalizeThreeLabelExtensions_old (ι β γ τ : Type*)
     [Fintype β] [Fintype γ] [Fintype τ] (i : ι) :
     normalizeThreeLabelExtensions ι β γ τ (Sum.inl (Sum.inl (Sum.inl i))) = Sum.inl i := rfl
 
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
 omit [DecidableEq ι] [DecidableEq κ] in
-lemma support_fiber_card_map (p : ι → Finset α) (p' : κ → Finset α)
+private lemma support_fiber_card_map (p : ι → Finset α) (p' : κ → Finset α)
     (f : ι ↪ κ) (hf : ∀ i, p' (f i) = p i) (E : Finset ι) (e : Finset α) :
     ((E.map f).filter (p' · = e)).card = (E.filter (p · = e)).card := by
   rw [filter_map]

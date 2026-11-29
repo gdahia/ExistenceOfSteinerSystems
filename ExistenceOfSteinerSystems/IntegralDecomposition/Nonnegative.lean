@@ -6,6 +6,10 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.IntegralDecomposition.Basic
+import Mathlib.Algebra.BigOperators.Pi
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Nonnegative integer clique decompositions
@@ -24,7 +28,7 @@ coefficient one, their positive support is an actual pair decomposition.
   is an ordinary decomposition.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -33,7 +37,7 @@ open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
 omit [DecidableEq ι] in
-lemma existsUnique_positive_of_sum_eq_one (S : Finset ι) (w : ι → ℤ)
+private lemma existsUnique_positive_of_sum_eq_one (S : Finset ι) (w : ι → ℤ)
     (hw : ∀ i ∈ S, 0 ≤ w i) (hs : ∑ i ∈ S, w i = 1) :
     ∃! i, i ∈ S ∧ 0 < w i := by
   classical
@@ -60,12 +64,12 @@ lemma existsUnique_positive_of_sum_eq_one (S : Finset ι) (w : ι → ℤ)
   omega
 
 /-- The indicator vector of a finite set, regarded as an integer function. -/
-def integerIndicator (S : Finset ι) : ι → ℤ := fun i => if i ∈ S then 1 else 0
+@[expose] def integerIndicator (S : Finset ι) : ι → ℤ := fun i => if i ∈ S then 1 else 0
 
-@[simp] lemma integerIndicator_apply (S : Finset ι) (i : ι) :
+@[simp] private lemma integerIndicator_apply (S : Finset ι) (i : ι) :
     integerIndicator S i = if i ∈ S then 1 else 0 := rfl
 
-lemma integerIndicator_nonneg (S : Finset ι) (i : ι) : 0 ≤ integerIndicator S i := by
+private lemma integerIndicator_nonneg (S : Finset ι) (i : ι) : 0 ≤ integerIndicator S i := by
   simp only [integerIndicator]
   split_ifs <;> simp_all
 

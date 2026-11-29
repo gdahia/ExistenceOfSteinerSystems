@@ -9,6 +9,8 @@ public import ExistenceOfSteinerSystems.IntegerSpan.GraphVector
 public import ExistenceOfSteinerSystems.SplittingFamily.Basic
 import ExistenceOfSteinerSystems.CliqueDecomposition.IncidenceVector
 import ExistenceOfSteinerSystems.IntegerSpan.Map
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Incidence identities for attached splitting switches
@@ -23,11 +25,11 @@ The identity holds in the common vertex set of all attachments.
   graph representation.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph.SplittingSwitch
 
-lemma cliqueVector_zero_eq_sub (q : ℕ) :
+private lemma cliqueVector_zero_eq_sub (q : ℕ) :
     cliqueVector (Q₀ q 0 0) =
       (∑ s ∈ D₁ q, cliqueVector s) - ∑ s ∈ (D₀ q).erase (Q₀ q 0 0), cliqueVector s := by
   apply (isCliqueDecomposition_D₀ q).cliqueVector_eq_sub_sum_erase

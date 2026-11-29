@@ -7,6 +7,9 @@ module
 
 public import ExistenceOfSteinerSystems.Hypergraph.Clique
 import ExistenceOfSteinerSystems.Hypergraph.CliqueOverlap
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Clique counts after deleting a sparse graph
@@ -25,7 +28,7 @@ degree in terms of the maximum degree of the deleted graph.
   surviving pair.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -33,7 +36,8 @@ open Finset Pseudorandom
 
 variable {β : Type*} [DecidableEq β]
 
-lemma degree_le_avoiding_degree_add_codegrees (H : Finset (Finset β)) (F : Finset β) (e : β) :
+private lemma degree_le_avoiding_degree_add_codegrees (H : Finset (Finset β)) (F : Finset β)
+    (e : β) :
     degree H e ≤ degree (H.filter (fun Q => Disjoint Q F)) e +
       ∑ f ∈ F, codegree H f e := by
   let T := H.filter (e ∈ ·)
@@ -63,14 +67,14 @@ lemma degree_le_avoiding_degree_add_codegrees (H : Finset (Finset β)) (F : Fins
 variable {α : Type*} [DecidableEq α]
 
 /-- The auxiliary hypergraph of cliques avoiding all pairs in `F`. -/
-def survivingCliques (V : Finset α) (k : ℕ) (F : Finset (Finset α)) :
+@[expose] def survivingCliques (V : Finset α) (k : ℕ) (F : Finset (Finset α)) :
     Finset (Finset (Finset α)) :=
   (cliqueHypergraph V k).filter (fun Q => Disjoint Q F)
 
-lemma survivingCliques_subset (V : Finset α) (k : ℕ) (F : Finset (Finset α)) :
+private lemma survivingCliques_subset (V : Finset α) (k : ℕ) (F : Finset (Finset α)) :
     survivingCliques V k F ⊆ cliqueHypergraph V k := filter_subset _ _
 
-lemma survivingCliques_uniform (V : Finset α) (k : ℕ) (F : Finset (Finset α)) :
+private lemma survivingCliques_uniform (V : Finset α) (k : ℕ) (F : Finset (Finset α)) :
     IsUniform (survivingCliques V k F) (k.choose 2) :=
   fun Q hQ => cliqueHypergraph_uniform V k Q (mem_filter.mp hQ).1
 
@@ -89,12 +93,12 @@ lemma survivingCliques_codegree_le {V : Finset α} {k : ℕ} (hk : 3 ≤ k)
   (codegree_mono (survivingCliques_subset V k F) e f).trans
     (cliqueHypergraph_codegree_le V hk e f hef)
 
-lemma survivingCliques_card_le (V : Finset α) {k : ℕ} (hk : 2 ≤ k)
+private lemma survivingCliques_card_le (V : Finset α) {k : ℕ} (hk : 2 ≤ k)
     (F : Finset (Finset α)) :
     (survivingCliques V k F).card ≤ V.card.choose k :=
   (card_le_card (survivingCliques_subset V k F)).trans_eq (cliqueHypergraph_card V hk)
 
-lemma survivingCliques_vertex {V : Finset α} {k : ℕ} {F Q : Finset (Finset α)}
+private lemma survivingCliques_vertex {V : Finset α} {k : ℕ} {F Q : Finset (Finset α)}
     (hQ : Q ∈ survivingCliques V k F) {e : Finset α} (heQ : e ∈ Q) :
     e ∈ V.powersetCard 2 \ F :=
   mem_sdiff.mpr ⟨cliqueHypergraph_vertex (mem_filter.mp hQ).1 heQ,

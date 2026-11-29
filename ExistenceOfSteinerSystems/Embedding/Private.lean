@@ -6,6 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Data.Finset.Image
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Simultaneously allocating private gadgets
@@ -25,7 +27,7 @@ pairwise edge-disjoint. This permits simultaneous booster and hinge choices.
 * `private_sets_inter`: private blocks intersect only in their old vertices.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -34,13 +36,14 @@ open Finset
 variable {α ι : Type*} (β : ι → Type*)
 
 /-- Keep the old vertices and tag each fresh vertex by its gadget index. -/
+@[expose]
 def privateEmbedding (i : ι) : α ⊕ β i ↪ α ⊕ (Σ j, β j) :=
   Function.Embedding.sumMap (Function.Embedding.refl α) (Function.Embedding.sigmaMk i)
 
-@[simp] lemma privateEmbedding_old (i : ι) (a : α) :
+@[simp] private lemma privateEmbedding_old (i : ι) (a : α) :
     privateEmbedding β i (Sum.inl a) = Sum.inl a := rfl
 
-@[simp] lemma privateEmbedding_fresh (i : ι) (b : β i) :
+@[simp] private lemma privateEmbedding_fresh (i : ι) (b : β i) :
     privateEmbedding (α := α) β i (Sum.inr b) = Sum.inr ⟨i, b⟩ := rfl
 
 lemma privateEmbedding_index {i j : ι} {x : α ⊕ β i} {b : β j}
@@ -49,13 +52,13 @@ lemma privateEmbedding_index {i j : ι} {x : α ⊕ β i} {b : β j}
   | inl a => cases h
   | inr a => exact congrArg Sigma.fst (Sum.inr.inj h)
 
-lemma map_old_privateEmbedding (i : ι) (s : Finset α) :
+private lemma map_old_privateEmbedding (i : ι) (s : Finset α) :
     (s.map Function.Embedding.inl).map (privateEmbedding β i) =
       s.map Function.Embedding.inl := by
   rw [map_map]
   rfl
 
-lemma mem_map_privateEmbedding_old (i : ι) (S : Finset (α ⊕ β i)) (a : α) :
+private lemma mem_map_privateEmbedding_old (i : ι) (S : Finset (α ⊕ β i)) (a : α) :
     Sum.inl a ∈ S.map (privateEmbedding β i) ↔ Sum.inl a ∈ S := by
   constructor
   · intro h

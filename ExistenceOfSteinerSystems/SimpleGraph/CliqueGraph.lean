@@ -6,6 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Clique
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The graph of a clique on a specified vertex set
@@ -21,7 +23,7 @@ The complete graph on a subset is extended to the ambient vertex type by isolate
 * `SimpleGraph.cliqueGraph_le_iff`: `cliqueGraph s ≤ G` exactly when `s` is a clique of `G`.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph
 

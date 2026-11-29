@@ -9,6 +9,9 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.EdgePush.Labels
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.EdgePush.Degrees
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.EdgePush.Global
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.PairCompletions
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Pushing every edge into a prescribed vertex pool
@@ -18,7 +21,7 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.PairCompletions
 * `exists_edgePush_pool_refiner`: one edge-push phase makes every remainder edge meet the pool.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -26,7 +29,7 @@ open Finset
 
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
-lemma globalEdgePushReserve_support_subset {M : ℕ} (p S : ι → Finset α)
+private lemma globalEdgePushReserve_support_subset {M : ℕ} (p S : ι → Finset α)
     (I : Finset ι) (W : Finset α) (hS : ∀ i ∈ I, S i ⊆ W) :
     ∀ j ∈ globalEdgePushReserve M p S I, globalEdgePushSupport p M j ⊆ W := by
   intro j hj

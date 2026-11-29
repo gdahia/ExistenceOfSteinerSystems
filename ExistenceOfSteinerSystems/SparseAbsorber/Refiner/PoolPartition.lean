@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Tactic.Ring -- shake: keep
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Two disjoint pools for a finite refine-down step
@@ -17,7 +19,7 @@ public import Mathlib.Tactic.Ring -- shake: keep
   eighth of its size and together of at most half.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 open Finset

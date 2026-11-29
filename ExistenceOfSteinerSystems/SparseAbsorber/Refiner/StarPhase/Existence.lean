@@ -11,6 +11,9 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Map
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LocalStar.Existence
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Degrees
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Participation
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Positivity.Basic
 
 /-!
 # Existence of a star phase for a prescribed placement
@@ -24,7 +27,7 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Participation
 * `exists_star_phase_of_load`: all local refiners are chosen and assembled.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -33,7 +36,7 @@ open Finset Pseudorandom
 variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
 
 /-- A uniform degree bound for a star-phase matching template. -/
-def starPhaseTemplateDegree (k : ℕ) : ℕ := 2 * 2 ^ (2 * (k - 1) + 1)
+private def starPhaseTemplateDegree (k : ℕ) : ℕ := 2 * 2 ^ (2 * (k - 1) + 1)
 
 /-- A common bound for the local star-phase template parameters. -/
 def starPhaseBaseConstant (k : ℕ) : ℕ :=
@@ -41,7 +44,7 @@ def starPhaseBaseConstant (k : ℕ) : ℕ :=
     (starPhaseTemplateDegree k * ((Nat.lcm (k.choose 2) (k - 1) + 1) * (k - 1)))
 
 /-- The star-phase bound including the factor for combining local components. -/
-def starPhaseConstant (k : ℕ) : ℕ := starPhaseBaseConstant k * (k + 1)
+@[expose] def starPhaseConstant (k : ℕ) : ℕ := starPhaseBaseConstant k * (k + 1)
 
 open Classical in
 lemma starPhaseBaseConstant_le (k : ℕ) : starPhaseBaseConstant k ≤ starPhaseConstant k := by
@@ -50,15 +53,14 @@ lemma starPhaseBaseConstant_le (k : ℕ) : starPhaseBaseConstant k ≤ starPhase
   exact Nat.le_mul_of_pos_right _ (by omega)
 
 open Classical in
-lemma starPhaseBaseConstant_pos (k : ℕ) : 0 < starPhaseBaseConstant k := by
+private lemma starPhaseBaseConstant_pos (k : ℕ) : 0 < starPhaseBaseConstant k := by
   classical
-  apply lt_of_lt_of_le (show 0 < starPhaseTemplateDegree k from by
-    unfold starPhaseTemplateDegree
-    positivity)
+  apply lt_of_lt_of_le (by unfold starPhaseTemplateDegree; positivity :
+    0 < starPhaseTemplateDegree k)
   exact (le_max_right _ _).trans (le_max_left _ _)
 
 open Classical in
-lemma starPhaseConstant_pos (k : ℕ) : 0 < starPhaseConstant k :=
+private lemma starPhaseConstant_pos (k : ℕ) : 0 < starPhaseConstant k :=
   (starPhaseBaseConstant_pos k).trans_le (starPhaseBaseConstant_le k)
 
 open Classical in

@@ -15,6 +15,12 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LabelMap
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.Participation
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.PoolPartition
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Stages
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
 
 /-!
 # A weak refine-down step from three finite phases
@@ -25,7 +31,7 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Stages
   move the remainder into two pools, and parallel-class refinement caps multiplicity.
 -/
 
-@[expose] public section
+public section
 namespace ExistenceOfSteinerSystems
 open Finset
 

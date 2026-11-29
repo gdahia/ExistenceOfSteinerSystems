@@ -10,6 +10,7 @@ public import Mathlib.Data.Fintype.Basic
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.BalancedEmbedding
 import Mathlib.Algebra.Order.Group.Nat
 import Mathlib.Tactic.Bound.Init
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Balanced clique completions of input pairs
@@ -24,7 +25,7 @@ Cyclic placement bounds the number of completions using each pool vertex.
 * `exists_balanced_pair_completions_on`: the same for a finite set of edge labels.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

@@ -5,8 +5,12 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import PseudorandomLib.Defs
+public import ExistenceOfSteinerSystems.Hypergraph.Basic
+public import Mathlib.Data.Finset.Powerset
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Basic
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The finite matching step for refiners
@@ -22,7 +26,7 @@ lies entirely in the fresh bin. Bounded windows give bounded template degree.
 * `degree_window_template_le`: bounded windows give a bounded-degree matching template.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -80,7 +84,7 @@ lemma matching_union_of_disjoint_vertices {M N : Finset (Finset α)}
 
 /-- The number of covered vertices in a uniform matching is divisible by its
 edge size. -/
-lemma matching_card_biUnion {q : ℕ} {M : Finset (Finset α)}
+private lemma matching_card_biUnion {q : ℕ} {M : Finset (Finset α)}
     (hM : Pseudorandom.IsMatching M) (hq : Pseudorandom.IsUniform M q) :
     (M.biUnion id).card = q * M.card := by
   change (M.biUnion (fun e => e)).card = q * M.card

@@ -8,6 +8,8 @@ module
 public import ExistenceOfSteinerSystems.CliqueDecomposition.Basic
 public import ExistenceOfSteinerSystems.SimpleGraph.CliqueDivisible
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Counting the blocks of a clique decomposition
@@ -34,7 +36,7 @@ variable {G : SimpleGraph α} [DecidableRel G.Adj] {q : ℕ} {C : Finset (Finset
 
 omit [Fintype α] [DecidableRel G.Adj] in
 /-- Distinct blocks through a vertex have disjoint sets of other vertices. -/
-lemma IsCliqueDecomposition.disjoint_erase (h : G.IsCliqueDecomposition q (C : Set _))
+private lemma IsCliqueDecomposition.disjoint_erase (h : G.IsCliqueDecomposition q (C : Set _))
     (v : α) :
     Set.PairwiseDisjoint (↑(C.filter (v ∈ ·)) : Set (Finset α)) (fun s ↦ s.erase v) := by
   intro s hs t ht hst
@@ -47,7 +49,7 @@ lemma IsCliqueDecomposition.disjoint_erase (h : G.IsCliqueDecomposition q (C : S
   exact hst (h.eq_of_mem_of_mem hsC htC hwv hws hvs hwt hvt)
 
 /-- The neighbours of a vertex are partitioned by the blocks containing it. -/
-lemma IsCliqueDecomposition.neighborFinset_eq_biUnion
+private lemma IsCliqueDecomposition.neighborFinset_eq_biUnion
     (h : G.IsCliqueDecomposition q (C : Set _)) (v : α) :
     G.neighborFinset v = (C.filter (v ∈ ·)).biUnion (fun s ↦ s.erase v) := by
   obtain ⟨hc, hu⟩ := h
@@ -65,7 +67,7 @@ lemma IsCliqueDecomposition.neighborFinset_eq_biUnion
     simpa using (hc s hs).isClique hvs hws hwv.symm
 
 /-- Each block through a vertex contributes exactly `q - 1` neighbours. -/
-lemma IsCliqueDecomposition.degree_eq_sum
+private lemma IsCliqueDecomposition.degree_eq_sum
     (h : G.IsCliqueDecomposition q (C : Set _)) (v : α) :
     G.degree v = ∑ s ∈ C, if v ∈ s then q - 1 else 0 := by
   rw [degree, h.neighborFinset_eq_biUnion, card_biUnion (h.disjoint_erase v), ← sum_filter]
@@ -76,7 +78,7 @@ lemma IsCliqueDecomposition.degree_eq_sum
 
 omit [DecidableEq α] in
 /-- Summing the block contributions counts every incident vertex-edge pair. -/
-lemma IsCliqueDecomposition.sum_degrees_eq
+private lemma IsCliqueDecomposition.sum_degrees_eq
     (h : G.IsCliqueDecomposition q (C : Set _)) :
     ∑ v, G.degree v = C.card * (q * (q - 1)) := by
   classical
@@ -90,7 +92,7 @@ lemma IsCliqueDecomposition.sum_degrees_eq
 
 omit [DecidableEq α] in
 /-- Each block contributes `q.choose 2` edges. -/
-lemma IsCliqueDecomposition.card_edgeFinset_eq
+private lemma IsCliqueDecomposition.card_edgeFinset_eq
     (h : G.IsCliqueDecomposition q (C : Set _)) :
     G.edgeFinset.card = C.card * q.choose 2 := by
   apply Nat.eq_of_mul_eq_mul_left (by grind : 0 < 2)
@@ -100,7 +102,7 @@ lemma IsCliqueDecomposition.card_edgeFinset_eq
 
 omit [Fintype α] [DecidableEq α] [DecidableRel G.Adj] in
 /-- Every clique decomposition satisfies the two divisibility conditions. -/
-lemma IsCliqueDecomposition.isCliqueDivisible_finset [Finite α]
+private lemma IsCliqueDecomposition.isCliqueDivisible_finset [Finite α]
     (h : G.IsCliqueDecomposition q (C : Set _)) : G.IsCliqueDivisible q := by
   classical
   let := Fintype.ofFinite α

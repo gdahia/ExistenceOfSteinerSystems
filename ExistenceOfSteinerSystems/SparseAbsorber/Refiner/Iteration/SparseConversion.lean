@@ -9,6 +9,9 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Asymptotics
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multigraph
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.FakeEdge.Embedding
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.FakeEdge.Relabeling
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # From sparse labeled refiners to sparse simple refiners
@@ -28,7 +31,7 @@ interface needed for the existence theorem.
   refiners into sparse pair refiners.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -36,7 +39,7 @@ open Finset Filter
 
 /-- The remaining finite refinement construction may use parallel labeled
 edges; this interface records its quantitative output. -/
-def HasSparseLabeledPairRefiners (k : ℕ) : Prop :=
+@[expose] def HasSparseLabeledPairRefiners (k : ℕ) : Prop :=
   ∃ C : ℕ, ∀ δ : ℝ, 0 < δ → ∃ ρ : ℝ, 0 < ρ ∧ ∀ᶠ n : ℕ in atTop,
     ∀ X : Finset (Finset (Fin n)), X ⊆ univ.powersetCard 2 →
       (∀ v, (Pseudorandom.degree X v : ℝ) ≤ ρ*n) →
@@ -51,7 +54,7 @@ def HasSparseLabeledPairRefiners (k : ℕ) : Prop :=
         (∀ v, (labeledPairDegree p (X.map Function.Embedding.inl ∪ R) v : ℝ) ≤ δ*n) ∧
         (R.card : ℝ) ≤ δ*(n : ℝ)^2 ∧ (H.card : ℝ) ≤ δ*(n : ℝ)^2
 
-lemma image_original_labels {α β : Type*} [DecidableEq α] (X : Finset (Finset α))
+private lemma image_original_labels {α β : Type*} [DecidableEq α] (X : Finset (Finset α))
     (p : Finset α ⊕ β → Finset α)
     (hp : ∀ e, p (Sum.inl e) = e) :
     (X.map Function.Embedding.inl).image p = X := by

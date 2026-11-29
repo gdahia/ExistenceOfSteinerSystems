@@ -8,6 +8,8 @@ module
 public import ExistenceOfSteinerSystems.IntegerSpan.Divisibility
 public import ExistenceOfSteinerSystems.SimpleGraph.CliqueDivisible
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Integer incidence vectors of graphs
@@ -25,31 +27,31 @@ Its weighted degrees and total weight are the graph's degrees and edge count.
   exactly when the graph is.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph
 
 variable {α : Type*}
 
 /-- The integer incidence vector of the edge set of a graph. -/
-def graphVector (G : SimpleGraph α) [DecidableRel G.Adj] (e : Sym2 α) : ℤ :=
+@[expose] def graphVector (G : SimpleGraph α) [DecidableRel G.Adj] (e : Sym2 α) : ℤ :=
   if e ∈ G.edgeSet then 1 else 0
 
 @[simp] lemma graphVector_mk (G : SimpleGraph α) [DecidableRel G.Adj] (x y : α) :
     graphVector G s(x, y) = if G.Adj x y then 1 else 0 := by
   simp [graphVector]
 
-lemma graphVector_diag (G : SimpleGraph α) [DecidableRel G.Adj] (x : α) :
+private lemma graphVector_diag (G : SimpleGraph α) [DecidableRel G.Adj] (x : α) :
     graphVector G s(x, x) = 0 := by
   simp
 
 variable [Fintype α]
 
-lemma edgeDegree_graphVector (G : SimpleGraph α) [DecidableRel G.Adj] (v : α) :
+private lemma edgeDegree_graphVector (G : SimpleGraph α) [DecidableRel G.Adj] (v : α) :
     edgeDegree (graphVector G) v = G.degree v := by
   simp [edgeDegree, degree, neighborFinset_eq_filter]
 
-lemma totalEdgeWeight_graphVector (G : SimpleGraph α) [DecidableRel G.Adj] :
+private lemma totalEdgeWeight_graphVector (G : SimpleGraph α) [DecidableRel G.Adj] :
     totalEdgeWeight (graphVector G) = G.edgeFinset.card := by
   simp [totalEdgeWeight, graphVector, edgeFinset]
 

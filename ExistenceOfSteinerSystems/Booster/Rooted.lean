@@ -6,6 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.Booster.Basic
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Attaching boosters to prescribed cliques
@@ -26,7 +29,7 @@ vertex, so the entire original vertex set remains independent.
   vertices are fresh.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -35,7 +38,7 @@ open Finset
 variable {α β : Type*} [DecidableEq α]
 
 /-- Glue a finite root to an equally sized target, keeping other vertices fresh. -/
-def attachEmbedding (s : Finset α) (t : Finset β) (f : s ≃ t) : α ↪ β ⊕ α where
+@[expose] def attachEmbedding (s : Finset α) (t : Finset β) (f : s ≃ t) : α ↪ β ⊕ α where
   toFun a := if ha : a ∈ s then Sum.inl (f ⟨a, ha⟩).val else Sum.inr a
   inj' := by
     intro a b hab
@@ -50,7 +53,7 @@ lemma attachEmbedding_of_notMem (s : Finset α) (t : Finset β) (f : s ≃ t)
     {a : α} (ha : a ∉ s) : attachEmbedding s t f a = Sum.inr a := by
   simp [attachEmbedding, ha]
 
-lemma attachEmbedding_root (s : Finset α) (t : Finset β) (f : s ≃ t) :
+private lemma attachEmbedding_root (s : Finset α) (t : Finset β) (f : s ≃ t) :
     s.map (attachEmbedding s t f) = t.map Function.Embedding.inl := by
   apply subset_antisymm
   · intro v hv

@@ -9,6 +9,7 @@ public import ExistenceOfSteinerSystems.FiniteAbsorber.Size
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Basic
 import ExistenceOfSteinerSystems.PairDecomposition.Map
 import ExistenceOfSteinerSystems.SparseAbsorber.PlacementLoad
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
 # Efficient refiners suffice for sparse universal absorbers
@@ -23,7 +24,7 @@ construct refiners with bounded pieces and small refinement degree.
   universal absorber inside the same complete graph.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

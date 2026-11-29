@@ -8,6 +8,9 @@ module
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multigraph
 import ExistenceOfSteinerSystems.FiniteAbsorber.Size
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.FakeEdge.Basic
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Attaching positive fake edges to prescribed pairs
@@ -19,7 +22,7 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.FakeEdge.Basic
 * `exists_uniform_rooted_positive_fake_edges`: the same finite template attaches to any pair.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

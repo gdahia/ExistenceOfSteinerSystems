@@ -6,6 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multigraph
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Incidence bounds for unions of support classes
@@ -17,7 +20,7 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multigraph
 * `labeled_family_vertex_incidence_le`: vertex incidence is bounded by participation times degree.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

@@ -9,6 +9,9 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ComponentUnion
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.Labels
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LabelMap
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.Basic
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Refining one support class with the original labels
@@ -19,7 +22,7 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.Basic
   allocates `q` private labels per input.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -27,7 +30,7 @@ open Finset
 
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
-lemma packet_participation_map_le (H : Finset (Finset ι)) (f : ι ↪ κ) (B : ℕ)
+private lemma packet_participation_map_le (H : Finset (Finset ι)) (f : ι ↪ κ) (B : ℕ)
     (hH : ∀ i, (H.filter (i ∈ ·)).card ≤ B) (j : κ) :
     ((H.map (mapEmbedding f).toEmbedding).filter (j ∈ ·)).card ≤ B := by
   classical

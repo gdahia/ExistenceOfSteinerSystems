@@ -5,7 +5,11 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Stages
+public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Remainder
+import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Stages
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Closing a refiner with bounded remainder
@@ -23,7 +27,7 @@ therefore be included directly as additional pieces, with a constant cost.
   admitting the final leftover as one more piece.
 -/
 
-@[expose] public section
+public section
 namespace ExistenceOfSteinerSystems
 open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
@@ -35,13 +39,13 @@ noncomputable def terminalRefinerFamily (k : ℕ) (p : ι → Finset α) (Y : Fi
   exact Y.powerset.filter (IsLabeledPairDivisible k p)
 
 omit [DecidableEq ι] in
-lemma mem_terminalRefinerFamily {k : ℕ} {p : ι → Finset α} {Y Q : Finset ι} :
+private lemma mem_terminalRefinerFamily {k : ℕ} {p : ι → Finset α} {Y Q : Finset ι} :
     Q ∈ terminalRefinerFamily k p Y ↔ Q ⊆ Y ∧ IsLabeledPairDivisible k p Q := by
   classical
   simp [terminalRefinerFamily]
 
 omit [DecidableEq ι] in
-lemma card_terminalRefinerFamily (k : ℕ) (p : ι → Finset α) (Y : Finset ι) :
+private lemma card_terminalRefinerFamily (k : ℕ) (p : ι → Finset α) (Y : Finset ι) :
     (terminalRefinerFamily k p Y).card ≤ 2 ^ Y.card := by
   classical
   exact (card_filter_le _ _).trans_eq (card_powerset _)
@@ -98,7 +102,7 @@ lemma terminal_refiner_label_degree {k B : ℕ} {p : ι → Finset α}
   exact (card_filter_le _ _).trans ((card_terminalRefinerFamily k p Y).trans
     (Nat.pow_le_pow_right (by omega) hY))
 
-lemma terminal_refiner_vertex_degree {k B : ℕ} {p : ι → Finset α}
+private lemma terminal_refiner_vertex_degree {k B : ℕ} {p : ι → Finset α}
     {Y : Finset ι} (H : Finset (Finset ι)) (hY : Y.card ≤ B) (v : α) :
     refinementVertexDegree p (H ∪ terminalRefinerFamily k p Y) v ≤
       refinementVertexDegree p H v + 2 ^ B := by
@@ -108,7 +112,7 @@ lemma terminal_refiner_vertex_degree {k B : ℕ} {p : ι → Finset α}
     ((card_filter_le _ _).trans ((card_terminalRefinerFamily k p Y).trans
       (Nat.pow_le_pow_right (by omega) hY))) _)
 
-lemma terminal_refiner_family_card {k B : ℕ} {p : ι → Finset α}
+private lemma terminal_refiner_family_card {k B : ℕ} {p : ι → Finset α}
     {Y : Finset ι} (H : Finset (Finset ι)) (hY : Y.card ≤ B) :
     (H ∪ terminalRefinerFamily k p Y).card ≤ H.card + 2 ^ B :=
   (card_union_le _ _).trans (Nat.add_le_add_left ((card_terminalRefinerFamily k p Y).trans

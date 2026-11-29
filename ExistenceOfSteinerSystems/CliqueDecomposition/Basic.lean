@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.Hypergraph.SteinerSystem
 public import Mathlib.Combinatorics.SimpleGraph.Clique
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Clique decompositions
@@ -28,7 +30,7 @@ size `q` (`Hypergraph.IsSteinerSystem.isCliqueDecomposition`).
   complete graph.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph
 
@@ -36,7 +38,7 @@ variable {α : Type*}
 
 /-- `𝒞` is a family of cliques of size `k` of `G` and every edge of `G` lies in exactly one
 member of `𝒞`. -/
-def IsCliqueDecomposition (G : SimpleGraph α) (k : ℕ) (𝒞 : Set (Finset α)) : Prop :=
+@[expose] def IsCliqueDecomposition (G : SimpleGraph α) (k : ℕ) (𝒞 : Set (Finset α)) : Prop :=
   (∀ s ∈ 𝒞, G.IsNClique k s) ∧ ∀ ⦃x y⦄, G.Adj x y → ∃! s, s ∈ 𝒞 ∧ x ∈ s ∧ y ∈ s
 
 /-- Two blocks containing the same edge coincide. -/
@@ -61,7 +63,7 @@ lemma IsCliqueDecomposition.card_inter_le_one [DecidableEq α] {G : SimpleGraph 
   exact hne (h.eq_of_mem_of_mem hs ht hxy hxs hys hxt hyt)
 
 /-- The empty family decomposes the empty graph. -/
-lemma isCliqueDecomposition_bot (k : ℕ) :
+private lemma isCliqueDecomposition_bot (k : ℕ) :
     (⊥ : SimpleGraph α).IsCliqueDecomposition k ∅ := by
   simp [IsCliqueDecomposition]
 

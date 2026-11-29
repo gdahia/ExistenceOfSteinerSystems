@@ -8,8 +8,10 @@ module
 public import ExistenceOfSteinerSystems.CliqueDecomposition.Basic
 public import Mathlib.Algebra.Field.Defs
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring.RingNF
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Affine blocks in a complete multipartite graph
@@ -30,14 +32,14 @@ The splitting switch uses the zero function and the square function as translati
   translated function.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph
 
 variable {ι F : Type*} [Fintype ι] [DecidableEq ι] [Field F] [DecidableEq F]
 
 /-- One vertex in each part, with its value given by a translated affine function. -/
-def affineBlock (x f : ι → F) (a d : F) : Finset (ι × F) :=
+@[expose] def affineBlock (x f : ι → F) (a d : F) : Finset (ι × F) :=
   Finset.univ.image (fun i ↦ (i, f i + a + d * x i))
 
 @[simp] lemma mem_affineBlock (x f : ι → F) (a d : F) (i : ι) (y : F) :
@@ -58,7 +60,7 @@ lemma isNClique_affineBlock (x f : ι → F) (a d : F) :
 
 omit [DecidableEq F] in
 /-- Values at two distinct coordinates determine the two affine coefficients. -/
-lemma eq_and_eq_of_affine_eq {u v a d b e : F} (huv : u ≠ v)
+private lemma eq_and_eq_of_affine_eq {u v a d b e : F} (huv : u ≠ v)
     (hu : a + d * u = b + e * u) (hv : a + d * v = b + e * v) :
     a = b ∧ d = e := by
   have hd : d = e := by
@@ -68,7 +70,7 @@ lemma eq_and_eq_of_affine_eq {u v a d b e : F} (huv : u ≠ v)
 
 omit [DecidableEq F] in
 /-- Interpolation at two distinct coordinates gives an affine function. -/
-lemma exists_affine_eq (u v y z : F) (huv : u ≠ v) :
+private lemma exists_affine_eq (u v y z : F) (huv : u ≠ v) :
     ∃ a d : F, a + d * u = y ∧ a + d * v = z := by
   refine ⟨y - (z - y) / (v - u) * u, (z - y) / (v - u), ?_, ?_⟩
   · ring

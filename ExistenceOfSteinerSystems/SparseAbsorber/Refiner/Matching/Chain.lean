@@ -5,8 +5,12 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import PseudorandomLib.Defs
+public import ExistenceOfSteinerSystems.Hypergraph.Basic
+public import Mathlib.Data.Finset.Powerset
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Matching.Basic
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # A chain of matching windows
@@ -24,7 +28,7 @@ last bin is passed to the next step, so each vertex participates in few windows.
   bin.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -33,14 +37,16 @@ open Finset
 variable {α : Type*} [DecidableEq α]
 
 /-- The preceding reserve bin, or the empty set at the start of the chain. -/
+@[expose]
 def chainPrevious (B : ℕ → Finset α) (i : ℕ) : Finset α :=
   if i = 0 then ∅ else B (i-1)
 
 /-- The preceding reserve bin together with the current input and reserve bin. -/
+@[expose]
 def chainWindow (B U : ℕ → Finset α) (i : ℕ) : Finset α :=
   chainPrevious B i ∪ (U i ∪ B i)
 
-lemma chainPrevious_subset (B U : ℕ → Finset α) (m : ℕ) :
+private lemma chainPrevious_subset (B U : ℕ → Finset α) (m : ℕ) :
     chainPrevious B m ⊆ (range m).biUnion (fun i => U i ∪ B i) := by
   by_cases hm : m = 0
   · simp [chainPrevious, hm]
@@ -49,7 +55,7 @@ lemma chainPrevious_subset (B U : ℕ → Finset α) (m : ℕ) :
       (subset_biUnion_of_mem (fun i => U i ∪ B i)
         (mem_range.mpr (show m - 1 < m by omega)))
 
-lemma chain_prefix_disjoint (B U : ℕ → Finset α) (m : ℕ)
+private lemma chain_prefix_disjoint (B U : ℕ → Finset α) (m : ℕ)
     (h : ((range (m + 1) : Finset ℕ) : Set ℕ).PairwiseDisjoint (fun i => U i ∪ B i)) :
     Disjoint ((range m).biUnion (fun i => U i ∪ B i)) (U m ∪ B m) := by
   rw [disjoint_biUnion_left]
@@ -57,7 +63,7 @@ lemma chain_prefix_disjoint (B U : ℕ → Finset α) (m : ℕ)
   exact h (mem_range.mpr (by have := mem_range.mp hi; omega))
     (mem_range.mpr (by omega)) (by have := mem_range.mp hi; omega)
 
-lemma chain_cover_step (V T C S : Finset α) (hT : T ⊆ V) (hS : Disjoint V S) :
+private lemma chain_cover_step (V T C S : Finset α) (hT : T ⊆ V) (hS : Disjoint V S) :
     (V \ T) ∪ ((T ∪ C) \ S) = (V ∪ C) \ S := by
   ext x
   by_cases hxS : x ∈ S

@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LocalStar.Basic
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Remainder
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
 
 /-!
 # Assembling star refiners
@@ -20,7 +22,7 @@ The ambient graph supplies that condition through its center degree.
   remainder.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -29,7 +31,7 @@ open Finset
 variable {α ι κ : Type} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
 omit [DecidableEq κ] in
-lemma IsLabeledPairDivisible.indexed_biUnion {k : ℕ} {p : ι → Finset α}
+private lemma IsLabeledPairDivisible.indexed_biUnion {k : ℕ} {p : ι → Finset α}
     (I : Finset κ) (E : κ → Finset ι)
     (hE : ∀ i ∈ I, IsLabeledPairDivisible k p (E i))
     (hd : (I : Set κ).PairwiseDisjoint E) :

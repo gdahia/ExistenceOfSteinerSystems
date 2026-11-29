@@ -6,7 +6,12 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.Booster.AffineTransversal
+public import Mathlib.Data.Nat.Prime.Defs
 import ExistenceOfSteinerSystems.PairDecomposition.Map
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Orthogonal clique boosters
@@ -32,7 +37,7 @@ of Delcourt, Kelly, and Postle, arXiv:2412.09710, specialized to pairs.
 * `IsOrthogonalBooster.map`: an injective vertex map preserves orthogonal boosters.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

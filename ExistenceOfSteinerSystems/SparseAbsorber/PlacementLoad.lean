@@ -5,10 +5,19 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import PseudorandomLib.Defs
+public import ExistenceOfSteinerSystems.Hypergraph.Basic
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Fintype.Card
 import ExistenceOfSteinerSystems.SparseAbsorber.GreedyPlacement
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Basic
-import PseudorandomLib.Counting
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Controlling the load of private absorber embeddings
@@ -23,7 +32,7 @@ keeps maximum degree proportional to the refinement degree.
   accumulated load.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -31,7 +40,7 @@ open Finset
 
 variable {α : Type*} [DecidableEq α] [Fintype α]
 
-lemma card_high_degree_le {G : Finset (Finset α)}
+private lemma card_high_degree_le {G : Finset (Finset α)}
     (hG : Pseudorandom.IsUniform G 2) (T Z : ℕ) (hT : 0 < T)
     (hsize : 2 * G.card ≤ T * Z) :
     (univ.filter (fun v => T < Pseudorandom.degree G v)).card ≤ Z := by
@@ -54,7 +63,7 @@ lemma card_high_degree_le {G : Finset (Finset α)}
 omit [Fintype α] in
 /-- Adding a gadget outside the high-degree vertices increases the load only
 at its prescribed roots. -/
-lemma degree_union_le_root_load {β : Type*} [Fintype β]
+private lemma degree_union_le_root_load {β : Type*} [Fintype β]
     (f : β ↪ α) {t M T : ℕ}
     (G : Finset (Finset α)) (A : Finset (Finset (β ⊕ Fin t)))
     (g : β ⊕ Fin t ↪ α) (hroot : ∀ a, g (Sum.inl a) = f a)

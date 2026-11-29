@@ -5,7 +5,11 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import PseudorandomLib.Defs
+public import ExistenceOfSteinerSystems.Hypergraph.Basic
+public import Mathlib.Data.Finset.Union
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Quantitative bounds for private edge replacement
@@ -19,7 +23,7 @@ replacement edge. Vertex participation is then controlled by graph degree.
   degree of the replacement graph.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -27,7 +31,7 @@ open Finset
 
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
-lemma family_vertex_incidence_le (H : Finset (Finset (Finset α)))
+private lemma family_vertex_incidence_le (H : Finset (Finset (Finset α)))
     (E : Finset (Finset α)) (C : ℕ) (hsub : ∀ Q ∈ H, Q ⊆ E)
     (hpart : ∀ e ∈ E, (H.filter (e ∈ ·)).card ≤ C) (v : α) :
     (H.filter (fun Q => v ∈ Q.biUnion id)).card ≤ C * Pseudorandom.degree E v := by
@@ -45,7 +49,7 @@ lemma family_vertex_incidence_le (H : Finset (Finset (Finset α)))
       (fun e he => hpart e (mem_filter.mp he).1)
     _ = _ := by simp [Pseudorandom.degree, Nat.mul_comm]
 
-lemma replacement_edge_participation_le (E : Finset ι) (H : Finset (Finset ι))
+private lemma replacement_edge_participation_le (E : Finset ι) (H : Finset (Finset ι))
     (G : ι → Finset (Finset α)) (C : ℕ)
     (hG : (E : Set ι).PairwiseDisjoint G) (hsub : ∀ Q ∈ H, Q ⊆ E)
     (hpart : ∀ i ∈ E, (H.filter (i ∈ ·)).card ≤ C)

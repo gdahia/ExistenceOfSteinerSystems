@@ -6,6 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ComponentUnion
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Adding untouched labels to a refinement
@@ -16,7 +19,7 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ComponentUnion
   remainder.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

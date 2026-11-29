@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.SplittingFamily.Intersections
 public import ExistenceOfSteinerSystems.SplittingFamily.Signed
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Old vertices in signed splitting blocks
@@ -29,7 +31,7 @@ open SplittingSwitch
 
 variable {α ι : Type*} [Fintype α] [DecidableEq α] [DecidableEq ι] {q : ℕ}
 
-lemma card_map_block_inter_oldVertices_le (C : ι → Finset α)
+private lemma card_map_block_inter_oldVertices_le (C : ι → Finset α)
     (hC : ∀ i, (C i).card = q) (i : ι) (positive : Bool)
     {s : Finset (Fin q × ZMod (p q))} (hs : s ∈ blocks q positive) :
     (s.map (embedding C hC i) ∩ oldVertices α ι q).card ≤ if positive then 2 else 1 := by
@@ -40,7 +42,7 @@ lemma card_map_block_inter_oldVertices_le (C : ι → Finset α)
   · obtain ⟨a, d, rfl⟩ := mem_D₁.mp (by simpa [blocks] using hs)
     exact card_map_Q₁_inter_oldVertices_le_two C hC i a d
 
-lemma card_splitClique_inter_oldVertices_le_two (C : ι → Finset α)
+private lemma card_splitClique_inter_oldVertices_le_two (C : ι → Finset α)
     (hC : ∀ i, (C i).card = q) {positive : ι → Bool} (b : BlockCopies q positive) :
     (splitClique C hC b ∩ oldVertices α ι q).card ≤ 2 := by
   obtain ⟨i, s, hs⟩ := b

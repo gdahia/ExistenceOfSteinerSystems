@@ -7,6 +7,14 @@ module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.BalancedEmbedding
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Matching.Template
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Cyclic placement of matching windows
@@ -24,13 +32,13 @@ each two-bin window is still embedded injectively if the pool has at least
 * `matchingWindowMap_injOn`: each matching window is embedded injectively.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
 open Finset
 
-lemma matching_window_fresh_interval {m q j : ℕ} (x : Fin m × Fin q)
+private lemma matching_window_fresh_interval {m q j : ℕ} (x : Fin m × Fin q)
     (hx : Sum.inr x ∈ matchingTemplateWindow m q j) :
     (j - 1) * q ≤ (finProdFinEquiv x).val ∧
       (finProdFinEquiv x).val < (j - 1) * q + 2 * q := by
@@ -48,7 +56,7 @@ lemma matching_window_fresh_interval {m q j : ℕ} (x : Fin m × Fin q)
 variable {α : Type*} {s N : ℕ}
 
 /-- All local requests use consecutive segments of one cyclic pool. -/
-def matchingWindowMap (hN : 0 < N) (m : Fin s → ℕ) (q : ℕ)
+@[expose] def matchingWindowMap (hN : 0 < N) (m : Fin s → ℕ) (q : ℕ)
     (old : ∀ i, Fin (m i) → α) (i : Fin s) :
     MatchingTemplateVertex (m i) q → α ⊕ Fin N
   | Sum.inl v => Sum.inl (old i v)

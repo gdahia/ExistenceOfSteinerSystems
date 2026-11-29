@@ -6,7 +6,14 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.Hypergraph.Clique
-public import PseudorandomLib.Counting
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Clique overlaps with a locally sparse graph
@@ -22,7 +29,7 @@ bound the total number of clique completions competing for a reserve edge.
   through one pair.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -30,7 +37,7 @@ open Finset
 
 variable {α : Type*} [DecidableEq α]
 
-lemma cliqueHypergraph_codegree_eq_zero_of_card_lt {V : Finset α} {k : ℕ}
+private lemma cliqueHypergraph_codegree_eq_zero_of_card_lt {V : Finset α} {k : ℕ}
     {e f : Finset α} (hlarge : k < (e ∪ f).card) :
     Pseudorandom.codegree (cliqueHypergraph V k) e f = 0 := by
   apply card_eq_zero.mpr
@@ -43,7 +50,7 @@ lemma cliqueHypergraph_codegree_eq_zero_of_card_lt {V : Finset α} {k : ℕ}
   omega
 
 /-- Disjoint pairs determine four vertices of every common clique. -/
-lemma cliqueHypergraph_codegree_disjoint {V : Finset α} {k : ℕ}
+private lemma cliqueHypergraph_codegree_disjoint {V : Finset α} {k : ℕ}
     {e f : Finset α} (he : e ∈ V.powersetCard 2) (hf : f ∈ V.powersetCard 2)
     (hef : Disjoint e f) :
     Pseudorandom.codegree (cliqueHypergraph V k) e f =
@@ -116,7 +123,7 @@ theorem sum_cliqueHypergraph_codegree_le {V : Finset α} {k d : ℕ} (hk : 3 ≤
         (Nat.mul_le_mul_right c3 hmeet)
     _ = _ := Nat.add_comm _ _
 
-lemma scaled_choose_step_le {n k a : ℕ} (hk : a < k) (hn : k ≤ n)
+private lemma scaled_choose_step_le {n k a : ℕ} (hk : a < k) (hn : k ≤ n)
     (hna : 2 * a ≤ n) :
     (n : ℝ) * ((n - (a + 1)).choose (k - (a + 1)) : ℝ) ≤
       2 * k * ((n - a).choose (k - a) : ℝ) := by

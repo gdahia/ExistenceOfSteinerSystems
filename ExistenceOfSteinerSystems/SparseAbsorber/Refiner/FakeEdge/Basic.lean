@@ -5,9 +5,14 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import PseudorandomLib.Defs
+public import ExistenceOfSteinerSystems.Hypergraph.Basic
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Nat.ModEq
 import ExistenceOfSteinerSystems.Embedding.Private
 import ExistenceOfSteinerSystems.FiniteAbsorber.Size
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # A bounded positive fake pair
@@ -27,7 +32,7 @@ is one less than a common multiple of the two design moduli.
   whose fresh vertices have divisible degrees, and with no edge entirely old.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -41,17 +46,17 @@ def fakeEdgeRoot (k : ℕ) : Finset (Fin 2 ⊕ Fin (k - 2)) :=
 def fakeEdgeBase (k : ℕ) : Finset (Finset (Fin 2 ⊕ Fin (k - 2))) :=
   (univ.powersetCard 2).erase (fakeEdgeRoot k)
 
-lemma fakeEdgeRoot_card (k : ℕ) : (fakeEdgeRoot k).card = 2 := by
+private lemma fakeEdgeRoot_card (k : ℕ) : (fakeEdgeRoot k).card = 2 := by
   simp [fakeEdgeRoot]
 
-lemma fakeEdgeRoot_mem (k : ℕ) : fakeEdgeRoot k ∈ univ.powersetCard 2 :=
+private lemma fakeEdgeRoot_mem (k : ℕ) : fakeEdgeRoot k ∈ univ.powersetCard 2 :=
   mem_powersetCard.mpr ⟨subset_univ _, fakeEdgeRoot_card k⟩
 
-lemma fakeEdgeBase_uniform (k : ℕ) : Pseudorandom.IsUniform (fakeEdgeBase k) 2 := by
+private lemma fakeEdgeBase_uniform (k : ℕ) : Pseudorandom.IsUniform (fakeEdgeBase k) 2 := by
   intro e he
   exact (mem_powersetCard.mp (mem_of_mem_erase he)).2
 
-lemma fakeEdgeBase_fresh (k : ℕ) :
+private lemma fakeEdgeBase_fresh (k : ℕ) :
     ∀ e ∈ fakeEdgeBase k, ∃ v, Sum.inr v ∈ e := by
   intro e he
   by_contra h
@@ -64,27 +69,27 @@ lemma fakeEdgeBase_fresh (k : ℕ) :
     rw [fakeEdgeRoot_card, fakeEdgeBase_uniform k e he])
   exact (mem_erase.mp he).1 heq
 
-lemma fakeEdgeBase_card (k : ℕ) (hk : 2 ≤ k) :
+private lemma fakeEdgeBase_card (k : ℕ) (hk : 2 ≤ k) :
     (fakeEdgeBase k).card = k.choose 2 - 1 := by
   rw [fakeEdgeBase, card_erase_of_mem (fakeEdgeRoot_mem k), card_powersetCard, card_univ]
   simp only [Fintype.card_sum, Fintype.card_fin]
   congr 2
   omega
 
-lemma fakeEdgeBase_degree_old (k : ℕ) (a : Fin 2) :
+private lemma fakeEdgeBase_degree_old (k : ℕ) (a : Fin 2) :
     Pseudorandom.degree (fakeEdgeBase k) (Sum.inl a) = k - 2 := by
   rw [fakeEdgeBase, ← sdiff_singleton_eq_erase,
     degree_sdiff (singleton_subset_iff.mpr (fakeEdgeRoot_mem k)), degree_pairs]
   simp [Pseudorandom.degree, fakeEdgeRoot, Fintype.card_sum, filter_singleton]
 
-lemma fakeEdgeBase_degree_fresh (k : ℕ) (hk : 2 ≤ k) (a : Fin (k - 2)) :
+private lemma fakeEdgeBase_degree_fresh (k : ℕ) (hk : 2 ≤ k) (a : Fin (k - 2)) :
     Pseudorandom.degree (fakeEdgeBase k) (Sum.inr a) = k - 1 := by
   rw [fakeEdgeBase, ← sdiff_singleton_eq_erase,
     degree_sdiff (singleton_subset_iff.mpr (fakeEdgeRoot_mem k)), degree_pairs]
   simp [Pseudorandom.degree, fakeEdgeRoot, Fintype.card_sum, filter_singleton]
   omega
 
-lemma modEq_pred_mul_pred {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hba : b ∣ a) :
+private lemma modEq_pred_mul_pred {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hba : b ∣ a) :
     Nat.ModEq b ((a - 1) * (b - 1)) 1 := by
   apply Nat.modEq_iff_dvd.mpr
   have hdiv : (b : ℤ) ∣ (a : ℤ) := by exact_mod_cast hba
@@ -96,7 +101,7 @@ lemma modEq_pred_mul_pred {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hba : b ∣
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
 omit [DecidableEq ι] in
-lemma degree_biUnion_eq_of_disjoint (I : Finset ι) (G : ι → Finset (Finset α))
+private lemma degree_biUnion_eq_of_disjoint (I : Finset ι) (G : ι → Finset (Finset α))
     (hd : (I : Set ι).PairwiseDisjoint G) (v : α) :
     Pseudorandom.degree (I.biUnion G) v = ∑ i ∈ I, Pseudorandom.degree (G i) v := by
   unfold Pseudorandom.degree
@@ -117,7 +122,7 @@ lemma degree_map_eq_zero_of_not_range {β : Type*} [DecidableEq β]
   exact hv a hav
 
 /-- Any number of private clique-minus-pair copies, with exact counts. -/
-theorem exists_private_fake_edge_copies (k m : ℕ) (hk : 2 ≤ k) :
+private theorem exists_private_fake_edge_copies (k m : ℕ) (hk : 2 ≤ k) :
     ∃ F : Finset (Finset (Fin 2 ⊕ (Σ _i : Fin m, Fin (k - 2)))),
       Pseudorandom.IsUniform F 2 ∧
       (∀ e ∈ F, ∃ v, Sum.inr v ∈ e) ∧

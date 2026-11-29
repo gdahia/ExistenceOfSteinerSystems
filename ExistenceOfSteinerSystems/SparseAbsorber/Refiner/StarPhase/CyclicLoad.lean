@@ -8,6 +8,13 @@ module
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Load
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Map
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Placement
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
 
 /-!
 # Summing vertex loads in the cyclic placement of stars
@@ -18,7 +25,7 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Placeme
   original degree plus the average placement load.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -26,7 +33,7 @@ open Finset
 
 variable {α : Type} [DecidableEq α] {U W : Finset α} {s : ℕ}
 
-lemma starPhaseWeight_split {m q : ℕ} (c : α) (f : MatchingTemplateVertex m q → α)
+private lemma starPhaseWeight_split {m q : ℕ} (c : α) (f : MatchingTemplateVertex m q → α)
     (v : α) :
     (∑ a ∈ univ.filter (starVertexMap c f · = v), starPhaseVertexWeight m a) =
       (if c = v then m else 0) +
@@ -39,7 +46,7 @@ lemma starPhaseWeight_split {m q : ℕ} (c : α) (f : MatchingTemplateVertex m q
   simp only [sum_boole, Nat.cast_id]
   omega
 
-lemma starPhaseCenter_load_le (m : Fin s → ℕ) (c : Fin s ↪ α) (d : α → ℕ)
+private lemma starPhaseCenter_load_le (m : Fin s → ℕ) (c : Fin s ↪ α) (d : α → ℕ)
     (hm : ∀ i, m i ≤ d (c i)) (v : α) :
     (∑ i, if c i = v then m i else 0) ≤ d v := by
   classical
@@ -49,7 +56,7 @@ lemma starPhaseCenter_load_le (m : Fin s → ℕ) (c : Fin s ↪ α) (d : α →
   · have hne : ∀ i, c i ≠ v := fun i hi => hv ⟨i, hi⟩
     simp [hne]
 
-lemma starPhasePlacement_fresh_load (hUW : Disjoint U W) (hW : 0 < W.card)
+private lemma starPhasePlacement_fresh_load (hUW : Disjoint U W) (hW : 0 < W.card)
     (m : Fin s → ℕ) (q : ℕ) (old : ∀ i, Fin (m i) → U) (v : α) :
     (∑ i, (univ.filter (fun j : Fin (m i) × Fin q =>
       starPhasePlacement hUW hW m q old i (Sum.inr j) = v)).card) ≤
@@ -88,7 +95,7 @@ lemma starPhasePlacement_fresh_load (hUW : Disjoint U W) (hW : 0 < W.card)
     simp only [hempty, card_empty, sum_const_zero]
     exact Nat.zero_le _
 
-lemma mul_div_upper_bound (a q b : ℕ) (hb : 0 < b) :
+private lemma mul_div_upper_bound (a q b : ℕ) (hb : 0 < b) :
     (a * q) / b ≤ q * (a / b + 1) := by
   have ha : a ≤ b * (a / b + 1) := by
     have hmod := Nat.mod_lt a hb

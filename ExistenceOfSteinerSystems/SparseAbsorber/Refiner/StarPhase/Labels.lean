@@ -7,6 +7,9 @@ module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LocalStar.Basic
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LabelMap
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Finset.Preimage
+import Mathlib.Tactic.Lemma
 
 /-!
 # Relabeling local stars
@@ -16,7 +19,7 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LabelMap
 * `IsLabeledStarRefiner.map_labels`: relabeling edges preserves local star refiners.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

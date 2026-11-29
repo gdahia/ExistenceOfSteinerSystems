@@ -5,8 +5,11 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import ExistenceOfSteinerSystems.Hypergraph.Basic
 public import ExistenceOfSteinerSystems.Hypergraph.SteinerSystem
-public import PseudorandomLib.Defs
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Finite pair decompositions
@@ -25,7 +28,7 @@ vertices are pairs, and a block is represented by its set of pairs.
 * `IsPairDecomposition.isSteinerSystem`: a decomposition of all pairs is a Steiner system.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -34,7 +37,7 @@ open Finset
 variable {α : Type*} [DecidableEq α]
 
 /-- Blocks of size `k` whose pair sets partition `E`. -/
-def IsPairDecomposition (k : ℕ) (E B : Finset (Finset α)) : Prop :=
+@[expose] def IsPairDecomposition (k : ℕ) (E B : Finset (Finset α)) : Prop :=
   Pseudorandom.IsUniform B k ∧
     Pseudorandom.IsMatching (B.image (fun b => b.powersetCard 2)) ∧
     B.biUnion (fun b => b.powersetCard 2) = E
@@ -143,7 +146,7 @@ lemma IsPairDecomposition.union {k : ℕ} {E F B C : Finset (Finset α)}
   · rw [union_biUnion, hB.2.2, hC.2.2]
 
 /-- A finite block family as a Mathlib hypergraph, with all ambient vertices present. -/
-def blockHypergraph (B : Finset (Finset α)) : Hypergraph α where
+@[expose] def blockHypergraph (B : Finset (Finset α)) : Hypergraph α where
   vertexSet := Set.univ
   edgeSet := (fun b : Finset α => (b : Set α)) '' (B : Set (Finset α))
   subset_vertexSet_of_mem_edgeSet' := by intros; exact Set.subset_univ _
@@ -165,7 +168,7 @@ theorem IsPairDecomposition.isSteinerSystem [Fintype α] {k : ℕ} {B : Finset (
       simpa only [insert_subset_iff, singleton_subset_iff, Finset.mem_coe] using And.intro hx hy⟩
 
 /-- Every pair is itself a block of size two. -/
-theorem pairs_decompose [Fintype α] :
+private theorem pairs_decompose [Fintype α] :
     IsPairDecomposition 2 (univ.powersetCard 2) (univ.powersetCard 2 : Finset (Finset α)) := by
   have hp : ∀ b ∈ (univ.powersetCard 2 : Finset (Finset α)), b.powersetCard 2 = {b} := by
     intro b hb

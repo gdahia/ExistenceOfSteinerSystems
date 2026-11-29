@@ -8,6 +8,8 @@ module
 public import ExistenceOfSteinerSystems.IntegerSpan.Divisibility
 import ExistenceOfSteinerSystems.IntegerSpan.DegreeReduction
 import ExistenceOfSteinerSystems.IntegerSpan.ZeroDegree
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The integer-span characterization

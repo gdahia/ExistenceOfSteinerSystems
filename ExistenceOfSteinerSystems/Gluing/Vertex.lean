@@ -6,6 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Data.Fintype.Sum
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Gluing finite vertex sets along a specified subset
@@ -23,7 +25,7 @@ The two embeddings identify exactly the specified vertices.
 * `card_vertex`: gluing keeps the first vertices and the second vertices outside the root.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph.VertexGluing
 
@@ -33,9 +35,11 @@ variable {α β : Type*} [DecidableEq β]
 abbrev Vertex (α : Type*) (s : Finset β) := α ⊕ {b : β // b ∉ s}
 
 /-- The first vertex set is retained as the left summand. -/
+@[expose]
 def left (s : Finset β) : α ↪ Vertex α s := Function.Embedding.inl
 
 /-- Vertices of `s` are identified using `f`; all other vertices are new. -/
+@[expose]
 def right (s : Finset β) (f : s ↪ α) : β ↪ Vertex α s where
   toFun b := if hb : b ∈ s then Sum.inl (f ⟨b, hb⟩) else Sum.inr ⟨b, hb⟩
   inj' := by

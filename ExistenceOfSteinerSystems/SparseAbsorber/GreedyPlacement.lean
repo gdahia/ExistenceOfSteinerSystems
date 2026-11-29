@@ -5,7 +5,17 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import PseudorandomLib.Defs
+public import ExistenceOfSteinerSystems.Hypergraph.Basic
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Fintype.Card
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Greedy placement of private absorber vertices
@@ -24,7 +34,7 @@ roots and earlier choices gives the explicit size condition below.
   forbidden edge.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -37,7 +47,7 @@ itself makes the elementary upper bound convenient. -/
 def pairNeighbors (F : Finset (Finset α)) (v : α) : Finset α :=
   (F.filter (v ∈ ·)).biUnion id
 
-lemma card_pairNeighbors_le {F : Finset (Finset α)}
+private lemma card_pairNeighbors_le {F : Finset (Finset α)}
     (hF : Pseudorandom.IsUniform F 2) (v : α) :
     (pairNeighbors F v).card ≤ 2 * Pseudorandom.degree F v := by
   calc
@@ -46,7 +56,7 @@ lemma card_pairNeighbors_le {F : Finset (Finset α)}
       rw [sum_congr rfl (fun e he => hF e (mem_filter.mp he).1)]
       simp [Pseudorandom.degree, Nat.mul_comm]
 
-lemma card_pairNeighbors_biUnion_le {F : Finset (Finset α)}
+private lemma card_pairNeighbors_biUnion_le {F : Finset (Finset α)}
     (hF : Pseudorandom.IsUniform F 2) (S : Finset α) (D : ℕ)
     (hD : ∀ v, Pseudorandom.degree F v ≤ D) :
     (S.biUnion (pairNeighbors F)).card ≤ 2 * S.card * D := by
@@ -58,7 +68,7 @@ lemma card_pairNeighbors_biUnion_le {F : Finset (Finset α)}
     _ = 2 * S.card * D := by simp; ring
 
 /-- Adding a vertex outside all old neighbours creates no forbidden pair. -/
-lemma subset_of_pairNeighbors_avoid {F : Finset (Finset α)}
+private lemma subset_of_pairNeighbors_avoid {F : Finset (Finset α)}
     (hF : Pseudorandom.IsUniform F 2) {S : Finset α} {x : α}
     (hx : x ∉ S.biUnion (pairNeighbors F)) {e : Finset α}
     (he : e ∈ F) (hes : e ⊆ insert x S) : e ⊆ S := by
@@ -83,7 +93,7 @@ lemma subset_of_pairNeighbors_avoid {F : Finset (Finset α)}
 
 /-- Find fresh vertices that create no forbidden edge with the roots or one
 another. The forbidden set can include vertices with excessive embedding load. -/
-theorem exists_fresh_vertices_avoiding_pairs (V S Z : Finset α)
+private theorem exists_fresh_vertices_avoiding_pairs (V S Z : Finset α)
     (F : Finset (Finset α)) (t D : ℕ)
     (hF : Pseudorandom.IsUniform F 2)
     (hD : ∀ v, Pseudorandom.degree F v ≤ D)

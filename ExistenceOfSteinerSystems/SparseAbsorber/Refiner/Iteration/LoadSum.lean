@@ -5,9 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import Mathlib.Tactic.Positivity -- shake: keep
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Positivity -- shake: keep
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Tactic.Lemma
 
 /-!
 # Summing the loads of a plain refiner iteration
@@ -25,7 +26,7 @@ to the ambient size when the initial degree is sufficiently small.
   uniform total bound.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -34,7 +35,7 @@ open scoped Topology
 
 /-- Split at a fixed cutoff: use the degree bound before the cutoff and the
 shrinking ambient bound after it. The bound is uniform in the number of stages. -/
-lemma refiner_iteration_cutoff_bound {A B n Δ : ℝ}
+private lemma refiner_iteration_cutoff_bound {A B n Δ : ℝ}
     (hA : 0 ≤ A) (hB : 0 ≤ B) (hn : 0 ≤ n) (hΔ : 0 ≤ Δ) (J T : ℕ) :
     (∑ t ∈ range T, min (A ^ t * Δ) (B * n * (1 / 2 : ℝ) ^ t)) ≤
       Δ * (∑ t ∈ range J, A ^ t) + 2 * B * n * (1 / 2 : ℝ) ^ J := by

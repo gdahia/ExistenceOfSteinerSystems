@@ -8,6 +8,8 @@ module
 public import ExistenceOfSteinerSystems.Hinge.Independent
 import ExistenceOfSteinerSystems.Embedding.Private
 import ExistenceOfSteinerSystems.Hinge.IndependentExistence
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Simultaneous independent hinges
@@ -20,7 +22,7 @@ for every request and pairwise edge-disjoint hinge graphs.
 * `exists_private_hinges`: all hinges live on a common finite extension and are edge-disjoint.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

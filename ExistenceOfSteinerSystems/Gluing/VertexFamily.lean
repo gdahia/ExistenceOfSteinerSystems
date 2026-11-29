@@ -5,10 +5,12 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import Mathlib.Data.Fintype.Sum
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Fintype.Sigma
+public import Mathlib.Data.Fintype.Sum
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Simultaneous attachment of finite vertex sets
@@ -27,7 +29,7 @@ in the old vertex set. This is the vertex construction for the finite absorber.
 * `card_vertex`: each copy contributes precisely its nonroot vertices.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph.VertexFamilyGluing
 
@@ -37,9 +39,11 @@ variable {α β ι : Type*} [DecidableEq β]
 abbrev Vertex (α : Type*) (s : ι → Finset β) := α ⊕ Σ i, {b : β // b ∉ s i}
 
 /-- The old vertices are retained as the left summand. -/
+@[expose]
 def left (s : ι → Finset β) : α ↪ Vertex α s := Function.Embedding.inl
 
 /-- Attach the root of copy `i` using `f i` and give its other vertices the tag `i`. -/
+@[expose]
 def right (s : ι → Finset β) (f : ∀ i, s i ↪ α) (i : ι) : β ↪ Vertex α s where
   toFun b := if hb : b ∈ s i then Sum.inl (f i ⟨b, hb⟩) else Sum.inr ⟨i, b, hb⟩
   inj' := by
@@ -51,7 +55,7 @@ def right (s : ι → Finset β) (f : ∀ i, s i ↪ α) (i : ι) : β ↪ Verte
     (i : ι) {b : β} (hb : b ∈ s i) : right s f i b = left s (f i ⟨b, hb⟩) := by
   simp [right, left, hb]
 
-lemma right_eq_left_iff {s : ι → Finset β} (f : ∀ i, s i ↪ α) (i : ι) (b : β) (a : α) :
+private lemma right_eq_left_iff {s : ι → Finset β} (f : ∀ i, s i ↪ α) (i : ι) (b : β) (a : α) :
     right s f i b = left s a ↔ ∃ hb : b ∈ s i, f i ⟨b, hb⟩ = a := by
   simp only [right, left, Function.Embedding.coeFn_mk, Function.Embedding.inl_apply]
   grind

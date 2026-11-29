@@ -6,7 +6,13 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multigraph
+import Aesop.BuiltinRules
+import Aesop.Frontend.Tactic
+import Aesop.Main
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Remainder
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Labels for a local star refiner
@@ -25,7 +31,7 @@ a bounded copy index. A template block becomes a clique by adding the center.
 * `localStarPiece_divisible`: each local piece is divisible.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -37,18 +43,18 @@ variable {β : Type} [DecidableEq β]
 abbrev LocalStarLabel (β : Type) (M : ℕ) := β ⊕ (Finset β × Fin (M + 1))
 
 /-- Tag an internal edge by its copy index. -/
-def localStarInternalEmbedding (M : ℕ) (j : Fin (M + 1)) :
+@[expose] def localStarInternalEmbedding (M : ℕ) (j : Fin (M + 1)) :
     Finset β ↪ LocalStarLabel β M where
   toFun e := Sum.inr (e, j)
   inj' := by intro e f h; simpa using h
 
 /-- The support of an old star edge or a copied internal edge. -/
-def localStarSupport (M : ℕ) : LocalStarLabel β M → Finset (Option β)
+@[expose] def localStarSupport (M : ℕ) : LocalStarLabel β M → Finset (Option β)
   | Sum.inl v => {none, some v}
   | Sum.inr (e, _) => e.map ⟨some, Option.some_injective β⟩
 
 /-- The old star labels and copied internal edges forming one local piece. -/
-def localStarPiece (M : ℕ) (T : Finset β) (j : Fin (M + 1)) :
+@[expose] def localStarPiece (M : ℕ) (T : Finset β) (j : Fin (M + 1)) :
     Finset (LocalStarLabel β M) :=
   T.map Function.Embedding.inl ∪ (T.powersetCard 2).map (localStarInternalEmbedding M j)
 
@@ -67,17 +73,17 @@ def localStarPiece (M : ℕ) (T : Finset β) (j : Fin (M + 1)) :
   | inl v => simp [localStarSupport]
   | inr e => simp [localStarSupport]
 
-@[simp] lemma leaf_mem_localStarSupport_inl (M : ℕ) (v w : β) :
+@[simp] private lemma leaf_mem_localStarSupport_inl (M : ℕ) (v w : β) :
     some v ∈ localStarSupport M (Sum.inl w) ↔ v = w := by
   simp [localStarSupport]
 
-@[simp] lemma leaf_mem_localStarSupport_inr (M : ℕ) (v : β) (e : Finset β)
+@[simp] private lemma leaf_mem_localStarSupport_inr (M : ℕ) (v : β) (e : Finset β)
     (j : Fin (M + 1)) :
     some v ∈ localStarSupport M (Sum.inr (e, j)) ↔ v ∈ e := by
   simp [localStarSupport]
 
 omit [DecidableEq β] in
-lemma localStarPiece_parts_disjoint (M : ℕ) (T : Finset β) (j : Fin (M + 1)) :
+private lemma localStarPiece_parts_disjoint (M : ℕ) (T : Finset β) (j : Fin (M + 1)) :
     Disjoint (T.map Function.Embedding.inl)
       ((T.powersetCard 2).map (localStarInternalEmbedding M j)) := by
   apply disjoint_left.mpr

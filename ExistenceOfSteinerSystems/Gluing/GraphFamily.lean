@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.Gluing.VertexFamily
 public import ExistenceOfSteinerSystems.SimpleGraph.CliqueGraph
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Edge-disjointness of simultaneous graph attachments
@@ -43,7 +45,7 @@ lemma disjoint_sdiff_cliqueGraph_range_left {s : ι → Finset β} (f : ∀ i, s
     (right_mem_range_left_iff f i a).mpr ha, (right_mem_range_left_iff f i b).mpr hb⟩)
 
 /-- Restricting an attached block to old vertices is the image of its root intersection. -/
-lemma filter_map_range_left {s : ι → Finset β} (f : ∀ i, s i ↪ α) (i : ι)
+private lemma filter_map_range_left {s : ι → Finset β} (f : ∀ i, s i ↪ α) (i : ι)
     (b : Finset β) [DecidablePred (· ∈ Set.range (left (α := α) s))] :
     (b.map (right s f i)).filter (· ∈ Set.range (left s)) = (b ∩ s i).map (right s f i) := by
   ext v

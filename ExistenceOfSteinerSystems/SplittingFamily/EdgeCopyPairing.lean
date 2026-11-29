@@ -8,6 +8,8 @@ module
 public import ExistenceOfSteinerSystems.IntegerSpan.GraphVector
 import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Pairing clique copies through an edge
@@ -26,7 +28,7 @@ An equivalence pairs the negative copies with positive copies and records the re
   copies, leaving one positive copy for a graph edge.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph
 
@@ -36,12 +38,12 @@ variable {α ι κ : Type*} [DecidableEq α]
 abbrev EdgeCopies (C : ι → Finset α) (e : Sym2 α) :=
   {i // e ∈ (C i).sym2 ∧ ¬e.IsDiag}
 
-lemma card_edgeCopies [Fintype ι] (C : ι → Finset α) (e : Sym2 α) :
+private lemma card_edgeCopies [Fintype ι] (C : ι → Finset α) (e : Sym2 α) :
     (Fintype.card (EdgeCopies C e) : ℤ) = ∑ i, cliqueVector (C i) e := by
   simp [EdgeCopies, cliqueVector, Fintype.card_subtype]
 
 /-- The excess of positive copies through an edge is its coefficient in the remainder graph. -/
-lemma card_edgeCopies_eq_add [Fintype ι] [Fintype κ] {G : SimpleGraph α}
+private lemma card_edgeCopies_eq_add [Fintype ι] [Fintype κ] {G : SimpleGraph α}
     [DecidableRel G.Adj] {P : ι → Finset α} {N : κ → Finset α}
     (h : ∑ i, cliqueVector (P i) = graphVector G + ∑ j, cliqueVector (N j)) (e : Sym2 α) :
     Fintype.card (EdgeCopies P e) = Fintype.card (EdgeCopies N e) +
@@ -60,7 +62,7 @@ lemma nonempty_equiv_edgeCopies_sum_fin [Fintype ι] [Fintype κ] {G : SimpleGra
   simpa using card_edgeCopies_eq_add h e
 
 /-- A nonloop pair contained in a set of at most two vertices uses all its vertices. -/
-lemma toFinset_eq_of_mem_sym2_of_card_le_two {s : Finset α} (hs : s.card ≤ 2)
+private lemma toFinset_eq_of_mem_sym2_of_card_le_two {s : Finset α} (hs : s.card ≤ 2)
     {e : Sym2 α} (he : e ∈ s.sym2) (hne : ¬e.IsDiag) : e.toFinset = s := by
   apply Finset.eq_of_subset_of_card_le
   · intro x hx
@@ -68,7 +70,7 @@ lemma toFinset_eq_of_mem_sym2_of_card_le_two {s : Finset α} (hs : s.card ≤ 2)
   · simpa [Sym2.card_toFinset_of_not_isDiag e hne] using hs
 
 /-- A clique meeting the old vertices in at most two points contains at most one old edge. -/
-lemma eq_of_mem_sym2_inter_of_card_le_two {s Z : Finset α} (hs : (s ∩ Z).card ≤ 2)
+private lemma eq_of_mem_sym2_inter_of_card_le_two {s Z : Finset α} (hs : (s ∩ Z).card ≤ 2)
     {e f : Sym2 α} (he : e ∈ (s ∩ Z).sym2) (hne : ¬e.IsDiag)
     (hf : f ∈ (s ∩ Z).sym2) (hnf : ¬f.IsDiag) : e = f := by
   have h := (toFinset_eq_of_mem_sym2_of_card_le_two hs he hne).trans

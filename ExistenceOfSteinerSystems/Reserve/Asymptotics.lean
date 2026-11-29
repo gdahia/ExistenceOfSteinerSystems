@@ -6,7 +6,10 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.Reserve.Completion
+public import Mathlib.Order.Filter.AtTopBot.Defs
 import ExistenceOfSteinerSystems.Reserve.Random
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Tactic.Lemma
 
 /-!
 # Asymptotic existence of clique reserves
@@ -21,14 +24,14 @@ to zero.
   density with small maximum degree and many completions of every pair.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
 open Filter
 open scoped Topology
 
-lemma clique_degree_codegree_ratio {n k : ℕ} (hk : 3 ≤ k) (hn : k ≤ n) :
+private lemma clique_degree_codegree_ratio {n k : ℕ} (hk : 3 ≤ k) (hn : k ≤ n) :
     ((n - 2).choose (k - 2) : ℝ) / (n - 3).choose (k - 3) =
       ((n - 2 : ℕ) : ℝ) / (k - 2 : ℕ) := by
   have hC : (0 : ℝ) < (n - 3).choose (k - 3) := by
@@ -40,7 +43,7 @@ lemma clique_degree_codegree_ratio {n k : ℕ} (hk : 3 ≤ k) (hn : k ≤ n) :
   rw [show n - 3 + 1 = n - 2 by omega, show k - 3 + 1 = k - 2 by omega] at h
   exact_mod_cast h.symm
 
-lemma reserve_completion_exponent {D C p m : ℝ} (hD : 0 < D) (hC : 0 < C)
+private lemma reserve_completion_exponent {D C p m : ℝ} (hD : 0 < D) (hC : 0 < C)
     (hp : 0 < p) (hm : 0 < m) (r : ℝ) (hr : 0 ≤ r) :
     (D * p / 2) ^ 2 / (2 * (C * (D * r) / m + C * (D * p / 2))) =
       (D / C) * (p ^ 2 / (4 * (2 * r / m + p))) := by
@@ -50,14 +53,14 @@ lemma reserve_completion_exponent {D C p m : ℝ} (hD : 0 < D) (hC : 0 < C)
   field_simp
   ring
 
-lemma reserve_vertex_exponent {s m : ℝ} (hs : 0 < s) (hm : 0 < m) :
+private lemma reserve_vertex_exponent {s m : ℝ} (hs : 0 < s) (hm : 0 < m) :
     (s / m) ^ 2 / (2 * (s / m + s / m)) = (1 / (4 * m)) * s := by
   have hden : 0 < 2 * (s / m + s / m) := by positivity
   apply (div_eq_iff hden.ne').mpr
   field_simp
   ring
 
-lemma tendsto_nat_pow_mul_exp_neg_sub (a p : ℕ) {c : ℝ} (hc : 0 < c) :
+private lemma tendsto_nat_pow_mul_exp_neg_sub (a p : ℕ) {c : ℝ} (hc : 0 < c) :
     Tendsto (fun n : ℕ => (n : ℝ) ^ p * Real.exp (-c * ((n - a : ℕ) : ℝ)))
       atTop (𝓝 0) := by
   have hbase : Tendsto (fun n : ℕ => (n : ℝ) ^ p * Real.exp (-c * n))
@@ -74,7 +77,7 @@ lemma tendsto_nat_pow_mul_exp_neg_sub (a p : ℕ) {c : ℝ} (hc : 0 < c) :
   rw [heq, Real.exp_add]
   ring
 
-lemma eventually_reserve_failure_bound {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+private lemma eventually_reserve_failure_bound {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     ∀ᶠ n : ℕ in atTop,
       (n.choose 2 : ℝ) * (2 * Real.exp (-a * ((n - 2 : ℕ) : ℝ))) +
         (n : ℝ) * (2 * Real.exp (-b * ((n - 1 : ℕ) : ℝ))) < 1 := by

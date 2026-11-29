@@ -6,6 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.Hinge.Basic
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Independent clique hinges
@@ -23,7 +26,7 @@ bounds make the hinges edge-disjoint and leave their final roots independent.
   only in the shared pair gives an independent hinge.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -91,7 +94,7 @@ lemma intersection_union_subset_left {s t u e : Finset α}
   · exact hs
   · exact hes (htu ▸ mem_inter.mpr ⟨ht, hu⟩)
 
-lemma disjoint_erased_pairs {s W e : Finset α}
+private lemma disjoint_erased_pairs {s W e : Finset α}
     (hsW : s ∩ W = e) (he : e.card = 2) :
     Disjoint ((s.powersetCard 2).erase e) (W.powersetCard 2) := by
   apply disjoint_left.mpr

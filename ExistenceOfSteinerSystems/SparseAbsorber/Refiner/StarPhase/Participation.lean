@@ -7,8 +7,12 @@ module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Certificates
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Load
+import Aesop.Frontend.Tactic
+import Aesop.Main
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LabelMap
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ParticipationComposition
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
 
 /-!
 # Participation and degree bounds for the assembled star phase
@@ -20,7 +24,7 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ParticipationComposition
   the weights of its preimages.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -30,7 +34,7 @@ variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
 variable {s q M : ℕ} {m : Fin s → ℕ}
 
 open Classical in
-lemma starPhase_biUnion_input (input : StarPhaseInput m ↪ ι) :
+private lemma starPhase_biUnion_input (input : StarPhaseInput m ↪ ι) :
     univ.biUnion (starPhaseLocalInput (q := q) (M := M) input) =
       (univ.biUnion (starPhaseInputFiber input)).map Function.Embedding.inl := by
   classical

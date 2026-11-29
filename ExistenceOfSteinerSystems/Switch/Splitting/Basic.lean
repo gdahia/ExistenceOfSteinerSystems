@@ -8,6 +8,7 @@ module
 public import ExistenceOfSteinerSystems.Switch.Splitting.AffineBlocks
 public import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Nat.Prime.Factorial
+import Mathlib.Tactic.Lemma
 
 /-!
 # The two decompositions of the splitting switch
@@ -31,12 +32,12 @@ vertices and `p ^ 2` cliques in each decomposition.
   block in at most one vertex.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph.SplittingSwitch
 
 /-- The prime used for the finite field in the splitting switch. -/
-def p (q : ℕ) : ℕ := (q.factorial + 1).minFac
+@[expose] def p (q : ℕ) : ℕ := (q.factorial + 1).minFac
 
 lemma prime_p (q : ℕ) : (p q).Prime := by
   exact Nat.minFac_prime (ne_of_gt (Nat.succ_lt_succ (Nat.factorial_pos q)))
@@ -52,7 +53,7 @@ lemma p_le_factorial_add_one (q : ℕ) : p q ≤ q.factorial + 1 := by
 instance (q : ℕ) : Fact (p q).Prime := ⟨prime_p q⟩
 
 /-- The field coordinate of a part of the switch. -/
-def coordinate (q : ℕ) (i : Fin q) : ZMod (p q) := i.val
+@[expose] def coordinate (q : ℕ) (i : Fin q) : ZMod (p q) := i.val
 
 lemma coordinate_injective (q : ℕ) : Function.Injective (coordinate q) := by
   intro i j h
@@ -61,15 +62,15 @@ lemma coordinate_injective (q : ℕ) : Function.Injective (coordinate q) := by
     (i.isLt.trans (lt_p q)), Nat.mod_eq_of_lt (j.isLt.trans (lt_p q))] using h
 
 /-- The complete multipartite graph underlying the switch. -/
-def P (q : ℕ) : SimpleGraph (Fin q × ZMod (p q)) :=
+@[expose] def P (q : ℕ) : SimpleGraph (Fin q × ZMod (p q)) :=
   (⊤ : SimpleGraph (Fin q)).comap Prod.fst
 
 /-- The affine blocks of the first decomposition. -/
-def Q₀ (q : ℕ) (a d : ZMod (p q)) : Finset (Fin q × ZMod (p q)) :=
+@[expose] def Q₀ (q : ℕ) (a d : ZMod (p q)) : Finset (Fin q × ZMod (p q)) :=
   affineBlock (coordinate q) 0 a d
 
 /-- The quadratic blocks of the second decomposition. -/
-def Q₁ (q : ℕ) (a d : ZMod (p q)) : Finset (Fin q × ZMod (p q)) :=
+@[expose] def Q₁ (q : ℕ) (a d : ZMod (p q)) : Finset (Fin q × ZMod (p q)) :=
   affineBlock (coordinate q) (fun i ↦ coordinate q i ^ 2) a d
 
 @[simp] lemma mem_Q₀ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (y : ZMod (p q)) :
@@ -132,7 +133,7 @@ lemma isCliqueDecomposition_D₁ (q : ℕ) : (P q).IsCliqueDecomposition q (D₁
   ext s
   simp
 
-lemma card_vertices_le (q : ℕ) :
+private lemma card_vertices_le (q : ℕ) :
     Fintype.card (Fin q × ZMod (p q)) ≤ q * (q.factorial + 1) := by
   simpa using Nat.mul_le_mul_left q (p_le_factorial_add_one q)
 

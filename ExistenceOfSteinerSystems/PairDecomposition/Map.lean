@@ -6,6 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.PairDecomposition.Basic
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Relabeling pair decompositions
@@ -18,7 +21,7 @@ An injective vertex map preserves pair decompositions.
   injection is a pair decomposition of the image.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

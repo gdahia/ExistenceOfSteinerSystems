@@ -7,6 +7,11 @@ module
 
 public import ExistenceOfSteinerSystems.PairDecomposition.Divisibility
 import ExistenceOfSteinerSystems.Hypergraph.CliqueOverlap
+import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The integral pair-design lattice: additive identities
@@ -21,7 +26,7 @@ including the quotient by the integral clique lattice.
   vanishes on all cliques of the required size.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -29,7 +34,7 @@ open Finset
 
 variable {α G : Type*} [DecidableEq α] [AddCommGroup G]
 
-lemma sum_pairs_insert (g : Finset α → G) {a : α} {S : Finset α}
+private lemma sum_pairs_insert (g : Finset α → G) {a : α} {S : Finset α}
     (ha : a ∉ S) :
     (∑ e ∈ (insert a S).powersetCard 2, g e) =
       (∑ e ∈ S.powersetCard 2, g e) + ∑ b ∈ S, g {a, b} := by
@@ -48,7 +53,7 @@ lemma sum_pairs_insert (g : Finset α → G) {a : α} {S : Finset α}
   simp only [mem_insert, mem_singleton] at hbc
   exact hbc.resolve_left (fun h => ha (h ▸ hb))
 
-lemma sum_pairs_insert_insert (g : Finset α → G) {a b : α} {S : Finset α}
+private lemma sum_pairs_insert_insert (g : Finset α → G) {a b : α} {S : Finset α}
     (ha : a ∉ S) (hb : b ∉ S) (hab : a ≠ b) :
     (∑ e ∈ (insert a (insert b S)).powersetCard 2, g e) =
       (∑ e ∈ S.powersetCard 2, g e) + (∑ v ∈ S, g {a, v}) +
@@ -58,7 +63,7 @@ lemma sum_pairs_insert_insert (g : Finset α → G) {a b : α} {S : Finset α}
   abel
 
 /-- Alternating four cliques with the same filler cancels all but a four-cycle. -/
-lemma four_point_of_clique_sums [Fintype α] (k : ℕ) (hk : 2 ≤ k)
+private lemma four_point_of_clique_sums [Fintype α] (k : ℕ) (hk : 2 ≤ k)
     (hn : k + 2 ≤ Fintype.card α) (g : Finset α → G)
     (hzero : ∀ b : Finset α, b.card = k → ∑ e ∈ b.powersetCard 2, g e = 0)
     {a b c d : α} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
@@ -89,7 +94,7 @@ lemma four_point_of_clique_sums [Fintype α] (k : ℕ) (hk : 2 ≤ k)
 
 /-- Four-cycle identities express every edge as two vertex potentials plus
 one common correction. Three distinct reference vertices suffice. -/
-lemma pair_potentials_of_four_point (g : Finset α → G)
+private lemma pair_potentials_of_four_point (g : Finset α → G)
     (hfour : ∀ a b c d : α, a ≠ b → a ≠ c → a ≠ d →
       b ≠ c → b ≠ d → c ≠ d →
       g {a, b} - g {a, c} - g {d, b} + g {d, c} = 0)
@@ -134,7 +139,7 @@ lemma pair_potentials_of_four_point (g : Finset α → G)
     _ = 0 := by rw [h]; simp
 
 /-- Sum vertex weights by first summing over the incident edges. -/
-lemma sum_pair_vertex_weights (p : α → G) {V : Finset α} {L : Finset (Finset α)}
+private lemma sum_pair_vertex_weights (p : α → G) {V : Finset α} {L : Finset (Finset α)}
     (hL : L ⊆ V.powersetCard 2) :
     (∑ e ∈ L, ∑ v ∈ e, p v) = ∑ v ∈ V, Pseudorandom.degree L v • p v := by
   have heq (e : Finset α) (he : e ∈ L) : V.filter (· ∈ e) = e := by
@@ -149,7 +154,7 @@ lemma sum_pair_vertex_weights (p : α → G) {V : Finset α} {L : Finset (Finset
     _ = ∑ v ∈ V, ∑ e ∈ L, if v ∈ e then p v else 0 := sum_comm
     _ = _ := by simp only [← sum_filter, sum_const, Pseudorandom.degree]
 
-lemma sum_pairs_of_potentials (g : Finset α → G) (p : α → G) (t : G)
+private lemma sum_pairs_of_potentials (g : Finset α → G) (p : α → G) (t : G)
     (hpot : ∀ x y : α, x ≠ y → g {x, y} = p x + p y - t)
     {V : Finset α} {L : Finset (Finset α)} (hL : L ⊆ V.powersetCard 2) :
     (∑ e ∈ L, g e) = (∑ v ∈ V, Pseudorandom.degree L v • p v) - L.card • t := by
@@ -161,7 +166,7 @@ lemma sum_pairs_of_potentials (g : Finset α → G) (p : α → G) (t : G)
     _ = _ := by rw [sum_sub_distrib, sum_const, sum_pair_vertex_weights p hL]
 
 /-- Replacing one vertex of a clique equalizes the scaled vertex potentials. -/
-lemma scaled_potentials_eq [Fintype α] (k : ℕ) (hk : 1 ≤ k)
+private lemma scaled_potentials_eq [Fintype α] (k : ℕ) (hk : 1 ≤ k)
     (hn : k + 1 ≤ Fintype.card α) (g : Finset α → G) (p : α → G) (t : G)
     (hzero : ∀ b : Finset α, b.card = k → ∑ e ∈ b.powersetCard 2, g e = 0)
     (hpot : ∀ x y : α, x ≠ y → g {x, y} = p x + p y - t)
@@ -190,7 +195,7 @@ lemma scaled_potentials_eq [Fintype α] (k : ℕ) (hk : 1 ≤ k)
 
 /-- The total sum over a clique relates the common scaled potential to the
 common edge correction. -/
-lemma clique_potential_relation [Fintype α] (k : ℕ) (hk : k ≤ Fintype.card α)
+private lemma clique_potential_relation [Fintype α] (k : ℕ) (hk : k ≤ Fintype.card α)
     (g : Finset α → G) (p : α → G) (t s : G)
     (hzero : ∀ b : Finset α, b.card = k → ∑ e ∈ b.powersetCard 2, g e = 0)
     (hpot : ∀ x y : α, x ≠ y → g {x, y} = p x + p y - t)

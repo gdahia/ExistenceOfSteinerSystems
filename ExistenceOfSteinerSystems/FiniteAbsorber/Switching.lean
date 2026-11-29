@@ -7,6 +7,11 @@ module
 
 public import ExistenceOfSteinerSystems.Hinge.Basic
 public import ExistenceOfSteinerSystems.IntegralDecomposition.Nonnegative
+import Mathlib.Algebra.BigOperators.Pi
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Signed clique switching
@@ -19,7 +24,7 @@ Distinct ports make the subtracted block occurrences nonnegative.
 * `signed_clique_switching`: the two global switching states.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -27,12 +32,12 @@ open Finset
 
 variable {α I J : Type*} [DecidableEq α] [Fintype α] [Fintype I] [Fintype J]
 
-lemma integerIndicator_erase {ι : Type*} [DecidableEq ι] {E : Finset ι} {e : ι}
+private lemma integerIndicator_erase {ι : Type*} [DecidableEq ι] {E : Finset ι} {e : ι}
     (he : e ∈ E) : integerIndicator (E.erase e) = integerIndicator E - Pi.single e 1 := by
   rw [← sdiff_singleton_eq_erase, integerIndicator_sdiff (singleton_subset_iff.mpr he),
     integerIndicator_singleton]
 
-lemma IsCliqueHinge.left_integral_incidence {k : ℕ} (hk : 2 ≤ k)
+private lemma IsCliqueHinge.left_integral_incidence {k : ℕ} (hk : 2 ≤ k)
     {s t e : Finset α} {H B : Finset (Finset α)} (h : IsCliqueHinge k s t e H)
     (hB : IsPairDecomposition k (H ∪ (s.powersetCard 2).erase e) B) :
     integralCliqueIncidence k (integerIndicator B) =
@@ -47,7 +52,7 @@ lemma IsCliqueHinge.left_integral_incidence {k : ℕ} (hk : 2 ≤ k)
   abel
 
 omit [Fintype α] in
-lemma nonnegative_selected_remainder
+private lemma nonnegative_selected_remainder
     (B : I → Finset (Finset α))
     (f : J ↪ (Σ i : I, {b : Finset α // b ∈ B i})) (b : Finset α) :
     0 ≤ (((∑ i, integerIndicator (B i)) - ∑ j, Pi.single (f j).2.val 1) :

@@ -5,12 +5,14 @@ Authors: Claude Opus 5.5 (AI agent), directed by Shengtong Zhang
 -/
 module
 
-public import Mathlib.Data.Finset.Union
-public import Mathlib.Data.Fintype.Card
-public import Mathlib.Order.PiLex
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Tactic.ToAdditive
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Data.Fintype.Pi
+import Mathlib.Order.PiLex
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Haxell's hypergraph matching theorem (classical input)
@@ -32,7 +34,7 @@ assumptions have been weakened without changing the mathematical conclusions.
   number greater than `(2r - 3)(|I| - 1)`.
 -/
 
-@[expose] public section
+public section
 
 /-!
 ## Proof
@@ -57,45 +59,45 @@ namespace Haxell
 variable {α β : Type*} [Fintype α] [DecidableEq α] [DecidableEq β]
 
 /-- Vertices whose `M`-edge meets `e`. -/
-def Y (M : α → Finset β) (e : Finset β) : Finset α :=
+private def Y (M : α → Finset β) (e : Finset β) : Finset α :=
   univ.filter fun v => ¬ Disjoint (M v) e
 
 /-- Vertices reached by the tree `L` (newest pair first). -/
-def reach (a₀ : α) (M : α → Finset β) : List (α × Finset β) → Finset α
+private def reach (a₀ : α) (M : α → Finset β) : List (α × Finset β) → Finset α
   | [] => {a₀}
   | x :: L => reach a₀ M L ∪ Y M x.2
 
 /-- Union of the tree edges. -/
-def used : List (α × Finset β) → Finset β
+private def used : List (α × Finset β) → Finset β
   | [] => ∅
   | x :: L => used L ∪ x.2
 
 /-- Validity of an alternating tree with respect to `M`. -/
-def Valid (edges : α → Finset (Finset β)) (a₀ : α) (M : α → Finset β) :
+private def Valid (edges : α → Finset (Finset β)) (a₀ : α) (M : α → Finset β) :
     List (α × Finset β) → Prop
   | [] => True
   | x :: L => Valid edges a₀ M L ∧ x.1 ∈ reach a₀ M L ∧ x.2 ∈ edges x.1 ∧
       Disjoint x.2 (used L) ∧ (∀ v ∈ reach a₀ M L, Disjoint x.2 (M v)) ∧ (Y M x.2).Nonempty
 
 /-- Lexicographic potential: at position `i` (oldest first) the digit `|α| + 1 - |Yᵢ|`. -/
-def pot (M : α → Finset β) : List (α × Finset β) → ℕ → ℕ
+private def pot (M : α → Finset β) : List (α × Finset β) → ℕ → ℕ
   | [] => fun _ => 0
   | x :: L => Function.update (pot M L) L.length (Fintype.card α + 1 - (Y M x.2).card)
 
 /-- `M` is a matching saturating `D` (and empty outside `D`). -/
-def IsMatchingOn (edges : α → Finset (Finset β)) (D : Finset α) (M : α → Finset β) : Prop :=
+private def IsMatchingOn (edges : α → Finset (Finset β)) (D : Finset α) (M : α → Finset β) : Prop :=
   (∀ v ∈ D, M v ∈ edges v) ∧ (∀ v ∉ D, M v = ∅) ∧ ∀ v w, v ≠ w → Disjoint (M v) (M w)
 
 omit [DecidableEq α] in
-lemma mem_Y {M : α → Finset β} {e : Finset β} {v : α} : v ∈ Y M e ↔ ¬ Disjoint (M v) e := by
+private lemma mem_Y {M : α → Finset β} {e : Finset β} {v : α} : v ∈ Y M e ↔ ¬ Disjoint (M v) e := by
   simp [Y]
 
-lemma mem_reach_self (a₀ : α) (M : α → Finset β) :
+private lemma mem_reach_self (a₀ : α) (M : α → Finset β) :
     ∀ L : List (α × Finset β), a₀ ∈ reach a₀ M L
   | [] => by simp [reach]
   | x :: L => by simp only [reach]; exact mem_union_left _ (mem_reach_self a₀ M L)
 
-lemma card_reach (edges : α → Finset (Finset β)) (a₀ : α) (M : α → Finset β) :
+private lemma card_reach (edges : α → Finset (Finset β)) (a₀ : α) (M : α → Finset β) :
     ∀ L : List (α × Finset β), Valid edges a₀ M L → L.length + 1 ≤ (reach a₀ M L).card
   | [] => by simp [reach]
   | x :: L => by
@@ -110,14 +112,14 @@ lemma card_reach (edges : α → Finset (Finset β)) (a₀ : α) (M : α → Fin
     have := hY.card_pos
     omega
 
-lemma length_lt_card (edges : α → Finset (Finset β)) (a₀ : α) (M : α → Finset β)
+private lemma length_lt_card (edges : α → Finset (Finset β)) (a₀ : α) (M : α → Finset β)
     (L : List (α × Finset β)) (hV : Valid edges a₀ M L) : L.length < Fintype.card α := by
   have h1 := card_reach edges a₀ M L hV
   have h2 := card_le_univ (reach a₀ M L)
   omega
 
 omit [DecidableEq α] in
-lemma pot_of_ge (M : α → Finset β) :
+private lemma pot_of_ge (M : α → Finset β) :
     ∀ (L : List (α × Finset β)) (j : ℕ), L.length ≤ j → pot M L j = 0
   | [], j, _ => rfl
   | x :: L, j, hj => by
@@ -127,7 +129,7 @@ lemma pot_of_ge (M : α → Finset β) :
     exact pot_of_ge M L j (by omega)
 
 omit [DecidableEq α] in
-lemma pot_le (M : α → Finset β) :
+private lemma pot_le (M : α → Finset β) :
     ∀ (L : List (α × Finset β)) (j : ℕ), pot M L j ≤ Fintype.card α + 1
   | [], _ => by simp [pot]
   | x :: L, j => by
@@ -137,20 +139,20 @@ lemma pot_le (M : α → Finset β) :
     · rw [Function.update_of_ne hj]; exact pot_le M L j
 
 omit [DecidableEq α] in
-lemma pot_cons_of_lt (M : α → Finset β) (x : α × Finset β) (L : List (α × Finset β)) {j : ℕ}
+private lemma pot_cons_of_lt (M : α → Finset β) (x : α × Finset β) (L : List (α × Finset β)) {j : ℕ}
     (hj : j < L.length) : pot M (x :: L) j = pot M L j := by
   simp only [pot]
   rw [Function.update_of_ne (by omega)]
 
 omit [DecidableEq α] in
-lemma pot_cons_self (M : α → Finset β) (x : α × Finset β) (L : List (α × Finset β)) :
+private lemma pot_cons_self (M : α → Finset β) (x : α × Finset β) (L : List (α × Finset β)) :
     pot M (x :: L) L.length = Fintype.card α + 1 - (Y M x.2).card := by
   simp only [pot]
   rw [Function.update_self]
 
 /-- Changing `M` at a vertex `a` outside the reached set, to an edge avoiding the tree, does not
 affect the tree. -/
-lemma congr_update (edges : α → Finset (Finset β)) (a₀ : α) (M : α → Finset β) (a : α)
+private lemma congr_update (edges : α → Finset (Finset β)) (a₀ : α) (M : α → Finset β) (a : α)
     (e : Finset β) :
     ∀ L : List (α × Finset β), a ∉ reach a₀ M L → Disjoint e (used L) →
       reach a₀ (Function.update M a e) L = reach a₀ M L ∧
@@ -180,7 +182,7 @@ lemma congr_update (edges : α → Finset (Finset β)) (a₀ : α) (M : α → F
       exact hxr v hv
 
 /-- The union of the tree edges and the `M`-edges of reached vertices is small. -/
-lemma cover_bound (edges : α → Finset (Finset β)) (r : ℕ) (hr : 2 ≤ r)
+private lemma cover_bound (edges : α → Finset (Finset β)) (r : ℕ) (hr : 2 ≤ r)
     (hsize : ∀ a, ∀ e ∈ edges a, e.card ≤ r - 1) (D : Finset α) (a₀ : α) (ha₀ : a₀ ∉ D)
     (M : α → Finset β) (hM : IsMatchingOn edges D M) :
     ∀ L : List (α × Finset β), Valid edges a₀ M L →
@@ -248,7 +250,7 @@ lemma cover_bound (edges : α → Finset (Finset β)) (r : ℕ) (hr : 2 ≤ r)
 
 /-- Augmentation along the tree: an edge at a reached vertex avoiding the tree and all `M`-edges
 either completes the matching or yields a lexicographically better tree. -/
-lemma aug (edges : α → Finset (Finset β)) (D : Finset α) (a₀ : α) :
+private lemma aug (edges : α → Finset (Finset β)) (D : Finset α) (a₀ : α) :
     ∀ (L : List (α × Finset β)) (M : α → Finset β), IsMatchingOn edges D M →
       Valid edges a₀ M L → ∀ (a : α) (e : Finset β), a ∈ reach a₀ M L → e ∈ edges a →
       Disjoint e (used L) → (∀ v, Disjoint (M v) e) →
@@ -350,18 +352,18 @@ lemma aug (edges : α → Finset (Finset β)) (D : Finset α) (a₀ : α) :
           · rw [pot_cons_of_lt M x L h3, ← hc2]; exact h5
 
 /-- Bounded potential as an element of a finite lexicographically ordered type. -/
-def potF (M : α → Finset β) (L : List (α × Finset β)) :
+private def potF (M : α → Finset β) (L : List (α × Finset β)) :
     Lex (Fin (Fintype.card α) → Fin (Fintype.card α + 2)) :=
   toLex fun i => ⟨pot M L i, Nat.lt_succ_of_le (pot_le M L i)⟩
 
 omit [DecidableEq α] in
-lemma potF_lt {M M' : α → Finset β} {L L' : List (α × Finset β)} {i : ℕ}
+private lemma potF_lt {M M' : α → Finset β} {L L' : List (α × Finset β)} {i : ℕ}
     (hi : i < Fintype.card α) (h1 : ∀ j < i, pot M' L' j = pot M L j)
     (h2 : pot M L i < pot M' L' i) : potF M L < potF M' L' :=
   ⟨⟨i, hi⟩, fun j hj => Fin.ext (h1 j hj).symm, h2⟩
 
 /-- Extending a matching of `D` to `insert a₀ D`. -/
-lemma extend (edges : α → Finset (Finset β)) (r : ℕ) (hr : 2 ≤ r)
+private lemma extend (edges : α → Finset (Finset β)) (r : ℕ) (hr : 2 ≤ r)
     (hsize : ∀ a, ∀ e ∈ edges a, e.card ≤ r - 1)
     (hcover : ∀ I : Finset α, I.Nonempty → ∀ C : Finset β,
       C.card ≤ (2 * r - 3) * (I.card - 1) → ∃ a ∈ I, ∃ e ∈ edges a, Disjoint e C)
@@ -399,7 +401,7 @@ lemma extend (edges : α → Finset (Finset β)) (r : ℕ) (hr : 2 ≤ r)
     · exact ih _ (potF_lt (by omega) h4 h5) M' L' h1 h2 rfl
 
 omit [DecidableEq α] [DecidableEq β] [Fintype α] in
-lemma exists_matchingOn [Finite α] (edges : α → Finset (Finset β)) (r : ℕ) (hr : 2 ≤ r)
+private lemma exists_matchingOn [Finite α] (edges : α → Finset (Finset β)) (r : ℕ) (hr : 2 ≤ r)
     (hsize : ∀ a, ∀ e ∈ edges a, e.card ≤ r - 1)
     (hcover : ∀ I : Finset α, I.Nonempty → ∀ C : Finset β,
       C.card ≤ (2 * r - 3) * (I.card - 1) → ∃ a ∈ I, ∃ e ∈ edges a, Disjoint e C)

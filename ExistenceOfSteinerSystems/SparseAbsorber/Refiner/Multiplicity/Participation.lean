@@ -7,6 +7,9 @@ module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multiplicity.Labels
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Participation
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Participation certificates for global multiplicity reduction
@@ -17,7 +20,7 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Participation
   participation at most `2 * 2 ^ (2 * q + 1)`.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -25,7 +28,7 @@ open Finset
 
 variable {ι : Type*} [DecidableEq ι]
 
-lemma multiplicity_packet_bound (q : ℕ) : q ≤ 2 * 2 ^ (2 * q + 1) := by
+private lemma multiplicity_packet_bound (q : ℕ) : q ≤ 2 * 2 ^ (2 * q + 1) := by
   have h : 2 * q + 1 < 2 ^ (2 * q + 1) := Nat.lt_two_pow_self
   omega
 

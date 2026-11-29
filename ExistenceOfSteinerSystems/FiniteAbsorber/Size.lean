@@ -7,6 +7,10 @@ module
 
 public import ExistenceOfSteinerSystems.PairDecomposition.Divisibility
 import ExistenceOfSteinerSystems.PairDecomposition.Map
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Fintype.Order
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Finite absorber size bounds
@@ -31,7 +35,7 @@ not affect any root or decomposition.
   roots.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -109,7 +113,7 @@ structure IsRootedPairAbsorber (k : ℕ) (L : Finset (Finset α))
     (A ∪ L.map (mapEmbedding Function.Embedding.inl).toEmbedding) B
 
 /-- An injection on the additional vertices preserves a rooted absorber. -/
-lemma IsRootedPairAbsorber.map_fresh {k : ℕ} {L : Finset (Finset α)}
+private lemma IsRootedPairAbsorber.map_fresh {k : ℕ} {L : Finset (Finset α)}
     {A : Finset (Finset (α ⊕ β))} (h : IsRootedPairAbsorber k L A)
     (g : β ↪ γ) :
     IsRootedPairAbsorber k L
@@ -140,7 +144,7 @@ lemma IsRootedPairAbsorber.map_fresh {k : ℕ} {L : Finset (Finset α)}
     exact ⟨_, by simpa only [map_union, hL] using hB.map f⟩
 
 /-- Relabel the prescribed vertices of a rooted absorber. -/
-lemma IsRootedPairAbsorber.map_roots {k : ℕ} {L : Finset (Finset α)}
+private lemma IsRootedPairAbsorber.map_roots {k : ℕ} {L : Finset (Finset α)}
     {A : Finset (Finset (α ⊕ γ))} (h : IsRootedPairAbsorber k L A)
     (g : α ↪ β) :
     IsRootedPairAbsorber k (L.map (mapEmbedding g).toEmbedding)
@@ -168,7 +172,7 @@ lemma IsRootedPairAbsorber.map_roots {k : ℕ} {L : Finset (Finset α)}
     exact ⟨_, by simpa only [map_union, hL] using hB.map f⟩
 
 /-- Each divisible graph has an absorber on finitely many additional vertices. -/
-def HasFiniteAbsorbers (k : ℕ) : Prop :=
+@[expose] def HasFiniteAbsorbers (k : ℕ) : Prop :=
   ∀ n : ℕ, ∀ L : Finset (Finset (Fin n)),
     L ⊆ univ.powersetCard 2 → IsPairDivisible k L →
       ∃ N : ℕ, ∃ A : Finset (Finset (Fin n ⊕ Fin N)),
@@ -178,7 +182,7 @@ def HasFiniteAbsorbers (k : ℕ) : Prop :=
           (A ∪ L.map (mapEmbedding Function.Embedding.inl).toEmbedding) B
 
 /-- Finitely many root graphs permit a common finite bound on absorber size. -/
-theorem HasFiniteAbsorbers.exists_uniform_size {k : ℕ} (h : HasFiniteAbsorbers k)
+private theorem HasFiniteAbsorbers.exists_uniform_size {k : ℕ} (h : HasFiniteAbsorbers k)
     (s : ℕ) : ∃ N : ℕ, ∀ L : Finset (Finset (Fin s)),
       L ⊆ univ.powersetCard 2 → IsPairDivisible k L →
         ∃ A : Finset (Finset (Fin s ⊕ Fin N)), IsRootedPairAbsorber k L A := by

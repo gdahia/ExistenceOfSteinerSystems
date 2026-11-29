@@ -6,10 +6,7 @@ project:
   description: >-
     Lean 4 formalization of Wilson's theorem for clique decompositions. For each q ≥ 2 there
     is n_0 such that, for every n ≥ n_0, the complete graph K_n decomposes into copies of K_q
-    exactly when q - 1 divides n - 1 and binom(q, 2) divides binom(n, 2). The library proves
-    the integer-span characterization of divisible graphs, the two finite switches of the
-    source note, finite and sparse universal absorbers, robust approximate clique packings,
-    and a reserve that covers every sufficiently sparse leftover.
+    exactly when q - 1 divides n - 1 and binom(q, 2) divides binom(n, 2).
   authors: ["Gabriel Dahia"]
   responsible_maintainers: ["Gabriel Dahia"]
   license: "Apache-2.0"
@@ -38,6 +35,16 @@ sources:
     location: "https://arxiv.org/abs/2412.09710"
     relationship: "adapts"
     note: "The absorber construction used for the sufficiency direction, specialized to pairs."
+  - title: "Pseudorandom hypergraph matchings"
+    authors: ["Stefan Ehard", "Stefan Glock", "Felix Joos"]
+    id: "arXiv:1907.09946"
+    type: "paper"
+    location: "https://arxiv.org/abs/1907.09946"
+    relationship: "background"
+    note: >-
+      Theorem 1.2 gives the matching with a small leftover in every prescribed vertex set that
+      the approximate packing uses. Its formalization comes from the related formalization of
+      Juan Pablo Traverso Gianini listed below.
 
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
@@ -47,13 +54,18 @@ related_formalizations:
       proofs use its hypergraphs, integer spans (Submodule.span), finite sums and filters.
       Mathlib has no clique decompositions and none of the results of the source note.
   - id: "https://github.com/jtraverso/pseudorandom-hypergraph-matchings"
-    relationship: "builds-on"
+    relationship: "adapts"
     note: >-
-      A Lake dependency, the formalization of Ehard, Glock and Joos, Pseudorandom hypergraph
-      matchings. Its Theorem 1.2 gives the matching with a small leftover in every prescribed
-      vertex set (Pseudorandom.exists_matching_with_local_leave_bound), which the approximate
-      packing uses. Its concentration theorem for random colorings gives the random
-      reserve.
+      The formalization of Ehard, Glock and Joos, Pseudorandom hypergraph matchings, by Juan
+      Pablo Traverso Gianini. The files ExistenceOfSteinerSystems/Hypergraph/Basic.lean,
+      Hypergraph/Nibble/, Hypergraph/PseudorandomMatching/, FiniteProductSpace/ and
+      Real/Asymptotics.lean adapt the files of PseudorandomLib at commit
+      3957f3c0dbc34fd310cb5fecf7941fddc9ef6c8f that Theorem 1.2 and the concentration theorem
+      for random colorings need, keeping the author's copyright, to the module system and the
+      style of this library; each file names the file it comes from. The approximate packing
+      uses Theorem 1.2 (Pseudorandom.exists_pseudorandom_matching) through
+      Pseudorandom.exists_matching_with_local_leave_bound, and the random reserve uses the
+      concentration theorem.
   - id: "https://github.com/ShengtongZhang-alt/lovasz-opus"
     relationship: "adapts"
     note: >-
@@ -76,18 +88,9 @@ status:
     graph of small maximum degree, a random reserve covers every such leftover with
     reserve edges, and the absorber absorbs the reserve. The case q of two is the
     decomposition into single edges.
-    The source note replaces the absorber of Lemma 2.3 by an explicit construction from
-    two finite switches. The library proves the ingredients of that construction as
-    well: the integer-span characterization of Lemma 2.1, the splitting switch of
-    Lemma 2.2(i) with both decompositions and both intersection bounds, and the
-    cancellation switch of Lemma 2.2(ii) on prescribed roots with fresh vertices
-    outside the roots. Those results are not used in the sufficiency argument.
-    The threshold is part of the statement: for each clique size there is a threshold
-    n_0 such that the equivalence holds at every order above it, and the library names
-    the least such threshold. Its value is not computed, because the approximate
-    packing used by the sufficiency proof rests on a matching theorem stated with an
-    existential degree scale, and because the size of the finite absorbers is not
-    bounded. The source note makes no attempt at a numerical threshold either.
+    The threshold n_0 is not computed, because the approximate packing used by the
+    sufficiency proof rests on a matching theorem stated with an existential degree
+    scale, and because the size of the finite absorbers is not bounded. The source note makes no attempt at a numerical threshold either.
     Challenge.lean states Theorem 1.1 only. The sorry counts refer to the library and
     Solution.lean; Challenge.lean has one placeholder for its statement.
   sorry_count: 0
@@ -100,14 +103,6 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
       literature_dependencies: []
-    - declaration: "SimpleGraph.exists_isCliqueDecomposition_iff_dvd_of_ge"
-      file: "ExistenceOfSteinerSystems/CompleteGraph.lean"
-      sorry_count: 0
-      axioms: ["propext", "Classical.choice", "Quot.sound"]
-    - declaration: "ExistenceOfSteinerSystems.isCliqueDecomposition_top_dvd"
-      file: "ExistenceOfSteinerSystems/CliqueDecomposition/Divisibility.lean"
-      sorry_count: 0
-      axioms: ["propext", "Classical.choice", "Quot.sound"]
 
 automation:
   methods:
@@ -125,6 +120,11 @@ automation:
         instruction to organize the library in modules. Later, one instruction to make the
         final adjustments that the maintainer's requirements mandate. Later, one instruction to
         merge the work into the main branch, rename the repository and the project, and push.
+        Later, one instruction to adjust the repository to the Palomar submission standards
+        of the maintainer and to copy into it, with credit and in the module system, the
+        part of the pseudorandom matching library that the proof needs; one to keep the
+        imports of the library small for downstream users and fix the warnings; and one to
+        fix the warnings of the copied files as well.
   notes: >-
     Codex and Claude Code agents, directed by Gabriel Dahia, wrote the library,
     Challenge.lean, Solution.lean, the README and this file. Later, the agent moved
@@ -146,7 +146,16 @@ automation:
     Function.Embedding.exists_extend_fresh by Finite, a more general statement. Later, the
     agent renamed the repository, the Lake package, the library and Palomar directories and
     the namespace from ExistenceOfDesigns to ExistenceOfSteinerSystems, and merged the work
-    into the main branch. Every proof is checked by Lean.
+    into the main branch. Later, the agent replaced the Lake dependency on the pseudorandom
+    matching library by copies of the seventeen files that Theorem 1.2 of Ehard, Glock and
+    Joos and the concentration theorem for random colorings need, keeping the author's
+    copyright, naming the original file in each module docstring, renaming them by
+    mathematical object, privatizing their auxiliary lemmas and restyling them to this
+    library. It then replaced the imports of all of Mathlib by the modules each file uses,
+    exposed only the definitions that later files unfold, made public only the imports
+    that statements need, removed the warnings, reduced README.md and this file to the main
+    result, and made the root file import every module of the library. Every proof is
+    checked by Lean.
 
 fidelity:
   divergences: "None."
@@ -164,98 +173,9 @@ alignment:
       module: "ExistenceOfSteinerSystemsPalomar.Challenge"
       status: "proved"
       note: "The library theorem is SimpleGraph.exists_isCliqueDecomposition_iff_dvd."
-    - source: "Necessity in Theorem 1.1"
-      lean: "ExistenceOfSteinerSystems.isCliqueDecomposition_top_dvd"
-      module: "ExistenceOfSteinerSystems.CliqueDecomposition.Divisibility"
-      status: "proved"
-    - source: "Lemma 2.1, the integer span"
-      lean: "SimpleGraph.mem_cliqueSpan_iff_isCliqueDivisibleVector"
-      module: "ExistenceOfSteinerSystems.IntegerSpan.Characterization"
-      status: "proved"
-    - source: "The four-cycle identity in Lemma 2.1"
-      lean: "SimpleGraph.four_cycle_mem_cliqueSpan"
-      module: "ExistenceOfSteinerSystems.IntegerSpan.Basic"
-      status: "proved"
-    - source: "Necessity in Lemma 2.1"
-      lean: "SimpleGraph.isCliqueDivisibleVector_of_mem_cliqueSpan"
-      module: "ExistenceOfSteinerSystems.IntegerSpan.Divisibility"
-      status: "proved"
-    - source: "Reduction to zero-degree vectors in Lemma 2.1"
-      lean: "SimpleGraph.exists_mem_cliqueSpan_sub_diag_eq_zero_edgeDegree_eq_zero"
-      module: "ExistenceOfSteinerSystems.IntegerSpan.DegreeReduction"
-      status: "proved"
-    - source: "Lemma 2.2(i), the first splitting-switch decomposition"
-      lean: "SimpleGraph.SplittingSwitch.isCliqueDecomposition_Q₀"
-      module: "ExistenceOfSteinerSystems.Switch.Splitting.Basic"
-      status: "proved"
-    - source: "Lemma 2.2(i), the second splitting-switch decomposition"
-      lean: "SimpleGraph.SplittingSwitch.isCliqueDecomposition_Q₁"
-      module: "ExistenceOfSteinerSystems.Switch.Splitting.Basic"
-      status: "proved"
-    - source: "Lemma 2.2(i), the quadratic intersection bound"
-      lean: "SimpleGraph.SplittingSwitch.card_inter_Q₁_Q₀_le_two"
-      module: "ExistenceOfSteinerSystems.Switch.Splitting.Intersections"
-      status: "proved"
-    - source: "Lemma 2.2(ii), the positive decomposition in the canonical construction"
-      lean: "SimpleGraph.CancellationSwitch.isCliqueDecomposition_Dplus"
-      module: "ExistenceOfSteinerSystems.Switch.Cancellation.Decompositions"
-      status: "proved"
-    - source: "Lemma 2.2(ii), the negative decomposition in the canonical construction"
-      lean: "SimpleGraph.CancellationSwitch.isCliqueDecomposition_Dminus"
-      module: "ExistenceOfSteinerSystems.Switch.Cancellation.Decompositions"
-      status: "proved"
-    - source: "Lemma 2.2(ii), the induced graph on the canonical roots"
-      lean: "SimpleGraph.CancellationSwitch.inf_cliqueGraph_union_roots"
-      module: "ExistenceOfSteinerSystems.Switch.Cancellation.Roots"
-      status: "proved"
-    - source: "Lemma 2.2(ii), the cancellation switch on prescribed roots"
-      lean: "SimpleGraph.CancellationSwitch.exists_isCliqueDecomposition_pair_of_card_inter_eq_two"
-      module: "ExistenceOfSteinerSystems.Switch.Cancellation.Rooted"
-      status: "proved"
-    - source: "Finite absorber proof, the initial signed clique representation"
-      lean: "SimpleGraph.IsCliqueDivisible.exists_sum_cliqueVector"
-      module: "ExistenceOfSteinerSystems.IntegerSpan.SignedCliqueSum"
-      status: "proved"
-    - source: "Finite absorber proof, the splitting identity"
-      lean: "SimpleGraph.IsCliqueDecomposition.cliqueVector_eq_sub_sum_erase"
-      module: "ExistenceOfSteinerSystems.CliqueDecomposition.IncidenceVector"
-      status: "proved"
-    - source: "Finite absorber proof, the cancellation identity"
-      lean: "SimpleGraph.IsCliqueDecomposition.sub_cliqueVector_eq_sub_sum_erase"
-      module: "ExistenceOfSteinerSystems.CliqueDecomposition.IncidenceVector"
-      status: "proved"
-    - source: "Finite absorber proof, conversion of the positive sum into a decomposition"
-      lean: "SimpleGraph.isCliqueDecomposition_range_of_sum_cliqueVector_eq"
-      module: "ExistenceOfSteinerSystems.CliqueDecomposition.OfIncidenceVector"
-      status: "proved"
-    - source: "Finite absorber proof, splitting-switch attachments on prescribed clique copies"
-      lean: "SimpleGraph.SplittingFamily.map_zero_eq_map_root"
-      module: "ExistenceOfSteinerSystems.SplittingFamily.Basic"
-      status: "proved"
-    - source: "Finite absorber proof, disjoint edges of different attachments outside the old vertices"
-      lean: "SimpleGraph.SplittingFamily.disjoint_sdiff_cliqueGraph_oldVertices"
-      module: "ExistenceOfSteinerSystems.SplittingFamily.Intersections"
-      status: "proved"
-    - source: "Finite absorber proof, the signed identity after all splitting attachments"
-      lean: "SimpleGraph.SplittingFamily.sum_smul_sub_eq_graphVector"
-      module: "ExistenceOfSteinerSystems.SplittingFamily.IncidenceVector"
-      status: "proved"
-    - source: "Lemma 2.3, a finite absorber for every divisible graph"
-      lean: "ExistenceOfSteinerSystems.exists_finite_pair_absorber"
-      module: "ExistenceOfSteinerSystems.FiniteAbsorber.Existence"
-      status: "proved"
-    - source: "Lemma 4.1, an approximate packing"
-      lean: "ExistenceOfSteinerSystems.has_robust_clique_packings"
-      module: "ExistenceOfSteinerSystems.ApproximatePacking.Robust"
-      status: "proved"
-    - source: "Lemma 5.2, the reserve covering sparse leftovers"
-      lean: "ExistenceOfSteinerSystems.eventually_exists_reserve_covering_all_sparse_leftovers"
-      module: "ExistenceOfSteinerSystems.Reserve.Covering"
-      status: "proved"
-    - source: "The final iteration"
-      lean: "ExistenceOfSteinerSystems.eventually_exists_of_sparse_absorbers_of_robust_packings_of_admissible"
-      module: "ExistenceOfSteinerSystems.Absorption.Existence"
-      status: "proved"
+    - source: "The K_q-decompositions of Theorem 1.1"
+      lean: "SimpleGraph.IsCliqueDecomposition"
+      module: "ExistenceOfSteinerSystemsPalomar.Challenge"
 
 acknowledgements: >-
   Lean 4 and Mathlib; the pseudorandom hypergraph matching library of Juan Pablo Traverso

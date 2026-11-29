@@ -14,6 +14,8 @@ import ExistenceOfSteinerSystems.SimpleGraph.CliqueGraphMap
 import ExistenceOfSteinerSystems.Switch.Cancellation.Decompositions
 import ExistenceOfSteinerSystems.Switch.Cancellation.Roots
 import ExistenceOfSteinerSystems.Switch.Splitting.Intersections
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Switches on prescribed roots with fresh vertices

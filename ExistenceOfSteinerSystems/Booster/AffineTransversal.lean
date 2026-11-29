@@ -6,6 +6,10 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.PairDecomposition.Basic
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Transversal clique decompositions from affine functions
@@ -26,7 +30,7 @@ decompose all pairs from distinct parts.
   complete multipartite graph.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -36,7 +40,7 @@ variable {F : Type*} [Field F]
 
 /-- Two values uniquely determine the affine part of a quadratic with prescribed
 leading coefficient. -/
-lemma existsUnique_affine_interpolation (c x y u v : F) (hxy : x ≠ y) :
+private lemma existsUnique_affine_interpolation (c x y u v : F) (hxy : x ≠ y) :
     ∃! ab : F × F, ab.1 * x + ab.2 + c * x ^ 2 = u ∧
       ab.1 * y + ab.2 + c * y ^ 2 = v := by
   let a := (u - v - c * (x ^ 2 - y ^ 2)) / (x - y)
@@ -59,7 +63,7 @@ lemma existsUnique_affine_interpolation (c x y u v : F) (hxy : x ≠ y) :
   linear_combination hx' - hx
 
 /-- A nonzero quadratic cannot vanish at three distinct points. -/
-lemma quadratic_coefficient_eq_zero_of_three_roots
+private lemma quadratic_coefficient_eq_zero_of_three_roots
     (a b c x y z : F) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
     (hx : a * x + b + c * x ^ 2 = 0)
     (hy : a * y + b + c * y ^ 2 = 0)
@@ -74,10 +78,11 @@ lemma quadratic_coefficient_eq_zero_of_three_roots
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq F]
 
 /-- One point in each part, given by an affine function plus a fixed quadratic. -/
+@[expose]
 def transversalBlock (x : ι → F) (c a b : F) : Finset (ι × F) :=
   univ.image (fun i => (i, a * x i + b + c * (x i) ^ 2))
 
-lemma mem_transversalBlock (x : ι → F) (c a b : F) (v : ι × F) :
+private lemma mem_transversalBlock (x : ι → F) (c a b : F) (v : ι × F) :
     v ∈ transversalBlock x c a b ↔ v.2 = a * x v.1 + b + c * (x v.1) ^ 2 := by
   rcases v with ⟨i, y⟩
   simp [transversalBlock, eq_comm]
@@ -89,7 +94,7 @@ lemma transversalBlock_card (x : ι → F) (c a b : F) :
   · intro i j h
     exact congrArg Prod.fst h
 
-lemma transversalBlock_part_injective (x : ι → F) (c a b : F) :
+private lemma transversalBlock_part_injective (x : ι → F) (c a b : F) :
     Set.InjOn Prod.fst (transversalBlock x c a b : Set (ι × F)) := by
   intro u hu v hv hfirst
   apply Prod.ext hfirst
@@ -98,7 +103,7 @@ lemma transversalBlock_part_injective (x : ι → F) (c a b : F) :
   rw [mem_transversalBlock] at hu hv
   rw [hu, hv, hfirst]
 
-lemma transversalBlock_common_root (x : ι → F) (c a b c' a' b' : F)
+private lemma transversalBlock_common_root (x : ι → F) (c a b c' a' b' : F)
     {v : ι × F} (hv : v ∈ transversalBlock x c a b)
     (hv' : v ∈ transversalBlock x c' a' b') :
     (a - a') * x v.1 + (b - b') + (c - c') * (x v.1) ^ 2 = 0 := by
@@ -134,6 +139,7 @@ def transversalPairs : Finset (Finset (ι × F)) :=
   (univ.powersetCard 2).filter (fun e => Set.InjOn Prod.fst (e : Set (ι × F)))
 
 /-- All blocks with the same quadratic coefficient. -/
+@[expose]
 def transversalBlocks (x : ι → F) (c : F) : Finset (Finset (ι × F)) :=
   univ.image (fun ab : F × F => transversalBlock x c ab.1 ab.2)
 
@@ -147,7 +153,7 @@ lemma transversalBlock_pairs_subset (x : ι → F) (c a b : F) :
 
 /-- Every pair in different parts is contained in a unique block of a fixed
 quadratic-coefficient family. -/
-lemma transversalBlocks_unique_cover (x : ι ↪ F) (c : F)
+private lemma transversalBlocks_unique_cover (x : ι ↪ F) (c : F)
     {e : Finset (ι × F)} (he : e ∈ transversalPairs) :
     ∃! b, b ∈ transversalBlocks x c ∧ e ⊆ b := by
   obtain ⟨he, hinj⟩ := mem_filter.mp he

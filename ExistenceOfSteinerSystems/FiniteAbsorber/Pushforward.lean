@@ -6,6 +6,10 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.IntegralDecomposition.Nonnegative
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Relabeling and assembling finite signed absorbers
@@ -21,7 +25,7 @@ public import ExistenceOfSteinerSystems.IntegralDecomposition.Nonnegative
 * `fresh_graph_disjoint_old`: a graph whose edges meet fresh vertices avoids every old graph.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -72,7 +76,7 @@ lemma integerIndicator_biUnion (I : Finset ι)
 
 /-- Turn an injective port selection inside each block family into an
 injection between the two dependent occurrence types. -/
-def indexedPortEmbedding {I : Type*} {r : I → Finset α}
+@[expose] def indexedPortEmbedding {I : Type*} {r : I → Finset α}
     (B : I → Finset (Finset β))
     (port : ∀ i, {e // e ∈ (r i).powersetCard 2} → Finset β)
     (hmem : ∀ i e, port i e ∈ B i) (hinj : ∀ i, Function.Injective (port i)) :

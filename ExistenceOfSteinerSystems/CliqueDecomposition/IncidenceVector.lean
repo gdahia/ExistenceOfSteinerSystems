@@ -8,6 +8,8 @@ module
 public import ExistenceOfSteinerSystems.CliqueDecomposition.Basic
 public import ExistenceOfSteinerSystems.IntegerSpan.GraphVector
 import Mathlib.Algebra.BigOperators.Pi
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Incidence-vector identities for clique decompositions

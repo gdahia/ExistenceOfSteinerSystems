@@ -7,6 +7,7 @@ module
 
 public import ExistenceOfSteinerSystems.Switch.Cancellation.Basic
 import ExistenceOfSteinerSystems.Switch.Cancellation.Decompositions
+import Mathlib.Tactic.Lemma
 
 /-!
 # The roots of the cancellation switch
@@ -33,21 +34,21 @@ lemma right_eq_left_iff (q : ℕ) (i j : Fin q) (y z : ZMod (p q)) :
   rw [right, left, VertexGluing.right_eq_left_iff]
   simp [rootEmbedding, and_left_comm]
 
-@[simp] lemma left_mem_Qplus_iff (q : ℕ) (i : Fin q) (y : ZMod (p q)) :
+@[simp] private lemma left_mem_Qplus_iff (q : ℕ) (i : Fin q) (y : ZMod (p q)) :
     left q (i, y) ∈ Qplus q ↔ y = 0 := by
   simp [Qplus]
 
-@[simp] lemma right_mem_Qminus_iff (q : ℕ) (i : Fin q) (y : ZMod (p q)) :
+@[simp] private lemma right_mem_Qminus_iff (q : ℕ) (i : Fin q) (y : ZMod (p q)) :
     right q (i, y) ∈ Qminus q ↔ y = coordinate q i ^ 2 - coordinate q i := by
   simp [Qminus, C, sub_eq_add_neg]
 
-lemma left_mem_Qminus_iff (q : ℕ) (i : Fin q) (y : ZMod (p q)) :
+private lemma left_mem_Qminus_iff (q : ℕ) (i : Fin q) (y : ZMod (p q)) :
     left q (i, y) ∈ Qminus q ↔ y = 0 ∧ coordinate q i ^ 2 - coordinate q i = 0 := by
   simp only [Qminus, Finset.mem_map, Prod.exists, C, mem_Q₁, right_eq_left_iff,
     add_zero, neg_one_mul]
   grind
 
-lemma right_mem_Qplus_iff (q : ℕ) (i : Fin q) (y : ZMod (p q)) :
+private lemma right_mem_Qplus_iff (q : ℕ) (i : Fin q) (y : ZMod (p q)) :
     right q (i, y) ∈ Qplus q ↔ y = 0 ∧ coordinate q i ^ 2 - coordinate q i = 0 := by
   simp only [Qplus, Finset.mem_map, Prod.exists, mem_Q₀, zero_mul, add_zero]
   constructor
@@ -57,7 +58,7 @@ lemma right_mem_Qplus_iff (q : ℕ) (i : Fin q) (y : ZMod (p q)) :
   · rintro ⟨rfl, hp⟩
     exact ⟨i, 0, rfl, ((right_eq_left_iff q i i 0 0).mpr ⟨rfl, rfl, hp⟩).symm⟩
 
-lemma coordinate_sq_sub_eq_zero_iff (q : ℕ) (i : Fin q) :
+private lemma coordinate_sq_sub_eq_zero_iff (q : ℕ) (i : Fin q) :
     coordinate q i ^ 2 - coordinate q i = 0 ↔ i.val = 0 ∨ i.val = 1 := by
   rw [pow_two, ← mul_sub_one, mul_eq_zero, sub_eq_zero]
   simpa [coordinate, Nat.mod_eq_of_lt (i.isLt.trans (lt_p q)),
@@ -88,13 +89,13 @@ lemma card_Qplus_inter_Qminus (q : ℕ) (hq : 2 ≤ q) :
   rw [Qplus_inter_Qminus q hq]
   simp
 
-lemma left_mem_union_roots_iff (q : ℕ) (v : Fin q × ZMod (p q)) :
+private lemma left_mem_union_roots_iff (q : ℕ) (v : Fin q × ZMod (p q)) :
     left q v ∈ Qplus q ∪ Qminus q ↔ left q v ∈ Qplus q := by
   obtain ⟨i, y⟩ := v
   simp only [Finset.mem_union, left_mem_Qplus_iff, left_mem_Qminus_iff]
   grind
 
-lemma right_mem_union_roots_iff (q : ℕ) (v : Fin q × ZMod (p q)) :
+private lemma right_mem_union_roots_iff (q : ℕ) (v : Fin q × ZMod (p q)) :
     right q v ∈ Qplus q ∪ Qminus q ↔ right q v ∈ Qminus q := by
   obtain ⟨i, y⟩ := v
   simp only [Finset.mem_union, right_mem_Qplus_iff, right_mem_Qminus_iff]

@@ -5,7 +5,12 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfSteinerSystems.Booster.Rooted
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Data.Finset.Card
+import ExistenceOfSteinerSystems.Booster.Rooted
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Relabeling two intersecting roots
@@ -25,7 +30,7 @@ summand.
   intersection sizes, keeping every other vertex fresh.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -60,17 +65,17 @@ def unionPartition (s t : Finset α) :
     · obtain ⟨ht, hs⟩ := mem_sdiff.mp a.property
       simp only [dite_eq_right hs]
 
-@[simp] lemma unionPartition_symm_inl (s t : Finset α) (a : (s \ t : Finset α)) :
+@[simp] private lemma unionPartition_symm_inl (s t : Finset α) (a : (s \ t : Finset α)) :
     ((unionPartition s t).symm (Sum.inl a)).val = a.val := rfl
 
-@[simp] lemma unionPartition_symm_common (s t : Finset α) (a : (s ∩ t : Finset α)) :
+@[simp] private lemma unionPartition_symm_common (s t : Finset α) (a : (s ∩ t : Finset α)) :
     ((unionPartition s t).symm (Sum.inr (Sum.inl a))).val = a.val := rfl
 
-@[simp] lemma unionPartition_symm_right (s t : Finset α) (a : (t \ s : Finset α)) :
+@[simp] private lemma unionPartition_symm_right (s t : Finset α) (a : (t \ s : Finset α)) :
     ((unionPartition s t).symm (Sum.inr (Sum.inr a))).val = a.val := rfl
 
 /-- Match two pairs of roots with the same individual and intersection sizes. -/
-theorem exists_union_equiv (s t : Finset α) (u v : Finset β)
+private theorem exists_union_equiv (s t : Finset α) (u v : Finset β)
     (hs : s.card = u.card) (ht : t.card = v.card)
     (hi : (s ∩ t).card = (u ∩ v).card) :
     ∃ f : (s ∪ t : Finset α) ≃ (u ∪ v : Finset β),
@@ -119,7 +124,7 @@ theorem exists_union_equiv (s t : Finset α) (u v : Finset β)
         Sum.map_inr, unionPartition_symm_right] using (iff_of_true hfb hb)
 
 omit [DecidableEq β] in
-lemma attachEmbedding_map_subset {S : Finset α} {T : Finset β} (f : S ≃ T)
+private lemma attachEmbedding_map_subset {S : Finset α} {T : Finset β} (f : S ≃ T)
     (s : Finset α) (t : Finset β) (hs : s ⊆ S) (ht : t ⊆ T)
     (hf : ∀ a, (f a).val ∈ t ↔ a.val ∈ s) :
     s.map (attachEmbedding S T f) = t.map Function.Embedding.inl := by

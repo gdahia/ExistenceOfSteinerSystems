@@ -5,13 +5,15 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfSteinerSystems.Switch.Cancellation.Blocks
 public import ExistenceOfSteinerSystems.Switch.Cancellation.Rooted
 import ExistenceOfSteinerSystems.CliqueDecomposition.Map
 import ExistenceOfSteinerSystems.Embedding.FinsetPairEquiv
 import ExistenceOfSteinerSystems.Embedding.RootRelabeling
 import ExistenceOfSteinerSystems.SimpleGraph.CliqueGraphMap
+import ExistenceOfSteinerSystems.Switch.Cancellation.Blocks
 import ExistenceOfSteinerSystems.Switch.Cancellation.Roots
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # A rooted cancellation switch against the shared vertices
@@ -26,7 +28,7 @@ the edge between the roots.
   but the roots containing both shared vertices.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph.CancellationSwitch
 
@@ -36,7 +38,7 @@ variable {α : Type*} [DecidableEq α] {q : ℕ}
 
 /-- The vertices shared by the two roots of a rooted cancellation switch are the images of
 the two shared vertices of the canonical switch. -/
-lemma rootedShared_eq (hq : 2 ≤ q) {s t : Finset α} {f : Vertex q ↪ RootedVertex α q}
+private lemma rootedShared_eq (hq : 2 ≤ q) {s t : Finset α} {f : Vertex q ↪ RootedVertex α q}
     (hf : (Qplus q).map f = s.map (rootInclusion α q))
     (hf' : (Qminus q).map f = t.map (rootInclusion α q)) :
     (s ∩ t).map (rootInclusion α q) = {f (sharedVertex0 q hq), f (sharedVertex1 q hq)} := by

@@ -6,8 +6,13 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.Hypergraph.Clique
+import Aesop.Frontend.Tactic
+import Aesop.Main
 import ExistenceOfSteinerSystems.Hypergraph.CliqueOverlap
 import ExistenceOfSteinerSystems.Reserve.Matching
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Completing uncovered pairs inside a reserve
@@ -28,7 +33,7 @@ candidates, so every uncovered pair is covered without reusing any reserve pair.
   pair has many reserve completions.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -41,7 +46,7 @@ def cliqueReserveChoices (V : Finset α) (k : ℕ) (R : Finset (Finset α)) (e :
     Finset (Finset (Finset α)) :=
   ((cliqueHypergraph V k).filter (fun Q => e ∈ Q ∧ Q.erase e ⊆ R)).image (·.erase e)
 
-lemma mem_cliqueReserveChoices {V : Finset α} {k : ℕ} {R : Finset (Finset α)}
+private lemma mem_cliqueReserveChoices {V : Finset α} {k : ℕ} {R : Finset (Finset α)}
     {e : Finset α} {C : Finset (Finset α)} :
     C ∈ cliqueReserveChoices V k R e ↔
       ∃ Q ∈ cliqueHypergraph V k, e ∈ Q ∧ Q.erase e ⊆ R ∧ Q.erase e = C := by
@@ -60,14 +65,14 @@ lemma cliqueReserveChoices_size {V : Finset α} {k : ℕ} {R : Finset (Finset α
   obtain ⟨Q, hQ, heQ, _, rfl⟩ := mem_cliqueReserveChoices.mp hC
   rw [card_erase_of_mem heQ, cliqueHypergraph_uniform V k Q hQ]
 
-lemma cliqueReserveChoices_insert {V : Finset α} {k : ℕ} {R : Finset (Finset α)}
+private lemma cliqueReserveChoices_insert {V : Finset α} {k : ℕ} {R : Finset (Finset α)}
     {e : Finset α} {C : Finset (Finset α)} (hC : C ∈ cliqueReserveChoices V k R e) :
     insert e C ∈ cliqueHypergraph V k := by
   obtain ⟨Q, hQ, heQ, _, rfl⟩ := mem_cliqueReserveChoices.mp hC
   simpa only [insert_erase heQ] using hQ
 
 /-- Erasing the distinguished pair does not identify two candidate cliques. -/
-lemma cliqueReserveChoices_card (V : Finset α) (k : ℕ) (R : Finset (Finset α))
+private lemma cliqueReserveChoices_card (V : Finset α) (k : ℕ) (R : Finset (Finset α))
     (e : Finset α) :
     (cliqueReserveChoices V k R e).card =
       ((cliqueHypergraph V k).filter (fun Q => e ∈ Q ∧ Q.erase e ⊆ R)).card := by
@@ -78,7 +83,7 @@ lemma cliqueReserveChoices_card (V : Finset α) (k : ℕ) (R : Finset (Finset α
   simpa only [insert_erase heQ, insert_erase heQ'] using congrArg (insert e) heq
 
 /-- Resource usage is bounded by the complete clique hypergraph's codegrees. -/
-lemma cliqueReserveChoices_degree_le (V : Finset α) (k : ℕ) (R : Finset (Finset α))
+private lemma cliqueReserveChoices_degree_le (V : Finset α) (k : ℕ) (R : Finset (Finset α))
     (e f : Finset α) :
     Pseudorandom.degree (cliqueReserveChoices V k R e) f ≤
       Pseudorandom.codegree (cliqueHypergraph V k) e f := by
@@ -92,7 +97,7 @@ lemma cliqueReserveChoices_degree_le (V : Finset α) (k : ℕ) (R : Finset (Fins
   exact mem_filter.mpr ⟨hQ, heQ, mem_of_mem_erase hfQ⟩
 
 /-- A pair outside the reserve never appears as a resource. -/
-lemma cliqueReserveChoices_degree_eq_zero {V : Finset α} {k : ℕ}
+private lemma cliqueReserveChoices_degree_eq_zero {V : Finset α} {k : ℕ}
     {R : Finset (Finset α)} {e f : Finset α} (hf : f ∉ R) :
     Pseudorandom.degree (cliqueReserveChoices V k R e) f = 0 := by
   apply card_eq_zero.mpr
@@ -100,7 +105,7 @@ lemma cliqueReserveChoices_degree_eq_zero {V : Finset α} {k : ℕ}
   intro C hC hfC
   exact hf (cliqueReserveChoices_subset hC hfC)
 
-lemma cliqueReserveChoices_root_degree (V : Finset α) (k : ℕ)
+private lemma cliqueReserveChoices_root_degree (V : Finset α) (k : ℕ)
     (R : Finset (Finset α)) (e : Finset α) :
     Pseudorandom.degree (cliqueReserveChoices V k R e) e = 0 := by
   apply card_eq_zero.mpr

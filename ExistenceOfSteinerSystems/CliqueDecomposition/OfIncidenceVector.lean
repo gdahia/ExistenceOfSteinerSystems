@@ -9,6 +9,8 @@ public import ExistenceOfSteinerSystems.CliqueDecomposition.Basic
 public import ExistenceOfSteinerSystems.IntegerSpan.GraphVector
 import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Decompositions from incidence-vector sums
@@ -30,7 +32,7 @@ namespace SimpleGraph
 variable {α ι : Type*} [DecidableEq α] [Fintype ι]
 
 /-- The incidence sum counts the indices whose blocks contain a given pair. -/
-lemma card_filter_mem_of_sum_cliqueVector_eq {G : SimpleGraph α} [DecidableRel G.Adj]
+private lemma card_filter_mem_of_sum_cliqueVector_eq {G : SimpleGraph α} [DecidableRel G.Adj]
     {C : ι → Finset α} (h : ∑ i, cliqueVector (C i) = graphVector G)
     {x y : α} (hxy : x ≠ y) :
     (Finset.univ.filter (fun i ↦ x ∈ C i ∧ y ∈ C i)).card = if G.Adj x y then 1 else 0 := by

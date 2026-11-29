@@ -13,6 +13,8 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Degrees
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Labels
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Load
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Union
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
 
 /-!
 # Certificates for a simultaneous star phase
@@ -27,7 +29,7 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Union
 * `starPhase_isRefiner`: the assembled star family refines every divisible original input.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -37,27 +39,30 @@ variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
 variable {s q M : ℕ} {m : Fin s → ℕ}
 
 /-- The input labels of one component embedded in the star-phase label space. -/
+@[expose]
 noncomputable def starPhaseLocalInput (input : StarPhaseInput m ↪ ι) (i : Fin s) :
     Finset (ι ⊕ StarPhaseNewLabel m q M) :=
   (starPhaseInputFiber input i).map Function.Embedding.inl
 
 /-- The reserve of one local star component embedded in the global label space. -/
-noncomputable def starPhaseLocalReserve (input : StarPhaseInput m ↪ ι)
+@[expose] noncomputable def starPhaseLocalReserve (input : StarPhaseInput m ↪ ι)
     (H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))) (i : Fin s) :=
   (localStarReserve M (H i) (J i)).map (starPhaseLabelMap input i)
 
 /-- The remainder of one local star component embedded in the global label space. -/
+@[expose]
 noncomputable def starPhaseLocalRemainder (input : StarPhaseInput m ↪ ι)
     (H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))) (i : Fin s) :=
   (localStarRemainder M (H i) (J i)).map (starPhaseLabelMap input i)
 
 /-- The refinement pieces of one local star component embedded in the global label space. -/
+@[expose]
 noncomputable def starPhaseLocalFamily (input : StarPhaseInput m ↪ ι)
     (H : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))) (i : Fin s) :=
   (localStarFamily M (H i)).map (mapEmbedding (starPhaseLabelMap input i)).toEmbedding
 
 open Classical in
-lemma starPhaseLocalInput_eq (input : StarPhaseInput m ↪ ι) (i : Fin s) :
+private lemma starPhaseLocalInput_eq (input : StarPhaseInput m ↪ ι) (i : Fin s) :
     starPhaseLocalInput (q := q) (M := M) input i =
       ((matchingInput (m i) q).map Function.Embedding.inl).map (starPhaseLabelMap input i) := by
   classical
@@ -117,7 +122,7 @@ lemma starPhaseLocalParticipation {k D : ℕ} (hk : 2 ≤ k)
       (starPhaseLocalRemainder (M := M) input H J i) (starPhaseLocalFamily (M := M) input H i) := by
   classical
   rw [starPhaseLocalInput_eq]
-  exact (localStarFamily_participation hk (hH i) (hX i) (hD i)).map_labels
+  exact (localStarFamily_participation (M := M) (J := J i) hk (hH i) (hX i) (hD i)).map_labels
     (starPhaseLabelMap input i)
 
 open Classical in

@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Data.Finset.Image
 import Mathlib.Data.Set.Finite.Range
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Embeddings with fresh vertices

@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LocalStar.Basic
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Matching.Template
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
 
 /-!
 # Existence and placement locality of local star refiners
@@ -20,7 +22,7 @@ injective on every refinement piece.
 * `exists_local_star_refiner`: local star refiners exist for every number of input leaves.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -28,7 +30,7 @@ open Finset Pseudorandom
 
 variable {β : Type} [DecidableEq β]
 
-lemma localStarFamily_input_vertex_bound {M : ℕ} {H : Finset (Finset β)}
+private lemma localStarFamily_input_vertex_bound {M : ℕ} {H : Finset (Finset β)}
     {X : Finset β} (hX : ∀ T ∈ H, (T ∩ X).card ≤ 1)
     {Q : Finset (LocalStarLabel β M)} (hQ : Q ∈ localStarFamily M H) :
     ((Q.biUnion (localStarSupport M)) ∩
@@ -46,7 +48,7 @@ lemma localStarFamily_input_vertex_bound {M : ℕ} {H : Finset (Finset β)}
   rw [heq, card_map]
   exact hX T hT
 
-lemma localStarFamily_window {M : ℕ} {H : Finset (Finset β)}
+private lemma localStarFamily_window {M : ℕ} {H : Finset (Finset β)}
     (W : ℕ → Finset β) (m : ℕ) (hwindow : ∀ T ∈ H, ∃ i < m, T ⊆ W i)
     {Q : Finset (LocalStarLabel β M)} (hQ : Q ∈ localStarFamily M H) :
     ∃ i < m, Q.biUnion (localStarSupport M) ⊆

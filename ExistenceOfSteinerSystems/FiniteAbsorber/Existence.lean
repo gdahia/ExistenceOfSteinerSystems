@@ -9,6 +9,8 @@ public import ExistenceOfSteinerSystems.FiniteAbsorber.Size
 import ExistenceOfSteinerSystems.Embedding.FiniteExtension
 import ExistenceOfSteinerSystems.FiniteAbsorber.Basic
 import ExistenceOfSteinerSystems.PairDecomposition.Map
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Every divisible pair graph has a finite absorber
@@ -22,7 +24,7 @@ apply signed clique switching, and absorb the padding into the fresh summand.
 * `has_finite_absorbers`: finite absorbers exist for every block size at least three.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

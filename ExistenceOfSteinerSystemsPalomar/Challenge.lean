@@ -12,17 +12,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Clique
 
 For each `q ≥ 2` there is a threshold `n₀` such that, for every `n ≥ n₀`, the complete graph on
 `Fin n` has a decomposition into cliques of size `q` exactly when `q - 1 ∣ n - 1` and
-`q.choose 2 ∣ n.choose 2`. The proofs are in `Solution.lean`.
+`q.choose 2 ∣ n.choose 2`. A decomposition is a family of cliques of size `q` such that every
+edge lies in exactly one of them.
 
-## Main definitions
-
-* `SimpleGraph.IsCliqueDecomposition`: every edge of `G` lies in exactly one member of a family
-  of cliques of size `q`.
-
-## Main statements
-
-* `SimpleGraph.exists_isCliqueDecomposition_iff_dvd'`: Wilson's theorem for clique
-  decompositions, with a `sorry` placeholder.
+The proofs are in `Solution.lean`.
 -/
 
 @[expose] public section

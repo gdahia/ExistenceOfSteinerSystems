@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.IntegerSpan.FourCycles
 import Mathlib.Algebra.Ring.Pi
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Zero-degree vectors in the integer clique span
@@ -25,7 +27,7 @@ Induction on the number of such edges reduces to a difference of weighted stars.
   the integer clique span.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph
 
@@ -33,14 +35,14 @@ open Finset
 
 variable {α : Type*} [DecidableEq α]
 
-lemma edgeVector_eq_zero_of_notMem {a b : α} {e : Sym2 α} (ha : a ∉ e) :
+private lemma edgeVector_eq_zero_of_notMem {a b : α} {e : Sym2 α} (ha : a ∉ e) :
     edgeVector a b e = 0 := by
   by_cases he : e = s(a, b)
   · subst e
     simp at ha
   · simp [edgeVector, he]
 
-lemma fourCycleVector_apply_of_notMem {a c i j : α} {e : Sym2 α}
+private lemma fourCycleVector_apply_of_notMem {a c i j : α} {e : Sym2 α}
     (ha : a ∉ e) (hc : c ∉ e) : fourCycleVector a c i j e = edgeVector i j e := by
   simp [fourCycleVector, edgeVector_eq_zero_of_notMem ha,
     edgeVector_comm i a, edgeVector_comm j c, edgeVector_eq_zero_of_notMem hc]
@@ -49,7 +51,7 @@ lemma fourCycleVector_apply_of_notMem {a c i j : α} {e : Sym2 α}
 def subtractFourCycle (w : Sym2 α → ℤ) (a c i j : α) : Sym2 α → ℤ :=
   w - w s(i, j) • fourCycleVector a c i j
 
-lemma subtractFourCycle_diag (w : Sym2 α → ℤ) (a c i j v : α) :
+private lemma subtractFourCycle_diag (w : Sym2 α → ℤ) (a c i j v : α) :
     subtractFourCycle w a c i j s(v, v) = w s(v, v) := by
   simp [subtractFourCycle]
 
@@ -59,18 +61,18 @@ variable [Fintype α]
 def awaySupport (a c : α) (w : Sym2 α → ℤ) : Finset (Sym2 α) :=
   univ.filter (fun e ↦ w e ≠ 0 ∧ a ∉ e ∧ c ∉ e)
 
-@[simp] lemma mem_awaySupport {a c : α} {w : Sym2 α → ℤ} {e : Sym2 α} :
+@[simp] private lemma mem_awaySupport {a c : α} {w : Sym2 α → ℤ} {e : Sym2 α} :
     e ∈ awaySupport a c w ↔ w e ≠ 0 ∧ a ∉ e ∧ c ∉ e := by
   simp [awaySupport]
 
-lemma edgeDegree_subtractFourCycle (w : Sym2 α → ℤ) {a c i j : α}
+private lemma edgeDegree_subtractFourCycle (w : Sym2 α → ℤ) {a c i j : α}
     (h : [a, c, i, j].Nodup) (v : α) :
     edgeDegree (subtractFourCycle w a c i j) v = edgeDegree w v := by
   rw [subtractFourCycle, edgeDegree_sub, edgeDegree_smul, edgeDegree_fourCycleVector h,
     mul_zero, sub_zero]
 
 /-- The subtraction removes exactly the selected edge from the support away from the roots. -/
-lemma awaySupport_subtractFourCycle (w : Sym2 α → ℤ) (a c : α) {i j : α} (hij : i ≠ j) :
+private lemma awaySupport_subtractFourCycle (w : Sym2 α → ℤ) (a c : α) {i j : α} (hij : i ≠ j) :
     awaySupport a c (subtractFourCycle w a c i j) = (awaySupport a c w).erase s(i, j) := by
   ext e
   by_cases ha : a ∈ e
@@ -84,13 +86,13 @@ lemma awaySupport_subtractFourCycle (w : Sym2 α → ℤ) (a c : α) {i j : α} 
         simp [edgeVector, hij]
       · simp [edgeVector, he, ha, hc]
 
-lemma card_awaySupport_subtractFourCycle_lt (w : Sym2 α → ℤ) (a c : α) {i j : α}
+private lemma card_awaySupport_subtractFourCycle_lt (w : Sym2 α → ℤ) (a c : α) {i j : α}
     (hij : i ≠ j) (he : s(i, j) ∈ awaySupport a c w) :
     (awaySupport a c (subtractFourCycle w a c i j)).card < (awaySupport a c w).card := by
   rw [awaySupport_subtractFourCycle w a c hij, card_erase_of_mem he]
   exact Nat.sub_lt (card_pos.mpr ⟨_, he⟩) (by grind)
 
-lemma apply_mk_eq_zero_of_awaySupport_eq_empty {w : Sym2 α → ℤ} {a c : α}
+private lemma apply_mk_eq_zero_of_awaySupport_eq_empty {w : Sym2 α → ℤ} {a c : α}
     (h : awaySupport a c w = ∅) {x y : α}
     (hxa : x ≠ a) (hxc : x ≠ c) (hya : y ≠ a) (hyc : y ≠ c) : w s(x, y) = 0 := by
   by_contra hxy
@@ -99,7 +101,7 @@ lemma apply_mk_eq_zero_of_awaySupport_eq_empty {w : Sym2 α → ℤ} {a c : α}
   simp [h] at he
 
 /-- Repeated four-cycle subtraction reduces a zero-degree vector to two weighted stars. -/
-lemma mem_cliqueSpan_of_edgeDegree_eq_zero_of_distinct {q : ℕ} (hq : 2 ≤ q)
+private lemma mem_cliqueSpan_of_edgeDegree_eq_zero_of_distinct {q : ℕ} (hq : 2 ≤ q)
     (hcard : q + 2 ≤ Fintype.card α) {a c j : α} (hac : a ≠ c) (hja : j ≠ a) (hjc : j ≠ c)
     (w : Sym2 α → ℤ) (hdiag : ∀ v, w s(v, v) = 0)
     (hdegree : ∀ v, edgeDegree w v = 0) : w ∈ cliqueSpan α q := by

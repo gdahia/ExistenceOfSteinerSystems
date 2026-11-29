@@ -9,6 +9,9 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multigraph
 import ExistenceOfSteinerSystems.SparseAbsorber.PlacementLoad
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.FakeEdge.Relabeling
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.FakeEdge.ReplacementIncidence
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Bounded-load replacement of labeled edges by positive fake edges
@@ -21,14 +24,14 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.FakeEdge.ReplacementInci
   private fake edge.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
 open Finset
 
 /-- Relabel the two roots of one fixed fake-edge template. -/
-theorem fake_edge_template_on_two_vertices {α : Type*} [DecidableEq α] [Fintype α]
+private theorem fake_edge_template_on_two_vertices {α : Type*} [DecidableEq α] [Fintype α]
     (k N : ℕ) (F : Finset (Finset (Fin 2 ⊕ Fin N)))
     (hF : Pseudorandom.IsUniform F 2) (hfresh : ∀ q ∈ F, ∃ v, Sum.inr v ∈ q)
     (hsig : HasPairEdgeSignature k ((univ : Finset (Fin 2)).map Function.Embedding.inl) F)
@@ -55,7 +58,7 @@ theorem fake_edge_template_on_two_vertices {α : Type*} [DecidableEq α] [Fintyp
       rw [map_map, hemb, ← map_map, map_univ_equiv]
     simpa only [hroot] using hsig.map g.toEmbedding
 
-lemma mapped_graph_support_card_le {α β : Type*} [DecidableEq β]
+private lemma mapped_graph_support_card_le {α β : Type*} [DecidableEq β]
     [Fintype α] (A : Finset (Finset α)) (g : α ↪ β) :
     ((A.map (mapEmbedding g).toEmbedding).biUnion id).card ≤ Fintype.card α := by
   have hsub : (A.map (mapEmbedding g).toEmbedding).biUnion id ⊆ univ.map g := by
@@ -66,7 +69,7 @@ lemma mapped_graph_support_card_le {α β : Type*} [DecidableEq β]
     exact mem_map.mpr ⟨a, mem_univ _, hav⟩
   simpa using card_le_card hsub
 
-lemma subtype_root_map {α : Type*} (S : Finset α) (N : ℕ)
+private lemma subtype_root_map {α : Type*} (S : Finset α) (N : ℕ)
     (g : S ⊕ Fin N ↪ α) (hg : ∀ a, g (Sum.inl a) = a.val) :
     ((univ : Finset S).map Function.Embedding.inl).map g = S := by
   ext v

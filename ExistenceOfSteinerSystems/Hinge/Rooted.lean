@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.Hinge.Basic
 import ExistenceOfSteinerSystems.Hinge.TwoRootEmbedding
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Hinges on prescribed roots
@@ -21,7 +23,7 @@ every old vertex outside the two prescribed cliques.
 * `exists_rooted_hinge`: two cliques sharing one pair admit a hinge on a finite extension.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

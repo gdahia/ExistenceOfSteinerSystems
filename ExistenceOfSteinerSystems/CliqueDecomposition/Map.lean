@@ -6,6 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.CliqueDecomposition.Basic
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Transporting clique decompositions

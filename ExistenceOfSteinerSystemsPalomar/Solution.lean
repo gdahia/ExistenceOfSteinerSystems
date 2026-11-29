@@ -3,7 +3,7 @@ Copyright (c) 2026 Gabriel Dahia. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Gabriel Dahia
 -/
-module
+module -- shake: keep-all
 
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import ExistenceOfSteinerSystems.CliqueDecomposition.Basic
@@ -12,14 +12,8 @@ import ExistenceOfSteinerSystems.CompleteGraph
 /-!
 # Wilson's theorem for clique decompositions
 
-The statement of `Challenge.lean`, which is the library theorem
-`SimpleGraph.exists_isCliqueDecomposition_iff_dvd` with a prime added to its name. The definition
-`SimpleGraph.IsCliqueDecomposition` is that of the library.
-
-## Main statements
-
-* `SimpleGraph.exists_isCliqueDecomposition_iff_dvd'`: Wilson's theorem for clique
-  decompositions.
+The statement of `Challenge.lean`, proved by the library theorem with the same name without the
+prime. The definition `SimpleGraph.IsCliqueDecomposition` is that of the library.
 -/
 
 public section

@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.IntegerSpan.GraphVector
 import ExistenceOfSteinerSystems.IntegerSpan.SignedCliqueSum
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Indexed copies of cliques
@@ -25,7 +27,7 @@ These indices distinguish the fresh vertices used for different switch attachmen
   negative indexed copies satisfying the edge identity.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph
 
@@ -39,7 +41,7 @@ abbrev CliqueCopies (m : {s : Finset α // s.card = q} → ℕ) :=
 def copiedClique {m : {s : Finset α // s.card = q} → ℕ} : CliqueCopies m → Finset α
   | ⟨s, _⟩ => s.val
 
-lemma card_copiedClique {m : {s : Finset α // s.card = q} → ℕ} (i : CliqueCopies m) :
+private lemma card_copiedClique {m : {s : Finset α // s.card = q} → ℕ} (i : CliqueCopies m) :
     (copiedClique i).card = q := by
   obtain ⟨⟨s, hs⟩, i⟩ := i
   exact hs
@@ -47,11 +49,11 @@ lemma card_copiedClique {m : {s : Finset α // s.card = q} → ℕ} (i : CliqueC
 variable [Fintype α] [DecidableEq α]
 
 omit [DecidableEq α] in
-lemma card_cliqueCopies (m : {s : Finset α // s.card = q} → ℕ) :
+private lemma card_cliqueCopies (m : {s : Finset α // s.card = q} → ℕ) :
     Fintype.card (CliqueCopies m) = ∑ s, m s := by
   simp [CliqueCopies]
 
-lemma sum_copiedCliqueVector (m : {s : Finset α // s.card = q} → ℕ) :
+private lemma sum_copiedCliqueVector (m : {s : Finset α // s.card = q} → ℕ) :
     ∑ i : CliqueCopies m, cliqueVector (copiedClique i) = ∑ s, m s • cliqueVector s.val := by
   rw [Fintype.sum_sigma]
   simp [copiedClique]

@@ -8,6 +8,8 @@ module
 public import ExistenceOfSteinerSystems.Gluing.VertexFamily
 public import ExistenceOfSteinerSystems.Switch.Splitting.Basic
 import ExistenceOfSteinerSystems.CliqueDecomposition.Map
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Splitting switches attached to an indexed clique family
@@ -29,7 +31,7 @@ are disjoint, even when two occurrences have the same root clique.
 * `SimpleGraph.SplittingFamily.card_vertex`: the number of common vertices.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph.SplittingFamily
 
@@ -42,22 +44,23 @@ abbrev Vertex (α ι : Type*) (q : ℕ) :=
   VertexFamilyGluing.Vertex α (fun _ : ι ↦ Q₀ q 0 0)
 
 /-- Identify the canonical zero clique with the prescribed root of each copy. -/
+@[expose]
 noncomputable def rootEmbedding (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
     (i : ι) : (Q₀ q 0 0) ↪ α :=
   (Finset.equivOfCardEq ((isNClique_Q₀ q 0 0).card_eq.trans (hC i).symm)).toEmbedding.trans
     (Function.Embedding.subtype (· ∈ C i))
 
-lemma range_rootEmbedding (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (i : ι) :
+private lemma range_rootEmbedding (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (i : ι) :
     Set.range (rootEmbedding C hC i) = (C i : Set α) := by
   simp [rootEmbedding, Set.range_comp]
 
 /-- The embedding of one splitting switch into the common vertex set. -/
-noncomputable def embedding (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
+@[expose] noncomputable def embedding (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
     (i : ι) : (Fin q × ZMod (p q)) ↪ Vertex α ι q :=
   VertexFamilyGluing.right (fun _ : ι ↦ Q₀ q 0 0) (rootEmbedding C hC) i
 
 /-- The old vertices are included without changing their labels. -/
-def rootInclusion (α ι : Type*) (q : ℕ) : α ↪ Vertex α ι q :=
+@[expose] def rootInclusion (α ι : Type*) (q : ℕ) : α ↪ Vertex α ι q :=
   VertexFamilyGluing.left (fun _ : ι ↦ Q₀ q 0 0)
 
 lemma map_zero_eq_map_root (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (i : ι) :
@@ -66,7 +69,7 @@ lemma map_zero_eq_map_root (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (
   exact VertexFamilyGluing.map_root_eq_map_left (rootEmbedding C hC) i
     (range_rootEmbedding C hC i)
 
-lemma isCliqueDecomposition_map_Q₀ (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (i : ι) :
+private lemma isCliqueDecomposition_map_Q₀ (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (i : ι) :
     ((P q).map (embedding C hC i)).IsCliqueDecomposition q
       ((Finset.map (embedding C hC i)) '' {s | ∃ a d, Q₀ q a d = s}) := by
   exact (isCliqueDecomposition_Q₀ q).map (embedding C hC i)

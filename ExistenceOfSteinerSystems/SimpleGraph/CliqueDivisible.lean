@@ -6,6 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Finite
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Divisible graphs
@@ -24,14 +26,14 @@ by `q.choose 2`. These conditions are preserved by subtracting a divisible subgr
   graph.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph
 
 variable {α : Type*}
 
 /-- The degree and edge-count divisibility conditions for a clique decomposition. -/
-def IsCliqueDivisible (G : SimpleGraph α) (q : ℕ) : Prop :=
+@[expose] def IsCliqueDivisible (G : SimpleGraph α) (q : ℕ) : Prop :=
   (∀ v, q - 1 ∣ (G.neighborSet v).ncard) ∧ q.choose 2 ∣ G.edgeSet.ncard
 
 lemma isCliqueDivisible_iff [Fintype α] (G : SimpleGraph α) (q : ℕ)
@@ -40,7 +42,7 @@ lemma isCliqueDivisible_iff [Fintype α] (G : SimpleGraph α) (q : ℕ)
   simp [IsCliqueDivisible, degree, neighborFinset, edgeFinset, Set.ncard_eq_toFinset_card']
 
 /-- The empty graph satisfies both divisibility conditions. -/
-lemma isCliqueDivisible_bot (q : ℕ) : (⊥ : SimpleGraph α).IsCliqueDivisible q := by
+private lemma isCliqueDivisible_bot (q : ℕ) : (⊥ : SimpleGraph α).IsCliqueDivisible q := by
   simp [IsCliqueDivisible]
 
 /-- Divisibility is preserved by removing a divisible subgraph. -/

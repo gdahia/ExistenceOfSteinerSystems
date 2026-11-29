@@ -9,6 +9,9 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.SparseC
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.WeakStep
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.Finite
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.Terminal
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Sparse refiners from finite weak refinement
@@ -19,11 +22,11 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.Terminal
 * `HasWeakPairRefineDown.toSparse`: the weak refinement step gives sparse pair refiners.
 -/
 
-@[expose] public section
+public section
 namespace ExistenceOfSteinerSystems
 open Finset Filter
 
-lemma labeled_pair_card_le_real_degree {α ι : Type*}
+private lemma labeled_pair_card_le_real_degree {α ι : Type*}
     [DecidableEq α] (p : ι → Finset α)
     (X : Finset ι) (S : Finset α) (d : ℝ)
     (hs : ∀ i ∈ X, p i ∈ S.powersetCard 2)

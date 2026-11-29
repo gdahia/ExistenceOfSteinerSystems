@@ -6,8 +6,12 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.PairDecomposition.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import ExistenceOfSteinerSystems.ApproximatePacking.CliquePacking
-import PseudorandomLib.Asymptotics
+import ExistenceOfSteinerSystems.Real.Asymptotics
+import Mathlib.Analysis.SpecialFunctions.Choose
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Tactic.Lemma
 
 /-!
 # Asymptotic clique counts
@@ -23,14 +27,14 @@ hypotheses in the complete-graph packing theorem.
   graph has degree at most any fixed fraction of `n - 1` at every vertex.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
 open Filter Asymptotics
 open scoped Topology
 
-lemma isEquivalent_nat_sub_cast (a : ℕ) :
+private lemma isEquivalent_nat_sub_cast (a : ℕ) :
     (fun n : ℕ => ((n - a : ℕ) : ℝ)) ~[atTop] (fun n : ℕ => (n : ℝ)) := by
   have hz : ∀ᶠ n : ℕ in atTop, (n : ℝ) ≠ 0 := by
     filter_upwards [eventually_ge_atTop 1] with n hn
@@ -44,7 +48,7 @@ lemma isTheta_shifted_choose (a b : ℕ) :
   exact ((isTheta_choose b).comp_tendsto (tendsto_sub_atTop_nat a)).trans
     ((isEquivalent_nat_sub_cast a).pow b).isTheta
 
-lemma isTheta_shifted_choose_rpow (a b : ℕ) (c : ℝ) :
+private lemma isTheta_shifted_choose_rpow (a b : ℕ) (c : ℝ) :
     (fun n : ℕ => ((n - a).choose b : ℝ) ^ c) =Θ[atTop]
       (fun n : ℕ => (n : ℝ) ^ ((b : ℝ) * c)) := by
   have h := (isTheta_shifted_choose a b).rpow (r := c)
@@ -61,7 +65,7 @@ lemma isLittleO_nat_rpow {p q : ℝ} (hpq : p < q) :
   simpa only [Real.norm_eq_abs,
     abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg n) _)] using hn
 
-lemma isLittleO_shifted_choose_rpow (a b d e : ℕ) (p q : ℝ)
+private lemma isLittleO_shifted_choose_rpow (a b d e : ℕ) (p q : ℝ)
     (hpq : (b : ℝ) * p < (e : ℝ) * q) :
     (fun n : ℕ => ((n - a).choose b : ℝ) ^ p) =o[atTop]
       (fun n : ℕ => ((n - d).choose e : ℝ) ^ q) :=
@@ -78,7 +82,7 @@ lemma tendsto_shifted_choose_atTop (a b : ℕ) (hb : 0 < b) :
   simpa [Function.comp_def] using h.mpr ht'
 
 /-- An exponential of any positive power of a growing clique count dominates polynomials. -/
-lemma eventually_pow_le_exp_choose_rpow (a b p : ℕ) (hb : 0 < b) {c : ℝ} (hc : 0 < c) :
+private lemma eventually_pow_le_exp_choose_rpow (a b p : ℕ) (hb : 0 < b) {c : ℝ} (hc : 0 < c) :
     ∀ᶠ n : ℕ in atTop, (n : ℝ) ^ p ≤ Real.exp (((n - a).choose b : ℝ) ^ c) := by
   have hbc : 0 < (b : ℝ) * c := mul_pos (by exact_mod_cast hb) hc
   have hlog := ((isLittleO_log_rpow_atTop hbc).comp_tendsto

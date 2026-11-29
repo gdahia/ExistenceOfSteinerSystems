@@ -6,6 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Multigraph
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Composition of refiners with remainder
@@ -25,7 +28,7 @@ formalizes composition without making any assumptions about multiplicities.
   leftover.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -49,7 +52,7 @@ lemma IsLabeledPairDivisible.union {k : ℕ} {p : ι → Finset α} {E F : Finse
     rw [labeledPairDegree_union p hEF]
     exact dvd_add (hE.2 v) (hF.2 v)
 
-lemma IsLabeledPairDivisible.sdiff {k : ℕ} {p : ι → Finset α} {E F : Finset ι}
+private lemma IsLabeledPairDivisible.sdiff {k : ℕ} {p : ι → Finset α} {E F : Finset ι}
     (hE : IsLabeledPairDivisible k p E) (hF : IsLabeledPairDivisible k p F)
     (hFE : F ⊆ E) : IsLabeledPairDivisible k p (E \ F) := by
   constructor
@@ -182,7 +185,7 @@ theorem IsLabeledPairRefinerWithRemainder.trans
         · exact mem_union_right _ heR₂
 
 /-- An empty remainder yields a full refiner. -/
-lemma IsLabeledPairRefinerWithRemainder.toRefiner
+private lemma IsLabeledPairRefinerWithRemainder.toRefiner
     {k : ℕ} {p : ι → Finset α} {R X : Finset ι} {H : Finset (Finset ι)}
     (h : IsLabeledPairRefinerWithRemainder k p R X ∅ H) :
     IsLabeledPairRefiner k p R X H := by

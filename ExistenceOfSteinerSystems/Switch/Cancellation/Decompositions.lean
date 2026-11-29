@@ -8,6 +8,7 @@ module
 public import ExistenceOfSteinerSystems.Switch.Cancellation.Basic
 import ExistenceOfSteinerSystems.CliqueDecomposition.Gluing
 import ExistenceOfSteinerSystems.CliqueDecomposition.Map
+import Mathlib.Tactic.Lemma
 
 /-!
 # The two decompositions of the cancellation switch
@@ -27,20 +28,20 @@ In each case the shared clique is removed from exactly one copy.
   of the switch.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph.CancellationSwitch
 
 open SplittingSwitch
 
 /-- The decomposition retaining the positive root. -/
-def Dplus (q : ℕ) : Set (Finset (Vertex q)) :=
+@[expose] def Dplus (q : ℕ) : Set (Finset (Vertex q)) :=
   (Finset.map (left q)) '' {s | ∃ a d, Q₀ q a d = s} ∪
     (((Finset.map (right q)) '' {s | ∃ a d, Q₀ q a d = s}) \
       {(Q₀ q 0 0).map (right q)})
 
 /-- The decomposition retaining the negative root. -/
-def Dminus (q : ℕ) : Set (Finset (Vertex q)) :=
+@[expose] def Dminus (q : ℕ) : Set (Finset (Vertex q)) :=
   (((Finset.map (left q)) '' {s | ∃ a d, Q₁ q a d = s}) \
       {(Q₀ q 0 0).map (right q)}) ∪
     (Finset.map (right q)) '' {s | ∃ a d, Q₁ q a d = s}

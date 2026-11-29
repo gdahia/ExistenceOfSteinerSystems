@@ -30,19 +30,19 @@ the average total load plus one.
   length.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
 open Finset
 
 /-- Consecutive placement around a cyclic pool, allowing long requests. -/
-def cyclicRequestMap {m N : ℕ} (hN : 0 < N) (n : Fin m → ℕ)
+@[expose] def cyclicRequestMap {m N : ℕ} (hN : 0 < N) (n : Fin m → ℕ)
     (i : Fin m) (v : Fin (n i)) : Fin N :=
   ⟨(finSigmaFinEquiv ⟨i, v⟩).val % N, Nat.mod_lt _ hN⟩
 
 /-- Consecutive cyclic placement is injective within each request. -/
-def cyclicRequestEmbedding {m N : ℕ} (hN : 0 < N) (n : Fin m → ℕ)
+@[expose] def cyclicRequestEmbedding {m N : ℕ} (hN : 0 < N) (n : Fin m → ℕ)
     (hn : ∀ i, n i ≤ N) (i : Fin m) : Fin (n i) ↪ Fin N where
   toFun := cyclicRequestMap hN n i
   inj' := by
@@ -103,7 +103,7 @@ theorem exists_balanced_request_embeddings {m N : ℕ} (hN : 0 < N) (n : Fin m �
 
 /-- Bounded contributions at each requested vertex remain bounded after the
 balanced placement. -/
-theorem cyclicRequestEmbedding_weighted_load {m N : ℕ} (hN : 0 < N)
+private theorem cyclicRequestEmbedding_weighted_load {m N : ℕ} (hN : 0 < N)
     (n : Fin m → ℕ) (hn : ∀ i, n i ≤ N) (w : (Σ i, Fin (n i)) → ℕ)
     (C : ℕ) (hw : ∀ x, w x ≤ C) (v : Fin N) :
     (∑ x : Σ i, Fin (n i),

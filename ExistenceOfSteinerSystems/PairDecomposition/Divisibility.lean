@@ -6,6 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.PairDecomposition.Basic
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Divisibility of pair decompositions
@@ -26,7 +29,7 @@ divisibility by `k - 1`.
   divisible.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -35,7 +38,7 @@ open Finset
 variable {α : Type*} [DecidableEq α]
 
 /-- The two necessary divisibility conditions for a decomposition into `k`-cliques. -/
-def IsPairDivisible (k : ℕ) (E : Finset (Finset α)) : Prop :=
+@[expose] def IsPairDivisible (k : ℕ) (E : Finset (Finset α)) : Prop :=
   k.choose 2 ∣ E.card ∧ ∀ v, k - 1 ∣ Pseudorandom.degree E v
 
 /-- In the complete graph on `b`, each vertex of `b` has degree `b.card - 1`. -/
@@ -50,7 +53,7 @@ lemma degree_pairs (b : Finset α) (v : α) :
     intro e he hve
     exact hv ((mem_powersetCard.mp he).1 hve)
 
-lemma IsPairDecomposition.disjoint_pairs {k : ℕ} {E B : Finset (Finset α)}
+private lemma IsPairDecomposition.disjoint_pairs {k : ℕ} {E B : Finset (Finset α)}
     (h : IsPairDecomposition k E B) (hk : 2 ≤ k) :
     ∀ b ∈ B, ∀ c ∈ B, b ≠ c → Disjoint (b.powersetCard 2) (c.powersetCard 2) := by
   intro b hb c hc hbc

@@ -6,6 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Remainder
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Participation bounds through successive refinement stages
@@ -24,7 +27,7 @@ of pieces containing each edge label.
 * `HasRefinementParticipation.trans`: composition preserves a constant participation bound.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -51,13 +54,13 @@ structure HasRefinementParticipation (C : ℕ) (R X Y : Finset ι)
   remainder_degree : ∀ i ∈ Y, Pseudorandom.degree H i ≤ C
   degree : ∀ i ∈ X ∪ R, Pseudorandom.degree H i ≤ 2 * C
 
-lemma degree_zero_of_old_remainder {C : ℕ} {R X Y : Finset ι}
+private lemma degree_zero_of_old_remainder {C : ℕ} {R X Y : Finset ι}
     {H : Finset (Finset ι)} (h : HasRefinementParticipation C R X Y H)
     {i : ι} (hiX : i ∈ X) (hiY : i ∈ Y) : Pseudorandom.degree H i = 0 :=
   degree_family_eq_zero (fun Q hQ hiQ =>
     disjoint_left.mp (h.old_remainder Q hQ) hiQ (mem_inter.mpr ⟨hiX, hiY⟩))
 
-lemma degree_zero_of_not_input_reserve {R X : Finset ι} {H : Finset (Finset ι)}
+private lemma degree_zero_of_not_input_reserve {R X : Finset ι} {H : Finset (Finset ι)}
     (hsub : ∀ Q ∈ H, Q ⊆ X ∪ R) {i : ι} (hi : i ∉ X ∪ R) :
     Pseudorandom.degree H i = 0 :=
   degree_family_eq_zero (fun Q hQ hiQ => hi (hsub Q hQ hiQ))

@@ -10,6 +10,8 @@ public import ExistenceOfSteinerSystems.Gluing.Vertex
 public import ExistenceOfSteinerSystems.SimpleGraph.CliqueGraph
 import ExistenceOfSteinerSystems.CliqueDecomposition.Gluing
 import ExistenceOfSteinerSystems.CliqueDecomposition.Map
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Graphs glued along a clique

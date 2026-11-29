@@ -7,6 +7,9 @@ module
 
 public import ExistenceOfSteinerSystems.ApproximatePacking.FractionalTemplates
 import ExistenceOfSteinerSystems.Hypergraph.CliqueOverlap
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
 
 /-!
 # Positive fractional clique degrees after sparse deletion
@@ -21,13 +24,13 @@ these counts into positive fractional unit degrees.
   clique weights.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
 open Finset Pseudorandom
 
-lemma deleted_clique_degree_error_le {n l d : ℕ} (hl : 3 ≤ l) (hn : l ≤ n)
+private lemma deleted_clique_degree_error_le {n l d : ℕ} (hl : 3 ≤ l) (hn : l ≤ n)
     (hn6 : 6 ≤ n) {ε ξ : ℝ} (hε : 0 ≤ ε)
     (hd : (d : ℝ) ≤ ε * n) (hscale : ε * (8 * (l : ℝ) ^ 2) ≤ ξ) :
     (((2 * d) * (n - 3).choose (l - 3) +
@@ -49,7 +52,7 @@ lemma deleted_clique_degree_error_le {n l d : ℕ} (hl : 3 ≤ l) (hn : l ≤ n)
       rw [← mul_assoc]
       exact mul_le_mul_of_nonneg_right hscale (Nat.cast_nonneg _)
 
-lemma cliqueTemplates_nearregular {n k : ℕ} (hk : 1 ≤ k) (hn : k + 2 ≤ n)
+private lemma cliqueTemplates_nearregular {n k : ℕ} (hk : 1 ≤ k) (hn : k + 2 ≤ n)
     (hn6 : 6 ≤ n) {ε ξ : ℝ} (hε : 0 ≤ ε)
     (hscale : ε * (8 * ((k + 2 : ℕ) : ℝ) ^ 2) ≤ ξ)
     {F : Finset (Finset (Fin n))} (hF : F ⊆ univ.powersetCard 2)

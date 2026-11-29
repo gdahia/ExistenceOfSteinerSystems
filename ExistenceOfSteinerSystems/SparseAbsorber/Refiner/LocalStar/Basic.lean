@@ -6,6 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LocalStar.Reserve
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
 
 /-!
 # Local star refiners
@@ -24,7 +26,7 @@ Refinement removes all star edges and confines the leftover to internal pairs.
 * `localStarRefiner_of_template`: a perfect matching template gives a local star refiner.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -45,21 +47,21 @@ structure IsLabeledStarRefiner (k : ℕ) (p : ι → Finset α)
       J.biUnion id ⊆ L ∪ R ∧ (L ∪ R) \ J.biUnion id ⊆ Y
 
 /-- The local star pieces using copy index zero. -/
-def localStarFamily (M : ℕ) (H : Finset (Finset β)) :
+@[expose] def localStarFamily (M : ℕ) (H : Finset (Finset β)) :
     Finset (Finset (LocalStarLabel β M)) :=
   H.image (fun T => localStarPiece M T 0)
 
 /-- The reserve labels whose supports avoid the star center. -/
-def localStarRemainder (M : ℕ) (H J₀ : Finset (Finset β)) :
+@[expose] def localStarRemainder (M : ℕ) (H J₀ : Finset (Finset β)) :
     Finset (LocalStarLabel β M) :=
   (localStarReserve M H J₀).filter (fun e => none ∉ localStarSupport M e)
 
-lemma localStarFamily_union (M : ℕ) (J : Finset (Finset β)) :
+private lemma localStarFamily_union (M : ℕ) (J : Finset (Finset β)) :
     (localStarFamily M J).biUnion id = J.biUnion (fun T => localStarPiece M T 0) := by
   rw [localStarFamily, image_biUnion]
   rfl
 
-lemma localStarFamily_disjoint (M : ℕ) {J : Finset (Finset β)} (hJ : IsMatching J) :
+private lemma localStarFamily_disjoint (M : ℕ) {J : Finset (Finset β)} (hJ : IsMatching J) :
     (↑(localStarFamily M J) : Set (Finset (LocalStarLabel β M))).PairwiseDisjoint id := by
   intro Q hQ P hP hQP
   obtain ⟨T, hT, rfl⟩ := mem_image.mp hQ
@@ -68,7 +70,7 @@ lemma localStarFamily_disjoint (M : ℕ) {J : Finset (Finset β)} (hJ : IsMatchi
     (hJ T hT U hU (fun h => hQP (congrArg (fun T => localStarPiece M T 0) h))) M 0 0
 
 omit [DecidableEq β] in
-lemma exists_input_leaf_set (M : ℕ) (X : Finset β) {L : Finset (LocalStarLabel β M)}
+private lemma exists_input_leaf_set (M : ℕ) (X : Finset β) {L : Finset (LocalStarLabel β M)}
     (hL : L ⊆ X.map Function.Embedding.inl) :
     ∃ U ⊆ X, U.map Function.Embedding.inl = L := by
   classical
@@ -82,7 +84,7 @@ lemma exists_input_leaf_set (M : ℕ) (X : Finset β) {L : Finset (LocalStarLabe
     obtain ⟨v, hv, rfl⟩ := mem_map.mp (hL he)
     exact mem_map.mpr ⟨v, mem_filter.mpr ⟨hv, he⟩, rfl⟩
 
-lemma localStarFamily_refines {k M : ℕ} (hM : 0 < M)
+private lemma localStarFamily_refines {k M : ℕ} (hM : 0 < M)
     {H J₀ : Finset (Finset β)} {X R : Finset β}
     (hJ₀cover : J₀.biUnion id = R)
     (hmatch : ∀ U ⊆ X, (k - 1) ∣ U.card → ∃ J ⊆ H, IsMatching J ∧ J.biUnion id = U ∪ R)

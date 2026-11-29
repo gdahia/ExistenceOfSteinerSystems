@@ -6,6 +6,11 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Participation
+import Aesop.Frontend.Tactic
+import Aesop.Main
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Iterating finite refinement stages
@@ -24,7 +29,7 @@ numerical iteration estimates control that sum.
   bound.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -74,7 +79,7 @@ theorem iterate_labeled_refiners (k C : ℕ) (p : ι → Finset α)
     simpa only [range_add_one, biUnion_insert, union_comm] using And.intro hfull hfullpart
 
 /-- Number of refinement pieces whose support contains a vertex. -/
-def refinementVertexDegree (p : ι → Finset α) (H : Finset (Finset ι)) (v : α) : ℕ :=
+@[expose] def refinementVertexDegree (p : ι → Finset α) (H : Finset (Finset ι)) (v : α) : ℕ :=
   (H.filter (fun Q => v ∈ Q.biUnion p)).card
 
 omit [DecidableEq κ] in
@@ -91,7 +96,7 @@ lemma refinementVertexDegree_biUnion_le (p : ι → Finset α) (I : Finset κ)
   exact card_biUnion_le
 
 omit [DecidableEq ι] in
-lemma sum_refinementVertexDegree [Fintype α] (p : ι → Finset α)
+private lemma sum_refinementVertexDegree [Fintype α] (p : ι → Finset α)
     (H : Finset (Finset ι)) :
     ∑ v : α, refinementVertexDegree p H v = ∑ Q ∈ H, (Q.biUnion p).card := by
   unfold refinementVertexDegree
@@ -106,7 +111,7 @@ lemma sum_refinementVertexDegree [Fintype α] (p : ι → Finset α)
 
 omit [DecidableEq ι] in
 /-- Nonempty pieces turn a vertex participation bound into a family-size bound. -/
-lemma card_le_sum_refinementVertexDegree [Fintype α] (p : ι → Finset α)
+private lemma card_le_sum_refinementVertexDegree [Fintype α] (p : ι → Finset α)
     (H : Finset (Finset ι)) (hne : ∀ Q ∈ H, (Q.biUnion p).Nonempty) :
     H.card ≤ ∑ v : α, refinementVertexDegree p H v := by
   rw [sum_refinementVertexDegree]
@@ -115,7 +120,7 @@ lemma card_le_sum_refinementVertexDegree [Fintype α] (p : ι → Finset α)
     _ ≤ ∑ Q ∈ H, (Q.biUnion p).card := sum_le_sum (fun Q hQ => (hne Q hQ).card_pos)
 
 omit [DecidableEq ι] in
-lemma card_le_card_mul_refinementDegree [Fintype α] (p : ι → Finset α)
+private lemma card_le_card_mul_refinementDegree [Fintype α] (p : ι → Finset α)
     (H : Finset (Finset ι)) (hne : ∀ Q ∈ H, (Q.biUnion p).Nonempty)
     (d : ℕ) (hd : ∀ v, refinementVertexDegree p H v ≤ d) :
     H.card ≤ Fintype.card α * d := by

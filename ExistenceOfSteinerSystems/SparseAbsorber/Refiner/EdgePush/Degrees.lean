@@ -6,7 +6,12 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.EdgePush.Labels
+import Aesop.Frontend.Tactic
+import Aesop.Main
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LabelMap
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Bounds for simultaneous edge pushes
@@ -18,7 +23,7 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LabelMap
 * `globalEdgePushReserve_meets_pool`: every reserve edge meets the pool.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -27,7 +32,7 @@ open Finset
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
 omit [DecidableEq κ] in
-lemma labeledPairDegree_biUnion_le_sum (p : ι → Finset α) (I : Finset κ)
+private lemma labeledPairDegree_biUnion_le_sum (p : ι → Finset α) (I : Finset κ)
     (E : κ → Finset ι) (v : α) :
     labeledPairDegree p (I.biUnion E) v ≤ ∑ i ∈ I, labeledPairDegree p (E i) v := by
   unfold labeledPairDegree
@@ -66,7 +71,7 @@ lemma globalEdgePushReserve_degree_le {k M : ℕ} (p S : ι → Finset α) (I : 
       simp [Nat.mul_comm]
 
 omit [DecidableEq ι] in
-lemma globalEdgePushClique_support_subset {M : ℕ} (hM : 0 < M)
+private lemma globalEdgePushClique_support_subset {M : ℕ} (hM : 0 < M)
     (p S : ι → Finset α) (i : ι) (he : p i ∈ (S i).powersetCard 2) :
     (globalEdgePushClique hM p S i).biUnion (globalEdgePushSupport p M) ⊆ S i := by
   intro v hv
@@ -91,7 +96,7 @@ lemma globalEdgePushFamily_vertex_incidence_le {M : ℕ} (hM : 0 < M)
       globalEdgePushClique_support_subset hM p S i (he i hi) hvQ⟩, rfl⟩
   exact (card_le_card hsub).trans card_image_le
 
-lemma globalEdgePushFamily_degree_le {M : ℕ} (hM : 0 < M)
+private lemma globalEdgePushFamily_degree_le {M : ℕ} (hM : 0 < M)
     (p S : ι → Finset α) (I : Finset ι) (j : GlobalEdgePushLabel α ι M) :
     Pseudorandom.degree (globalEdgePushFamily hM p S I) j ≤ 1 := by
   apply (card_le_card (show (globalEdgePushFamily hM p S I).filter (j ∈ ·) ⊆

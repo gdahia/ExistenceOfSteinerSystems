@@ -12,6 +12,8 @@ import ExistenceOfSteinerSystems.FiniteAbsorber.Pushforward
 import ExistenceOfSteinerSystems.FiniteAbsorber.Switching
 import ExistenceOfSteinerSystems.Hinge.Private
 import ExistenceOfSteinerSystems.PairDecomposition.Map
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Finite absorbers from signed clique decompositions
@@ -22,7 +24,7 @@ import ExistenceOfSteinerSystems.PairDecomposition.Map
   turn an integral presentation into a finite absorber whose edges all meet a fresh vertex.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

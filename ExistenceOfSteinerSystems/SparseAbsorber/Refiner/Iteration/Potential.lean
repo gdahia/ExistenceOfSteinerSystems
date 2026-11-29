@@ -5,13 +5,13 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Filter.AtTopBot.Defs
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.LoadSum
 import Mathlib.Algebra.Order.Module.Field
 import Mathlib.Data.EReal.Inv
 import Mathlib.Order.Filter.AtTopBot.Archimedean
+import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.MetricSpace.Bounded
@@ -29,7 +29,7 @@ import Mathlib.Topology.MetricSpace.Bounded
   is at most `ρ * n`.
 -/
 
-@[expose] public section
+public section
 namespace ExistenceOfSteinerSystems
 open Finset
 

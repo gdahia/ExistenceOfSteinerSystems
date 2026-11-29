@@ -6,6 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.WindowEmbedding
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
 
 /-!
 # Placement of all star leaves in the target set
@@ -20,7 +22,7 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.WindowEmbedding
 * `starPhasePlacement_fresh`: fresh template vertices are placed cyclically in the fresh pool.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -29,7 +31,7 @@ open Finset
 variable {α : Type} [DecidableEq α] {U W : Finset α} {s : ℕ}
 
 /-- Embed disjoint old and fresh vertex pools into the ambient vertex type. -/
-noncomputable def starPhasePoolEmbedding (hUW : Disjoint U W) : U ⊕ Fin W.card ↪ α where
+@[expose] noncomputable def starPhasePoolEmbedding (hUW : Disjoint U W) : U ⊕ Fin W.card ↪ α where
   toFun x := match x with
     | Sum.inl x => x.val
     | Sum.inr x => ((Finset.equivFin W).symm x).val
@@ -51,7 +53,7 @@ noncomputable def starPhasePoolEmbedding (hUW : Disjoint U W) : U ⊕ Fin W.card
       | inr y =>
         exact congrArg Sum.inr ((W.equivFin).symm.injective (Subtype.ext h))
 
-lemma starPhasePoolEmbedding_mem (hUW : Disjoint U W) (x : U ⊕ Fin W.card) :
+private lemma starPhasePoolEmbedding_mem (hUW : Disjoint U W) (x : U ⊕ Fin W.card) :
     starPhasePoolEmbedding hUW x ∈ U ∪ W := by
   classical
   cases x with
@@ -59,7 +61,7 @@ lemma starPhasePoolEmbedding_mem (hUW : Disjoint U W) (x : U ⊕ Fin W.card) :
   | inr x => exact mem_union_right _ ((W.equivFin).symm x).property
 
 /-- Place a component's matching template in the old and fresh vertex pools. -/
-noncomputable def starPhasePlacement (hUW : Disjoint U W) (hW : 0 < W.card)
+@[expose] noncomputable def starPhasePlacement (hUW : Disjoint U W) (hW : 0 < W.card)
     (m : Fin s → ℕ) (q : ℕ) (old : ∀ i, Fin (m i) → U) (i : Fin s) :
     MatchingTemplateVertex (m i) q → α :=
   starPhasePoolEmbedding hUW ∘ matchingWindowMap hW m q old i

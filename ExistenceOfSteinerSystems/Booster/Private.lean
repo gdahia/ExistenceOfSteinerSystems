@@ -10,6 +10,8 @@ import ExistenceOfSteinerSystems.Booster.Ports
 import ExistenceOfSteinerSystems.Booster.Rooted
 import ExistenceOfSteinerSystems.Embedding.Private
 import ExistenceOfSteinerSystems.PairDecomposition.Map
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Private boosters for a finite family of roots
@@ -26,7 +28,7 @@ occurrences intersect exactly in the intersection of their prescribed pairs.
 * `exists_private_boosters`: a finite family of cliques admits pairwise private boosters.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

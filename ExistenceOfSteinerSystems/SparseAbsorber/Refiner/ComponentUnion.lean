@@ -7,6 +7,10 @@ module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Remainder
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LabelMap
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Finset.Preimage
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Disjoint unions of multiplicity refiners
@@ -24,7 +28,7 @@ class to be divisible separately.
 * `IsLabeledPairRefinerWithRemainder.biUnion`: the refiners of disjoint parallel classes combine.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -33,7 +37,7 @@ open Finset
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
 /-- Refinement certificates for every subset, irrespective of divisibility. -/
-def RefinesEverySubset (R X Y : Finset ι) (H : Finset (Finset ι)) : Prop :=
+@[expose] def RefinesEverySubset (R X Y : Finset ι) (H : Finset (Finset ι)) : Prop :=
   ∀ L ⊆ X, ∃ J ⊆ H, (J : Set (Finset ι)).PairwiseDisjoint id ∧
     J.biUnion id ⊆ L ∪ R ∧ (L ∪ R) \ J.biUnion id ⊆ Y
 
@@ -103,7 +107,7 @@ lemma RefinesEverySubset.biUnion (I : Finset κ)
         (mem_sdiff.mpr ⟨mem_union_right _ hei, hnot i hi⟩)⟩
 
 omit [DecidableEq κ] in
-lemma IsLabeledPairDivisible.biUnion_indexed {k : ℕ} {p : ι → Finset α}
+private lemma IsLabeledPairDivisible.biUnion_indexed {k : ℕ} {p : ι → Finset α}
     (I : Finset κ) (R : κ → Finset ι)
     (hR : ∀ i ∈ I, IsLabeledPairDivisible k p (R i))
     (hdisj : (I : Set κ).PairwiseDisjoint R) :

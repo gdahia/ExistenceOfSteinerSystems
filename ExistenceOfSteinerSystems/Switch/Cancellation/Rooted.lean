@@ -11,6 +11,8 @@ import ExistenceOfSteinerSystems.Embedding.RootRelabeling
 import ExistenceOfSteinerSystems.SimpleGraph.CliqueGraphMap
 import ExistenceOfSteinerSystems.Switch.Cancellation.Decompositions
 import ExistenceOfSteinerSystems.Switch.Cancellation.Roots
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Cancellation switches on prescribed roots
@@ -28,7 +30,7 @@ other vertices are new, and their number is bounded explicitly in terms of `q`.
   any two roots sharing an edge.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph.CancellationSwitch
 
@@ -37,10 +39,10 @@ abbrev RootedVertex (α : Type*) (q : ℕ) :=
   VertexGluing.Vertex α (Qplus q ∪ Qminus q)
 
 /-- The inclusion of the prescribed vertex set into the ambient vertices of the switch. -/
-def rootInclusion (α : Type*) (q : ℕ) : α ↪ RootedVertex α q :=
+@[expose] def rootInclusion (α : Type*) (q : ℕ) : α ↪ RootedVertex α q :=
   VertexGluing.left (Qplus q ∪ Qminus q)
 
-lemma card_rootedVertex_le (α : Type*) [Fintype α] (q : ℕ) :
+private lemma card_rootedVertex_le (α : Type*) [Fintype α] (q : ℕ) :
     Fintype.card (RootedVertex α q) ≤ Fintype.card α + 2 * (q * (q.factorial + 1)) := by
   rw [VertexGluing.card_vertex]
   exact Nat.add_le_add_left ((Nat.sub_le _ _).trans (card_vertex_le q)) _

@@ -6,6 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Combinatorics.Hypergraph.Basic
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Steiner systems
@@ -27,7 +29,7 @@ pairwise balanced designs*, it is a balanced incomplete block design with `n` po
 * `Hypergraph.IsSteinerSystem.isLinear`: two distinct blocks share at most one vertex.
 -/
 
-@[expose] public section
+public section
 
 namespace Hypergraph
 
@@ -35,7 +37,7 @@ variable {α : Type*} {H : Hypergraph α} {k : ℕ}
 
 /-- The edges of `H` have `k` vertices each and every pair of distinct vertices of `H` lies in
 exactly one edge. -/
-def IsSteinerSystem (H : Hypergraph α) (k : ℕ) : Prop :=
+@[expose] def IsSteinerSystem (H : Hypergraph α) (k : ℕ) : Prop :=
   (∀ e ∈ E(H), e.ncard = k) ∧
     ∀ x ∈ V(H), ∀ y ∈ V(H), x ≠ y → ∃! e, e ∈ E(H) ∧ x ∈ e ∧ y ∈ e
 

@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.PairDecomposition.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import ExistenceOfSteinerSystems.Hypergraph.Clique
 import ExistenceOfSteinerSystems.Hypergraph.Matching
 import ExistenceOfSteinerSystems.PairDecomposition.Divisibility
@@ -24,7 +25,7 @@ codegree hypotheses are explicit; no asymptotic estimates are assumed implicitly
   explicit bound on every leftover degree.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

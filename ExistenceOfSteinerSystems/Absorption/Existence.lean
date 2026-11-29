@@ -8,6 +8,7 @@ module
 public import ExistenceOfSteinerSystems.ApproximatePacking.Robust
 public import ExistenceOfSteinerSystems.SparseAbsorber.Asymptotics
 import ExistenceOfSteinerSystems.Absorption.Reduction
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
 # Closing the existence argument from the remaining asymptotic obligations
@@ -24,7 +25,7 @@ checks that the remaining interfaces have sufficient, noncircular quantifiers.
   hypothesis `k * (k - 1) ∣ n - 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 

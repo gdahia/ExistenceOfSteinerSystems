@@ -5,7 +5,6 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ExistenceOfSteinerSystems.Embedding.FiniteExtension
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.Potential
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.WeakStep
 -- The exposed definitions of this file unfold to declarations of the next four modules.
@@ -13,6 +12,13 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LabelMap -- shake
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LabeledCounts -- shake: keep
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.ParticipationComposition -- shake: keep
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Stages -- shake: keep
+import ExistenceOfSteinerSystems.Embedding.FiniteExtension
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
 
 /-!
 # Finite iteration of the weak refinement step
@@ -27,7 +33,7 @@ public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Stages -- shake: 
   controlled by `refinerPotential`.
 -/
 
-@[expose] public section
+public section
 namespace ExistenceOfSteinerSystems
 open Finset
 
@@ -58,7 +64,7 @@ structure BoundedRefinement {α ι : Type} [DecidableEq α] [DecidableEq ι]
 variable {α ι : Type} [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq ι]
 
 /-- The trivial bounded refinement with no auxiliary labels or refinement pieces. -/
-noncomputable def BoundedRefinement.identity (k C B : ℕ) (p : ι → Finset α)
+private noncomputable def BoundedRefinement.identity (k C B : ℕ) (p : ι → Finset α)
     (X : Finset ι) (S : Finset α) (b : ℝ) (hb : 0 ≤ b)
     (hs : ∀ i ∈ X, p i ∈ S.powersetCard 2) (hX : X.card ≤ B) :
     BoundedRefinement k C B p X S b := by
@@ -74,7 +80,7 @@ noncomputable def BoundedRefinement.identity (k C B : ℕ) (p : ι → Finset α
     simpa [labeledPairDegree] using hb
 
 /-- Prepend a refinement step and combine its bounds with the subsequent refinement. -/
-noncomputable def BoundedRefinement.prepend {k C B m : ℕ}
+private noncomputable def BoundedRefinement.prepend {k C B m : ℕ}
     {p : ι → Finset α} {X : Finset ι} {S Z : Finset α} {a b : ℝ}
     (p₁ : ι ⊕ Fin m → Finset α) (R₁ Y₁ : Finset (ι ⊕ Fin m))
     (H₁ : Finset (Finset (ι ⊕ Fin m)))
@@ -161,7 +167,7 @@ noncomputable def BoundedRefinement.prepend {k C B m : ℕ}
     exact add_le_add (hd v) (r.degree_bound v)
 
 /-- Relax the numerical bound of a bounded refinement. -/
-noncomputable def BoundedRefinement.enlarge {k C B : ℕ} {p : ι → Finset α}
+private noncomputable def BoundedRefinement.enlarge {k C B : ℕ} {p : ι → Finset α}
     {X : Finset ι} {S : Finset α} {a b : ℝ}
     (r : BoundedRefinement k C B p X S a) (hab : a ≤ b) :
     BoundedRefinement k C B p X S b :=

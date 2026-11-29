@@ -6,8 +6,10 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.IntegerSpan.Degrees
-import Mathlib.Algebra.Ring.Divisibility.Basic
 import Mathlib.Algebra.GroupWithZero.Divisibility
+import Mathlib.Algebra.Ring.Divisibility.Basic
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Divisibility of integer edge vectors
@@ -27,22 +29,22 @@ Subtracting such a combination preserves these conditions.
   the total weight zero.
 -/
 
-@[expose] public section
+public section
 
 namespace SimpleGraph
 
 variable {α : Type*} [Fintype α]
 
 /-- A loop-free integer edge vector with the degree and total-weight divisibility conditions. -/
-def IsCliqueDivisibleVector (q : ℕ) (w : Sym2 α → ℤ) : Prop :=
+@[expose] def IsCliqueDivisibleVector (q : ℕ) (w : Sym2 α → ℤ) : Prop :=
   (∀ v, w s(v, v) = 0) ∧
     (∀ v, ((q - 1 : ℕ) : ℤ) ∣ edgeDegree w v) ∧ (q.choose 2 : ℤ) ∣ totalEdgeWeight w
 
-lemma isCliqueDivisibleVector_zero (q : ℕ) :
+private lemma isCliqueDivisibleVector_zero (q : ℕ) :
     IsCliqueDivisibleVector q (0 : Sym2 α → ℤ) := by
   simp [IsCliqueDivisibleVector]
 
-lemma IsCliqueDivisibleVector.add {q : ℕ} {w z : Sym2 α → ℤ}
+private lemma IsCliqueDivisibleVector.add {q : ℕ} {w z : Sym2 α → ℤ}
     (hw : IsCliqueDivisibleVector q w) (hz : IsCliqueDivisibleVector q z) :
     IsCliqueDivisibleVector q (w + z) := by
   obtain ⟨hwdiag, hwdegree, hwtotal⟩ := hw
@@ -66,7 +68,7 @@ lemma IsCliqueDivisibleVector.sub {q : ℕ} {w z : Sym2 α → ℤ}
     simpa using dvd_sub (hwdegree v) (hzdegree v)
   · simpa using dvd_sub hwtotal hztotal
 
-lemma IsCliqueDivisibleVector.smul {q : ℕ} {w : Sym2 α → ℤ}
+private lemma IsCliqueDivisibleVector.smul {q : ℕ} {w : Sym2 α → ℤ}
     (hw : IsCliqueDivisibleVector q w) (m : ℤ) : IsCliqueDivisibleVector q (m • w) := by
   obtain ⟨hwdiag, hwdegree, hwtotal⟩ := hw
   refine ⟨?_, ?_, ?_⟩
@@ -78,7 +80,7 @@ lemma IsCliqueDivisibleVector.smul {q : ℕ} {w : Sym2 α → ℤ}
 
 variable [DecidableEq α]
 
-lemma isCliqueDivisibleVector_cliqueVector (s : Finset α) :
+private lemma isCliqueDivisibleVector_cliqueVector (s : Finset α) :
     IsCliqueDivisibleVector s.card (cliqueVector s) := by
   refine ⟨cliqueVector_diag s, ?_, ?_⟩
   · intro v

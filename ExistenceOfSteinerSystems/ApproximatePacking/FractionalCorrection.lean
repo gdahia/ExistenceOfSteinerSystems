@@ -10,7 +10,16 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.CategoryTheory.Category.Basic
 public import Mathlib.Data.Finset.Powerset
 import ExistenceOfSteinerSystems.PairDecomposition.Divisibility
-import PseudorandomLib.Counting
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Exact local corrections for fractional clique degrees
@@ -36,7 +45,7 @@ intersection sizes, avoiding matrix inversion.
   by twice the baseline.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -44,7 +53,7 @@ open Finset Pseudorandom
 
 variable {V : Type*} [DecidableEq V]
 
-lemma sum_pair_inter_card (R e : Finset V) :
+private lemma sum_pair_inter_card (R e : Finset V) :
     (∑ f ∈ R.powersetCard 2, (e ∩ f).card) = (e ∩ R).card * (R.card - 1) := by
   have h := sum_degree_eq (R.powersetCard 2) e
   simp only [filter_mem_eq_inter, degree_pairs] at h
@@ -57,7 +66,7 @@ noncomputable def pairSelectorWeight (k : ℕ) (e f : Finset V) : ℝ :=
   (if e = f then 1 else 0) - (e ∩ f).card / ((k : ℝ) - 1) +
     2 / ((k : ℝ) * ((k : ℝ) - 1))
 
-lemma choose_two_normalized {k : ℕ} (hk : 2 ≤ k) :
+private lemma choose_two_normalized {k : ℕ} (hk : 2 ≤ k) :
     (k.choose 2 : ℝ) * (2 / ((k : ℝ) * ((k : ℝ) - 1))) = 1 := by
   have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
   have hk1 : (0 : ℝ) < (k : ℝ) - 1 := by
@@ -69,7 +78,7 @@ lemma choose_two_normalized {k : ℕ} (hk : 2 ≤ k) :
   field_simp
   nlinarith
 
-lemma pairSelectorWeight_sum {k : ℕ} (hk : 2 ≤ k) (R e : Finset V) (hR : R.card = k) :
+private lemma pairSelectorWeight_sum {k : ℕ} (hk : 2 ≤ k) (R e : Finset V) (hR : R.card = k) :
     (∑ f ∈ R.powersetCard 2, pairSelectorWeight k e f) =
       (if e ∈ R.powersetCard 2 then 1 else 0) - (e ∩ R).card + 1 := by
   have hk1 : (k : ℝ) - 1 ≠ 0 := by
@@ -84,7 +93,7 @@ lemma pairSelectorWeight_sum {k : ℕ} (hk : 2 ≤ k) (R e : Finset V) (hR : R.c
     sum_ite_eq, sum_const, nsmul_eq_mul, card_powersetCard, hR]
   rw [← sum_div, hsum, mul_div_cancel_right₀ _ hk1, choose_two_normalized hk]
 
-lemma pair_sdiff_card_eq_one {e g : Finset V} (he : e.card = 2) (hg : g.card = 2)
+private lemma pair_sdiff_card_eq_one {e g : Finset V} (he : e.card = 2) (hg : g.card = 2)
     (hne : e ≠ g) (hdis : ¬Disjoint e g) : (e \ g).card = 1 := by
   have hle : (e \ g).card ≤ 2 := (card_le_card sdiff_subset).trans_eq he
   have hzero : (e \ g).card ≠ 0 := by
@@ -137,7 +146,7 @@ theorem pairSelectorWeight_incidence {k : ℕ} (hk : 2 ≤ k)
       norm_num
 
 /-- Every selector coefficient has an absolute bound independent of `k`. -/
-lemma abs_pairSelectorWeight_le {k : ℕ} (hk : 2 ≤ k) {e f : Finset V}
+private lemma abs_pairSelectorWeight_le {k : ℕ} (hk : 2 ≤ k) {e f : Finset V}
     (he : e.card = 2) : |pairSelectorWeight k e f| ≤ 4 := by
   have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hden : 1 ≤ (k : ℝ) - 1 := by linarith
@@ -157,7 +166,7 @@ lemma abs_pairSelectorWeight_le {k : ℕ} (hk : 2 ≤ k) {e f : Finset V}
   split_ifs <;> rw [abs_le] <;> constructor <;> linarith
 
 /-- Apply all local selectors simultaneously. -/
-lemma sum_local_pair_corrections {k : ℕ} (hk : 2 ≤ k) {T g : Finset V}
+private lemma sum_local_pair_corrections {k : ℕ} (hk : 2 ≤ k) {T g : Finset V}
     (hT : T.card = k + 2) (hg : g ∈ T.powersetCard 2)
     (b : ℝ) (c : Finset V → ℝ) :
     (∑ f ∈ (T \ g).powersetCard 2,
@@ -177,7 +186,7 @@ lemma sum_local_pair_corrections {k : ℕ} (hk : 2 ≤ k) {T g : Finset V}
     _ = c g := by simp [mul_ite, hg]
 
 /-- Number of templates containing a given vertex set. -/
-def templateDegree (𝒯 : Finset (Finset V)) (e : Finset V) : ℕ :=
+@[expose] def templateDegree (𝒯 : Finset (Finset V)) (e : Finset V) : ℕ :=
   (𝒯.filter (e ⊆ ·)).card
 
 /-- Uniform baseline plus exact local corrections for the missing template degree. -/
@@ -214,7 +223,7 @@ theorem correctedTemplateWeight_incidence {k : ℕ} (hk : 2 ≤ k)
       field_simp
       ring
 
-lemma abs_correctedTemplateWeight_sub_le {k : ℕ} (hk : 2 ≤ k)
+private lemma abs_correctedTemplateWeight_sub_le {k : ℕ} (hk : 2 ≤ k)
     (𝒯 : Finset (Finset V)) (D : ℝ) {T f : Finset V} (hT : T.card = k + 2)
     {a : ℝ} (ha : 0 ≤ a)
     (hc : ∀ e ∈ T.powersetCard 2,
@@ -235,7 +244,7 @@ lemma abs_correctedTemplateWeight_sub_le {k : ℕ} (hk : 2 ≤ k)
         (abs_nonneg _) ha
     _ = _ := by simp [hT]; ring
 
-lemma normalized_template_deficit_bound {D N ξ : ℝ} (hD : 0 < D)
+private lemma normalized_template_deficit_bound {D N ξ : ℝ} (hD : 0 < D)
     (hξ0 : 0 ≤ ξ) (hξhalf : ξ ≤ 1 / 2)
     (hNlo : (1 - ξ) * D ≤ N) (hNhi : N ≤ D) :
     |(1 - N / D) / N| ≤ 2 * ξ / D := by

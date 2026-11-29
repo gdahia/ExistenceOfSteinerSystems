@@ -6,6 +6,12 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Basic
+import Aesop.Frontend.Tactic
+import Aesop.Main
+import Mathlib.Algebra.BigOperators.ModEq
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Labeled multigraphs and replacement of parallel edges
@@ -28,7 +34,7 @@ refiner construction.
   turns a labeled refiner into a pair refiner.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
@@ -37,11 +43,12 @@ open Finset
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
 /-- Degree counts edge labels, including parallel edges separately. -/
+@[expose]
 def labeledPairDegree (p : ι → Finset α) (E : Finset ι) (v : α) : ℕ :=
   (E.filter (v ∈ p ·)).card
 
 /-- The divisibility conditions for a graph whose edges have distinct labels. -/
-def IsLabeledPairDivisible (k : ℕ) (p : ι → Finset α) (E : Finset ι) : Prop :=
+@[expose] def IsLabeledPairDivisible (k : ℕ) (p : ι → Finset α) (E : Finset ι) : Prop :=
   k.choose 2 ∣ E.card ∧ ∀ v, k - 1 ∣ labeledPairDegree p E v
 
 /-- A simple graph has the same residue contribution as the labeled edge `e`. -/
@@ -58,7 +65,7 @@ lemma HasPairEdgeSignature.singleton (k : ℕ) (e : Finset α) :
 
 omit [DecidableEq ι] in
 /-- Pairwise private graphs have exactly additive degrees. -/
-lemma degree_biUnion_eq (I : Finset ι) (G : ι → Finset (Finset α))
+private lemma degree_biUnion_eq (I : Finset ι) (G : ι → Finset (Finset α))
     (hG : (I : Set ι).PairwiseDisjoint G) (v : α) :
     Pseudorandom.degree (I.biUnion G) v = ∑ i ∈ I, Pseudorandom.degree (G i) v := by
   unfold Pseudorandom.degree
@@ -72,7 +79,7 @@ lemma degree_biUnion_eq (I : Finset ι) (G : ι → Finset (Finset α))
 
 omit [DecidableEq ι] in
 /-- Replacement preserves the two divisibility conditions. -/
-theorem IsLabeledPairDivisible.replace {k : ℕ} {p : ι → Finset α} {E : Finset ι}
+private theorem IsLabeledPairDivisible.replace {k : ℕ} {p : ι → Finset α} {E : Finset ι}
     (h : IsLabeledPairDivisible k p E) (G : ι → Finset (Finset α))
     (hG : (E : Set ι).PairwiseDisjoint G)
     (hsig : ∀ i ∈ E, HasPairEdgeSignature k (p i) (G i)) :
@@ -91,7 +98,7 @@ theorem IsLabeledPairDivisible.replace {k : ℕ} {p : ι → Finset α} {E : Fin
 
 omit [DecidableEq ι] in
 /-- Disjoint sets of labels give disjoint graphs when all replacements are private. -/
-lemma biUnion_disjoint_of_label_disjoint (E : Finset ι) (G : ι → Finset κ)
+private lemma biUnion_disjoint_of_label_disjoint (E : Finset ι) (G : ι → Finset κ)
     (hG : (E : Set ι).PairwiseDisjoint G) {Q T : Finset ι}
     (hQ : Q ⊆ E) (hT : T ⊆ E) (hQT : Disjoint Q T) :
     Disjoint (Q.biUnion G) (T.biUnion G) := by
@@ -113,7 +120,7 @@ structure IsLabeledPairRefiner (k : ℕ) (p : ι → Finset α) (R X : Finset ι
     ∃ J ⊆ H, (J : Set (Finset ι)).PairwiseDisjoint id ∧ J.biUnion id = R ∪ L
 
 /-- Finite unions of replaced label sets commute with taking a family union. -/
-lemma biUnion_image_biUnion (J : Finset (Finset ι)) (G : ι → Finset κ) :
+private lemma biUnion_image_biUnion (J : Finset (Finset ι)) (G : ι → Finset κ) :
     (J.image (fun Q => Q.biUnion G)).biUnion id = (J.biUnion id).biUnion G := by
   ext e
   simp only [mem_biUnion, mem_image, id_eq]
@@ -133,7 +140,7 @@ lemma labeledPairDivisible_iff_image {k : ℕ} (p : ι → Finset α) (E : Finse
 omit [DecidableEq ι] in
 /-- Every simple subgraph of the supported input graph is the image of a
 unique corresponding subset of input labels. -/
-lemma exists_labeled_subgraph (p : ι → Finset α) (X : Finset ι)
+private lemma exists_labeled_subgraph (p : ι → Finset α) (X : Finset ι)
     {L : Finset (Finset α)} (hL : L ⊆ X.image p) :
     ∃ Q ⊆ X, Q.image p = L := by
   refine ⟨X.filter (p · ∈ L), filter_subset _ _, ?_⟩

@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.Gluing.Vertex
 import ExistenceOfSteinerSystems.Embedding.FinsetPairEquiv
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Extending root relabelings to fresh vertices

@@ -7,6 +7,8 @@ module
 
 public import ExistenceOfSteinerSystems.Switch.Splitting.Basic
 import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The intersection bound for quadratic switch blocks
@@ -26,7 +28,7 @@ namespace SimpleGraph
 open Polynomial
 
 /-- An injectively indexed monic quadratic has at most two zeros. -/
-lemma card_filter_quadratic_le_two {ι F : Type*} [Fintype ι]
+private lemma card_filter_quadratic_le_two {ι F : Type*} [Fintype ι]
     [Field F] [DecidableEq F] {x : ι → F} (hx : Function.Injective x) (a d : F) :
     (Finset.univ.filter (fun i ↦ x i ^ 2 + a + d * x i = 0)).card ≤ 2 := by
   have hp : C (1 : F) * X ^ 2 + C d * X + C a ≠ 0 := by

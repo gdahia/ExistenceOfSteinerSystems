@@ -6,11 +6,12 @@ Authors: Gabriel Dahia
 module
 
 public import ExistenceOfSteinerSystems.ApproximatePacking.FractionalTemplates
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import ExistenceOfSteinerSystems.ApproximatePacking.RegularityBoost.Asymptotics
 import ExistenceOfSteinerSystems.ApproximatePacking.RegularityBoost.Basic
 import ExistenceOfSteinerSystems.ApproximatePacking.RegularityBoost.Weighted
 import ExistenceOfSteinerSystems.PairDecomposition.Divisibility
-import PseudorandomLib.Counting
+import Mathlib.Tactic.Lemma
 
 /-!
 # Robust clique packings
@@ -29,13 +30,13 @@ weighted matching theorem controls all vertex stars simultaneously.
 * `has_robust_clique_packings`: robust clique packings exist for every `k ≥ 3`.
 -/
 
-@[expose] public section
+public section
 
 namespace ExistenceOfSteinerSystems
 
 open Finset Pseudorandom Filter
 
-lemma sum_ite_le_card_mul {I : Type} [Fintype I] (w : I → ℝ) {W : ℝ}
+private lemma sum_ite_le_card_mul {I : Type} [Fintype I] (w : I → ℝ) {W : ℝ}
     (hw : ∀ i, w i ≤ W) (p : I → Prop) [DecidablePred p] :
     (∑ i, if p i then w i else 0) ≤ ((univ.filter p).card : ℝ) * W := by
   rw [← sum_filter]
@@ -43,7 +44,7 @@ lemma sum_ite_le_card_mul {I : Type} [Fintype I] (w : I → ℝ) {W : ℝ}
     _ ≤ ∑ _i ∈ univ.filter p, W := sum_le_sum (fun i _ => hw i)
     _ = _ := by simp
 
-lemma dense_pair_star_bounds {n : ℕ} (hn : 4 ≤ n)
+private lemma dense_pair_star_bounds {n : ℕ} (hn : 4 ≤ n)
     {F : Finset (Finset (Fin n))} (hF : F ⊆ univ.powersetCard 2)
     (hdeg : ∀ v, (degree F v : ℝ) ≤ (n : ℝ) / 4) (v : Fin n) :
     (n : ℝ) / 2 ≤ (degree (univ.powersetCard 2 \ F) v : ℝ) ∧
@@ -188,7 +189,7 @@ theorem exists_cliquePacking_of_fractional_boost
 
 /-- A fixed deletion tolerance suffices for every desired packing accuracy.
 The quantifier order prevents a circular choice of reserve density and error. -/
-def HasRobustCliquePackings (k : ℕ) : Prop :=
+@[expose] def HasRobustCliquePackings (k : ℕ) : Prop :=
   ∃ ε : ℝ, 0 < ε ∧ ∀ η : ℝ, 0 < η → ∀ᶠ n : ℕ in atTop,
     ∀ F : Finset (Finset (Fin n)), F ⊆ univ.powersetCard 2 →
       (∀ v, (Pseudorandom.degree F v : ℝ) ≤ ε * n) →
