@@ -7,6 +7,7 @@ module
 
 public import ExistenceOfSteinerSystems.SparseAbsorber.Asymptotics
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.WeakStep
+public import Mathlib.Order.Filter.AtTopBot.Defs
 import ExistenceOfSteinerSystems.Absorption.Existence
 import ExistenceOfSteinerSystems.FiniteAbsorber.Existence
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.Sparse
@@ -38,7 +39,8 @@ theorem eventually_exists_of_sparse_pair_refiners_of_admissible (k : ℕ) (hk : 
     ∀ᶠ n : ℕ in atTop, k - 1 ∣ n - 1 → k.choose 2 ∣ n.choose 2 →
       ∃ H : Hypergraph (Fin n), H.vertexSet = Set.univ ∧ H.IsSteinerSystem k := by
   exact eventually_exists_of_sparse_absorbers_of_robust_packings_of_admissible k hk
-    (href.hasSparseAbsorbers (has_finite_absorbers k hk)) (has_robust_clique_packings k hk)
+    (href.hasSparseAbsorbers (by grind) (has_finite_absorbers k hk))
+    (has_robust_clique_packings k hk)
 
 /-- Sparse pair refiners suffice for the congruence version of existence. -/
 private theorem eventually_exists_of_sparse_pair_refiners (k : ℕ) (hk : 3 ≤ k)
@@ -46,7 +48,8 @@ private theorem eventually_exists_of_sparse_pair_refiners (k : ℕ) (hk : 3 ≤ 
     ∀ᶠ n : ℕ in atTop, k * (k - 1) ∣ n - 1 →
       ∃ H : Hypergraph (Fin n), H.vertexSet = Set.univ ∧ H.IsSteinerSystem k := by
   exact eventually_exists_of_sparse_absorbers_of_robust_packings k hk
-    (href.hasSparseAbsorbers (has_finite_absorbers k hk)) (has_robust_clique_packings k hk)
+    (href.hasSparseAbsorbers (by grind) (has_finite_absorbers k hk))
+    (has_robust_clique_packings k hk)
 
 /-- Finite refine-down gives existence for every sufficiently large admissible order. -/
 theorem eventually_exists_of_weak_pair_refine_down_of_admissible (k : ℕ) (hk : 3 ≤ k)
