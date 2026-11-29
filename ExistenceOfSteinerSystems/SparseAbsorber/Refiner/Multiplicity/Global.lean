@@ -98,6 +98,12 @@ lemma multiplicityPacketSize_pos (k : ℕ) (hk : 3 ≤ k) : 0 < multiplicityPack
   · exact Nat.choose_pos (by omega)
   · omega
 
+/-- Both clique moduli divide `k * (k - 1)`, so the packet size is at most that product. -/
+lemma multiplicityPacketSize_le (k : ℕ) (hk : 3 ≤ k) : multiplicityPacketSize k ≤ k * (k - 1) := by
+  apply Nat.le_of_dvd (Nat.mul_pos (by omega) (by omega)) (Nat.lcm_dvd ?_ (dvd_mul_left _ _))
+  rw [Nat.choose_two_right]
+  exact Nat.div_dvd_of_dvd (Nat.even_mul_pred_self k).two_dvd
+
 /-- Specialize the global construction to the least common multiple of the clique moduli. -/
 theorem exists_clique_multiplicity_refiner (k : ℕ) (hk : 3 ≤ k)
     (p : ι → Finset α) (X : Finset ι) :

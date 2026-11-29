@@ -262,7 +262,7 @@ theorem exists_fake_edge_replacement_constants (k : ℕ) (hk : 3 ≤ k) :
         (∀ Q ∈ H', (Q.biUnion id).card ≤ C * (N + 2)) ∧
         (∀ v, (H'.filter (fun Q => v ∈ Q.biUnion id)).card ≤ C * (d + T + M + M * d)) ∧
         H'.card ≤ H.card := by
-  obtain ⟨N, F, hF, hfresh, hsig⟩ := exists_positive_fake_edge_signature k hk
+  obtain ⟨N, F, hF, hfresh, hsig, -⟩ := exists_positive_fake_edge_signature k hk
   exact ⟨N, F.card, labeled_refiner_replace_with_fake_edges k N F hF hfresh hsig⟩
 
 end ExistenceOfSteinerSystems

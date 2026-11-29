@@ -46,14 +46,16 @@ lemma HasPairEdgeSignature.map {k : ℕ} {e : Finset α} {F : Finset (Finset α)
         exact hv ⟨a, hav⟩
       rw [degree_map_eq_zero_of_not_range F f v (fun a ha => hv ⟨a, ha⟩), ite_eq_right hnot]
 
-/-- The fixed two-root template, in the signature interface used by refiners. -/
+/-- The fixed two-root template, in the signature interface used by refiners. It has at most
+`k ^ 4` fresh vertices and at most `k ^ 5` edges. -/
 theorem exists_positive_fake_edge_signature (k : ℕ) (hk : 3 ≤ k) :
     ∃ N : ℕ, ∃ F : Finset (Finset (Fin 2 ⊕ Fin N)),
       Pseudorandom.IsUniform F 2 ∧
       (∀ q ∈ F, ∃ v, Sum.inr v ∈ q) ∧
-      HasPairEdgeSignature k ((univ : Finset (Fin 2)).map Function.Embedding.inl) F := by
-  obtain ⟨N, F, hF, hfresh, hcard, hdegree⟩ := exists_positive_fake_edge k hk
-  refine ⟨N, F, hF, hfresh, hcard, ?_⟩
+      HasPairEdgeSignature k ((univ : Finset (Fin 2)).map Function.Embedding.inl) F ∧
+      N ≤ k ^ 4 ∧ F.card ≤ k ^ 5 := by
+  obtain ⟨N, F, hF, hfresh, hcard, hdegree, hN, hFcard⟩ := exists_positive_fake_edge k hk
+  refine ⟨N, F, hF, hfresh, ⟨hcard, ?_⟩, hN, hFcard⟩
   intro v
   simpa [mem_map] using hdegree v
 
@@ -66,7 +68,7 @@ theorem exists_uniform_rooted_positive_fake_edges (k : ℕ) (hk : 3 ≤ k) :
         (∀ q ∈ F, ∃ v, Sum.inr v ∈ q) ∧
         HasPairEdgeSignature k (e.map Function.Embedding.inl) F := by
   classical
-  obtain ⟨N, G, hG, hfresh, hsig⟩ := exists_positive_fake_edge_signature k hk
+  obtain ⟨N, G, hG, hfresh, hsig, -⟩ := exists_positive_fake_edge_signature k hk
   refine ⟨N, ?_⟩
   intro e he
   let f : Fin 2 ≃ e := (Fintype.equivOfCardEq (by simpa using he.symm))

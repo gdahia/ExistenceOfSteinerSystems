@@ -6,11 +6,10 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Order.Filter.AtTopBot.Defs
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Iteration.LoadSum
+import Mathlib.Algebra.Order.Ring.GeomSum
 import Mathlib.Algebra.Order.Module.Field
 import Mathlib.Data.EReal.Inv
-import Mathlib.Order.Filter.AtTopBot.Archimedean
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.Order
@@ -25,8 +24,8 @@ import Mathlib.Topology.MetricSpace.Bounded
 
 ## Main statements
 
-* `eventually_refinerPotential_small`: the potential is at most `ε * n` when the initial degree
-  is at most `ρ * n`.
+* `refinerPotential_le`: the potential is at most `ε * s` when `2 ^ J` is large compared with
+  `1 / ε` and the initial degree `d` is small compared with `ε * s / (C + 2) ^ J`.
 -/
 
 public section
@@ -100,35 +99,19 @@ lemma refinerPotential_step {C q s d s' : ℕ} (hC : 0 < C) (hs : 0 < s)
   rw [hf0]
   exact add_le_add hfirst htail
 
-theorem eventually_refinerPotential_small {C q : ℕ} (hC : 0 < C)
-    (ε : ℝ) (hε : 0 < ε) :
-    ∃ ρ : ℝ, 0 < ρ ∧ ∀ᶠ n : ℕ in Filter.atTop,
-      ∀ d : ℕ, (d : ℝ) ≤ ρ*n → refinerPotential C q n d ≤ ε*n := by
-  have hCr : (0 : ℝ) < C := Nat.cast_pos.mpr hC
-  obtain ⟨θ,hθ,hbound⟩ := exists_refiner_iteration_tolerance
-    (show (1 : ℝ) ≤ C+2 by linarith)
-    (show (0 : ℝ) < (C : ℝ)*(q+1) by positivity) ε hε
-  let ρ : ℝ := θ/(2*C)
-  have hρ : 0 < ρ := div_pos hθ (by positivity)
-  refine ⟨ρ,hρ,?_⟩
-  have hlim : Filter.Tendsto (fun n : ℕ => (n : ℝ)) Filter.atTop Filter.atTop :=
-    tendsto_natCast_atTop_atTop
-  filter_upwards [hlim.eventually_ge_atTop (2*C/θ)] with n hn
-  intro d hd
-  have hCn : (C : ℝ) ≤ θ*n/2 := by
-    have hh := (div_le_iff₀ hθ).mp hn
-    nlinarith
-  have hρeq : (C : ℝ)*ρ = θ/2 := by dsimp [ρ]; field_simp
-  have hΔ : (C : ℝ)*(d+1) ≤ θ*n := by
-    have hh := mul_le_mul_of_nonneg_left hd hCr.le
-    rw [← mul_assoc, hρeq] at hh
-    nlinarith
-  have hb := hbound n ((C : ℝ)*(d+1)) (Nat.cast_nonneg n)
-    (by positivity) hΔ n
+/-- With a cutoff `J` such that `4 * (C * (q + 1)) ≤ ε * 2 ^ J`, the potential is at most
+`ε * s` when the initial degree `d` satisfies `2 * (C * (d + 1)) * (C + 2) ^ J ≤ ε * s`. -/
+lemma refinerPotential_le {C q s d J : ℕ} {ε : ℝ} (hJ : 4 * (C * (q + 1)) ≤ ε * 2 ^ J)
+    (hd : 2 * (C * (d + 1)) * (C + 2) ^ J ≤ ε * s) : refinerPotential C q s d ≤ ε * s := by
+  have hsum : ∑ t ∈ range J, ((C : ℝ) + 2) ^ t ≤ (C + 2) ^ J := by
+    exact_mod_cast (Nat.geomSum_lt (by omega) (fun t ht ↦ mem_range.mp ht)).le
+  have hb := sum_min_geometric_le (A := C + 2) (B := C * (q + 1)) (Δ := C * (d + 1))
+    (by positivity) (by positivity) (Nat.cast_nonneg s) (by positivity) hJ
+    (by grw [hsum]; exact hd) s
   convert hb using 1
   unfold refinerPotential
-  apply sum_congr rfl
-  intro t _
-  congr 1 ; ring
+  congr with t
+  congr 1
+  ring
 
 end ExistenceOfSteinerSystems

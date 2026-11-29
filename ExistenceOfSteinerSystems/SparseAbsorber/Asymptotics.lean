@@ -15,21 +15,24 @@ import Mathlib.Tactic.Lemma
 /-!
 # From sparse refiners to sparse absorbers
 
-The refiner hypothesis records the structural result still needed from the
-refined-absorption construction. The conversion below proves all finite
-absorber placement and asymptotic parameter choices.
+The refiner hypothesis records the output of the refined-absorption construction, with explicit
+constants. The conversion below proves all finite absorber placement and asymptotic parameter
+choices.
 
 ## Main definitions
 
-* `HasSparsePairRefiners`: refiners with bounded pieces and arbitrarily small relative
-  refinement degree.
+* `HasSparsePairRefinersAt`: at a fixed order, every sparse graph has a pair refiner with
+  bounded pieces and small relative refinement degree.
+* `HasSparsePairRefiners`: refiners with pieces on at most `2 ^ (2 ^ 6 * k ^ 4)` vertices at every
+  relative refinement degree `δ ≤ 1`, for graphs of relative maximum degree
+  `(δ / 2 ^ (2 ^ 9 * k ^ 4)) ^ (2 ^ 4 * k ^ 2)` on at least the inverse of that many vertices.
 * `HasSparseAbsorbers`: every sparse graph has a universal absorber of arbitrarily small relative
   maximum degree.
 
 ## Main statements
 
-* `eventually_sparse_embedding_budgets`: the degree and space budgets of the embedding theorem
-  hold eventually.
+* `sparse_embedding_budgets`: the degree and space budgets of the embedding theorem at an
+  explicit relative degree, above an explicit order.
 * `HasSparsePairRefiners.hasSparseAbsorbers`: sparse refiners and finite absorbers give sparse
   absorbers.
 -/
@@ -40,33 +43,50 @@ namespace ExistenceOfSteinerSystems
 
 open Finset Filter
 
-/-- Bounded-piece refiners of arbitrarily small relative refinement degree.
-This is an outstanding construction, not an assumed theorem. -/
-@[expose] def HasSparsePairRefiners (k : ℕ) : Prop :=
-  ∃ C : ℕ, ∀ δ : ℝ, 0 < δ → ∃ ρ : ℝ, 0 < ρ ∧ ∀ᶠ n : ℕ in atTop,
-    ∀ X : Finset (Finset (Fin n)), X ⊆ univ.powersetCard 2 →
-      (∀ v, (Pseudorandom.degree X v : ℝ) ≤ ρ * n) →
-      ∃ R : Finset (Finset (Fin n)), ∃ H : Finset (Finset (Finset (Fin n))),
-        IsPairRefiner k R X H ∧ Pseudorandom.IsUniform (X ∪ R) 2 ∧
-        (∀ Q ∈ H, (Q.biUnion id).card ≤ C) ∧
-        (∀ v, (Pseudorandom.degree (X ∪ R) v : ℝ) ≤ δ * n) ∧
-        (∀ v, ((H.filter (fun Q => v ∈ Q.biUnion id)).card : ℝ) ≤ δ * n) ∧
-        (H.card : ℝ) ≤ δ * (n : ℝ) ^ 2
+/-- At order `n`, every graph of maximum degree at most `ρ * n` has a pair refiner whose pieces
+span at most `C` vertices, with maximum degree and vertex participation at most `δ * n` and with
+at most `δ * n ^ 2` pieces. -/
+@[expose] def HasSparsePairRefinersAt (k C : ℕ) (ρ δ : ℝ) (n : ℕ) : Prop :=
+  ∀ X : Finset (Finset (Fin n)), X ⊆ univ.powersetCard 2 →
+    (∀ v, Pseudorandom.degree X v ≤ ρ * n) →
+    ∃ R : Finset (Finset (Fin n)), ∃ H : Finset (Finset (Finset (Fin n))),
+      IsPairRefiner k R X H ∧ Pseudorandom.IsUniform (X ∪ R) 2 ∧
+      (∀ Q ∈ H, (Q.biUnion id).card ≤ C) ∧
+      (∀ v, Pseudorandom.degree (X ∪ R) v ≤ δ * n) ∧
+      (∀ v, (H.filter (fun Q => v ∈ Q.biUnion id)).card ≤ δ * n) ∧
+      H.card ≤ δ * n ^ 2
 
-private lemma exists_sparse_embedding_constants (C N M : ℕ) (ε : ℝ) (hε : 0 < ε) :
-    ∃ τ δ : ℝ, 0 < τ ∧ 0 < δ ∧ 4 * τ ≤ ε ∧
-      16 * ((C + N : ℕ) + 1 : ℝ) * τ ≤ 1 ∧
-      64 * ((M : ℝ) + 1) * δ = τ := by
-  let τ := min (ε / 4) (1 / (16 * ((C + N : ℕ) + 1 : ℝ)))
-  have hτ : 0 < τ := lt_min (by positivity) (by positivity)
-  refine ⟨τ, τ / (64 * ((M : ℝ) + 1)), hτ, by positivity, ?_, ?_, ?_⟩
-  · have h := min_le_left (ε / 4) (1 / (16 * ((C + N : ℕ) + 1 : ℝ)))
-    dsimp [τ]
-    linarith
-  · have h := min_le_right (ε / 4) (1 / (16 * ((C + N : ℕ) + 1 : ℝ)))
-    have hpos : (0 : ℝ) < 16 * ((C + N : ℕ) + 1 : ℝ) := by positivity
-    simpa only [τ, mul_comm] using (le_div_iff₀ hpos).mp h
-  · field_simp
+private lemma HasSparsePairRefinersAt.mono {k C n : ℕ} {ρ δ δ' : ℝ}
+    (h : HasSparsePairRefinersAt k C ρ δ n) (hδ : δ ≤ δ') : HasSparsePairRefinersAt k C ρ δ' n := by
+  intro X hX hXdeg
+  obtain ⟨R, H, href, hunif, hsize, hdeg, hinc, hcard⟩ := h X hX hXdeg
+  refine ⟨R, H, href, hunif, hsize, ?_, ?_, ?_⟩
+  · intro v
+    grw [hdeg v, hδ]
+  · intro v
+    grw [hinc v, hδ]
+  · grw [hcard, hδ]
+
+/-- Sparse pair refiners with explicit constants. For every `0 < δ ≤ 1`, put
+`ρ = (δ / 2 ^ (2 ^ 9 * k ^ 4)) ^ (2 ^ 4 * k ^ 2)`. On at least `1 / ρ` vertices, every graph of
+maximum degree at most `ρ * n` has a pair refiner whose pieces span at most
+`2 ^ (2 ^ 6 * k ^ 4)` vertices, with maximum degree and vertex participation at most `δ * n`
+and with at most `δ * n ^ 2` pieces. -/
+@[expose] def HasSparsePairRefiners (k : ℕ) : Prop :=
+  ∀ δ : ℝ, 0 < δ → δ ≤ 1 → ∀ n : ℕ, (2 ^ (2 ^ 9 * k ^ 4) / δ) ^ (2 ^ 4 * k ^ 2) ≤ n →
+    HasSparsePairRefinersAt k (2 ^ (2 ^ 6 * k ^ 4)) ((δ / 2 ^ (2 ^ 9 * k ^ 4)) ^ (2 ^ 4 * k ^ 2))
+      δ n
+
+/-- The explicit refiners at every relative degree `δ`, in the eventual form used by the
+absorber construction. -/
+private lemma HasSparsePairRefiners.eventually {k : ℕ} (href : HasSparsePairRefiners k) {δ : ℝ}
+    (hδ : 0 < δ) : ∃ ρ : ℝ, 0 < ρ ∧
+      ∀ᶠ n : ℕ in atTop, HasSparsePairRefinersAt k (2 ^ (2 ^ 6 * k ^ 4)) ρ δ n := by
+  have hδ₁ : 0 < min δ 1 := lt_min hδ one_pos
+  refine ⟨(min δ 1 / 2 ^ (2 ^ 9 * k ^ 4)) ^ (2 ^ 4 * k ^ 2), by positivity,
+    eventually_atTop.2 ⟨⌈(2 ^ (2 ^ 9 * k ^ 4) / min δ 1) ^ (2 ^ 4 * k ^ 2)⌉₊, ?_⟩⟩
+  intro n hn
+  exact (href (min δ 1) hδ₁ (min_le_right _ _) n (Nat.ceil_le.mp hn)).mono (min_le_left _ _)
 
 private lemma sparse_embedding_floor_bounds (n : ℕ) (τ : ℝ) (_hτ : 0 < τ)
     (hn : 8 ≤ (n : ℝ)) (hτn : 2 ≤ τ * n) :
@@ -78,28 +98,18 @@ private lemma sparse_embedding_floor_bounds (n : ℕ) (τ : ℝ) (_hτ : 0 < τ)
   exact ⟨by exact_mod_cast (show (0 : ℝ) < (⌊τ * n⌋₊ : ℝ) by linarith),
     by linarith, by linarith⟩
 
-/-- Explicit degree and space budgets for the simultaneous embedding theorem
-hold eventually at fixed positive density. -/
-theorem eventually_sparse_embedding_budgets (C N M : ℕ) (ε : ℝ) (hε : 0 < ε) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n : ℕ in atTop,
-      ∃ T Z D : ℕ, 0 < T ∧
-        (∀ a : ℕ, (a : ℝ) ≤ δ * n → a ≤ D) ∧
-        2 * M * δ * (n : ℝ) ^ 2 ≤ (T : ℝ) * Z ∧
-        C + Z + N + 2 * (C + N) * (D + T + M + M * D) < n ∧
-        ((D + T + M + M * D : ℕ) : ℝ) ≤ ε * n := by
-  obtain ⟨τ, δ, hτ, hδ, hτε, hτspace, hδeq⟩ := exists_sparse_embedding_constants C N M ε hε
-  refine ⟨δ, hδ, ?_⟩
-  have hlim : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
-  filter_upwards [hlim.eventually_ge_atTop 8, hlim.eventually_ge_atTop (2 / τ),
-    hlim.eventually_ge_atTop (4 * ((C + N : ℕ) + 2 * (C + N : ℕ) * M + 1 : ℝ)),
-    hlim.eventually_ge_atTop ((M : ℝ) / τ)] with n hn8 hnτ hnC hnM
+/-- The degree and space budgets from constants `τ` and `δ = τ / (64 * (M + 1))`, once `τ * n`
+is at least `2` and at least `M`. -/
+private lemma sparse_embedding_budgets_of_constants (C N M : ℕ) {ε τ δ : ℝ} (hτ : 0 < τ)
+    (hδ : 0 < δ) (hτε : 4 * τ ≤ ε) (hτspace : 16 * ((C + N : ℕ) + 1 : ℝ) * τ ≤ 1)
+    (hδeq : 64 * ((M : ℝ) + 1) * δ = τ) {n : ℕ} (hn8 : 8 ≤ (n : ℝ)) (hτn : 2 ≤ τ * n)
+    (hnC : 4 * ((C + N : ℕ) + 2 * (C + N : ℕ) * M + 1 : ℝ) ≤ n) (hMn : (M : ℝ) ≤ τ * n) :
+    ∃ T Z D : ℕ, 0 < T ∧
+      (∀ a : ℕ, (a : ℝ) ≤ δ * n → a ≤ D) ∧
+      2 * M * δ * (n : ℝ) ^ 2 ≤ (T : ℝ) * Z ∧
+      C + Z + N + 2 * (C + N) * (D + T + M + M * D) < n ∧
+      ((D + T + M + M * D : ℕ) : ℝ) ≤ ε * n := by
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have hτn : 2 ≤ τ * n := by
-    have := (div_le_iff₀ hτ).mp hnτ
-    nlinarith
-  have hMn : (M : ℝ) ≤ τ * n := by
-    have := (div_le_iff₀ hτ).mp hnM
-    nlinarith
   obtain ⟨hTpos, hTlow, hZlow⟩ := sparse_embedding_floor_bounds n τ hτ hn8 hτn
   let T := ⌊τ * n⌋₊
   let Z := ⌊(n : ℝ) / 4⌋₊
@@ -129,6 +139,50 @@ theorem eventually_sparse_embedding_budgets (C N M : ℕ) (ε : ℝ) (hε : 0 < 
   · have heps := mul_le_mul_of_nonneg_right hτε hn
     nlinarith
 
+/-- Explicit degree and space budgets for the simultaneous embedding theorem at the relative
+degree `ε / (2 ^ 10 * (C + N + 1) * (M + 1))`, once `16 * (C + N + 1) * (M + 8) ≤ ε * n`. -/
+lemma sparse_embedding_budgets (C N M : ℕ) {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1) {n : ℕ}
+    (hn : 16 * (C + N + 1) * (M + 8) ≤ ε * n) :
+    ∃ T Z D : ℕ, 0 < T ∧
+      (∀ a : ℕ, (a : ℝ) ≤ ε / (2 ^ 10 * (C + N + 1) * (M + 1)) * n → a ≤ D) ∧
+      2 * M * (ε / (2 ^ 10 * (C + N + 1) * (M + 1))) * (n : ℝ) ^ 2 ≤ (T : ℝ) * Z ∧
+      C + Z + N + 2 * (C + N) * (D + T + M + M * D) < n ∧
+      ((D + T + M + M * D : ℕ) : ℝ) ≤ ε * n := by
+  have hK : (0 : ℝ) < C + N + 1 := by positivity
+  have hεn : ε * n ≤ n := mul_le_of_le_one_left (Nat.cast_nonneg n) hε₁
+  have hτn : (M : ℝ) + 8 ≤ ε / (16 * (C + N + 1)) * n := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+    linarith
+  apply sparse_embedding_budgets_of_constants C N M (τ := ε / (16 * (C + N + 1))) (by positivity)
+    (by positivity) _ _ _ _ (by linarith) _ (by linarith)
+  · rw [mul_div_assoc', div_le_iff₀ (by positivity)]
+    nlinarith
+  · push_cast
+    rw [mul_div_assoc', div_le_iff₀ (by positivity)]
+    nlinarith
+  · field_simp
+    ring
+  · nlinarith
+  · push_cast
+    nlinarith
+
+/-- Explicit degree and space budgets for the simultaneous embedding theorem
+hold eventually at fixed positive density. -/
+private lemma eventually_sparse_embedding_budgets (C N M : ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n : ℕ in atTop,
+      ∃ T Z D : ℕ, 0 < T ∧
+        (∀ a : ℕ, (a : ℝ) ≤ δ * n → a ≤ D) ∧
+        2 * M * δ * (n : ℝ) ^ 2 ≤ (T : ℝ) * Z ∧
+        C + Z + N + 2 * (C + N) * (D + T + M + M * D) < n ∧
+        ((D + T + M + M * D : ℕ) : ℝ) ≤ ε * n := by
+  have hε₁ : 0 < min ε 1 := lt_min hε one_pos
+  refine ⟨min ε 1 / (2 ^ 10 * (C + N + 1) * (M + 1)), by positivity, eventually_atTop.2
+    ⟨⌈16 * (C + N + 1) * (M + 8) / min ε 1⌉₊, ?_⟩⟩
+  intro n hn
+  obtain ⟨T, Z, D, hT, hD, hTZ, hspace, hbound⟩ := sparse_embedding_budgets C N M hε₁
+    (min_le_right _ _) (n := n) (by rw [← div_le_iff₀' hε₁]; exact Nat.ceil_le.mp hn)
+  exact ⟨T, Z, D, hT, hD, hTZ, hspace, hbound.trans (by gcongr; exact min_le_left _ _)⟩
+
 /-- Every sufficiently sparse graph has a universal absorber of arbitrarily
 small relative maximum degree, within the same complete graph. -/
 @[expose] def HasSparseAbsorbers (k : ℕ) : Prop :=
@@ -142,11 +196,10 @@ small relative maximum degree, within the same complete graph. -/
 implies the precise sparse universal absorber interface. -/
 theorem HasSparsePairRefiners.hasSparseAbsorbers {k : ℕ}
     (href : HasSparsePairRefiners k) (hfinite : HasFiniteAbsorbers k) : HasSparseAbsorbers k := by
-  obtain ⟨C, hC⟩ := href
-  obtain ⟨N, M, hNM⟩ := hfinite.absorber_of_bounded_refiner C
+  obtain ⟨N, M, hNM⟩ := hfinite.absorber_of_bounded_refiner (2 ^ (2 ^ 6 * k ^ 4))
   intro ε hε
-  obtain ⟨δ, hδ, hbudget⟩ := eventually_sparse_embedding_budgets C N M ε hε
-  obtain ⟨ρ, hρ, hρref⟩ := hC δ hδ
+  obtain ⟨δ, hδ, hbudget⟩ := eventually_sparse_embedding_budgets (2 ^ (2 ^ 6 * k ^ 4)) N M ε hε
+  obtain ⟨ρ, hρ, hρref⟩ := href.eventually hδ
   refine ⟨ρ, hρ, ?_⟩
   filter_upwards [hbudget, hρref] with n hbudget hρref
   intro X hX hXdeg
