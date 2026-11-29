@@ -30,29 +30,31 @@ namespace ExistenceOfSteinerSystems
 
 open Finset
 
-/-- A uniform finite bound turns any sufficiently sparse bounded-piece refiner
-into a universal absorber inside the same complete graph. -/
+/-- A uniform finite bound turns any sufficiently sparse bounded-piece refiner into a universal
+absorber inside the same complete graph. Each piece receives an absorber on at most
+`2 ^ 11 * k ^ 4 * (C + 1) ^ 2` fresh vertices with at most `(C + N).choose 2` edges. -/
 theorem HasFiniteAbsorbers.absorber_of_bounded_refiner {k : ℕ}
     (hfinite : HasFiniteAbsorbers k) (C : ℕ) :
-    ∃ N M : ℕ, ∀ n : ℕ, ∀ X R : Finset (Finset (Fin n)),
-      ∀ H : Finset (Finset (Finset (Fin n))), ∀ T Z D d : ℕ,
-      IsPairRefiner k R X H → Pseudorandom.IsUniform (X ∪ R) 2 →
-      (∀ Q ∈ H, (Q.biUnion id).card ≤ C) →
-      (∀ v, Pseudorandom.degree (X ∪ R) v ≤ D) →
-      (∀ v, (H.filter (fun Q => v ∈ Q.biUnion id)).card ≤ d) →
-      0 < T → 2 * M * H.card ≤ T * Z →
-      C + Z + N + 2 * (C + N) * (D + T + M + M * d) < n →
-      ∃ A : Finset (Finset (Fin n)), A ⊆ univ.powersetCard 2 ∧
-        IsAbsorber k A X ∧ ∀ v, Pseudorandom.degree A v ≤
-          Pseudorandom.degree R v + T + M + M * d := by
+    ∃ N M : ℕ, N ≤ 2 ^ 11 * k ^ 4 * (C + 1) ^ 2 ∧ M ≤ (C + N).choose 2 ∧
+      ∀ n : ℕ, ∀ X R : Finset (Finset (Fin n)),
+        ∀ H : Finset (Finset (Finset (Fin n))), ∀ T Z D d : ℕ,
+        IsPairRefiner k R X H → Pseudorandom.IsUniform (X ∪ R) 2 →
+        (∀ Q ∈ H, (Q.biUnion id).card ≤ C) →
+        (∀ v, Pseudorandom.degree (X ∪ R) v ≤ D) →
+        (∀ v, (H.filter (fun Q => v ∈ Q.biUnion id)).card ≤ d) →
+        0 < T → 2 * M * H.card ≤ T * Z →
+        C + Z + N + 2 * (C + N) * (D + T + M + M * d) < n →
+        ∃ A : Finset (Finset (Fin n)), A ⊆ univ.powersetCard 2 ∧
+          IsAbsorber k A X ∧ ∀ v, Pseudorandom.degree A v ≤
+            Pseudorandom.degree R v + T + M + M * d := by
   classical
-  obtain ⟨N, hN⟩ : ∃ N : ℕ, ∀ (α : Type) [Fintype α] [DecidableEq α],
-      Fintype.card α ≤ C → ∀ L : Finset (Finset α),
-      Pseudorandom.IsUniform L 2 → IsPairDivisible k L →
-        ∃ A : Finset (Finset (α ⊕ Fin N)), IsRootedPairAbsorber k L A :=
-    ⟨_, fun _ _ _ hs _ hL hdiv ↦ hfinite.exists_bounded_rooted hs hL hdiv⟩
-  let M := 2 ^ (C + N)
-  refine ⟨N, M, fun n X R H T Z D d href hunif hC hD hd hT hbudget hspace => ?_⟩
+  obtain ⟨N, hNle, hN⟩ : ∃ N : ℕ, N ≤ 2 ^ 11 * k ^ 4 * (C + 1) ^ 2 ∧
+      ∀ (α : Type) [Fintype α] [DecidableEq α], Fintype.card α ≤ C → ∀ L : Finset (Finset α),
+        Pseudorandom.IsUniform L 2 → IsPairDivisible k L →
+          ∃ A : Finset (Finset (α ⊕ Fin N)), IsRootedPairAbsorber k L A :=
+    ⟨_, le_rfl, fun _ _ _ hs _ hL hdiv ↦ hfinite.exists_bounded_rooted hs hL hdiv⟩
+  let M := (C + N).choose 2
+  refine ⟨N, M, hNle, le_rfl, fun n X R H T Z D d href hunif hC hD hd hT hbudget hspace => ?_⟩
   let S : Finset (Finset (Fin n)) → Finset (Fin n) := fun Q => Q.biUnion id
   have hback (Q : Finset (Finset (Fin n))) :
       (restrictPairGraph Q (S Q)).map
@@ -79,16 +81,17 @@ theorem HasFiniteAbsorbers.absorber_of_bounded_refiner {k : ℕ}
       exact ⟨A, fun _ => hA⟩
     · exact ⟨∅, fun h => False.elim (hQ h)⟩
   choose A hA using hpieces
-  have hAc : ∀ Q ∈ H, (A Q).card ≤ M := by
-    intro Q hQ
-    calc
-      (A Q).card ≤ Fintype.card (Finset ((S Q) ⊕ Fin N)) := card_le_univ _
-      _ = 2 ^ ((S Q).card + N) := by simp
-      _ ≤ M := Nat.pow_le_pow_right (by decide) (Nat.add_le_add_right (hC Q hQ) N)
   have hAu : ∀ Q ∈ H, Pseudorandom.IsUniform (A Q) 2 := by
     intro Q hQ
     obtain ⟨B, hB⟩ := (hA Q hQ).off
     exact hB.uniform_pairs
+  have hAc : ∀ Q ∈ H, (A Q).card ≤ M := by
+    intro Q hQ
+    calc
+      (A Q).card ≤ (univ.powersetCard 2 : Finset (Finset ((S Q) ⊕ Fin N))).card :=
+        card_le_card fun e he ↦ mem_powersetCard.mpr ⟨subset_univ _, hAu Q hQ e he⟩
+      _ = ((S Q).card + N).choose 2 := by simp
+      _ ≤ M := Nat.choose_le_choose 2 (by grind [hC Q hQ])
   obtain ⟨G, hG, hGbase, hGprivate, hGload⟩ := exists_private_pair_embeddings
     H S N C M T Z D d A (X ∪ R) hunif hD hC hAu hAc
       (fun Q hQ => (hA Q hQ).fresh) hT hbudget hd (by simpa using hspace)

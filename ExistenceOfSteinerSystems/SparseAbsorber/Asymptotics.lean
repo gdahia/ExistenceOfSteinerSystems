@@ -7,7 +7,6 @@ module
 
 public import ExistenceOfSteinerSystems.FiniteAbsorber.Size
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Basic
-public import Mathlib.Order.Filter.AtTopBot.Defs
 import ExistenceOfSteinerSystems.SparseAbsorber.Reduction
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 import Mathlib.Tactic.Lemma
@@ -16,8 +15,8 @@ import Mathlib.Tactic.Lemma
 # From sparse refiners to sparse absorbers
 
 The refiner hypothesis records the output of the refined-absorption construction, with explicit
-constants. The conversion below proves all finite absorber placement and asymptotic parameter
-choices.
+constants. The conversion below proves all finite absorber placement and parameter choices, with
+explicit constants as well.
 
 ## Main definitions
 
@@ -26,8 +25,9 @@ choices.
 * `HasSparsePairRefiners`: refiners with pieces on at most `2 ^ (2 ^ 6 * k ^ 4)` vertices at every
   relative refinement degree `δ ≤ 1`, for graphs of relative maximum degree
   `(δ / 2 ^ (2 ^ 9 * k ^ 4)) ^ (2 ^ 4 * k ^ 2)` on at least the inverse of that many vertices.
-* `HasSparseAbsorbers`: every sparse graph has a universal absorber of arbitrarily small relative
-  maximum degree.
+* `HasSparseAbsorbers`: for every `0 < ε ≤ 1`, every graph of relative maximum degree
+  `(ε / 2 ^ (2 ^ 11 * k ^ 4)) ^ (2 ^ 4 * k ^ 2)` on at least the inverse of that many vertices
+  has a universal absorber of relative maximum degree at most `ε`.
 
 ## Main statements
 
@@ -41,7 +41,7 @@ public section
 
 namespace ExistenceOfSteinerSystems
 
-open Finset Filter
+open Finset
 
 /-- At order `n`, every graph of maximum degree at most `ρ * n` has a pair refiner whose pieces
 span at most `C` vertices, with maximum degree and vertex participation at most `δ * n` and with
@@ -76,17 +76,6 @@ and with at most `δ * n ^ 2` pieces. -/
   ∀ δ : ℝ, 0 < δ → δ ≤ 1 → ∀ n : ℕ, (2 ^ (2 ^ 9 * k ^ 4) / δ) ^ (2 ^ 4 * k ^ 2) ≤ n →
     HasSparsePairRefinersAt k (2 ^ (2 ^ 6 * k ^ 4)) ((δ / 2 ^ (2 ^ 9 * k ^ 4)) ^ (2 ^ 4 * k ^ 2))
       δ n
-
-/-- The explicit refiners at every relative degree `δ`, in the eventual form used by the
-absorber construction. -/
-private lemma HasSparsePairRefiners.eventually {k : ℕ} (href : HasSparsePairRefiners k) {δ : ℝ}
-    (hδ : 0 < δ) : ∃ ρ : ℝ, 0 < ρ ∧
-      ∀ᶠ n : ℕ in atTop, HasSparsePairRefinersAt k (2 ^ (2 ^ 6 * k ^ 4)) ρ δ n := by
-  have hδ₁ : 0 < min δ 1 := lt_min hδ one_pos
-  refine ⟨(min δ 1 / 2 ^ (2 ^ 9 * k ^ 4)) ^ (2 ^ 4 * k ^ 2), by positivity,
-    eventually_atTop.2 ⟨⌈(2 ^ (2 ^ 9 * k ^ 4) / min δ 1) ^ (2 ^ 4 * k ^ 2)⌉₊, ?_⟩⟩
-  intro n hn
-  exact (href (min δ 1) hδ₁ (min_le_right _ _) n (Nat.ceil_le.mp hn)).mono (min_le_left _ _)
 
 private lemma sparse_embedding_floor_bounds (n : ℕ) (τ : ℝ) (_hτ : 0 < τ)
     (hn : 8 ≤ (n : ℝ)) (hτn : 2 ≤ τ * n) :
@@ -166,58 +155,104 @@ lemma sparse_embedding_budgets (C N M : ℕ) {ε : ℝ} (hε : 0 < ε) (hε₁ :
   · push_cast
     nlinarith
 
-/-- Explicit degree and space budgets for the simultaneous embedding theorem
-hold eventually at fixed positive density. -/
-private lemma eventually_sparse_embedding_budgets (C N M : ℕ) (ε : ℝ) (hε : 0 < ε) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n : ℕ in atTop,
-      ∃ T Z D : ℕ, 0 < T ∧
-        (∀ a : ℕ, (a : ℝ) ≤ δ * n → a ≤ D) ∧
-        2 * M * δ * (n : ℝ) ^ 2 ≤ (T : ℝ) * Z ∧
-        C + Z + N + 2 * (C + N) * (D + T + M + M * D) < n ∧
-        ((D + T + M + M * D : ℕ) : ℝ) ≤ ε * n := by
-  have hε₁ : 0 < min ε 1 := lt_min hε one_pos
-  refine ⟨min ε 1 / (2 ^ 10 * (C + N + 1) * (M + 1)), by positivity, eventually_atTop.2
-    ⟨⌈16 * (C + N + 1) * (M + 8) / min ε 1⌉₊, ?_⟩⟩
-  intro n hn
-  obtain ⟨T, Z, D, hT, hD, hTZ, hspace, hbound⟩ := sparse_embedding_budgets C N M hε₁
-    (min_le_right _ _) (n := n) (by rw [← div_le_iff₀' hε₁]; exact Nat.ceil_le.mp hn)
-  exact ⟨T, Z, D, hT, hD, hTZ, hspace, hbound.trans (by gcongr; exact min_le_left _ _)⟩
+/-- The constants of the absorber placement are at most `2 ^ (2 ^ 10 * k ^ 4)`: pieces on at most
+`c = 2 ^ (2 ^ 6 * k ^ 4)` vertices, absorbers on `N ≤ 2 ^ 11 * k ^ 4 * (c + 1) ^ 2` fresh vertices
+and with `M ≤ (c + N).choose 2` edges. -/
+private lemma absorber_constants_le {k N M : ℕ} (hk : 0 < k)
+    (hN : N ≤ 2 ^ 11 * k ^ 4 * (2 ^ (2 ^ 6 * k ^ 4) + 1) ^ 2)
+    (hM : M ≤ (2 ^ (2 ^ 6 * k ^ 4) + N).choose 2) :
+    2 ^ 10 * (2 ^ (2 ^ 6 * k ^ 4) + N + 1) * (M + 8) ≤ 2 ^ (2 ^ 10 * k ^ 4) := by
+  have hk₄ : 1 ≤ k ^ 4 := Nat.one_le_pow _ _ hk
+  have hc : 2 ^ 11 ≤ 2 ^ (2 ^ 6 * k ^ 4) := Nat.pow_le_pow_right two_pos (by grind)
+  have hkc : k ^ 4 ≤ 2 ^ (2 ^ 6 * k ^ 4) :=
+    (k ^ 4).lt_two_pow_self.le.trans (Nat.pow_le_pow_right two_pos (by grind))
+  rw [(by ring : 2 ^ 10 * k ^ 4 = 2 ^ 6 * k ^ 4 * 16), pow_mul 2 (2 ^ 6 * k ^ 4) 16]
+  generalize 2 ^ (2 ^ 6 * k ^ 4) = c at hc hkc hN hM ⊢
+  have hN' : N ≤ 4 * c ^ 4 := by
+    grw [hN, hkc, (by grind : 2 ^ 11 ≤ c), (by grind : c + 1 ≤ 2 * c)]
+    exact le_of_eq (by ring)
+  have hCN : c + N + 1 ≤ c ^ 5 := by
+    have hc₄ : c ≤ c ^ 4 := Nat.le_self_pow (by norm_num) c
+    nlinarith
+  have hM' : M + 8 ≤ 2 * c ^ 10 := by
+    grw [hM, Nat.choose_le_pow, (by grind : c + N ≤ c ^ 5)]
+    have hc₁₀ : 8 ≤ c ^ 10 := (by grind : 8 ≤ c).trans (Nat.le_self_pow (by norm_num) c)
+    linarith
+  grw [hCN, hM']
+  nlinarith [Nat.mul_le_mul_right (c ^ 15) hc]
 
-/-- Every sufficiently sparse graph has a universal absorber of arbitrarily
-small relative maximum degree, within the same complete graph. -/
-@[expose] def HasSparseAbsorbers (k : ℕ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ ρ : ℝ, 0 < ρ ∧ ∀ᶠ n : ℕ in atTop,
-    ∀ X : Finset (Finset (Fin n)), X ⊆ univ.powersetCard 2 →
-      (∀ v, (Pseudorandom.degree X v : ℝ) ≤ ρ * n) →
-      ∃ A : Finset (Finset (Fin n)), A ⊆ univ.powersetCard 2 ∧
-        IsAbsorber k A X ∧ ∀ v, (Pseudorandom.degree A v : ℝ) ≤ ε * n
-
-/-- The structural sparse-refiner theorem, together with finite absorbers,
-implies the precise sparse universal absorber interface. -/
-theorem HasSparsePairRefiners.hasSparseAbsorbers {k : ℕ}
-    (href : HasSparsePairRefiners k) (hfinite : HasFiniteAbsorbers k) : HasSparseAbsorbers k := by
-  obtain ⟨N, M, hNM⟩ := hfinite.absorber_of_bounded_refiner (2 ^ (2 ^ 6 * k ^ 4))
-  intro ε hε
-  obtain ⟨δ, hδ, hbudget⟩ := eventually_sparse_embedding_budgets (2 ^ (2 ^ 6 * k ^ 4)) N M ε hε
-  obtain ⟨ρ, hρ, hρref⟩ := href.eventually hδ
-  refine ⟨ρ, hρ, ?_⟩
-  filter_upwards [hbudget, hρref] with n hbudget hρref
+/-- Above the absorber threshold `(2 ^ (2 ^ 11 * k ^ 4) / ε) ^ (2 ^ 4 * k ^ 2)`, the explicit
+refiners at relative refinement degree `ε / 2 ^ (2 ^ 10 * k ^ 4)` apply to every graph of relative
+maximum degree `(ε / 2 ^ (2 ^ 11 * k ^ 4)) ^ (2 ^ 4 * k ^ 2)`. -/
+private lemma HasSparsePairRefiners.hasSparsePairRefinersAt_of_le {k : ℕ}
+    (href : HasSparsePairRefiners k) {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1) {n : ℕ}
+    (hn : (2 ^ (2 ^ 11 * k ^ 4) / ε) ^ (2 ^ 4 * k ^ 2) ≤ n) :
+    HasSparsePairRefinersAt k (2 ^ (2 ^ 6 * k ^ 4)) ((ε / 2 ^ (2 ^ 11 * k ^ 4)) ^ (2 ^ 4 * k ^ 2))
+      (ε / 2 ^ (2 ^ 10 * k ^ 4)) n := by
+  have hthr : (2 ^ (2 ^ 9 * k ^ 4) / (ε / 2 ^ (2 ^ 10 * k ^ 4))) ^ (2 ^ 4 * k ^ 2) ≤ (n : ℝ) := by
+    rw [div_div_eq_mul_div, ← pow_add]
+    grw [← hn]
+    gcongr
+    · exact one_le_two
+    · grind
   intro X hX hXdeg
-  obtain ⟨T, Z, D, hT, hD, hTZ, hspace, hεbound⟩ := hbudget
-  obtain ⟨R, H, href, hunif, hsize, hdeg, hinc, hcard⟩ := hρref X hX hXdeg
+  apply href _ (by positivity) (div_le_one_of_le₀ (hε₁.trans (one_le_pow₀ one_le_two))
+    (by positivity)) n hthr X hX
+  intro v
+  grw [hXdeg v, div_div, ← pow_add]
+  gcongr
+  · exact one_le_two
+  · grind
+
+/-- Every graph of relative maximum degree `(ε / 2 ^ (2 ^ 11 * k ^ 4)) ^ (2 ^ 4 * k ^ 2)` on at
+least the inverse of that many vertices has a universal absorber of relative maximum degree at
+most `ε`, within the same complete graph. -/
+@[expose] def HasSparseAbsorbers (k : ℕ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ n : ℕ, (2 ^ (2 ^ 11 * k ^ 4) / ε) ^ (2 ^ 4 * k ^ 2) ≤ n →
+    ∀ X : Finset (Finset (Fin n)), X ⊆ univ.powersetCard 2 →
+      (∀ v, Pseudorandom.degree X v ≤ (ε / 2 ^ (2 ^ 11 * k ^ 4)) ^ (2 ^ 4 * k ^ 2) * n) →
+      ∃ A : Finset (Finset (Fin n)), A ⊆ univ.powersetCard 2 ∧
+        IsAbsorber k A X ∧ ∀ v, Pseudorandom.degree A v ≤ ε * n
+
+/-- The structural sparse-refiner theorem, together with finite absorbers, implies the sparse
+universal absorber interface. The refiners are taken at relative degree
+`ε / 2 ^ (2 ^ 10 * k ^ 4)`. -/
+theorem HasSparsePairRefiners.hasSparseAbsorbers {k : ℕ} (hk : 0 < k)
+    (href : HasSparsePairRefiners k) (hfinite : HasFiniteAbsorbers k) : HasSparseAbsorbers k := by
+  obtain ⟨N, M, hN, hM, hNM⟩ := hfinite.absorber_of_bounded_refiner (2 ^ (2 ^ 6 * k ^ 4))
+  intro ε hε hε₁ n hn X hX hXdeg
+  have hconst : 2 ^ 10 * ((2 : ℝ) ^ (2 ^ 6 * k ^ 4) + N + 1) * (M + 8) ≤
+      2 ^ (2 ^ 10 * k ^ 4) := by
+    exact_mod_cast absorber_constants_le hk hN hM
+  have hεn : (2 : ℝ) ^ (2 ^ 11 * k ^ 4) ≤ ε * n := by
+    rw [← div_le_iff₀' hε]
+    grw [← hn]
+    exact le_self_pow₀ ((one_le_div hε).2 (hε₁.trans (one_le_pow₀ one_le_two))) (by positivity)
+  obtain ⟨T, Z, D, hT, hD, hTZ, hspace, hεbound⟩ := sparse_embedding_budgets
+    (2 ^ (2 ^ 6 * k ^ 4)) N M hε hε₁ (n := n) (by
+      simp only [Nat.cast_pow, Nat.cast_ofNat]
+      grw [← hεn, ← pow_le_pow_right₀ one_le_two (by grind : 2 ^ 10 * k ^ 4 ≤ 2 ^ 11 * k ^ 4),
+        ← hconst]
+      gcongr
+      norm_num)
+  have hδ : ε / 2 ^ (2 ^ 10 * k ^ 4) ≤
+      ε / (2 ^ 10 * ((2 ^ (2 ^ 6 * k ^ 4) : ℕ) + N + 1) * (M + 1)) := by
+    simp only [Nat.cast_pow, Nat.cast_ofNat]
+    gcongr
+    grw [← hconst]
+    gcongr
+    norm_num
+  obtain ⟨R, H, href, hunif, hsize, hdeg, hinc, hcard⟩ :=
+    (href.hasSparsePairRefinersAt_of_le hε hε₁ hn).mono hδ X hX hXdeg
   have hcardbudget : 2 * M * H.card ≤ T * Z := by
-    have hm := mul_le_mul_of_nonneg_left hcard (show (0 : ℝ) ≤ 2 * M by positivity)
-    have ht : (2 * M * H.card : ℕ) ≤ T * Z := by
-      exact_mod_cast (show (2 * (M : ℝ) * H.card) ≤ (T : ℝ) * Z by nlinarith)
-    exact ht
+    have hm := mul_le_mul_of_nonneg_left hcard (by positivity : (0 : ℝ) ≤ 2 * M)
+    exact_mod_cast (by linarith : 2 * (M : ℝ) * H.card ≤ T * Z)
   obtain ⟨A, hAsub, hA, hAdeg⟩ := hNM n X R H T Z D D href hunif hsize
     (fun v => hD _ (hdeg v)) (fun v => hD _ (hinc v)) hT hcardbudget hspace
-  refine ⟨A, hAsub, hA, fun v => ?_⟩
-  have hR : Pseudorandom.degree R v ≤ D :=
-    (Pseudorandom.degree_mono (subset_union_right : R ⊆ X ∪ R) v).trans (hD _ (hdeg v))
-  have ha : Pseudorandom.degree A v ≤ D + T + M + M * D := by
-    have := hAdeg v
-    omega
-  exact (Nat.cast_le.mpr ha).trans hεbound
+  refine ⟨A, hAsub, hA, ?_⟩
+  intro v
+  grw [hAdeg v, (Pseudorandom.degree_mono (subset_union_right : R ⊆ X ∪ R) v).trans
+    (hD _ (hdeg v))]
+  exact hεbound
 
 end ExistenceOfSteinerSystems

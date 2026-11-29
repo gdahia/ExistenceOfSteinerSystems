@@ -20,8 +20,6 @@ import Mathlib.Tactic.TypeStar
 
 * `labeled_refiner_replace_with_fake_edges`: a fixed fake-edge template converts every labeled
   refiner satisfying the greedy embedding budgets.
-* `exists_fake_edge_replacement_constants`: constants for replacing every auxiliary label by a
-  private fake edge.
 -/
 
 public section
@@ -242,27 +240,5 @@ theorem labeled_refiner_replace_with_fake_edges
   · intro v
     exact (replacement_vertex_incidence_le (X ∪ R) H G' C hG'private href.subset hpart v).trans
       (Nat.mul_le_mul_left C (hEdegree v))
-
-/-- Constants for replacing every auxiliary label by a private positive fake edge. -/
-theorem exists_fake_edge_replacement_constants (k : ℕ) (hk : 3 ≤ k) :
-    ∃ N M : ℕ, ∀ (n : ℕ) (p : ι → Finset (Fin n)) (R X : Finset ι)
-      (H : Finset (Finset ι)) (C T Z d : ℕ),
-      IsLabeledPairRefiner k p R X H →
-      (∀ i ∈ X ∪ R, (p i).card = 2) → Set.InjOn p X →
-      (∀ Q ∈ H, Q.card ≤ C) →
-      (∀ i ∈ X ∪ R, (H.filter (i ∈ ·)).card ≤ C) →
-      (∀ v, labeledPairDegree p (X ∪ R) v ≤ d) →
-      0 < T → 2 * M * R.card ≤ T * Z →
-      2 + Z + N + 2 * (2 + N) * (d + T + M + M * d) < n →
-      ∃ R' : Finset (Finset (Fin n)), ∃ H' : Finset (Finset (Finset (Fin n))),
-        IsPairRefiner k R' (X.image p) H' ∧
-        Pseudorandom.IsUniform (X.image p ∪ R') 2 ∧
-        R'.card ≤ M * R.card ∧
-        (∀ v, Pseudorandom.degree R' v ≤ T + M + M * d) ∧
-        (∀ Q ∈ H', (Q.biUnion id).card ≤ C * (N + 2)) ∧
-        (∀ v, (H'.filter (fun Q => v ∈ Q.biUnion id)).card ≤ C * (d + T + M + M * d)) ∧
-        H'.card ≤ H.card := by
-  obtain ⟨N, F, hF, hfresh, hsig, -⟩ := exists_positive_fake_edge_signature k hk
-  exact ⟨N, F.card, labeled_refiner_replace_with_fake_edges k N F hF hfresh hsig⟩
 
 end ExistenceOfSteinerSystems

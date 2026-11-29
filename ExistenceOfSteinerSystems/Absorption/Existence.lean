@@ -31,6 +31,23 @@ namespace ExistenceOfSteinerSystems
 
 open Finset Filter
 
+/-- The explicit sparse absorbers in eventual form: for every `ε > 0`, some positive relative
+maximum degree admits absorbers of relative maximum degree at most `ε` at every large order. -/
+private lemma HasSparseAbsorbers.eventually {k : ℕ} (habs : HasSparseAbsorbers k) {ε : ℝ}
+    (hε : 0 < ε) : ∃ ρ : ℝ, 0 < ρ ∧ ∀ᶠ n : ℕ in atTop,
+      ∀ X : Finset (Finset (Fin n)), X ⊆ univ.powersetCard 2 →
+        (∀ v, Pseudorandom.degree X v ≤ ρ * n) →
+        ∃ A : Finset (Finset (Fin n)), A ⊆ univ.powersetCard 2 ∧
+          IsAbsorber k A X ∧ ∀ v, Pseudorandom.degree A v ≤ ε * n := by
+  refine ⟨(min ε 1 / 2 ^ (2 ^ 11 * k ^ 4)) ^ (2 ^ 4 * k ^ 2), by positivity,
+    eventually_atTop.2 ⟨⌈(2 ^ (2 ^ 11 * k ^ 4) / min ε 1) ^ (2 ^ 4 * k ^ 2)⌉₊, ?_⟩⟩
+  intro n hn X hX hXdeg
+  obtain ⟨A, hAE, hA, hAdeg⟩ := habs (min ε 1) (lt_min hε one_pos) (min_le_right _ _) n
+    (Nat.ceil_le.mp hn) X hX hXdeg
+  refine ⟨A, hAE, hA, ?_⟩
+  intro v
+  grw [hAdeg v, min_le_left]
+
 /-- Sparse universal absorbers and robust approximate packings complete the
 already proved reserve argument. -/
 theorem eventually_exists_of_sparse_absorbers_of_robust_packings_of_admissible
@@ -40,7 +57,7 @@ theorem eventually_exists_of_sparse_absorbers_of_robust_packings_of_admissible
       ∃ H : Hypergraph (Fin n), H.vertexSet = Set.univ ∧ H.IsSteinerSystem k := by
   have hε := robustPackingTolerance_pos (k := k) (by omega)
   set ε := robustPackingTolerance k
-  obtain ⟨ρ, hρ, habs⟩ := habs (ε / 2) (half_pos hε)
+  obtain ⟨ρ, hρ, habs⟩ := habs.eventually (half_pos hε)
   have hmin : 0 < min ρ (ε / 2) := lt_min hρ (half_pos hε)
   obtain ⟨m, hm⟩ := exists_nat_gt (2 / min ρ (ε / 2))
   have hmpos : (0 : ℝ) < m := (div_pos (by norm_num) hmin).trans hm
