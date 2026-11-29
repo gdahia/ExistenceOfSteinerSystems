@@ -11,6 +11,7 @@ public import Mathlib.Data.Nat.ModEq
 import ExistenceOfSteinerSystems.Embedding.Private
 import ExistenceOfSteinerSystems.FiniteAbsorber.Size
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 
@@ -173,26 +174,31 @@ private theorem exists_private_fake_edge_copies (k m : ℕ) (hk : 2 ≤ k) :
     · simp
 
 /-- A bounded positive fake pair: its old vertices have the signature of
-one edge, all fresh vertices have divisible degrees, and no edge is entirely old. -/
+one edge, all fresh vertices have divisible degrees, and no edge is entirely old. It has at most
+`k ^ 4` fresh vertices and at most `k ^ 5` edges. -/
 theorem exists_positive_fake_edge (k : ℕ) (hk : 3 ≤ k) :
     ∃ N : ℕ, ∃ F : Finset (Finset (Fin 2 ⊕ Fin N)),
       Pseudorandom.IsUniform F 2 ∧
       (∀ e ∈ F, ∃ v, Sum.inr v ∈ e) ∧
       Nat.ModEq (k.choose 2) F.card 1 ∧
-      ∀ v, Nat.ModEq (k - 1) (Pseudorandom.degree F v)
-        (if ∃ a, Sum.inl a = v then 1 else 0) := by
+      (∀ v, Nat.ModEq (k - 1) (Pseudorandom.degree F v)
+        (if ∃ a, Sum.inl a = v then 1 else 0)) ∧
+      N ≤ k ^ 4 ∧ F.card ≤ k ^ 5 := by
   classical
   let a := (k.choose 2).lcm (k - 1)
   let m := a - 1
   have hc : 0 < k.choose 2 := Nat.choose_pos (by omega)
   have ha : 0 < a := Nat.lcm_pos hc (by omega)
+  have hm : m ≤ k ^ 3 := by
+    simp only [m, a]
+    grw [Nat.sub_le, Nat.lcm_le_mul hc (by omega), Nat.choose_le_pow, Nat.sub_le, ← pow_succ]
   let Γ := Σ _i : Fin m, Fin (k - 2)
   obtain ⟨F, hF, hfresh, hcard, hOld, hNew⟩ := exists_private_fake_edge_copies k m (by omega)
   let N := Fintype.card Γ
   let g : (Fin 2 ⊕ Γ) ≃ (Fin 2 ⊕ Fin N) :=
     Equiv.sumCongr (Equiv.refl _) (Fintype.equivFin Γ)
   let F' := F.map (mapEmbedding g.toEmbedding).toEmbedding
-  refine ⟨N, F', ?_, ?_, ?_, ?_⟩
+  refine ⟨N, F', ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro e he
     obtain ⟨e, hFe, rfl⟩ := mem_map.mp he
     simpa only [RelEmbedding.coe_toEmbedding, mapEmbedding_apply, card_map] using hF e hFe
@@ -215,5 +221,9 @@ theorem exists_positive_fake_edge (k : ℕ) (hk : 3 ≤ k) :
       simp only [g, Equiv.sumCongr_apply, Sum.map_inr, Sum.inl_ne_inr, exists_false,
         ite_false, hNew]
       exact Nat.modulus_modEq_zero
+  · simp only [N, Γ, Fintype.card_sigma, Fintype.card_fin, sum_const, card_univ, smul_eq_mul]
+    grw [hm, Nat.sub_le, ← pow_succ]
+  · rw [card_map, hcard]
+    grw [hm, Nat.sub_le, Nat.choose_le_pow, ← pow_add]
 
 end ExistenceOfSteinerSystems

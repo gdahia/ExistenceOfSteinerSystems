@@ -12,7 +12,9 @@ import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.LocalStar.Existence
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Degrees
 import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.StarPhase.Participation
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity.Basic
 
 /-!
@@ -62,6 +64,32 @@ private lemma starPhaseBaseConstant_pos (k : ℕ) : 0 < starPhaseBaseConstant k 
 open Classical in
 private lemma starPhaseConstant_pos (k : ℕ) : 0 < starPhaseConstant k :=
   (starPhaseBaseConstant_pos k).trans_le (starPhaseBaseConstant_le k)
+
+private lemma starPhaseBaseConstant_le_pow {k : ℕ} (hk : 3 ≤ k) :
+    starPhaseBaseConstant k ≤ (2 ^ k) ^ 6 := by
+  have hk₂ : k ^ 2 ≤ (2 ^ k) ^ 6 := by
+    grw [← Nat.lt_two_pow_self.le]
+    exact Nat.pow_le_pow_right (by omega) (by omega)
+  have hlcm : Nat.lcm (k.choose 2) (k - 1) ≤ k ^ 3 := by
+    grw [Nat.lcm_le_mul (Nat.choose_pos (by omega)) (by omega), Nat.choose_le_pow, Nat.sub_le]
+    rw [← pow_succ]
+  have hfactor : (Nat.lcm (k.choose 2) (k - 1) + 1) * (k - 1) ≤ (2 ^ k) ^ 4 := by
+    grw [hlcm, ← Nat.lt_two_pow_self.le]
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ k)
+    simp only [Nat.add_sub_cancel]
+    nlinarith [Nat.zero_le j]
+  unfold starPhaseBaseConstant
+  rw [starPhaseTemplateDegree, ← pow_succ', (by omega : 2 * (k - 1) + 1 + 1 = k * 2), pow_mul]
+  refine max_le (max_le ((Nat.choose_le_pow k 2).trans hk₂) ?_) ?_
+  · exact Nat.pow_le_pow_right (by positivity) (by omega)
+  · grw [hfactor, ← pow_add]
+
+/-- A crude bound on the star-phase constant. -/
+lemma starPhaseConstant_le {k : ℕ} (hk : 3 ≤ k) : starPhaseConstant k ≤ 2 ^ (7 * k) := by
+  unfold starPhaseConstant
+  grw [starPhaseBaseConstant_le_pow hk]
+  rw [mul_comm 7 k, pow_mul, pow_succ (2 ^ k) 6]
+  exact Nat.mul_le_mul_left _ Nat.lt_two_pow_self
 
 open Classical in
 /-- Choose and assemble all local refiners. Vertex degrees are controlled by

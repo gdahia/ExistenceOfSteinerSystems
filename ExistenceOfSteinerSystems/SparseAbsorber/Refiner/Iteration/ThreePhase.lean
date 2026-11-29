@@ -37,9 +37,10 @@ open Finset
 
 /-- Edge completions first make every edge meet one pool, local star refiners
 move the remainder into two pools, and parallel-class refinement caps multiplicity. -/
-theorem weak_refine_down_of_star_phase (k T : ℕ) (hk : 3 ≤ k)
-    (hstar : PairStarRefinementStep k T) : HasWeakPairRefineDown k := by
+theorem weak_refine_down_of_star_phase (k : ℕ) (hk : 3 ≤ k)
+    (hstar : PairStarRefinementStep k (starPhaseConstant k)) : HasWeakPairRefineDown k := by
   let q := multiplicityPacketSize k
+  let T := starPhaseConstant k
   let E := q * (k - 1) * (8 * (k - 2) + 2)
   let B := 2 * 2 ^ (2 * q + 1)
   let D := E + 10 * T * (E + 2) + q * (E + 1 + 10 * T * (E + 2))
@@ -53,7 +54,7 @@ theorem weak_refine_down_of_star_phase (k T : ℕ) (hk : 3 ≤ k)
   have hDC : D ≤ C := by
     exact (Nat.le_add_right _ _).trans ((Nat.le_add_right _ _).trans
       ((Nat.le_add_right _ _).trans (Nat.le_add_right _ _)))
-  refine ⟨C,8 * k + 8,Nat.succ_pos _,by omega,?_⟩
+  change WeakPairRefineDownStep k C (8 * k + 8)
   intro α ι instFα instDα instFι instDι p X S d hS hs _hdmult hd
   obtain ⟨U,W,hUS,hWS,hUW,hUsize,hWsize,hUpos,hWpos,hUratio,hWratio,hZsize⟩ :=
     exists_refiner_pools k S hS
