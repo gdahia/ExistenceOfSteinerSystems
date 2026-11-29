@@ -14,7 +14,10 @@ import Mathlib.Tactic.TypeStar
 # Zero-degree vectors in the integer clique span
 
 Subtracting an alternating four-cycle removes an edge away from two fixed vertices.
-Induction on the number of such edges reduces to a difference of weighted stars.
+Induction on the number of such edges reduces to a difference of weighted stars. Each
+subtraction removes the absolute weight of one edge avoiding the fixed vertices and adds at most
+four times that weight elsewhere, so the number of cliques used is linear in the total absolute
+weight.
 
 ## Main definitions
 
@@ -23,8 +26,8 @@ Induction on the number of such edges reduces to a difference of weighted stars.
 
 ## Main statements
 
-* `mem_cliqueSpan_of_edgeDegree_eq_zero`: every loop-free integer vector of zero degrees lies in
-  the integer clique span.
+* `hasBoundedCliqueCombination_of_edgeDegree_eq_zero`: every loop-free integer vector `w` of zero
+  degrees is a combination of at most `24 * totalAbsEdgeWeight w` cliques.
 -/
 
 public section
@@ -100,11 +103,38 @@ private lemma apply_mk_eq_zero_of_awaySupport_eq_empty {w : Sym2 α → ℤ} {a 
     simp [hxy, Sym2.mem_iff, Ne.symm hxa, Ne.symm hxc, Ne.symm hya, Ne.symm hyc]
   simp [h] at he
 
-/-- Repeated four-cycle subtraction reduces a zero-degree vector to two weighted stars. -/
-private lemma mem_cliqueSpan_of_edgeDegree_eq_zero_of_distinct {q : ℕ} (hq : 2 ≤ q)
-    (hcard : q + 2 ≤ Fintype.card α) {a c j : α} (hac : a ≠ c) (hja : j ≠ a) (hjc : j ≠ c)
-    (w : Sym2 α → ℤ) (hdiag : ∀ v, w s(v, v) = 0)
-    (hdegree : ∀ v, edgeDegree w v = 0) : w ∈ cliqueSpan α q := by
+/-- The subtraction removes the absolute weight of the selected edge from the edges avoiding the
+two fixed vertices, and leaves the other such edges unchanged. -/
+private lemma sum_natAbs_awaySupport_subtractFourCycle (w : Sym2 α → ℤ) (a c : α) {i j : α}
+    (hij : i ≠ j) (he : s(i, j) ∈ awaySupport a c w) :
+    ∑ e ∈ awaySupport a c (subtractFourCycle w a c i j), (subtractFourCycle w a c i j e).natAbs +
+      (w s(i, j)).natAbs = ∑ e ∈ awaySupport a c w, (w e).natAbs := by
+  rw [awaySupport_subtractFourCycle w a c hij, ← sum_erase_add _ _ he]
+  congr 1
+  apply sum_congr rfl
+  intro e he'
+  obtain ⟨hne, hmem⟩ := mem_erase.mp he'
+  obtain ⟨_, ha, hc⟩ := mem_awaySupport.mp hmem
+  simp [subtractFourCycle, fourCycleVector_apply_of_notMem ha hc, edgeVector, hne]
+
+/-- Subtracting a multiple of a four-cycle adds at most four times its coefficient to the total
+absolute weight. -/
+private lemma totalAbsEdgeWeight_subtractFourCycle_le (w : Sym2 α → ℤ) (a c i j : α) :
+    totalAbsEdgeWeight (subtractFourCycle w a c i j) ≤
+      totalAbsEdgeWeight w + (w s(i, j)).natAbs * 4 := by
+  rw [subtractFourCycle]
+  grw [totalAbsEdgeWeight_sub_le, totalAbsEdgeWeight_smul]
+  exact Nat.add_le_add_left
+    (Nat.mul_le_mul_left _ (totalAbsEdgeWeight_fourCycleVector_le a c i j)) _
+
+/-- Repeated four-cycle subtraction reduces a zero-degree vector to two weighted stars. Each
+subtraction is paid for by the absolute weight of the edge it removes. -/
+private lemma hasBoundedCliqueCombination_of_edgeDegree_eq_zero_of_distinct {q : ℕ}
+    (hq : 2 ≤ q) (hcard : q + 2 ≤ Fintype.card α) {a c j : α} (hac : a ≠ c) (hja : j ≠ a)
+    (hjc : j ≠ c) (w : Sym2 α → ℤ) (hdiag : ∀ v, w s(v, v) = 0)
+    (hdegree : ∀ v, edgeDegree w v = 0) :
+    HasBoundedCliqueCombination q
+      (4 * (totalAbsEdgeWeight w + 5 * ∑ e ∈ awaySupport a c w, (w e).natAbs)) w := by
   induction hn : (awaySupport a c w).card using Nat.strong_induction_on generalizing w with
   | ind n ih =>
     by_cases hs : (awaySupport a c w).Nonempty
@@ -115,34 +145,36 @@ private lemma mem_cliqueSpan_of_edgeDegree_eq_zero_of_distinct {q : ℕ} (hq : 2
         simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil,
           List.nodup_nil, not_false_eq_true, and_true, not_or]
         grind
-      have hrem : subtractFourCycle w a c i k ∈ cliqueSpan α q := by
-        apply ih (awaySupport a c (subtractFourCycle w a c i k)).card
-        · rw [← hn]
-          apply card_awaySupport_subtractFourCycle_lt w a c _ he
-          grind [List.nodup_cons]
-        · intro v
-          rw [subtractFourCycle_diag, hdiag]
-        · intro v
-          rw [edgeDegree_subtractFourCycle w hdistinct, hdegree]
-        · rfl
-      have hcycle := (cliqueSpan α q).smul_mem (w s(i, k))
-        (fourCycleVector_mem_cliqueSpan hq hcard hdistinct)
-      simpa [subtractFourCycle] using (cliqueSpan α q).add_mem hrem hcycle
-    · apply mem_cliqueSpan_of_edgeDegree_eq_zero_of_supported_on_pair hq hcard w hac hja hjc
-        hdiag hdegree
+      have hik : i ≠ k := by grind [List.nodup_cons]
+      have hrem := ih (awaySupport a c (subtractFourCycle w a c i k)).card
+        (hn ▸ card_awaySupport_subtractFourCycle_lt w a c hik he) (subtractFourCycle w a c i k)
+        (fun v ↦ by rw [subtractFourCycle_diag, hdiag])
+        (fun v ↦ by rw [edgeDegree_subtractFourCycle w hdistinct, hdegree]) rfl
+      have hcycle := (hasBoundedCliqueCombination_fourCycleVector hq hcard hdistinct).smul
+        (w s(i, k))
+      have h := (hrem.add hcycle).mono (M' := 4 * (totalAbsEdgeWeight w +
+          5 * ∑ e ∈ awaySupport a c w, (w e).natAbs))
+        (by grind [sum_natAbs_awaySupport_subtractFourCycle w a c hik he,
+          totalAbsEdgeWeight_subtractFourCycle_le w a c i k])
+      rwa [subtractFourCycle, sub_add_cancel] at h
+    · apply (hasBoundedCliqueCombination_of_edgeDegree_eq_zero_of_supported_on_pair hq hcard w
+        hac hja hjc hdiag hdegree ?_).mono
+      · grind [sum_natAbs_apply_mk_le w a]
       intro x y hxa hxc hya hyc
       exact apply_mk_eq_zero_of_awaySupport_eq_empty (not_nonempty_iff_eq_empty.mp hs)
         hxa hxc hya hyc
 
-/-- Every loop-free integer vector of zero degrees belongs to the integer clique span. -/
-lemma mem_cliqueSpan_of_edgeDegree_eq_zero {q : ℕ} (hq : 2 ≤ q)
+/-- Every loop-free integer vector of zero degrees is a combination of at most
+`24 * totalAbsEdgeWeight w` cliques. -/
+lemma hasBoundedCliqueCombination_of_edgeDegree_eq_zero {q : ℕ} (hq : 2 ≤ q)
     (hcard : q + 2 ≤ Fintype.card α) (w : Sym2 α → ℤ)
     (hdiag : ∀ v, w s(v, v) = 0) (hdegree : ∀ v, edgeDegree w v = 0) :
-    w ∈ cliqueSpan α q := by
+    HasBoundedCliqueCombination q (24 * totalAbsEdgeWeight w) w := by
   obtain ⟨s, _, hs⟩ := exists_subset_card_eq
     (s := (univ : Finset α)) (n := 3) (by simpa using (by grind : 3 ≤ Fintype.card α))
   obtain ⟨a, c, j, hac, haj, hcj, _⟩ := card_eq_three.mp hs
-  exact mem_cliqueSpan_of_edgeDegree_eq_zero_of_distinct hq hcard hac haj.symm hcj.symm
-    w hdiag hdegree
+  apply (hasBoundedCliqueCombination_of_edgeDegree_eq_zero_of_distinct hq hcard hac haj.symm
+    hcj.symm w hdiag hdegree).mono
+  grind [sum_natAbs_le_totalAbsEdgeWeight w (awaySupport a c w)]
 
 end SimpleGraph
