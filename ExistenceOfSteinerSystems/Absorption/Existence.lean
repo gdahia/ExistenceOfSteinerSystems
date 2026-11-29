@@ -38,7 +38,8 @@ theorem eventually_exists_of_sparse_absorbers_of_robust_packings_of_admissible
     (hpack : HasRobustCliquePackings k) :
     ∀ᶠ n : ℕ in atTop, k - 1 ∣ n - 1 → k.choose 2 ∣ n.choose 2 →
       ∃ H : Hypergraph (Fin n), H.vertexSet = Set.univ ∧ H.IsSteinerSystem k := by
-  obtain ⟨ε, hε, hpack⟩ := hpack
+  have hε := robustPackingTolerance_pos (k := k) (by omega)
+  set ε := robustPackingTolerance k
   obtain ⟨ρ, hρ, habs⟩ := habs (ε / 2) (half_pos hε)
   have hmin : 0 < min ρ (ε / 2) := lt_min hρ (half_pos hε)
   obtain ⟨m, hm⟩ := exists_nat_gt (2 / min ρ (ε / 2))
@@ -49,7 +50,8 @@ theorem eventually_exists_of_sparse_absorbers_of_robust_packings_of_admissible
     have h := (div_lt_iff₀ hmin).mp hm
     nlinarith
   obtain ⟨η, hη, hreserve⟩ := eventually_exists_absorption_reserve_of_divisible k m hk hmnat
-  filter_upwards [habs, hpack η hη, hreserve] with n hnabs hnpack hnreserve
+  filter_upwards [habs, eventually_atTop.2 ⟨⌈robustPackingThreshold k η⌉₊,
+    fun n hn ↦ hpack η hη n (Nat.ceil_le.1 hn)⟩, hreserve] with n hnabs hnpack hnreserve
   intro hdegree hcard
   obtain ⟨R, hRE, hRdeg, hfinish⟩ := hnreserve
   have hRbound : ∀ v, (Pseudorandom.degree R v : ℝ) ≤ min ρ (ε / 2) * n := by

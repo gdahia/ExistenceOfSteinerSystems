@@ -174,14 +174,13 @@ private lemma untagMatching_leave_card (L : I → Finset V)
     | inr i => simp
   rw [← hsets, card_map]
 
-/-- The local matching theorem for an indexed family allowing repeated edges.
-The private vertices increase the uniformity by one; only the original vertex
-sets require lower degree bounds. -/
+/-- The local matching theorem for an indexed family allowing repeated edges, from the degree
+`Real.exp (2 ^ 24 * (r + 1) ^ 4 / δ ^ 2)` on. The private vertices increase the uniformity by one;
+only the original vertex sets require lower degree bounds. -/
 theorem exists_matching_of_repeated_edges
-    (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (r : ℕ) (hr : 1 ≤ r) :
-    ∃ Δ₀ : ℝ, ∀ Δ : ℝ, Δ₀ ≤ Δ →
-    ∀ (V I : Type) [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I]
-      (L : I → Finset V),
+    (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (r : ℕ) (hr : 1 ≤ r) {Δ : ℝ}
+    (hΔ : Real.exp (2 ^ 24 * (r + 1 : ℕ) ^ 4 / δ ^ 2) ≤ Δ) :
+    ∀ (V I : Type) [Finite V] [DecidableEq V] [Fintype I] (L : I → Finset V),
       (∀ i, (L i).card = r) →
       (∀ v, ((univ.filter (fun i => v ∈ L i)).card : ℝ) ≤ Δ) →
       (∀ v w, v ≠ w →
@@ -195,9 +194,9 @@ theorem exists_matching_of_repeated_edges
       ∃ M ⊆ univ.image L, IsMatching M ∧
         ∀ j, ((S j \ M.biUnion id).card : ℝ) ≤
           (η + Δ ^ (-(δ / (50 * (r + 1) ^ 2)))) * (S j).card := by
-  refine ⟨max (Real.exp (2 ^ 24 * (r + 1 : ℕ) ^ 4 / δ ^ 2)) 1, ?_⟩
-  intro Δ hΔ V I _ _ _ _ L huni hmax hcode hcard J _ S η hmin hJ hmass
-  have hΔ1 : 1 ≤ Δ := (le_max_right _ _).trans hΔ
+  intro V I _ _ _ L huni hmax hcode hcard J _ S η hmin hJ hmass
+  classical
+  have hΔ1 : 1 ≤ Δ := (Real.one_le_exp (by positivity)).trans hΔ
   have hpow1 : 1 ≤ Δ ^ (1 - δ) :=
     Real.one_le_rpow hΔ1 (by linarith)
   let T : J → Finset (V ⊕ I) := fun j => (S j).map Function.Embedding.inl
@@ -234,8 +233,7 @@ theorem exists_matching_of_repeated_edges
       _ = ∑ _v ∈ T j, (1 - η) * Δ := by simp [T, mul_comm]
       _ ≤ _ := sum_le_sum (fun v hv => htagmin j v hv)
   obtain ⟨M, hMH, hM, hleave⟩ :=
-    exists_matching_with_local_leave_bound δ hδ0 hδ1 (r + 1) (by omega)
-      ((le_max_left _ _).trans hΔ) (V ⊕ I) (taggedCopies L)
+    exists_matching_with_local_leave_bound δ hδ0 hδ1 (r + 1) (by omega) hΔ (V ⊕ I) (taggedCopies L)
       (taggedCopies_uniform huni) htagmax htagcode (by simpa using hcard)
       J T η htagmin (by simpa using hJ) htagmass
   refine ⟨untagMatching L M, untagMatching_subset L M, untagMatching_isMatching L hM, ?_⟩
