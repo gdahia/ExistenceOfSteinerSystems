@@ -60,14 +60,14 @@ theorem IsLabeledPairRefinerWithRemainder.finish
   refine ⟨h.disjoint, ?_, ?_, ?_⟩
   · intro Q hQ
     rcases mem_union.mp hQ with hQ | hQ
-    · exact h.divisible Q hQ
+    · exact h.divisible hQ
     · exact (mem_terminalRefinerFamily.mp hQ).2
   · intro Q hQ
     rcases mem_union.mp hQ with hQ | hQ
-    · exact h.subset Q hQ
+    · exact h.subset hQ
     · exact (mem_terminalRefinerFamily.mp hQ).1.trans h.remainder_subset
   · intro L hLX hL
-    obtain ⟨J,hJH,hJdisj,hJsub,hJrem⟩ := h.refine L hLX hL
+    obtain ⟨J,hJH,hJdisj,hJsub,hJrem⟩ := h.refine hLX hL
     let T := (L ∪ R) \ J.biUnion id
     have hT : T ∈ terminalRefinerFamily k p Y :=
       mem_terminalRefinerFamily.mpr ⟨hJrem,h.leftover_divisible hLX hL hJH hJdisj hJsub⟩
@@ -86,7 +86,7 @@ theorem IsLabeledPairRefinerWithRemainder.finish
 lemma terminal_refiner_piece_card {k C B : ℕ} {p : ι → Finset α}
     {Y : Finset ι} {H : Finset (Finset ι)}
     (hH : ∀ Q ∈ H, Q.card ≤ C) (hY : Y.card ≤ B) :
-    ∀ Q ∈ H ∪ terminalRefinerFamily k p Y, Q.card ≤ max C B := by
+    ∀ ⦃Q⦄, Q ∈ H ∪ terminalRefinerFamily k p Y → Q.card ≤ max C B := by
   intro Q hQ
   rcases mem_union.mp hQ with hQ | hQ
   · exact (hH Q hQ).trans (le_max_left _ _)

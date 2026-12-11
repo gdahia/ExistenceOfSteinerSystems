@@ -151,7 +151,7 @@ private lemma nibbleFacts_of_exp_le {r : ℕ} (hr : 2 ≤ r) {ρ κ σ s D : ℝ
 
 private lemma exp_le_one_add_two_mul {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1 / 2) :
     Real.exp y ≤ 1 + 2 * y := by
-  have h := exp_le_one_add_add_sq_div y (1 / 2) (by rw [abs_of_nonneg hy0]; exact hy1)
+  have h := exp_le_one_add_add_sq_div (x := y) (r := 1 / 2) (by rw [abs_of_nonneg hy0]; exact hy1)
     (by norm_num)
   have : y ^ 2 / (2 * (1 - 1 / 2)) = y ^ 2 := by ring
   rw [this] at h
@@ -174,12 +174,12 @@ private lemma one_sub_exp_neg_ge {a : ℝ} (ha : 0 ≤ a) : a - a ^ 2 / 2 ≤ 1 
 /-- `q ^ t - t * bb ≤ Lseq r K U a D lam t` when every round has survival factor `q` and failure
 probability at most `bb`. -/
 private lemma Lseq_ge {V : Type*} {r : ℕ} {K : ℝ} {U : Finset V} {a D lam : ℕ → ℝ}
-    (q bb : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hbb : 0 ≤ bb)
+    {q bb : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hbb : 0 ≤ bb)
     (hq : ∀ t, Real.exp (-(a t * (r * D t))) = q) (hb : ∀ t, beta r K U a D lam t ≤ bb) :
     ∀ t : ℕ, q ^ t - t * bb ≤ Lseq r K U a D lam t
   | 0 => by simp [Lseq]
   | t + 1 => by
-    have ih := Lseq_ge q bb hq0 hq1 hbb hq hb t
+    have ih := Lseq_ge hq0 hq1 hbb hq hb t
     simp only [Lseq, hq t]
     have h1 : (q ^ t - t * bb) * q ≤ Lseq r K U a D lam t * q :=
       mul_le_mul_of_nonneg_right ih hq0
@@ -192,7 +192,7 @@ private lemma Lseq_ge {V : Type*} {r : ℕ} {K : ℝ} {U : Finset V} {a D lam : 
     linarith
 
 /-- The final numerical estimate for the marginals. -/
-private lemma marginal_sum_bound (T : ℕ) (r θ q y bb D : ℝ) (as L : ℕ → ℝ)
+private lemma marginal_sum_bound {T : ℕ} {r θ q y bb D : ℝ} {as L : ℕ → ℝ}
     (hθ0 : 0 < θ) (hθ1 : θ ≤ 1 / 8) (hD : 1 ≤ D) (hTD : (T : ℝ) ≤ D) (hbb : 0 ≤ bb)
     (hDbb : D ^ 3 * bb ≤ θ) (hy1 : y < 1) (h1y : 1 - y ≤ θ * (1 + 2 * θ))
     (hyT : y ^ T ≤ θ) (hr0 : 0 ≤ r) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
@@ -345,7 +345,7 @@ private lemma cube_mul_failure_le {r : ℕ} (hr : 2 ≤ r) {ρ σ D E : ℝ} (hD
   have e1 : D ^ 3 * (r * Real.exp (D ^ σ) * Real.exp (-E)) =
       Real.exp (3 * Real.log D + Real.log r + D ^ σ - E) := by
     rw [Real.exp_sub, Real.exp_add, Real.exp_add, Real.exp_log hrpos,
-      (by norm_num : 3 * Real.log D = ((3 : ℕ) : ℝ) * Real.log D), Real.exp_nat_mul,
+      (by norm_num : 3 * Real.log D = ((3 : ℕ) : ℝ) * Real.log D), Real.exp_natCast_mul,
       Real.exp_log hD0, Real.exp_neg]
     field_simp
   rw [e1, Real.rpow_def_of_pos hD0 (-(2 * ρ)), Real.exp_le_exp]
@@ -362,13 +362,62 @@ private lemma one_sub_exp_div_le {θ : ℝ} (hθ : 0 < θ) :
     rw [le_div_iff₀ hpos]; linarith
   linarith
 
+/-- The degree floor dominates the codegree term: `4 * r ^ 2 * D ^ κ ≤ θ * Dmin` for
+`θ = D ^ (-(2 * ρ))` and `Dmin = D ^ (1 - 2 * (r - 1) * ρ) / Real.exp r`. -/
+private lemma four_mul_sq_mul_rpow_le {r : ℕ} {ρ κ D : ℝ} (hD0 : 0 < D)
+    (h4 : 4 * r ^ 2 * Real.exp r ≤ D ^ (1 - κ - 2 * r * ρ)) :
+    4 * (r : ℝ) ^ 2 * D ^ κ ≤ D ^ (-(2 * ρ)) * (D ^ (1 - 2 * (r - 1) * ρ) / Real.exp r) := by
+  have e1 : D ^ (-(2 * ρ)) * (D ^ (1 - 2 * (r - 1) * ρ) / Real.exp r) =
+      D ^ (1 - 2 * r * ρ) / Real.exp r := by
+    rw [mul_div_assoc', ← Real.rpow_add hD0]; congr 2; ring
+  have e2 : D ^ (1 - κ - 2 * r * ρ) * D ^ κ = D ^ (1 - 2 * r * ρ) := by
+    rw [← Real.rpow_add hD0]; congr 1; ring
+  rw [e1, le_div_iff₀ (Real.exp_pos _)]
+  calc 4 * (r : ℝ) ^ 2 * D ^ κ * Real.exp r = (4 * r ^ 2 * Real.exp r) * D ^ κ := by ring
+    _ ≤ D ^ (1 - κ - 2 * r * ρ) * D ^ κ := mul_le_mul_of_nonneg_right h4 (by positivity)
+    _ = _ := e2
+
+/-- After `T` rounds with `θ * T ≤ 2 * ρ * Real.log D + θ`, the degree bound `D * c ^ T` for
+`c = Real.exp (-((r - 1) * θ))` is still at least `D ^ (1 - 2 * (r - 1) * ρ) / Real.exp r`. -/
+private lemma rpow_div_exp_le_mul_pow {r T : ℕ} (hr : 2 ≤ r) {ρ θ D : ℝ} (hD0 : 0 < D)
+    (hθ : 0 < θ) (hrθ : (r : ℝ) * θ ≤ 1 / 4) (hθT : θ * T ≤ 2 * ρ * Real.log D + θ) :
+    D ^ (1 - 2 * (r - 1) * ρ) / Real.exp r ≤ D * Real.exp (-(((r - 1 : ℕ) : ℝ) * θ)) ^ T := by
+  have hr1 : ((r - 1 : ℕ) : ℝ) = r - 1 := by
+    rw [Nat.cast_sub (by omega)]; simp
+  have hrR : (2 : ℝ) ≤ r := by exact_mod_cast hr
+  have hcT : Real.exp (-(((r - 1 : ℕ) : ℝ) * θ)) ^ T = Real.exp (-((r - 1 : ℝ) * θ * T)) := by
+    rw [← Real.exp_natCast_mul, hr1]; ring_nf
+  have h2 : D ^ (1 - 2 * (r - 1) * ρ) / Real.exp r =
+      D * Real.exp (-((r - 1 : ℝ) * (2 * ρ * Real.log D)) - r) := by
+    rw [Real.rpow_def_of_pos hD0, ← Real.exp_sub,
+      show Real.log D * (1 - 2 * (r - 1) * ρ) - r =
+        Real.log D + (-((r - 1 : ℝ) * (2 * ρ * Real.log D)) - r) by ring,
+      Real.exp_add, Real.exp_log hD0]
+  have h1 : -((r - 1 : ℝ) * (2 * ρ * Real.log D)) - r ≤ -((r - 1 : ℝ) * θ * T) := by
+    have := mul_le_mul_of_nonneg_left hθT (by linarith : (0 : ℝ) ≤ r - 1)
+    linarith
+  rw [hcT, h2]
+  exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr h1) hD0.le
+
+/-- `(r + 5) * D ^ (-(2 * ρ)) ≤ D ^ (-ρ)` when `r + 5 ≤ D ^ ρ`. -/
+private lemma add_five_mul_rpow_le {r ρ D : ℝ} (hD0 : 0 < D) (h7 : r + 5 ≤ D ^ ρ) :
+    (r + 5) * D ^ (-(2 * ρ)) ≤ D ^ (-ρ) := by
+  have e1 : D ^ (-(2 * ρ)) = D ^ (-ρ) * D ^ (-ρ) := by
+    rw [← Real.rpow_add hD0]; congr 1; ring
+  have e2 : D ^ (-ρ) * D ^ ρ = 1 := by
+    rw [← Real.rpow_add hD0]; simp
+  rw [e1]
+  calc (r + 5) * (D ^ (-ρ) * D ^ (-ρ)) = D ^ (-ρ) * ((r + 5) * D ^ (-ρ)) := by ring
+    _ ≤ D ^ (-ρ) * (D ^ ρ * D ^ (-ρ)) := by gcongr
+    _ = D ^ (-ρ) := by rw [mul_comm (D ^ ρ), e2, mul_one]
+
 /-! ## The main statement -/
 
 /-- **Nibble marginals.** -/
-theorem nibble_marginal (r : ℕ) (hr : 2 ≤ r) {ρ κ σ s : ℝ} (hρ : 0 < ρ) (hκ : 0 ≤ κ)
+theorem nibble_marginal {r : ℕ} (hr : 2 ≤ r) {ρ κ σ s : ℝ} (hρ : 0 < ρ) (hκ : 0 ≤ κ)
     (hσ : 0 ≤ σ) (hs : 0 < s) (hsum : (2 * r + 4) * ρ + κ + σ + s ≤ 1) {D : ℝ}
-    (hD : Real.exp (16 * r / (ρ * s ^ 2)) ≤ D) (V : Type) [Fintype V] [DecidableEq V]
-    (H : Finset (Finset V)) (huni : IsUniform H r) (hdeg : ∀ v, degree H v ≤ D)
+    (hD : Real.exp (16 * r / (ρ * s ^ 2)) ≤ D) {V : Type} [Fintype V] [DecidableEq V]
+    {H : Finset (Finset V)} (huni : IsUniform H r) (hdeg : ∀ v, degree H v ≤ D)
     (hcod : ∀ u w, u ≠ w → codegree H u w ≤ D ^ κ) (hcard : H.card ≤ Real.exp (D ^ σ)) :
     ∃ μ : Finset (Finset V) → ℝ, (∀ M, 0 ≤ μ M) ∧ ∑ M, μ M = 1 ∧
       (∀ M, μ M ≠ 0 → IsMatching M ∧ M ⊆ H) ∧
@@ -442,20 +491,7 @@ theorem nibble_marginal (r : ℕ) (hr : 2 ≤ r) {ρ κ σ s : ℝ} (hρ : 0 < �
   set Dmin : ℝ := D ^ (1 - 2 * (r - 1) * ρ) / Real.exp r with hDmin
   have hDmin1 : 1 ≤ Dmin := by
     rw [hDmin, le_div_iff₀ (Real.exp_pos _), one_mul]; exact F.h5
-  have hDT : Dmin ≤ D * c ^ T := by
-    have hcT : c ^ T = Real.exp (-((r - 1 : ℝ) * θ * T)) := by
-      rw [hcdef, ← Real.exp_nat_mul, hr1]; ring_nf
-    have h2 : Dmin = D * Real.exp (-((r - 1 : ℝ) * (2 * ρ * Real.log D)) - r) := by
-      rw [hDmin, Real.rpow_def_of_pos hD0, ← Real.exp_sub,
-        show Real.log D * (1 - 2 * (r - 1) * ρ) - r =
-          Real.log D + (-((r - 1 : ℝ) * (2 * ρ * Real.log D)) - r) by ring,
-        Real.exp_add, Real.exp_log hD0]
-    have hr0 : (0 : ℝ) ≤ r - 1 := by linarith
-    have h1 : -((r - 1 : ℝ) * (2 * ρ * Real.log D)) - r ≤ -((r - 1 : ℝ) * θ * T) := by
-      have := mul_le_mul_of_nonneg_left hθT2 hr0
-      linarith
-    rw [hcT, h2]
-    exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr h1) hD0.le
+  have hDT : Dmin ≤ D * c ^ T := rpow_div_exp_le_mul_pow hr hD0 hθpos hrθ hθT2
   have hDs : ∀ t, Dmin ≤ Ds t := by
     intro t
     rw [hDs_eq]
@@ -464,16 +500,7 @@ theorem nibble_marginal (r : ℕ) (hr : 2 ≤ r) {ρ κ σ s : ℝ} (hρ : 0 < �
       (pow_le_pow_of_le_one hx0.le hx1 (min_le_right _ _))
   have hDs1 : ∀ t, 1 ≤ Ds t := fun t => hDmin1.trans (hDs t)
   have hDspos : ∀ t, 0 < Ds t := fun t => lt_of_lt_of_le one_pos (hDs1 t)
-  have hθDmin : 4 * (r : ℝ) ^ 2 * K ≤ θ * Dmin := by
-    have h4 := F.h4
-    have e1 : θ * Dmin = D ^ (1 - 2 * r * ρ) / Real.exp r := by
-      rw [hDmin, hθdef, mul_div_assoc', ← Real.rpow_add hD0]; congr 2; ring
-    have e2 : D ^ (1 - κ - 2 * r * ρ) * K = D ^ (1 - 2 * r * ρ) := by
-      rw [hKdef, ← Real.rpow_add hD0]; congr 1; ring
-    rw [e1, le_div_iff₀ (Real.exp_pos _)]
-    calc 4 * (r : ℝ) ^ 2 * K * Real.exp r = (4 * r ^ 2 * Real.exp r) * K := by ring
-      _ ≤ D ^ (1 - κ - 2 * r * ρ) * K := mul_le_mul_of_nonneg_right h4 hKpos.le
-      _ = _ := e2
+  have hθDmin : 4 * (r : ℝ) ^ 2 * K ≤ θ * Dmin := four_mul_sq_mul_rpow_le hD0 F.h4
   set γ : ℝ := 1 - (2 * r + 4) * ρ - κ with hγ
   have hθ3 : θ ^ 3 * Dmin = D ^ γ * K / Real.exp r := by
     rw [hDmin, hθdef, hKdef, hγ, ← Real.rpow_natCast, ← Real.rpow_mul hD0.le, mul_div_assoc',
@@ -538,7 +565,7 @@ theorem nibble_marginal (r : ℕ) (hr : 2 ≤ r) {ρ κ σ s : ℝ} (hρ : 0 < �
     rw [hy_eq]; exact one_sub_exp_div_le hθpos
   have hyT : y ^ T ≤ θ := by
     calc y ^ T ≤ Real.exp (-θ) ^ T := pow_le_pow_left₀ hy0 hyle T
-      _ = Real.exp (-(θ * T)) := by rw [← Real.exp_nat_mul]; ring_nf
+      _ = Real.exp (-(θ * T)) := by rw [← Real.exp_natCast_mul]; ring_nf
       _ ≤ Real.exp (-(2 * ρ) * Real.log D) := Real.exp_le_exp.mpr (by linarith)
       _ = θ := by rw [hθdef, Real.rpow_def_of_pos hD0, mul_comm]
   have hqr : 1 - r * θ ≤ q := by
@@ -550,20 +577,13 @@ theorem nibble_marginal (r : ℕ) (hr : 2 ≤ r) {ρ κ σ s : ℝ} (hρ : 0 < �
     rw [has_eq, hDs_eq, min_eq_left ht.le, hydef, div_pow]
     field_simp
     ring
-  have hL := Lseq_ge (r := r) (K := K) (U := U) (a := as) (D := Ds) (lam := ls) q bb
+  have hL := Lseq_ge (r := r) (K := K) (U := U) (a := as) (D := Ds) (lam := ls) (q := q)
     (Real.exp_pos _).le hq1 hbb0 hq hb
-  have hfinal := marginal_sum_bound T r θ q y bb D as (Lseq r K U as Ds ls) hθpos hθ1 hD1 hTD
+  have hfinal := marginal_sum_bound (q := q) hθpos hθ1 hD1 hTD
     hbb0 hDbb hy1 h1y hyT (by linarith) (Real.exp_pos _).le hq1 hqr P.ha has1 hmain hL
-  have hrho : ((r : ℝ) + 5) * θ ≤ D ^ (-ρ) := by
-    have e1 : θ = D ^ (-ρ) * D ^ (-ρ) := by rw [hθdef, ← Real.rpow_add hD0]; congr 1; ring
-    have e2 : D ^ (-ρ) * D ^ ρ = 1 := by rw [← Real.rpow_add hD0]; simp
-    have hpos : 0 < D ^ (-ρ) := Real.rpow_pos_of_pos hD0 _
-    rw [e1]
-    calc (r + 5) * (D ^ (-ρ) * D ^ (-ρ)) = D ^ (-ρ) * ((r + 5) * D ^ (-ρ)) := by ring
-      _ ≤ D ^ (-ρ) * (D ^ ρ * D ^ (-ρ)) := by gcongr; exact F.h7
-      _ = D ^ (-ρ) := by rw [mul_comm (D ^ ρ), e2, mul_one]
+  have hrho : ((r : ℝ) + 5) * θ ≤ D ^ (-ρ) := add_five_mul_rpow_le hD0 F.h7
   refine ⟨outM H as Ds T, outM_nonneg P T, outM_sum P T,
-    fun M hM => outM_support P T M hM, fun e he => ?_⟩
+    fun M hM => outM_support P hM, fun e he => ?_⟩
   have hm := outM_marginal P T he
   simp_rw [hq] at hm
   rw [div_le_iff₀ hD0]

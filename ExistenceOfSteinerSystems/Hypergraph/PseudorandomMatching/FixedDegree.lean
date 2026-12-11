@@ -141,7 +141,7 @@ private lemma edge_failure_le {r Δ U K p q X₀ Y₀ E₃ E₄ E₅ : ℝ} (hr 
         mul_le_mul_of_nonneg_right (num_aux2 hr hΔ heX) (Real.exp_pos _).le
 
 /-- The failure probability of the union of matchings. -/
-private lemma matching_failure_le {ι : Type*} (K : Finset ι) (E : ι → ℝ) {r Δ X₀ Y₀ : ℝ}
+private lemma matching_failure_le {ι : Type*} {K : Finset ι} {E : ι → ℝ} {r Δ X₀ Y₀ : ℝ}
     (hr : 2 ≤ r) (hΔ : 1 ≤ Δ) (heX : 1 ≤ Real.exp X₀) (hK : (K.card : ℝ) ≤ Real.exp X₀)
     (hE : ∀ k ∈ K, Y₀ ≤ E k) :
     ∑ k ∈ K, 2 * Real.exp (-E k) ≤
@@ -197,9 +197,126 @@ private lemma final_estimate {ω wM S P Δ ξ ν Dt q x₀ e : ℝ} (hω : 0 < �
   · nlinarith
   · nlinarith
 
+/-- The numbers of classes: `p = ⌈Δ ^ b⌉₊` vertex classes and `q = ⌈Y / p ^ (r - 1)⌉₊` edge
+classes, so that `q * p ^ (r - 1)` lies between `Y` and `2 * Y`. -/
+private lemma exists_class_counts (r : ℕ) {Δ b Y : ℝ} (hb : 1 ≤ Δ ^ b)
+    (hY : (2 * Δ ^ b) ^ (r - 1) ≤ Y) :
+    ∃ p q : ℕ, Δ ^ b ≤ p ∧ (p : ℝ) ≤ 2 * Δ ^ b ∧ 0 < q ∧ Y ≤ q * (p : ℝ) ^ (r - 1) ∧
+      q * (p : ℝ) ^ (r - 1) ≤ 2 * Y := by
+  have hp_ge : Δ ^ b ≤ ⌈Δ ^ b⌉₊ := Nat.le_ceil _
+  have hp_le : (⌈Δ ^ b⌉₊ : ℝ) ≤ 2 * Δ ^ b := by
+    linarith [Nat.ceil_lt_add_one (by linarith : 0 ≤ Δ ^ b)]
+  set P : ℝ := (⌈Δ ^ b⌉₊ : ℝ) ^ (r - 1)
+  have hP1 : 1 ≤ P := one_le_pow₀ (hb.trans hp_ge)
+  have hPY : P ≤ Y := (pow_le_pow_left₀ (by linarith) hp_le _).trans hY
+  have hYP : 0 ≤ Y / P := div_nonneg (by linarith) (by linarith)
+  refine ⟨⌈Δ ^ b⌉₊, ⌈Y / P⌉₊, hp_ge, hp_le, Nat.ceil_pos.mpr (div_pos (by linarith)
+    (by linarith)), ?_, ?_⟩
+  · rw [← div_le_iff₀ (by linarith)]
+    exact Nat.le_ceil _
+  · have h2 := mul_lt_mul_of_pos_right (Nat.ceil_lt_add_one hYP) (by linarith : 0 < P)
+    rw [add_mul, div_mul_cancel₀ _ (by linarith), one_mul] at h2
+    linarith
+
+/-- `Δ ^ a / 2 ≤ Δ / Q` when `0 < Q ≤ 2 * Δ ^ (1 - a)`. -/
+private lemma rpow_div_two_le_div {Δ a Q : ℝ} (hΔ : 0 < Δ) (hQ : 0 < Q)
+    (hQY : Q ≤ 2 * Δ ^ (1 - a)) : Δ ^ a / 2 ≤ Δ / Q := by
+  have hDY : Δ / Δ ^ (1 - a) = Δ ^ a := by
+    rw [div_eq_iff (Real.rpow_pos_of_pos hΔ _).ne', ← Real.rpow_add hΔ]
+    simp
+  rw [← hDY, div_div]
+  exact div_le_div_of_nonneg_left hΔ.le hQ (by linarith)
+
+/-- The codegree share of an edge class: `Δ ^ (1 - δ) / q ≤ Δ ^ ε / 2` when
+`Δ ^ (1 - a) ≤ q * P`, `P ≤ X` and `2 * X * Δ ^ (a - δ) ≤ Δ ^ ε`. -/
+private lemma rpow_div_le_rpow_div_two {Δ a δ ε q P X : ℝ} (hΔ : 0 < Δ) (hq : 0 < q)
+    (hqP : Δ ^ (1 - a) ≤ q * P) (hPX : P ≤ X) (h3 : 2 * X * Δ ^ (a - δ) ≤ Δ ^ ε) :
+    Δ ^ (1 - δ) / q ≤ Δ ^ ε / 2 := by
+  have h1 : Δ ^ (1 - δ) / q ≤ Δ ^ (1 - δ) * P / Δ ^ (1 - a) := by
+    rw [div_le_div_iff₀ hq (by positivity), mul_assoc, mul_comm P]
+    exact mul_le_mul_of_nonneg_left hqP (by positivity)
+  have h2 : Δ ^ (1 - δ) * P / Δ ^ (1 - a) = P * Δ ^ (a - δ) := by
+    rw [mul_comm, mul_div_assoc, ← Real.rpow_sub hΔ]
+    ring_nf
+  have h4 : P * Δ ^ (a - δ) ≤ X * Δ ^ (a - δ) := by gcongr
+  linarith
+
+/-- The weight share of an edge class: `Δ ^ (-(1 + δ)) * (q * p ^ r) ≤ 4 * Δ ^ (-ε)` when
+`q * p ^ (r - 1) ≤ 2 * Δ ^ (1 - a)`, `p ≤ 2 * Δ ^ b` and `b - a - δ ≤ -ε`. -/
+private lemma rpow_mul_mul_pow_le {r : ℕ} (hr : 1 ≤ r) {Δ a b δ ε q p : ℝ} (hΔ : 1 ≤ Δ)
+    (hp : 0 ≤ p) (hqP : q * p ^ (r - 1) ≤ 2 * Δ ^ (1 - a)) (hpX : p ≤ 2 * Δ ^ b)
+    (hab : b - a - δ ≤ -ε) : Δ ^ (-(1 + δ)) * (q * p ^ r) ≤ 4 * Δ ^ (-ε) := by
+  have hΔ0 : 0 < Δ := by linarith
+  have h1 : q * p ^ r = q * p ^ (r - 1) * p := by
+    rw [mul_assoc, ← pow_succ, Nat.sub_add_cancel hr]
+  have h3 : Δ ^ (-(1 + δ)) * (2 * Δ ^ (1 - a) * (2 * Δ ^ b)) =
+      4 * Δ ^ (-(1 + δ) + (1 - a) + b) := by
+    rw [Real.rpow_add hΔ0, Real.rpow_add hΔ0]
+    ring
+  have h4 : Δ ^ (-(1 + δ) + (1 - a) + b) ≤ Δ ^ (-ε) :=
+    Real.rpow_le_rpow_of_exponent_le hΔ (by linarith)
+  rw [h1]
+  calc _ ≤ Δ ^ (-(1 + δ)) * (2 * Δ ^ (1 - a) * (2 * Δ ^ b)) := by gcongr
+    _ ≤ _ := by rw [h3]; linarith
+
+/-- `(p ^ k) ^ 2 ≤ X ^ (2 * r)` for `0 ≤ p ≤ X`, `1 ≤ X` and `k ≤ r`. -/
+private lemma pow_sq_le_pow_two_mul {p X : ℝ} {k r : ℕ} (hp : 0 ≤ p) (hpX : p ≤ X) (hX : 1 ≤ X)
+    (hk : k ≤ r) : (p ^ k) ^ 2 ≤ X ^ (2 * r) := by
+  calc (p ^ k) ^ 2 ≤ (X ^ k) ^ 2 := by gcongr
+    _ = X ^ (2 * k) := by rw [← pow_mul, mul_comm]
+    _ ≤ X ^ (2 * r) := pow_le_pow_right₀ hX (by omega)
+
+/-- Thinning a distribution on matchings of `B` whose marginals are at least `x` gives a
+distribution on matchings of `B` whose marginals are exactly `x`. -/
+private lemma exists_matching_dist_marg_eq {V : Type*} [Fintype V] [DecidableEq V]
+    {B : Finset (Finset V)} {μ : Finset (Finset V) → ℝ} (hμ0 : ∀ M, 0 ≤ μ M)
+    (hμ1 : ∑ M, μ M = 1) (hμsupp : ∀ M, μ M ≠ 0 → IsMatching M ∧ M ⊆ B) {x : ℝ} (hx0 : 0 ≤ x)
+    (hmarg : ∀ e ∈ B, x ≤ marg μ e) :
+    ∃ ν : Finset (Finset V) → ℝ, (∀ N, 0 ≤ ν N) ∧ ∑ N, ν N = 1 ∧
+      (∀ N, ν N ≠ 0 → IsMatching N ∧ N ⊆ B) ∧ ∀ e ∈ B, marg ν e = x := by
+  obtain ⟨ν, hν0, hν1, hνsupp, hνmarg⟩ := thinning hμ0 hμ1 hx0 hmarg
+  refine ⟨ν, hν0, hν1, fun N hN => ?_, hνmarg⟩
+  obtain ⟨M, hM, hNM, hNB⟩ := hνsupp N hN
+  have hMm := (hμsupp M hM).1
+  exact ⟨fun e he g hg heg => hMm e (hNM he) g (hNM hg) heg, hNB⟩
+
+/-- Edges of classes in different vertex parts are disjoint. -/
+private lemma disjoint_of_mem_cls_part {V : Type*} [Fintype V] [DecidableEq V] {p q : ℕ}
+    {H : Finset (Finset V)} {τ : V → Fin p} {f : Finset V → Fin q} {i i' : Fin p} (hii : i ≠ i')
+    {j j' : Fin q} {e g : Finset V} (he : e ∈ cls (part H τ) f i j)
+    (hg : g ∈ cls (part H τ) f i' j') : Disjoint e g := by
+  have he' : ∀ v ∈ e, τ v = i := (mem_filter.mp (cls_subset _ f i j he)).2
+  have hg' : ∀ v ∈ g, τ v = i' := (mem_filter.mp (cls_subset _ f i' j' hg)).2
+  rw [Finset.disjoint_left]
+  intro v hve hvg
+  exact hii ((he' v hve).symm.trans (hg' v hvg))
+
+/-- If each of `p` vertex classes has weight within `ξ` of `w / p ^ r`, then their total is
+within `ξ` of `w / P`, where `p ^ r = p * P`. -/
+private lemma abs_sum_sub_div_le {p r : ℕ} {s : Fin p → ℝ} {w P ξ : ℝ} (hP : 0 < P)
+    (hp : (p : ℝ) ≠ 0) (hpr : (p : ℝ) ^ r = p * P)
+    (hs : ∀ i, |s i - w / (p : ℝ) ^ r| ≤ ξ * (w / (p : ℝ) ^ r)) :
+    |∑ i, s i - w / P| ≤ ξ * (w / P) := by
+  have e1 : w / P = ∑ _i : Fin p, w / (p : ℝ) ^ r := by
+    rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, hpr]
+    field_simp
+  rw [e1, ← sum_sub_distrib, mul_sum]
+  exact (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun i _ => hs i)
+
+/-- A nonnegative weight that is not positive on `H` vanishes on every `M ⊆ H`, so the weight
+comparison holds trivially. -/
+private lemma abs_weight_sub_le_of_not_pos {V : Type*} {H M : Finset (Finset V)}
+    {w : Finset V → ℝ} (hMH : M ⊆ H) (hw0 : ∀ e ∈ H, 0 ≤ w e) (hw : ¬0 < weight w H)
+    {c Δ : ℝ} : |weight w M - weight w H / Δ| ≤ c * (weight w H / Δ) := by
+  have h0 : weight w H = 0 := le_antisymm (not_lt.mp hw) (sum_nonneg hw0)
+  have hM0 : weight w M = 0 :=
+    sum_eq_zero fun e he => (sum_eq_zero_iff_of_nonneg hw0).mp h0 e (hMH he)
+  rw [h0, hM0]
+  simp
+
 /-- The pseudorandom matching theorem for a fixed `Δ` satisfying the numerical conditions,
 assuming the nibble theorem `hnib`. -/
-lemma exists_matching_of_matchingFacts (r : ℕ) (hr : 2 ≤ r) (δ ε a b ρ κ σ D₀ : ℝ) (hε : 0 < ε)
+lemma exists_matching_of_matchingFacts {r : ℕ} (hr : 2 ≤ r) {δ ε a b ρ κ σ D₀ : ℝ} (hε : 0 < ε)
     (ha0 : 0 < a)
     (hb : b = 2 * a + 3 * ε) (hb1 : b ≤ 1) (ha5 : 5 * ε ≤ a)
     (hδa : a + 4 * ε ≤ δ) (hρ : 0 ≤ ρ) (hκ : 0 ≤ κ) (hσ : 0 ≤ σ)
@@ -209,12 +326,12 @@ lemma exists_matching_of_matchingFacts (r : ℕ) (hr : 2 ≤ r) (δ ε a b ρ κ
       ∃ μ : Finset (Finset V) → ℝ, (∀ M, 0 ≤ μ M) ∧ ∑ M, μ M = 1 ∧
         (∀ M, μ M ≠ 0 → IsMatching M ∧ M ⊆ H) ∧
         ∀ e ∈ H, (1 - D ^ (-ρ)) / D ≤ ∑ M, μ M * (if e ∈ M then 1 else 0))
-    (Δ : ℝ) (F : MatchingFacts r δ ε a b ρ κ σ D₀ Δ)
-    (V : Type) [Finite V] [DecidableEq V] (H : Finset (Finset V)) (huni : IsUniform H r)
+    {Δ : ℝ} (F : MatchingFacts r δ ε a b ρ κ σ D₀ Δ)
+    {V : Type} [Finite V] [DecidableEq V] {H : Finset (Finset V)} (huni : IsUniform H r)
     (hdeg : ∀ v, (degree H v : ℝ) ≤ Δ)
     (hcod : ∀ u v, u ≠ v → (codegree H u v : ℝ) ≤ Δ ^ (1 - δ))
     (hcard : (H.card : ℝ) ≤ Real.exp (Δ ^ (ε ^ 2)))
-    (ι : Type) [Fintype ι] (W : ι → Finset V → ℝ) (hW0 : ∀ k, ∀ e ∈ H, 0 ≤ W k e)
+    {ι : Type} [Fintype ι] {W : ι → Finset V → ℝ} (hW0 : ∀ k, ∀ e ∈ H, 0 ≤ W k e)
     (hι : (Fintype.card ι : ℝ) ≤ Real.exp (Δ ^ (ε ^ 2))) :
     ∃ M ⊆ H, IsMatching M ∧
       ∀ k, (∀ e ∈ H, W k e * Δ ^ (1 + δ) ≤ weight (W k) H) →
@@ -237,33 +354,17 @@ lemma exists_matching_of_matchingFacts (r : ℕ) (hr : 2 ≤ r) (δ ε a b ρ κ
   have hDbD : Δ ^ b ≤ Δ := by
     simpa using Real.rpow_le_rpow_of_exponent_le hD1 hb1
   have hXb1 : 1 ≤ Xb := by rw [hXb]; linarith
-  set p : ℕ := ⌈Δ ^ b⌉₊ with hpdef
-  have hp_ge : Δ ^ b ≤ p := Nat.le_ceil _
-  have hp_le : (p : ℝ) ≤ Xb := by
-    have := Nat.ceil_lt_add_one (by linarith : 0 ≤ Δ ^ b)
-    rw [hXb]; linarith
+  obtain ⟨p, q, hp_ge, hp_le, hq0, hqP_ge, hqP_le⟩ := exists_class_counts r hDb1 F.h2
   have hp1 : (1 : ℝ) ≤ p := hDb1.trans hp_ge
   have hp0 : 0 < p := by exact_mod_cast (lt_of_lt_of_le one_pos hp1)
-  have hpD : (p : ℝ) ≤ 2 * Δ := by rw [hXb] at hp_le; linarith
+  have hpD : (p : ℝ) ≤ 2 * Δ := by linarith
   set P : ℝ := (p : ℝ) ^ (r - 1) with hPdef
   have hP1 : 1 ≤ P := one_le_pow₀ hp1
   have hPX : P ≤ Xb ^ (r - 1) := pow_le_pow_left₀ (by linarith) hp_le _
   set Y : ℝ := Δ ^ (1 - a) with hY
-  have hPY : P ≤ Y := hPX.trans F.h2
-  have hY1 : 1 ≤ Y := hP1.trans hPY
   have hpr : (p : ℝ) ^ r = p * P := by
     rw [hPdef, ← pow_succ']; congr 1; omega
-  set q : ℕ := ⌈Y / P⌉₊ with hqdef
-  have hq_ge : Y / P ≤ q := Nat.le_ceil _
-  have hq0 : 0 < q := Nat.ceil_pos.mpr (by positivity)
   have hqR : (0 : ℝ) < q := by exact_mod_cast hq0
-  have hqP_ge : Y ≤ q * P := by rwa [div_le_iff₀ (by linarith)] at hq_ge
-  have hqP_le : q * P ≤ 2 * Y := by
-    have := Nat.ceil_lt_add_one (by positivity : 0 ≤ Y / P)
-    rw [← hqdef] at this
-    have h2 : (q : ℝ) * P < (Y / P + 1) * P := mul_lt_mul_of_pos_right this (by linarith)
-    rw [add_mul, div_mul_cancel₀ _ (by linarith), one_mul] at h2
-    linarith
   have hYD : Y ≤ Δ := by
     simpa using Real.rpow_le_rpow_of_exponent_le hD1 (by linarith : 1 - a ≤ 1)
   have hq_le : (q : ℝ) ≤ 2 * Δ := by
@@ -275,13 +376,9 @@ lemma exists_matching_of_matchingFacts (r : ℕ) (hr : 2 ≤ r) (δ ε a b ρ κ
   set Y₀ : ℝ := Δ ^ ε / 64 with hY₀
   have heX : 1 ≤ Real.exp X₀ := Real.one_le_exp (Real.rpow_pos_of_pos hD0 _).le
   have hUcard : (U.card : ℝ) ≤ r * Real.exp X₀ := by
-    have h1 : U.card ≤ ∑ e ∈ H, (id e).card := card_biUnion_le
-    have h2 : ∑ e ∈ H, (id e).card = H.card * r := sum_const_nat (fun e he => huni e he)
-    have h3 : (U.card : ℝ) ≤ H.card * r := by exact_mod_cast h2 ▸ h1
-    have : (0 : ℝ) ≤ r := by positivity
-    calc (U.card : ℝ) ≤ H.card * r := h3
-      _ ≤ Real.exp X₀ * r := mul_le_mul_of_nonneg_right hcard this
-      _ = r * Real.exp X₀ := mul_comm _ _
+    have : U.card ≤ H.card * r := card_biUnion_le_card_mul H id r fun e he => (huni e he).le
+    calc (U.card : ℝ) ≤ H.card * r := by exact_mod_cast this
+      _ ≤ r * Real.exp X₀ := by rw [mul_comm]; gcongr
   set K : Finset ι := univ.filter (fun k => (∀ e ∈ H, W k e * Δ ^ (1 + δ) ≤ weight (W k) H) ∧
     0 < weight (W k) H) with hK
   have hKcard : (K.card : ℝ) ≤ Real.exp X₀ :=
@@ -298,29 +395,18 @@ lemma exists_matching_of_matchingFacts (r : ℕ) (hr : 2 ≤ r) (δ ε a b ρ κ
     rw [(by rw [hX₀, hY₀]; ring : 2 * Δ ^ (ε ^ 2) - Δ ^ ε / 64 = X₀ + X₀ + -Y₀),
       Real.exp_add, Real.exp_add] at this
     linarith
-  have hXb2 : P ^ 2 ≤ Xb ^ (2 * r) := by
-    calc P ^ 2 ≤ (Xb ^ (r - 1)) ^ 2 := pow_le_pow_left₀ (by linarith) hPX 2
-      _ = Xb ^ (2 * (r - 1)) := by rw [← pow_mul, mul_comm]
-      _ ≤ Xb ^ (2 * r) := pow_le_pow_right₀ hXb1 (by omega)
-  have hXbr : ((p : ℝ) ^ r) ^ 2 ≤ Xb ^ (2 * r) := by
-    calc ((p : ℝ) ^ r) ^ 2 ≤ (Xb ^ r) ^ 2 :=
-          pow_le_pow_left₀ (by positivity) (pow_le_pow_left₀ (by positivity) hp_le r) 2
-      _ = Xb ^ (2 * r) := by rw [← pow_mul, mul_comm]
-  have hE2 := e2_bound r hD0 hξ (by linarith) hC hp1 hP1 hXb2 F.h5
-  have hE1 := e1_bound r hD0 hξ (by linarith) hη hp1 hXbr F.h5
-  obtain ⟨τ, hτdeg, hτw⟩ := vertex_partition hp0 H r (by omega) huni Δ C η ξ hD0 hC0 hη0 hξ0
-    hdeg hcod W K (fun k _ => hW0 k) hWpos hWmax
+  have hE2 := e2_bound hD0 hξ (by linarith) hC hp1 hP1
+    (pow_sq_le_pow_two_mul (Nat.cast_nonneg _) hp_le hXb1 (Nat.sub_le r 1)) F.h5
+  have hE1 := e1_bound hD0 hξ (by linarith) hη hp1
+    (pow_sq_le_pow_two_mul (Nat.cast_nonneg _) hp_le hXb1 le_rfl) F.h5
+  obtain ⟨τ, hτdeg, hτw⟩ := vertex_partition hp0 (by omega) huni hD0 hC0 hη0 hξ0
+    hdeg hcod (fun k _ => hW0 k) hWpos hWmax
     ((vertex_failure_le hrR hD1 heX (Nat.cast_nonneg _) hUcard (Nat.cast_nonneg _) hKcard
       (Nat.cast_nonneg _) hpD hE1 hE2).trans_lt hunion)
   set A : Fin p → Finset (Finset V) := part H τ with hAdef
   set m : ℝ := Δ / (q * P) with hmdef
   have hqP0 : 0 < (q : ℝ) * P := by positivity
-  have hm_ge : Δ ^ a / 2 ≤ m := by
-    have hDY : Δ / Y = Δ ^ a := by
-      rw [hY, div_eq_iff (Real.rpow_pos_of_pos hD0 _).ne', ← Real.rpow_add hD0]
-      simp
-    rw [hmdef, ← hDY, div_div]
-    exact div_le_div_of_nonneg_left hD0.le (by positivity) (by linarith)
+  have hm_ge : Δ ^ a / 2 ≤ m := rpow_div_two_le_div hD0 hqP0 hqP_le
   set D₁ : ℝ := (1 + ξ) * Δ / P with hD₁
   set t₃ : ℝ := ξ * Δ / (q * P) with ht₃
   set t₄ : ℝ := Δ ^ ε / 2 with ht₄
@@ -340,18 +426,7 @@ lemma exists_matching_of_matchingFacts (r : ℕ) (hr : 2 ≤ r) (δ ε a b ρ κ
     have : β * weight (W k) H = weight (W k) H / (p : ℝ) ^ r +
         ξ * (weight (W k) H / (p : ℝ) ^ r) := by rw [hβ]; ring
     rw [this]; linarith [h.2]
-  have hCq : C / q ≤ t₄ := by
-    have h1 : C / q ≤ C * P / Y := by
-      rw [div_le_div_iff₀ hqR (by linarith), mul_assoc, mul_comm P]
-      exact mul_le_mul_of_nonneg_left hqP_ge hC0.le
-    have h2 : C * P / Y = P * Δ ^ (a - δ) := by
-      rw [hC, hY, mul_comm, mul_div_assoc, ← Real.rpow_sub hD0]; ring_nf
-    have h3 : P * Δ ^ (a - δ) ≤ Xb ^ (r - 1) * Δ ^ (a - δ) :=
-      mul_le_mul_of_nonneg_right hPX (Real.rpow_pos_of_pos hD0 _).le
-    have h4 := F.h3
-    rw [ht₄]
-    rw [← hXb] at h4
-    linarith
+  have hCq : C / q ≤ t₄ := rpow_div_le_rpow_div_two hD0 hqR hqP_ge hPX F.h3
   have hCq0 : 0 ≤ C / q := by positivity
   have hE3 : Y₀ ≤ t₃ ^ 2 / (2 * (1 * D₁ / q + 1 * t₃)) := by
     have := e3_bound hD1 hξ hξ1 hm_ge ha5
@@ -359,22 +434,16 @@ lemma exists_matching_of_matchingFacts (r : ℕ) (hr : 2 ≤ r) (δ ε a b ρ κ
   have hE4 : Y₀ ≤ t₄ ^ 2 / (2 * (1 * C / q + 1 * t₄)) := by
     have := e4_bound hD0 ht₄ hCq0 hCq
     rw [mul_div_assoc]; exact this
-  have hηqp : η * (q * (p : ℝ) ^ r) ≤ 4 * Δ ^ (-ε) := by
-    have h1 : η * (q * (p : ℝ) ^ r) = η * ((q * P) * p) := by rw [hpr]; ring
-    have h2 : η * ((q * P) * p) ≤ η * ((2 * Y) * Xb) := by
-      gcongr
-    have h3 : η * ((2 * Y) * Xb) = 4 * Δ ^ (-(1 + δ) + (1 - a) + b) := by
-      rw [hη, hY, hXb, Real.rpow_add hD0, Real.rpow_add hD0]; ring
-    have h4 : Δ ^ (-(1 + δ) + (1 - a) + b) ≤ Δ ^ (-ε) :=
-      Real.rpow_le_rpow_of_exponent_le hD1 (by rw [hb]; linarith)
-    linarith
+  have hηqp : η * (q * (p : ℝ) ^ r) ≤ 4 * Δ ^ (-ε) :=
+    rpow_mul_mul_pow_le (by omega) hD1 (Nat.cast_nonneg _) hqP_le hp_le
+      (by rw [hb]; linarith)
   have hE5 : Y₀ ≤ γ ^ 2 / (2 * η * (β / q + γ)) :=
     e5_bound hD0 hξ0.le hξ1 hη0 hqR (by positivity) hβ hγ hηqp
-  obtain ⟨f, hfdeg, hfcod, hfw⟩ := edge_partition hq0 H A (fun i => part_subset H τ i) D₁ C
-    t₃ t₄ ht₃0 ht₄0 (fun i x => hτdeg x i)
+  obtain ⟨f, hfdeg, hfcod, hfw⟩ := edge_partition hq0 (A := A) (fun i => part_subset H τ i)
+    ht₃0 ht₄0 (fun i x => hτdeg x i)
     (fun i x y hxy => le_trans (by exact_mod_cast codegree_mono (part_subset H τ i) x y)
       (hcod x y hxy))
-    W K η β γ hη0 hβ0 hγ0 (fun k _ => hW0 k) hWpos hWmax hWA
+    hη0 hβ0 hγ0 (fun k _ => hW0 k) hWpos hWmax hWA
     ((edge_failure_le hrR hD1 heX (Nat.cast_nonneg _) hUcard (Nat.cast_nonneg _) hKcard
       (Nat.cast_nonneg _) hpD (Nat.cast_nonneg _) hq_le hE3 hE4 hE5).trans_lt hunion)
   set B : Fin p → Fin q → Finset (Finset V) := fun i j => cls A f i j with hBdef
@@ -397,33 +466,18 @@ lemma exists_matching_of_matchingFacts (r : ℕ) (hr : 2 ≤ r) (δ ε a b ρ κ
   have hdist : ∀ i j, ∃ ν : Finset (Finset V) → ℝ, (∀ N, 0 ≤ ν N) ∧ ∑ N, ν N = 1 ∧
       (∀ N, ν N ≠ 0 → IsMatching N ∧ N ⊆ B i j) ∧ ∀ e ∈ B i j, marg ν e = x₀ := by
     intro i j
-    have hcodB : ∀ u w, u ≠ w → (codegree (B i j) u w : ℝ) ≤ Dt ^ κ := by
-      intro u w huw
-      have h1 := hfcod i j u w huw
-      have h2 : Δ ^ ε ≤ Dt ^ κ :=
-        F.h8.trans (Real.rpow_le_rpow (by linarith [F.h11]) hDt_ge hκ)
-      have : C / q + t₄ ≤ Δ ^ ε := by rw [ht₄] at hCq ⊢; linarith
-      linarith
+    have hcodB : ∀ u w, u ≠ w → (codegree (B i j) u w : ℝ) ≤ Dt ^ κ := fun u w huw => by
+      linarith [hfcod i j u w huw, F.h8.trans (Real.rpow_le_rpow (by linarith [F.h11]) hDt_ge hκ)]
     have hcardB : ((B i j).card : ℝ) ≤ Real.exp (Dt ^ σ) := by
       have h1 : ((B i j).card : ℝ) ≤ H.card := by exact_mod_cast card_le_card (hBH i j)
       have h2 : X₀ ≤ Dt ^ σ := F.h9.trans (Real.rpow_le_rpow (by linarith [F.h11]) hDt_ge hσ)
       exact h1.trans (hcard.trans (Real.exp_le_exp.mpr h2))
     obtain ⟨μ, hμ0, hμ1, hμsupp, hμmarg⟩ := hnib Dt (F.h7.trans hDt_ge) V (B i j)
       (fun e he => huni e (hBH i j he)) (fun v => hfdeg i j v) hcodB hcardB
-    obtain ⟨ν, hν0, hν1, hνsupp, hνmarg⟩ := thinning (B i j) μ hμ0 hμ1 x₀ hx₀0
-      (fun e he => hμmarg e he)
-    refine ⟨ν, hν0, hν1, fun N hN => ?_, hνmarg⟩
-    obtain ⟨M, hM, hNM, hNB⟩ := hνsupp N hN
-    have hMm := (hμsupp M hM).1
-    exact ⟨fun e he g hg heg => hMm e (hNM he) g (hNM hg) heg, hNB⟩
+    exact exists_matching_dist_marg_eq hμ0 hμ1 hμsupp hx₀0 hμmarg
   choose ν hν0 hν1 hνsupp hνmarg using hdist
-  have hdisj : ∀ i i', i ≠ i' → ∀ j j', ∀ e ∈ B i j, ∀ g ∈ B i' j', Disjoint e g := by
-    intro i i' hii j j' e he g hg
-    have he' : ∀ v ∈ e, τ v = i := (mem_filter.mp ((cls_subset A f i j) he)).2
-    have hg' : ∀ v ∈ g, τ v = i' := (mem_filter.mp ((cls_subset A f i' j') hg)).2
-    rw [Finset.disjoint_left]
-    intro v hve hvg
-    exact hii ((he' v hve).symm.trans (hg' v hvg))
+  have hdisj : ∀ i i', i ≠ i' → ∀ j j', ∀ e ∈ B i j, ∀ g ∈ B i' j', Disjoint e g :=
+    fun _ _ hii _ _ _ he _ hg => disjoint_of_mem_cls_part hii he hg
   set c : ι → ℝ := fun k => (β / q + γ) * weight (W k) H with hcdef
   set t : ι → ℝ := fun k => Δ ^ (-ε) * weight (W k) H / (2 * Δ) with htdef
   have hu0 : 0 < β / q + γ := by positivity
@@ -439,36 +493,25 @@ lemma exists_matching_of_matchingFacts (r : ℕ) (hr : 2 ≤ r) (δ ε a b ρ κ
   have hE6 : ∀ k ∈ K, Y₀ ≤ t k ^ 2 / (2 * (p * c k ^ 2 + c k * t k)) := by
     intro k hk
     simp only [htdef, hcdef]
-    exact e6_bound r hD1 hξ0.le hξ1 hε.le ha0.le hqR hp_ge (by linarith) hY hqP_ge hpr hβ hγ
+    exact e6_bound hD1 hξ0.le hξ1 hε.le ha0.le hqR hp_ge (by linarith) hY hqP_ge hpr hβ hγ
       hb (hWpos k hk)
-  obtain ⟨M, hMH, hMm, hMw⟩ := random_matching hq0 H hne B hBH hdisj ν hν0 hν1 hνsupp x₀
-    hνmarg W K (fun k _ => hW0 k) c t hc ht hcb
-    ((matching_failure_le K (fun k => t k ^ 2 / (2 * (p * c k ^ 2 + c k * t k))) hrR hD1 heX
-      hKcard hE6).trans_lt hunion)
+  obtain ⟨M, hMH, hMm, hMw⟩ := random_matching hq0 hne hBH hdisj hν0 hν1 hνsupp
+    hνmarg (fun k _ => hW0 k) hc ht hcb
+    ((matching_failure_le hrR hD1 heX hKcard hE6).trans_lt hunion)
   refine ⟨M, hMH, hMm, fun k hk => ?_⟩
   by_cases hkK : k ∈ K
   · have hω := hWpos k hkK
     have hfib : ∑ i, ∑ j, weight (W k) (B i j) = ∑ i, weight (W k) (A i) :=
       sum_congr rfl fun i _ => sum_fiberwise (A i) f (W k)
-    have hS : |∑ i, weight (W k) (A i) - weight (W k) H / P| ≤ ξ * (weight (W k) H / P) := by
-      have e1 : weight (W k) H / P = ∑ _i : Fin p, weight (W k) H / (p : ℝ) ^ r := by
-        rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, hpr]
-        field_simp
-      rw [e1, ← sum_sub_distrib, mul_sum]
-      exact (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun i _ => hτw k hkK i)
+    have hS : |∑ i, weight (W k) (A i) - weight (W k) H / P| ≤ ξ * (weight (W k) H / P) :=
+      abs_sum_sub_div_le (by linarith) (by exact_mod_cast hp0.ne') hpr (hτw k hkK)
     have hDtq : (q : ℝ) * Dt = (1 + 2 * ξ) * Δ / P := by
       rw [hDt_eq, hmdef]; field_simp
     have hM := hMw k hkK
     rw [hfib] at hM
     exact final_estimate hω hD0 hξ0.le hξ1 hνr0 hνr1 (by linarith) hqR hDt0 hDtq hx₀ hS hM
       (by linarith [F.h10])
-  · have h0 : weight (W k) H = 0 := by
-      refine le_antisymm ?_ (sum_nonneg fun e he => hW0 k e he)
-      by_contra hpos
-      push Not at hpos
-      exact hkK (mem_filter.mpr ⟨mem_univ _, hk, hpos⟩)
-    have hz : ∀ e ∈ H, W k e = 0 := (sum_eq_zero_iff_of_nonneg (fun e he => hW0 k e he)).mp h0
-    have hM0 : weight (W k) M = 0 := sum_eq_zero fun e he => hz e (hMH he)
-    rw [h0, hM0]; simp
+  · exact abs_weight_sub_le_of_not_pos hMH (hW0 k) fun hpos =>
+      hkK (mem_filter.mpr ⟨mem_univ _, hk, hpos⟩)
 
 end Pseudorandom

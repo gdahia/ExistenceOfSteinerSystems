@@ -101,13 +101,13 @@ lemma inf_map_eq_cliqueGraph (q : ℕ) :
       cliqueGraph ((Q₀ q 0 0).map (right q)) := by
   apply VertexGluing.inf_map_eq_cliqueGraph
   · rw [range_rootEmbedding]
-    exact (isNClique_Q₁ q 0 (-1)).isClique
-  · exact (isNClique_Q₀ q 0 0).isClique
+    exact (isNClique_Q₁ (q := q) 0 (-1)).isClique
+  · exact (isNClique_Q₀ (q := q) 0 0).isClique
 
 /-- Gluing the two switches identifies exactly one block of size `q`. -/
 lemma card_vertex (q : ℕ) :
     Fintype.card (Vertex q) = q * p q + (q * p q - q) := by
-  rw [VertexGluing.card_vertex, (isNClique_Q₀ q 0 0).card_eq]
+  rw [VertexGluing.card_vertex, (isNClique_Q₀ (q := q) 0 0).card_eq]
   simp
 
 lemma card_vertex_le (q : ℕ) :

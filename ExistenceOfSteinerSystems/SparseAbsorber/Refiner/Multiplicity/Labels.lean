@@ -57,7 +57,7 @@ omit [DecidableEq ι] in
     Sum.inl i ∈ multiplicityInput X q ↔ i ∈ X := by simp [multiplicityInput]
 
 omit [DecidableEq ι] in
-@[simp] private lemma mem_multiplicityInput_inr (X : Finset ι) (q : ℕ) (i : ι × Fin q) :
+@[simp] private lemma mem_multiplicityInput_inr (X : Finset ι) {q : ℕ} (i : ι × Fin q) :
     Sum.inr i ∉ multiplicityInput X q := by simp [multiplicityInput]
 
 omit [DecidableEq ι] in
@@ -65,7 +65,7 @@ omit [DecidableEq ι] in
     Sum.inl i ∉ multiplicityReserve X q := by simp [multiplicityReserve]
 
 omit [DecidableEq ι] in
-@[simp] lemma mem_multiplicityReserve_inr (X : Finset ι) (q : ℕ) (i : ι × Fin q) :
+@[simp] lemma mem_multiplicityReserve_inr (X : Finset ι) {q : ℕ} (i : ι × Fin q) :
     Sum.inr i ∈ multiplicityReserve X q ↔ i.1 ∈ X := by simp [multiplicityReserve]
 
 omit [DecidableEq ι] in
@@ -81,8 +81,8 @@ omit [DecidableEq ι] in
 private lemma degree_multiplicityInput (p : ι → Finset α) (X : Finset ι) (q : ℕ) (v : α) :
     labeledPairDegree (multiplicitySupport p q) (multiplicityInput X q) v =
       labeledPairDegree p X v := by
-  exact labeledPairDegree_map_preserving_support p (multiplicitySupport p q)
-    Function.Embedding.inl (fun _ => rfl) X v
+  exact labeledPairDegree_map_preserving_support (p := p) (p' := multiplicitySupport p q)
+    (f := Function.Embedding.inl) (fun _ => rfl) X v
 
 omit [DecidableEq ι] in
 lemma degree_multiplicityReserve (p : ι → Finset α) (X : Finset ι) (q : ℕ) (v : α) :
@@ -149,8 +149,8 @@ lemma multiplicityReserve_biUnion (p : ι → Finset α) (X : Finset ι) (q : �
     change (∃ e ∈ X.image p, i.1 ∈ multiplicityFiber p X e) ↔ i.1 ∈ X
     rw [← mem_biUnion, multiplicityFiber_union]
 
-lemma multiplicityComponent_support (p : ι → Finset α) (X : Finset ι) (q : ℕ)
-    (e : Finset α) {i : MultiplicityLabel ι q}
+lemma multiplicityComponent_support {p : ι → Finset α} {X : Finset ι} {q : ℕ}
+    {e : Finset α} {i : MultiplicityLabel ι q}
     (hi : i ∈ multiplicityInput (multiplicityFiber p X e) q ∪
       multiplicityReserve (multiplicityFiber p X e) q) : multiplicitySupport p q i = e := by
   cases i with
@@ -170,8 +170,8 @@ lemma multiplicityComponents_disjoint (p : ι → Finset α) (X : Finset ι) (q 
   intro e f hef
   apply disjoint_left.mpr
   intro i hie hif
-  exact hef ((multiplicityComponent_support p X q e hie).symm.trans
-    (multiplicityComponent_support p X q f hif))
+  exact hef ((multiplicityComponent_support hie).symm.trans
+    (multiplicityComponent_support hif))
 
 /-- Embed a matching template by replacing each slot with its original label. -/
 @[expose] def matchingTemplateLabelEmbedding {m : ℕ} (q : ℕ) (f : Fin m ↪ ι) :
@@ -204,7 +204,7 @@ noncomputable def multiplicityFiberEmbedding (p : ι → Finset α) (X : Finset 
     (Function.Embedding.subtype (· ∈ multiplicityFiber p X e))
 
 omit [DecidableEq ι] in
-private lemma multiplicityFiberEmbedding_mem (p : ι → Finset α) (X : Finset ι) (e : Finset α)
+private lemma multiplicityFiberEmbedding_mem {p : ι → Finset α} {X : Finset ι} {e : Finset α}
     (i : Fin (multiplicityFiber p X e).card) :
     multiplicityFiberEmbedding p X e i ∈ multiplicityFiber p X e :=
   (((multiplicityFiber p X e).equivFin).symm i).property
@@ -216,18 +216,18 @@ lemma multiplicityFiberEmbedding_range (p : ι → Finset α) (X : Finset ι) (e
   simp only [mem_map, mem_univ, true_and]
   constructor
   · rintro ⟨j, rfl⟩
-    exact multiplicityFiberEmbedding_mem p X e j
+    exact multiplicityFiberEmbedding_mem j
   · intro hi
     refine ⟨(multiplicityFiber p X e).equivFin ⟨i, hi⟩, ?_⟩
     simp [multiplicityFiberEmbedding]
 
 omit [DecidableEq ι] in
-lemma multiplicityTemplate_support (p : ι → Finset α) (X : Finset ι) (e : Finset α)
-    (q : ℕ) (j : MatchingTemplateVertex (multiplicityFiber p X e).card q) :
+lemma multiplicityTemplate_support {p : ι → Finset α} {X : Finset ι} {e : Finset α}
+    {q : ℕ} (j : MatchingTemplateVertex (multiplicityFiber p X e).card q) :
     multiplicitySupport p q (matchingTemplateLabelEmbedding q (multiplicityFiberEmbedding p X
       e) j) = e := by
   cases j with
-  | inl j => exact (mem_filter.mp (multiplicityFiberEmbedding_mem p X e j)).2
-  | inr j => exact (mem_filter.mp (multiplicityFiberEmbedding_mem p X e j.1)).2
+  | inl j => exact (mem_filter.mp (multiplicityFiberEmbedding_mem j)).2
+  | inr j => exact (mem_filter.mp (multiplicityFiberEmbedding_mem j.1)).2
 
 end ExistenceOfSteinerSystems

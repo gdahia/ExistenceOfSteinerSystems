@@ -67,9 +67,9 @@ lemma Qminus_mem_Dminus (q : ℕ) : Qminus q ∈ Dminus q := by
   exact ⟨C q, ⟨0, -1, rfl⟩, rfl⟩
 
 lemma isNClique_Qplus (q : ℕ) : (T q).IsNClique q (Qplus q) := by
-  exact (isNClique_Q₀ q 0 0).map.mono le_sup_left
+  exact (isNClique_Q₀ (q := q) 0 0).map.mono le_sup_left
 
 lemma isNClique_Qminus (q : ℕ) : (T q).IsNClique q (Qminus q) := by
-  exact (isNClique_Q₁ q 0 (-1)).map.mono le_sup_right
+  exact (isNClique_Q₁ (q := q) 0 (-1)).map.mono le_sup_right
 
 end SimpleGraph.CancellationSwitch

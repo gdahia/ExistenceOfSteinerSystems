@@ -31,8 +31,8 @@ open Finset
 
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
-private lemma family_vertex_incidence_le (H : Finset (Finset (Finset α)))
-    (E : Finset (Finset α)) (C : ℕ) (hsub : ∀ Q ∈ H, Q ⊆ E)
+private lemma family_vertex_incidence_le {H : Finset (Finset (Finset α))}
+    {E : Finset (Finset α)} {C : ℕ} (hsub : ∀ Q ∈ H, Q ⊆ E)
     (hpart : ∀ e ∈ E, (H.filter (e ∈ ·)).card ≤ C) (v : α) :
     (H.filter (fun Q => v ∈ Q.biUnion id)).card ≤ C * Pseudorandom.degree E v := by
   have hcover : H.filter (fun Q => v ∈ Q.biUnion id) ⊆
@@ -49,8 +49,8 @@ private lemma family_vertex_incidence_le (H : Finset (Finset (Finset α)))
       (fun e he => hpart e (mem_filter.mp he).1)
     _ = _ := by simp [Pseudorandom.degree, Nat.mul_comm]
 
-private lemma replacement_edge_participation_le (E : Finset ι) (H : Finset (Finset ι))
-    (G : ι → Finset (Finset α)) (C : ℕ)
+private lemma replacement_edge_participation_le {E : Finset ι} {H : Finset (Finset ι)}
+    {G : ι → Finset (Finset α)} {C : ℕ}
     (hG : (E : Set ι).PairwiseDisjoint G) (hsub : ∀ Q ∈ H, Q ⊆ E)
     (hpart : ∀ i ∈ E, (H.filter (i ∈ ·)).card ≤ C)
     {e : Finset α} (he : e ∈ E.biUnion G) :
@@ -70,8 +70,8 @@ private lemma replacement_edge_participation_le (E : Finset ι) (H : Finset (Fin
 
 /-- Replacing labels by private graphs keeps vertex participation controlled
 by the degree of the replacement graph. -/
-theorem replacement_vertex_incidence_le (E : Finset ι) (H : Finset (Finset ι))
-    (G : ι → Finset (Finset α)) (C : ℕ)
+theorem replacement_vertex_incidence_le {E : Finset ι} {H : Finset (Finset ι)}
+    {G : ι → Finset (Finset α)} {C : ℕ}
     (hG : (E : Set ι).PairwiseDisjoint G) (hsub : ∀ Q ∈ H, Q ⊆ E)
     (hpart : ∀ i ∈ E, (H.filter (i ∈ ·)).card ≤ C) (v : α) :
     ((H.image (fun Q => Q.biUnion G)).filter (fun Q => v ∈ Q.biUnion id)).card ≤
@@ -81,11 +81,11 @@ theorem replacement_vertex_incidence_le (E : Finset ι) (H : Finset (Finset ι))
     obtain ⟨Q, hQH, rfl⟩ := mem_image.mp hQ
     exact biUnion_subset_biUnion_of_subset_left G (hsub Q hQH)
   · intro e he
-    exact replacement_edge_participation_le E H G C hG hsub hpart he
+    exact replacement_edge_participation_le hG hsub hpart he
 
 omit [DecidableEq ι] in
-lemma replacement_piece_support_le (Q : Finset ι) (G : ι → Finset (Finset α))
-    (C V : ℕ) (hQ : Q.card ≤ C) (hG : ∀ i ∈ Q, ((G i).biUnion id).card ≤ V) :
+lemma replacement_piece_support_le {Q : Finset ι} {G : ι → Finset (Finset α)}
+    {C V : ℕ} (hQ : Q.card ≤ C) (hG : ∀ i ∈ Q, ((G i).biUnion id).card ≤ V) :
     ((Q.biUnion G).biUnion id).card ≤ C * V := by
   rw [biUnion_biUnion]
   calc

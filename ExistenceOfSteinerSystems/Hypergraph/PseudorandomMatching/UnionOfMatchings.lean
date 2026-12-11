@@ -61,8 +61,8 @@ private lemma weight_inter_eq (w : Finset V → ℝ) (N A : Finset (Finset V)) :
   split_ifs <;> simp
 
 /-- Expected weight of `N ∩ A` for a random `N` with exact marginals on `A`. -/
-private lemma sum_weight_inter (w : Finset V → ℝ) (A : Finset (Finset V))
-    (ν : Finset (Finset V) → ℝ) (x : ℝ) (hmarg : ∀ e ∈ A, marg ν e = x) :
+private lemma sum_weight_inter (w : Finset V → ℝ) {A : Finset (Finset V)}
+    {ν : Finset (Finset V) → ℝ} {x : ℝ} (hmarg : ∀ e ∈ A, marg ν e = x) :
     ∑ N, ν N * weight w (N ∩ A) = x * weight w A := by
   simp_rw [weight_inter_eq, mul_sum]
   rw [sum_comm, weight, mul_sum]
@@ -72,16 +72,16 @@ private lemma sum_weight_inter (w : Finset V → ℝ) (A : Finset (Finset V))
 
 /-- The union of independent random matchings of randomly chosen classes of the parts is a
 matching of `H` whose weights are close to their expectations. -/
-lemma random_matching {p q : ℕ} (hq : 0 < q) (H : Finset (Finset V))
+lemma random_matching {p q : ℕ} (hq : 0 < q) {H : Finset (Finset V)}
     (hne : ∀ e ∈ H, e.Nonempty)
-    (A : Fin p → Fin q → Finset (Finset V)) (hAH : ∀ i j, A i j ⊆ H)
+    {A : Fin p → Fin q → Finset (Finset V)} (hAH : ∀ i j, A i j ⊆ H)
     (hdisj : ∀ i i', i ≠ i' → ∀ j j', ∀ e ∈ A i j, ∀ f ∈ A i' j', Disjoint e f)
-    (ν : Fin p → Fin q → Finset (Finset V) → ℝ) (hν0 : ∀ i j N, 0 ≤ ν i j N)
+    {ν : Fin p → Fin q → Finset (Finset V) → ℝ} (hν0 : ∀ i j N, 0 ≤ ν i j N)
     (hν1 : ∀ i j, ∑ N, ν i j N = 1)
     (hνsupp : ∀ i j N, ν i j N ≠ 0 → IsMatching N ∧ N ⊆ A i j)
-    (x : ℝ) (hνmarg : ∀ i j, ∀ e ∈ A i j, marg (ν i j) e = x)
-    {ι : Type*} (W : ι → Finset V → ℝ) (K : Finset ι) (hW0 : ∀ k ∈ K, ∀ e ∈ H, 0 ≤ W k e)
-    (c t : ι → ℝ) (hc : ∀ k ∈ K, 0 < c k) (ht : ∀ k ∈ K, 0 < t k)
+    {x : ℝ} (hνmarg : ∀ i j, ∀ e ∈ A i j, marg (ν i j) e = x)
+    {ι : Type*} {W : ι → Finset V → ℝ} {K : Finset ι} (hW0 : ∀ k ∈ K, ∀ e ∈ H, 0 ≤ W k e)
+    {c t : ι → ℝ} (hc : ∀ k ∈ K, 0 < c k) (ht : ∀ k ∈ K, 0 < t k)
     (hcb : ∀ k ∈ K, ∀ i j, weight (W k) (A i j) ≤ c k)
     (hfail : ∑ k ∈ K, 2 * Real.exp (-(t k ^ 2 / (2 * (p * c k ^ 2 + c k * t k)))) < 1) :
     ∃ M ⊆ H, IsMatching M ∧ ∀ k ∈ K,
@@ -116,7 +116,7 @@ lemma random_matching {p q : ℕ} (hq : 0 < q) (H : Finset (Finset V))
     rw [pE_coord hP i (g k i), Fintype.sum_prod_type, mul_sum]
     refine sum_congr rfl fun j _ => ?_
     simp only [hPdef, hgdef]
-    have := sum_weight_inter (W k) (A i j) (ν i j) x (hνmarg i j)
+    have := sum_weight_inter (W k) (hνmarg i j)
     have e2 : ∑ N, ν i j N / q * weight (W k) (N ∩ A i j) =
         (∑ N, ν i j N * weight (W k) (N ∩ A i j)) / q := by
       rw [sum_div]; exact sum_congr rfl fun N _ => by ring
@@ -142,10 +142,10 @@ lemma random_matching {p q : ℕ} (hq : 0 < q) (H : Finset (Finset V))
     intro k hk
     have hsum : (∑ _i : Fin p, (1 : ℝ) * c k ^ 2) = p * c k ^ 2 := by
       rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, one_mul]
-    have h1 := pE_upper_tail P hP (F k) (fun _ => c k) (fun _ => 1) _ (c k) (hc k hk)
-      (fun _ => ⟨(hc k hk).le, le_rfl⟩) (hgap k hk) (hrare k) hq1 (t k) (ht k hk)
-    have h2 := pE_lower_tail P hP (F k) (fun _ => c k) (fun _ => 1) _ (c k) (hc k hk)
-      (fun _ => ⟨(hc k hk).le, le_rfl⟩) (hgap k hk) (hrare k) hq1 (t k) (ht k hk)
+    have h1 := pE_upper_tail hP (hc k hk)
+      (fun _ => ⟨(hc k hk).le, le_rfl⟩) (hgap k hk) (hrare k) hq1 (ht k hk)
+    have h2 := pE_lower_tail hP (hc k hk)
+      (fun _ => ⟨(hc k hk).le, le_rfl⟩) (hgap k hk) (hrare k) hq1 (ht k hk)
     rw [hsum] at h1 h2
     linarith
   set bad : (Fin p → Fin q × Finset (Finset V)) → Prop := fun ω =>

@@ -14,9 +14,9 @@ import Mathlib.Tactic.TypeStar
 /-!
 # The integer-span characterization
 
-Lemma 2.1 of the source note characterizes the integer span of clique vectors by degree and
-total-weight divisibility. The vertex set has size at least `q + 2`. The proof is constructive:
-a divisible vector `w` is a combination of at most `2 ^ 8 * totalAbsEdgeWeight w` cliques.
+On a vertex set of size at least `q + 2`, the integer span of clique vectors consists of the
+vectors with divisible degrees and total weight. The proof is constructive: a divisible vector `w`
+is a combination of at most `2 ^ 8 * totalAbsEdgeWeight w` cliques.
 
 ## Main statements
 
@@ -40,14 +40,14 @@ lemma IsCliqueDivisibleVector.hasBoundedCliqueCombination {q : ℕ} (hq : 2 ≤ 
   obtain ⟨c⟩ := Fintype.card_pos_iff.mp (by grind : 0 < Fintype.card α)
   obtain ⟨z, hz, hwz, hdiag, hdegree⟩ :=
     exists_hasBoundedCliqueCombination_sub_diag_eq_zero_edgeDegree_eq_zero hq
-      (by grind : q + 1 ≤ Fintype.card α) c w hw
-  have h := (hasBoundedCliqueCombination_of_edgeDegree_eq_zero hq hcard (w - z) hdiag
+      (by grind : q + 1 ≤ Fintype.card α) c hw
+  have h := (hasBoundedCliqueCombination_of_edgeDegree_eq_zero hq hcard hdiag
     hdegree).add hz
   rw [sub_add_cancel] at h
   exact h.mono (by grind)
 
 /-- An integer edge vector belongs to the clique span exactly when it is divisible. -/
-lemma mem_cliqueSpan_iff_isCliqueDivisibleVector (q : ℕ) (hq : 2 ≤ q)
+lemma mem_cliqueSpan_iff_isCliqueDivisibleVector {q : ℕ} (hq : 2 ≤ q)
     (hcard : q + 2 ≤ Fintype.card α) (w : Sym2 α → ℤ) :
     w ∈ cliqueSpan α q ↔ IsCliqueDivisibleVector q w :=
   ⟨isCliqueDivisibleVector_of_mem_cliqueSpan,

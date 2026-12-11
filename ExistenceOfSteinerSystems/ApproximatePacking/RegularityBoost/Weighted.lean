@@ -58,7 +58,7 @@ private lemma weightedCopy_filter_card (L : I → Finset V) (w : I → ℝ) (Δ 
   by_cases hi : p (L i) <;> simp [hi]
 
 omit [DecidableEq I] [DecidableEq V] in
-private lemma weightedCopy_filter_upper (L : I → Finset V) (w : I → ℝ) {Δ : ℝ}
+private lemma weightedCopy_filter_upper (L : I → Finset V) {w : I → ℝ} {Δ : ℝ}
     (hΔ : 0 ≤ Δ) (hw : ∀ i, 0 ≤ w i)
     (p : Finset V → Prop) [DecidablePred p] :
     ((univ.filter (fun i : WeightedCopies w Δ =>
@@ -88,7 +88,7 @@ private lemma weightedCopy_filter_lower (L : I → Finset V) (w : I → ℝ) (Δ
   · simp [hi]
 
 omit [DecidableEq I] in
-private lemma weightedCopies_card_upper (w : I → ℝ) {Δ : ℝ}
+private lemma weightedCopies_card_upper {w : I → ℝ} {Δ : ℝ}
     (hΔ : 0 ≤ Δ) (hw : ∀ i, 0 ≤ w i) :
     (Fintype.card (WeightedCopies w Δ) : ℝ) ≤ Δ * ∑ i, w i := by
   rw [Fintype.card_sigma, Nat.cast_sum, mul_sum]
@@ -100,17 +100,17 @@ private lemma weightedCopies_card_upper (w : I → ℝ) {Δ : ℝ}
 of indices suffice for a matching with simultaneous local leftover bounds, from the scale
 `Real.exp (2 ^ 24 * (r + 1) ^ 4 / δ ^ 2)` on. All numerical conditions are explicit. -/
 theorem exists_matching_of_fractional_edges
-    (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (r : ℕ) (hr : 1 ≤ r) {Δ : ℝ}
+    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) {r : ℕ} (hr : 1 ≤ r) {Δ : ℝ}
     (hΔ : Real.exp (2 ^ 24 * (r + 1 : ℕ) ^ 4 / δ ^ 2) ≤ Δ) :
-    ∀ (V I : Type) [Finite V] [DecidableEq V] [Fintype I]
-      (L : I → Finset V) (w : I → ℝ) (D : ℝ),
+    ∀ {V I : Type} [Finite V] [DecidableEq V] [Fintype I]
+      {L : I → Finset V} {w : I → ℝ} {D : ℝ},
       (∀ i, (L i).card = r) →
       (∀ i, 0 ≤ w i) →
       (∀ v, (∑ i : I, if v ∈ L i then w i else 0) ≤ 1) →
       (∀ v u, v ≠ u →
         Δ * (∑ i : I, if v ∈ L i ∧ u ∈ L i then w i else 0) ≤ Δ ^ (1 - δ)) →
       Δ * (∑ i, w i) ≤ Real.exp (Δ ^ ((δ / (50 * (r + 1) ^ 2)) ^ 2)) →
-      ∀ (J : Type) [Fintype J] (S : J → Finset V),
+      ∀ {J : Type} [Fintype J] {S : J → Finset V},
       (∀ j, ∀ v ∈ S j, (∑ i : I, if v ∈ L i then w i else 0) = 1) →
       (∀ j, ∀ v ∈ S j, ((univ.filter (fun i => v ∈ L i)).card : ℝ) ≤ D) →
       (Fintype.card J : ℝ) ≤ Real.exp (Δ ^ ((δ / (50 * (r + 1) ^ 2)) ^ 2)) →
@@ -125,13 +125,13 @@ theorem exists_matching_of_fractional_edges
   have hdegree' : ∀ v,
       ((univ.filter (fun i : WeightedCopies w Δ => v ∈ L' i)).card : ℝ) ≤ Δ := by
     intro v
-    apply (weightedCopy_filter_upper L w hΔpos.le hw (v ∈ ·)).trans
+    apply (weightedCopy_filter_upper L hΔpos.le hw (v ∈ ·)).trans
     simpa using mul_le_mul_of_nonneg_left (hdegree v) hΔpos.le
   have hcode' : ∀ v u, v ≠ u →
       ((univ.filter (fun i : WeightedCopies w Δ => v ∈ L' i ∧ u ∈ L' i)).card : ℝ) ≤
         Δ ^ (1 - δ) := by
     intro v u hvu
-    exact (weightedCopy_filter_upper L w hΔpos.le hw (fun Q => v ∈ Q ∧ u ∈ Q)).trans
+    exact (weightedCopy_filter_upper L hΔpos.le hw (fun Q => v ∈ Q ∧ u ∈ Q)).trans
       (hcode v u hvu)
   have hmin' : ∀ j, ∀ v ∈ S j, (1 - D / Δ) * Δ ≤
       ((univ.filter (fun i : WeightedCopies w Δ => v ∈ L' i)).card : ℝ) := by
@@ -148,10 +148,10 @@ theorem exists_matching_of_fractional_edges
     rw [heq]
     exact hmass j
   obtain ⟨M, hMsub, hM, hleave⟩ :=
-    exists_matching_of_repeated_edges δ hδ0 hδ1 r hr hΔ V (WeightedCopies w Δ) L'
+    exists_matching_of_repeated_edges hδ0 hδ1 hr hΔ
       huni' hdegree' hcode'
-      ((weightedCopies_card_upper w hΔpos.le hw).trans hcard)
-      J S (D / Δ) hmin' hJ hmass'
+      ((weightedCopies_card_upper hΔpos.le hw).trans hcard)
+      hmin' hJ hmass'
   refine ⟨M, ?_, hM, hleave⟩
   intro Q hQ
   obtain ⟨i, _, rfl⟩ := mem_image.mp (hMsub hQ)

@@ -60,13 +60,13 @@ private lemma sum_copiedCliqueVector (m : {s : Finset α // s.card = q} → ℕ)
 
 /-- A divisible graph has positive and negative indexed copies satisfying the edge identity. -/
 lemma IsCliqueDivisible.exists_sum_copiedCliqueVector_eq_add (hq : 2 ≤ q)
-    (hcard : q + 2 ≤ Fintype.card α) (G : SimpleGraph α) [DecidableRel G.Adj]
+    (hcard : q + 2 ≤ Fintype.card α) {G : SimpleGraph α} [DecidableRel G.Adj]
     (hG : G.IsCliqueDivisible q) :
     ∃ m n : {s : Finset α // s.card = q} → ℕ,
       (∀ s, m s = 0 ∨ n s = 0) ∧
       (∑ i : CliqueCopies m, cliqueVector (copiedClique i)) =
         graphVector G + ∑ i : CliqueCopies n, cliqueVector (copiedClique i) := by
-  obtain ⟨m, n, hmn, hsum⟩ := hG.exists_nat_sum_cliqueVector_eq_add hq hcard G
+  obtain ⟨m, n, hmn, hsum⟩ := hG.exists_nat_sum_cliqueVector_eq_add hq hcard
   exact ⟨m, n, hmn, by simpa [sum_copiedCliqueVector] using hsum⟩
 
 end SimpleGraph

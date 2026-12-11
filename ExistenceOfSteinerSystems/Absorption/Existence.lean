@@ -50,14 +50,14 @@ theorem exists_isSteinerSystem_of_dvd {k n : ℕ} (hk : 3 ≤ k) (hn : 2 ^ 2 ^ (
     apply le_of_eq
     push_cast
     ring
-  obtain ⟨A, hAE, hA, hAdeg⟩ := has_sparse_absorbers k hk (robustPackingTolerance k / 2)
+  obtain ⟨A, hAE, hA, hAdeg⟩ := has_sparse_absorbers hk (robustPackingTolerance k / 2)
     (by positivity) (by linarith [robustPackingTolerance_le (k := k) (by omega)]) n
     (two_pow_div_robustPackingTolerance_pow_le (by omega) hn) R hRE hR
   have hAR : ∀ v, Pseudorandom.degree (A ∪ R) v ≤ robustPackingTolerance k * n := by
     intro v
     grw [degree_union_le, Nat.cast_add, hAdeg v, hR v, robustPackingTolerance_div_pow_le (by omega)]
     linarith
-  obtain ⟨P, B, hPE, hP, hleave⟩ := has_robust_clique_packings k hk _ (by positivity) n
+  obtain ⟨P, B, hPE, hP, hleave⟩ := has_robust_clique_packings hk _ (by positivity) n
     (robustPackingThreshold_le_of_two_pow_two_pow_le hk hn) (A ∪ R) (union_subset hAE hRE) hAR
   refine hfinish A hAE hA P B hP hPE ?_ (complete_isPairDivisible_of_dvd h₁ h₂)
   intro v

@@ -153,11 +153,11 @@ lemma cliqueReserveChoices_max_degree (V : Finset α) {k : ℕ} (hk : 3 ≤ k)
     rw [cliqueReserveChoices_root_degree]
     exact Nat.zero_le _
   · exact (cliqueReserveChoices_degree_le V k R e f).trans
-      (cliqueHypergraph_codegree_le V hk e f hef)
+      (cliqueHypergraph_codegree_le V hk hef)
 
 /-- Cover all leftover pairs using reserve completions, under candidate and usage bounds. -/
 theorem exists_cliquePacking_covering_leftover
-    (V : Finset α) (k D : ℕ) (hk : 3 ≤ k) (L R : Finset (Finset α))
+    {V : Finset α} {k D : ℕ} (hk : 3 ≤ k) {L R : Finset (Finset α)}
     (hLR : Disjoint L R)
     (hmany : ∀ e ∈ L, (2 * k.choose 2 - 3) * D < (cliqueReserveChoices V k R e).card)
     (hdegree : ∀ f ∈ R, ∑ e ∈ L, Pseudorandom.codegree (cliqueHypergraph V k) e f ≤ D) :
@@ -180,8 +180,8 @@ theorem exists_cliquePacking_covering_leftover
     · simp only [cliqueReserveChoices_degree_eq_zero hf, sum_const_zero]
       exact Nat.zero_le D
   obtain ⟨M, hM, hLM, hMR, hchoices⟩ :=
-    exists_matching_covering_demands L R hLR (k.choose 2) D hr
-      (fun e => cliqueReserveChoices V k R e.val)
+    exists_matching_covering_demands hLR hr
+      (choices := fun e => cliqueReserveChoices V k R e.val)
       (fun _ _ hC => (cliqueReserveChoices_size hC).le)
       (fun _ _ hC => cliqueReserveChoices_subset hC)
       (fun e => hmany e.val e.property) huse
@@ -195,7 +195,7 @@ theorem exists_cliquePacking_covering_leftover
 /-- A locally sparse leftover can be covered if every pair has sufficiently many
 reserve completions. The resource-usage bound is discharged by clique counting. -/
 theorem exists_cliquePacking_covering_sparse_leftover
-    (V : Finset α) (k d : ℕ) (hk : 3 ≤ k) (L R : Finset (Finset α))
+    {V : Finset α} {k d : ℕ} (hk : 3 ≤ k) {L R : Finset (Finset α)}
     (hL : L ⊆ V.powersetCard 2) (hR : R ⊆ V.powersetCard 2)
     (hLR : Disjoint L R) (hdeg : ∀ v ∈ V, Pseudorandom.degree L v ≤ d)
     (hmany : ∀ e ∈ L,
@@ -204,7 +204,7 @@ theorem exists_cliquePacking_covering_sparse_leftover
           (V.card * d) * (if 4 ≤ k then (V.card - 4).choose (k - 4) else 0)) <
         (cliqueReserveChoices V k R e).card) :
     ∃ P B, L ⊆ P ∧ P ⊆ L ∪ R ∧ IsPairDecomposition k P B := by
-  apply exists_cliquePacking_covering_leftover V k _ hk L R hLR hmany
+  apply exists_cliquePacking_covering_leftover hk hLR hmany
   intro f hf
   apply (sum_cliqueHypergraph_codegree_le hk hL hdeg (hR hf)
     (fun hfL => disjoint_left.mp hLR hfL hf)).trans

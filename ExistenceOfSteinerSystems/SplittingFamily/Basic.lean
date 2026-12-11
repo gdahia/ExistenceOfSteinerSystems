@@ -47,10 +47,10 @@ abbrev Vertex (α ι : Type*) (q : ℕ) :=
 @[expose]
 noncomputable def rootEmbedding (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
     (i : ι) : (Q₀ q 0 0) ↪ α :=
-  (Finset.equivOfCardEq ((isNClique_Q₀ q 0 0).card_eq.trans (hC i).symm)).toEmbedding.trans
+  (Finset.equivOfCardEq ((isNClique_Q₀ (q := q) 0 0).card_eq.trans (hC i).symm)).toEmbedding.trans
     (Function.Embedding.subtype (· ∈ C i))
 
-private lemma range_rootEmbedding (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (i : ι) :
+private lemma range_rootEmbedding {C : ι → Finset α} (hC : ∀ i, (C i).card = q) (i : ι) :
     Set.range (rootEmbedding C hC i) = (C i : Set α) := by
   simp [rootEmbedding, Set.range_comp]
 
@@ -63,18 +63,18 @@ private lemma range_rootEmbedding (C : ι → Finset α) (hC : ∀ i, (C i).card
 @[expose] def rootInclusion (α ι : Type*) (q : ℕ) : α ↪ Vertex α ι q :=
   VertexFamilyGluing.left (fun _ : ι ↦ Q₀ q 0 0)
 
-lemma map_zero_eq_map_root (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (i : ι) :
+lemma map_zero_eq_map_root {C : ι → Finset α} (hC : ∀ i, (C i).card = q) (i : ι) :
     (Q₀ q 0 0).map (embedding C hC i) =
       (C i).map (VertexFamilyGluing.left (fun _ : ι ↦ Q₀ q 0 0)) := by
-  exact VertexFamilyGluing.map_root_eq_map_left (rootEmbedding C hC) i
-    (range_rootEmbedding C hC i)
+  exact VertexFamilyGluing.map_root_eq_map_left
+    (range_rootEmbedding hC i)
 
-private lemma isCliqueDecomposition_map_Q₀ (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (i : ι) :
+private lemma isCliqueDecomposition_map_Q₀ {C : ι → Finset α} (hC : ∀ i, (C i).card = q) (i : ι) :
     ((P q).map (embedding C hC i)).IsCliqueDecomposition q
       ((Finset.map (embedding C hC i)) '' {s | ∃ a d, Q₀ q a d = s}) := by
   exact (isCliqueDecomposition_Q₀ q).map (embedding C hC i)
 
-lemma isCliqueDecomposition_map_Q₁ (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (i : ι) :
+lemma isCliqueDecomposition_map_Q₁ {C : ι → Finset α} (hC : ∀ i, (C i).card = q) (i : ι) :
     ((P q).map (embedding C hC i)).IsCliqueDecomposition q
       ((Finset.map (embedding C hC i)) '' {s | ∃ a d, Q₁ q a d = s}) := by
   exact (isCliqueDecomposition_Q₁ q).map (embedding C hC i)
@@ -82,6 +82,6 @@ lemma isCliqueDecomposition_map_Q₁ (C : ι → Finset α) (hC : ∀ i, (C i).c
 lemma card_vertex [Fintype α] [Fintype ι] (q : ℕ) :
     Fintype.card (Vertex α ι q) = Fintype.card α + Fintype.card ι * (q * p q - q) := by
   rw [VertexFamilyGluing.card_vertex]
-  simp [(isNClique_Q₀ q 0 0).card_eq]
+  simp [(isNClique_Q₀ (q := q) 0 0).card_eq]
 
 end SimpleGraph.SplittingFamily

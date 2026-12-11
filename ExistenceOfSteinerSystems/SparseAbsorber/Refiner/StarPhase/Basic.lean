@@ -37,8 +37,8 @@ variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
 open Classical in
 /-- The star phase preserves original labels and confines the remainder to
 two pools, with a uniform bound on every label and vertex participation. -/
-theorem exists_star_refinement_phase (k : ℕ) (hk : 3 ≤ k)
-    (p : ι → Finset α) (X : Finset ι) (U W : Finset α)
+theorem exists_star_refinement_phase {k : ℕ} (hk : 3 ≤ k)
+    {p : ι → Finset α} {X : Finset ι} {U W : Finset α}
     (hpair : ∀ e ∈ X, (p e).card = 2)
     (hmeet : ∀ e ∈ X, ∃ v ∈ p e, v ∈ U)
     (hUW : Disjoint U W) (hpool : 2 * (k - 1) ≤ W.card) :
@@ -59,23 +59,23 @@ theorem exists_star_refinement_phase (k : ℕ) (hk : 3 ≤ k)
   classical
   obtain ⟨s, m, c, input, old, B, hc, hp, hBX, hinput, hcover, hBdis,
     hBsupport, hcenter, hsum, hm, hold, hcX⟩ :=
-    exists_star_phase_enumeration p X U W hpair hmeet
+    exists_star_phase_enumeration W hpair hmeet
   have hW : 0 < W.card := by omega
   let g := starPhasePlacement hUW hW m (k - 1) old
   let b : α → ℕ := fun v => (k + 1) * (labeledPairDegree p X v + X.card / W.card + 1)
   have hload (v : α) : (∑ i, ∑ a ∈
       (univ : Finset (Option (MatchingTemplateVertex (m i) (k - 1)))).filter
         (starVertexMap (c i) (g i) · = v), starPhaseVertexWeight (m i) a) ≤ b v := by
-    have h := starPhasePlacement_weighted_load_le hUW hW m (k - 1) old c
-      (labeledPairDegree p X) X.card hsum (fun i => (hm i).le) hold v
+    have h := starPhasePlacement_weighted_load_le hUW hW (k - 1)
+      hsum (fun i => (hm i).le) hold v
     simpa only [show k - 1 + 2 = k + 1 by omega] using h
   have hp' (i : Fin s) (j : Fin (m i)) : p (input ⟨i, j⟩) = {c i, g i (Sum.inl j)} := hp i j
   obtain ⟨R, Y, H, hnew, href, hpart, hpairs, hsupport, hrem, hdegree⟩ :=
-    exists_star_phase_of_load k (by omega) m p X B (U ∪ W) input c g hp'
-      (starPhasePlacement_ne_center hUW hW m (k - 1) old c hc)
-      (starPhasePlacement_injOn hUW hW m (k - 1) old hpool)
-      (starPhasePlacement_mem hUW hW m (k - 1) old) hcX hBX hinput hcover hBdis
-      hcenter hBsupport hpair b hload
+    exists_star_phase_of_load (k := k) (by omega) hp'
+      (starPhasePlacement_ne_center hUW hW (q := k - 1) old hc)
+      (starPhasePlacement_injOn hUW hW old hpool)
+      (starPhasePlacement_mem hUW hW (q := k - 1) old) hcX hBX hinput hcover hBdis
+      hcenter hBsupport hpair hload
   have hpart' := hpart.mono (starPhaseBaseConstant_le k)
   let κ := StarPhaseNewLabel m (k - 1) (Nat.lcm (k.choose 2) (k - 1))
   let : DecidableEq κ := Classical.decEq κ
@@ -95,12 +95,12 @@ theorem exists_star_refinement_phase (k : ℕ) (hk : 3 ≤ k)
 open Classical in
 /-- The star construction satisfies the finite interface used by the
 three-phase refinement-down theorem. -/
-theorem pairStarRefinementStep (k : ℕ) (hk : 3 ≤ k) :
+theorem pairStarRefinementStep {k : ℕ} (hk : 3 ≤ k) :
     PairStarRefinementStep k (starPhaseConstant k) := by
   classical
   intro α ι _ _ _ _ p X S U W hX hU hW hUW hpool hmeet
   obtain ⟨κ, hκ, hdec, p', R, Y, H, hext, hnew, href, hpart, hpair, hsupport,
-    hrem, hdegree⟩ := exists_star_refinement_phase k hk p X U W
+    hrem, hdegree⟩ := exists_star_refinement_phase hk
       (fun e he => (mem_powersetCard.mp (hX e he)).2) hmeet hUW hpool
   let := hκ
   let := hdec

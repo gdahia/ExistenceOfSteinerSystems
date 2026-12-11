@@ -55,7 +55,7 @@ lemma degree_pairs (b : Finset α) (v : α) :
 
 private lemma IsPairDecomposition.disjoint_pairs {k : ℕ} {E B : Finset (Finset α)}
     (h : IsPairDecomposition k E B) (hk : 2 ≤ k) :
-    ∀ b ∈ B, ∀ c ∈ B, b ≠ c → Disjoint (b.powersetCard 2) (c.powersetCard 2) := by
+    ∀ ⦃b⦄, b ∈ B → ∀ ⦃c⦄, c ∈ B → b ≠ c → Disjoint (b.powersetCard 2) (c.powersetCard 2) := by
   intro b hb c hc hbc
   apply h.2.1 _ (mem_image_of_mem _ hb) _ (mem_image_of_mem _ hc)
   intro heq
@@ -75,7 +75,7 @@ theorem IsPairDecomposition.isPairDivisible {k : ℕ} {E B : Finset (Finset α)}
     unfold Pseudorandom.degree
     rw [← h.2.2, filter_biUnion]
     rw [card_biUnion (fun b hb c hc hbc =>
-      (h.disjoint_pairs hk b hb c hc hbc).mono (filter_subset _ _) (filter_subset _ _))]
+      (h.disjoint_pairs hk hb hc hbc).mono (filter_subset _ _) (filter_subset _ _))]
     apply Finset.dvd_sum
     intro b hb
     change k - 1 ∣ Pseudorandom.degree (b.powersetCard 2) v

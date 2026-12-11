@@ -41,14 +41,14 @@ lemma labeledPairDegree_union_le (p : ι → Finset α) (E F : Finset ι) (v : �
   rw [filter_union]
   exact card_union_le _ _
 
-lemma labeledPairDegree_mapped_union_le (p : ι → Finset α) (p' : (ι ⊕ κ) → Finset α)
-    (hp : ∀ i, p' (Sum.inl i) = p i) (R : Finset ι) (R' : Finset (ι ⊕ κ))
-    (D D' : ℕ) (hD : ∀ v, labeledPairDegree p R v ≤ D)
+lemma labeledPairDegree_mapped_union_le {p : ι → Finset α} {p' : (ι ⊕ κ) → Finset α}
+    (hp : ∀ i, p' (Sum.inl i) = p i) {R : Finset ι} {R' : Finset (ι ⊕ κ)}
+    {D D' : ℕ} (hD : ∀ v, labeledPairDegree p R v ≤ D)
     (hD' : ∀ v, labeledPairDegree p' R' v ≤ D') :
     ∀ v, labeledPairDegree p' (R.map Function.Embedding.inl ∪ R') v ≤ D + D' := by
   intro v
   apply (labeledPairDegree_union_le _ _ _ _).trans
-  rw [labeledPairDegree_map_preserving_support p p' Function.Embedding.inl hp]
+  rw [labeledPairDegree_map_preserving_support (f := Function.Embedding.inl) hp]
   exact Nat.add_le_add (hD v) (hD' v)
 
 /-- Previous auxiliary labels remain old labels in the next stage, so a
@@ -69,7 +69,7 @@ theorem compose_refiner_extension {k C : ℕ}
     HasRefinementParticipation C
       (R.map Function.Embedding.inl ∪ R') (X.map Function.Embedding.inl) Y'
       (H.map (mapEmbedding Function.Embedding.inl).toEmbedding ∪ H') := by
-  have hm := h.map_labels p' Function.Embedding.inl hsupport
+  have hm := h.map_labels (f := Function.Embedding.inl) hsupport
   have hpm := hp.map_labels (Function.Embedding.inl : ι ↪ ι ⊕ κ)
   have hd : Disjoint R' (X.map Function.Embedding.inl ∪ R.map Function.Embedding.inl) := by
     rw [← map_union]

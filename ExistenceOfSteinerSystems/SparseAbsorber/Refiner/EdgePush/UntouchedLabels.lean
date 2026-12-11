@@ -47,7 +47,7 @@ lemma RefinesEverySubset.add_untouched {R X Y : Finset ι} {H : Finset (Finset �
 lemma IsLabeledPairRefinerWithRemainder.add_untouched
     {k : ℕ} {p : ι → Finset α} {R X Y : Finset ι} {H : Finset (Finset ι)}
     (h : IsLabeledPairRefinerWithRemainder k p R X Y H)
-    (hall : RefinesEverySubset R X Y H) (U : Finset ι) (hU : Disjoint U (X ∪ R)) :
+    (hall : RefinesEverySubset R X Y H) {U : Finset ι} (hU : Disjoint U (X ∪ R)) :
     IsLabeledPairRefinerWithRemainder k p R (X ∪ U) (Y ∪ U) H := by
   refine ⟨?_, ?_, h.reserve_divisible, h.divisible, ?_, ?_⟩
   · exact disjoint_union_right.mpr ⟨h.disjoint,
@@ -59,7 +59,7 @@ lemma IsLabeledPairRefinerWithRemainder.add_untouched
       · exact mem_union_right _ hiR
     · exact mem_union_left _ (mem_union_right _ hiU)
   · intro Q hQ i hiQ
-    rcases mem_union.mp (h.subset Q hQ hiQ) with hiX | hiR
+    rcases mem_union.mp (h.subset hQ hiQ) with hiX | hiR
     · exact mem_union_left _ (mem_union_left _ hiX)
     · exact mem_union_right _ hiR
   · intro L hL _

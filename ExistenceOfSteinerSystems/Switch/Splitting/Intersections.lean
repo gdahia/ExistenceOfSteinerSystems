@@ -47,7 +47,7 @@ private lemma card_filter_quadratic_le_two {ι F : Type*} [Fintype ι]
 namespace SplittingSwitch
 
 /-- Every quadratic block meets the distinguished zero block in at most two vertices. -/
-lemma card_inter_Q₁_Q₀_le_two (q : ℕ) (a d : ZMod (p q)) :
+lemma card_inter_Q₁_Q₀_le_two {q : ℕ} (a d : ZMod (p q)) :
     (Q₁ q a d ∩ Q₀ q 0 0).card ≤ 2 := by
   rw [Q₁, Q₀, affineBlock_inter_zero]
   exact (Finset.card_image_le).trans

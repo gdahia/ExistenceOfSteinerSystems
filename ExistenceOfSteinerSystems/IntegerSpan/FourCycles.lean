@@ -123,7 +123,7 @@ private lemma sum_apply_mk_eq_edgeDegree (w : Sym2 α → ℤ) (v : α) :
 
 omit [DecidableEq α] in
 /-- Away from two supporting vertices, the degree has exactly two possible contributions. -/
-private lemma edgeDegree_eq_add_of_supported_on_pair (w : Sym2 α → ℤ) {a c : α} (hac : a ≠ c)
+private lemma edgeDegree_eq_add_of_supported_on_pair {w : Sym2 α → ℤ} {a c : α} (hac : a ≠ c)
     (haway : ∀ x y, x ≠ a → x ≠ c → y ≠ a → y ≠ c → w s(x, y) = 0)
     {x : α} (hxa : x ≠ a) (hxc : x ≠ c) :
     edgeDegree w x = w s(x, a) + w s(x, c) := by
@@ -139,7 +139,7 @@ private lemma edgeDegree_eq_add_of_supported_on_pair (w : Sym2 α → ℤ) {a c 
 omit [DecidableEq α] in
 /-- The edge between the two supporting vertices has zero weight. -/
 private lemma apply_mk_eq_zero_of_edgeDegree_eq_zero_of_supported_on_pair
-    (w : Sym2 α → ℤ) {a c : α} (hac : a ≠ c)
+    {w : Sym2 α → ℤ} {a c : α} (hac : a ≠ c)
     (hdiag : ∀ v, w s(v, v) = 0) (hdegree : ∀ v, edgeDegree w v = 0)
     (haway : ∀ x y, x ≠ a → x ≠ c → y ≠ a → y ≠ c → w s(x, y) = 0) :
     w s(a, c) = 0 := by
@@ -152,39 +152,39 @@ private lemma apply_mk_eq_zero_of_edgeDegree_eq_zero_of_supported_on_pair
     · symm
       apply sum_subset (subset_univ _)
       intro x _ hx
-      rw [← edgeDegree_eq_add_of_supported_on_pair w hac haway (by grind) (by grind), hdegree]
+      rw [← edgeDegree_eq_add_of_supported_on_pair hac haway (by grind) (by grind), hdegree]
     · simp [hac, hdiag, Sym2.eq_swap (a := c) (b := a), two_mul]
   grind
 
 omit [DecidableEq α] in
 /-- The weights from the two supporting vertices to any other vertex are opposites. -/
 private lemma apply_mk_eq_neg_of_edgeDegree_eq_zero_of_supported_on_pair
-    (w : Sym2 α → ℤ) {a c : α} (hac : a ≠ c)
+    {w : Sym2 α → ℤ} {a c : α} (hac : a ≠ c)
     (hdiag : ∀ v, w s(v, v) = 0) (hdegree : ∀ v, edgeDegree w v = 0)
     (haway : ∀ x y, x ≠ a → x ≠ c → y ≠ a → y ≠ c → w s(x, y) = 0) (x : α) :
     w s(c, x) = -w s(a, x) := by
   have haczero := apply_mk_eq_zero_of_edgeDegree_eq_zero_of_supported_on_pair
-    w hac hdiag hdegree haway
+    hac hdiag hdegree haway
   by_cases hxa : x = a
   · subst x
     simp [hdiag, Sym2.eq_swap (a := c) (b := a), haczero]
   · by_cases hxc : x = c
     · subst x
       simp [hdiag, haczero]
-    · have hx := edgeDegree_eq_add_of_supported_on_pair w hac haway hxa hxc
+    · have hx := edgeDegree_eq_add_of_supported_on_pair hac haway hxa hxc
       rw [hdegree, Sym2.eq_swap (a := x) (b := a), Sym2.eq_swap (a := x) (b := c)] at hx
       grind
 
 /-- A zero-degree vector supported at two vertices is a difference of weighted stars. -/
 lemma eq_starVector_sub_of_edgeDegree_eq_zero_of_supported_on_pair
-    (w : Sym2 α → ℤ) {a c : α} (hac : a ≠ c)
+    {w : Sym2 α → ℤ} {a c : α} (hac : a ≠ c)
     (hdiag : ∀ v, w s(v, v) = 0) (hdegree : ∀ v, edgeDegree w v = 0)
     (haway : ∀ x y, x ≠ a → x ≠ c → y ≠ a → y ≠ c → w s(x, y) = 0) :
     w = starVector a (fun x ↦ w s(a, x)) - starVector c (fun x ↦ w s(a, x)) := by
   have haczero := apply_mk_eq_zero_of_edgeDegree_eq_zero_of_supported_on_pair
-    w hac hdiag hdegree haway
+    hac hdiag hdegree haway
   have hneg := apply_mk_eq_neg_of_edgeDegree_eq_zero_of_supported_on_pair
-    w hac hdiag hdegree haway
+    hac hdiag hdegree haway
   funext e
   induction e using Sym2.ind with
   | _ x y =>
@@ -210,7 +210,7 @@ lemma eq_starVector_sub_of_edgeDegree_eq_zero_of_supported_on_pair
           · simp [hxa, hxc, hya, hyc, haway x y hxa hxc hya hyc]
 
 /-- Subtracting a fixed star difference does not change a zero-sum combination. -/
-private lemma starVector_sub_eq_sum_smul_fourCycleVector (a c j : α) (f : α → ℤ)
+private lemma starVector_sub_eq_sum_smul_fourCycleVector (a c j : α) {f : α → ℤ}
     (hf : ∑ x, f x = 0) :
     starVector a f - starVector c f = ∑ i, f i • fourCycleVector c j i a := by
   rw [starVector_eq_sum_smul_edgeVector, starVector_eq_sum_smul_edgeVector]
@@ -221,15 +221,15 @@ private lemma starVector_sub_eq_sum_smul_fourCycleVector (a c j : α) (f : α �
 /-- A zero-degree vector supported at two vertices `a` and `c` is a combination of at most four
 times as many cliques as the total absolute weight at `a`. -/
 lemma hasBoundedCliqueCombination_of_edgeDegree_eq_zero_of_supported_on_pair {q : ℕ}
-    (hq : 2 ≤ q) (hcard : q + 2 ≤ Fintype.card α) (w : Sym2 α → ℤ) {a c j : α}
+    (hq : 2 ≤ q) (hcard : q + 2 ≤ Fintype.card α) {w : Sym2 α → ℤ} {a c j : α}
     (hac : a ≠ c) (hja : j ≠ a) (hjc : j ≠ c)
     (hdiag : ∀ v, w s(v, v) = 0) (hdegree : ∀ v, edgeDegree w v = 0)
     (haway : ∀ x y, x ≠ a → x ≠ c → y ≠ a → y ≠ c → w s(x, y) = 0) :
     HasBoundedCliqueCombination q (4 * ∑ x, (w s(a, x)).natAbs) w := by
   have haczero := apply_mk_eq_zero_of_edgeDegree_eq_zero_of_supported_on_pair
-    w hac hdiag hdegree haway
-  have hw := eq_starVector_sub_of_edgeDegree_eq_zero_of_supported_on_pair w hac hdiag hdegree haway
-  rw [starVector_sub_eq_sum_smul_fourCycleVector a c j _ (hdegree a)] at hw
+    hac hdiag hdegree haway
+  have hw := eq_starVector_sub_of_edgeDegree_eq_zero_of_supported_on_pair hac hdiag hdegree haway
+  rw [starVector_sub_eq_sum_smul_fourCycleVector a c j (hdegree a)] at hw
   suffices h : HasBoundedCliqueCombination q (4 * ∑ x, (w s(a, x)).natAbs)
       (∑ i, w s(a, i) • fourCycleVector c j i a) by rwa [← hw] at h
   rw [mul_sum]

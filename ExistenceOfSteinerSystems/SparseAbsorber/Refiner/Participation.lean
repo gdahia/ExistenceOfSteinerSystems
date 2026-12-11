@@ -47,18 +47,18 @@ lemma degree_family_eq_zero {H : Finset (Finset ι)} {i : ι}
 stages. New reserve labels can contribute once as new edges and once later. -/
 structure HasRefinementParticipation (C : ℕ) (R X Y : Finset ι)
     (H : Finset (Finset ι)) : Prop where
-  piece_card : ∀ Q ∈ H, Q.card ≤ C
-  old_card : ∀ Q ∈ H, (Q ∩ X).card ≤ 1
-  old_remainder : ∀ Q ∈ H, Disjoint Q (X ∩ Y)
-  old_degree : ∀ i ∈ X, Pseudorandom.degree H i ≤ C
-  remainder_degree : ∀ i ∈ Y, Pseudorandom.degree H i ≤ C
-  degree : ∀ i ∈ X ∪ R, Pseudorandom.degree H i ≤ 2 * C
+  piece_card : ∀ ⦃Q⦄, Q ∈ H → Q.card ≤ C
+  old_card : ∀ ⦃Q⦄, Q ∈ H → (Q ∩ X).card ≤ 1
+  old_remainder : ∀ ⦃Q⦄, Q ∈ H → Disjoint Q (X ∩ Y)
+  old_degree : ∀ ⦃i⦄, i ∈ X → Pseudorandom.degree H i ≤ C
+  remainder_degree : ∀ ⦃i⦄, i ∈ Y → Pseudorandom.degree H i ≤ C
+  degree : ∀ ⦃i⦄, i ∈ X ∪ R → Pseudorandom.degree H i ≤ 2 * C
 
 private lemma degree_zero_of_old_remainder {C : ℕ} {R X Y : Finset ι}
     {H : Finset (Finset ι)} (h : HasRefinementParticipation C R X Y H)
     {i : ι} (hiX : i ∈ X) (hiY : i ∈ Y) : Pseudorandom.degree H i = 0 :=
-  degree_family_eq_zero (fun Q hQ hiQ =>
-    disjoint_left.mp (h.old_remainder Q hQ) hiQ (mem_inter.mpr ⟨hiX, hiY⟩))
+  degree_family_eq_zero (fun _ hQ hiQ =>
+    disjoint_left.mp (h.old_remainder hQ) hiQ (mem_inter.mpr ⟨hiX, hiY⟩))
 
 private lemma degree_zero_of_not_input_reserve {R X : Finset ι} {H : Finset (Finset ι)}
     (hsub : ∀ Q ∈ H, Q ⊆ X ∪ R) {i : ι} (hi : i ∉ X ∪ R) :
@@ -94,50 +94,50 @@ theorem HasRefinementParticipation.trans {α : Type*} [DecidableEq α]
   constructor
   · intro Q hQ
     rcases mem_union.mp hQ with hQ | hQ
-    · exact hp₁.piece_card Q hQ
-    · exact hp₂.piece_card Q hQ
+    · exact hp₁.piece_card hQ
+    · exact hp₂.piece_card hQ
   · intro Q hQ
     rcases mem_union.mp hQ with hQ | hQ
-    · exact hp₁.old_card Q hQ
-    · apply (card_le_card (show Q ∩ X ⊆ Q ∩ Y₁ from ?_)).trans (hp₂.old_card Q hQ)
+    · exact hp₁.old_card hQ
+    · apply (card_le_card (show Q ∩ X ⊆ Q ∩ Y₁ from ?_)).trans (hp₂.old_card hQ)
       intro i hi
       obtain ⟨hiQ, hiX⟩ := mem_inter.mp hi
-      rcases mem_union.mp (h₂.subset Q hQ hiQ) with hiY₁ | hiR₂
+      rcases mem_union.mp (h₂.subset hQ hiQ) with hiY₁ | hiR₂
       · exact mem_inter.mpr ⟨hiQ, hiY₁⟩
       · exact False.elim (disjoint_left.mp hnew hiR₂ (mem_union_left _ hiX))
   · intro Q hQ
     rcases mem_union.mp hQ with hQ | hQ
-    · apply (hp₁.old_remainder Q hQ).mono_right
+    · apply (hp₁.old_remainder hQ).mono_right
       intro i hi
       exact mem_inter.mpr ⟨(mem_inter.mp hi).1, (mem_inter.mp (hXY hi)).1⟩
-    · exact (hp₂.old_remainder Q hQ).mono_right hXY
+    · exact (hp₂.old_remainder hQ).mono_right hXY
   · intro i hiX
     have hd := degree_union_le H₁ H₂ i
     by_cases hiY₁ : i ∈ Y₁
     · rw [degree_zero_of_old_remainder hp₁ hiX hiY₁, zero_add] at hd
-      exact hd.trans (hp₂.old_degree i hiY₁)
+      exact hd.trans (hp₂.old_degree hiY₁)
     · rw [hzero₂ (mem_union_left _ hiX) hiY₁, add_zero] at hd
-      exact hd.trans (hp₁.old_degree i hiX)
+      exact hd.trans (hp₁.old_degree hiX)
   · intro i hiY₂
     have hd := degree_union_le H₁ H₂ i
     rcases mem_union.mp (h₂.remainder_subset hiY₂) with hiY₁ | hiR₂
     · rw [degree_zero_of_old_remainder hp₂ hiY₁ hiY₂, add_zero] at hd
-      exact hd.trans (hp₁.remainder_degree i hiY₁)
+      exact hd.trans (hp₁.remainder_degree hiY₁)
     · rw [hzero₁ hiR₂, zero_add] at hd
-      exact hd.trans (hp₂.remainder_degree i hiY₂)
+      exact hd.trans (hp₂.remainder_degree hiY₂)
   · intro i hi
     have hd := degree_union_le H₁ H₂ i
     by_cases hiY₁ : i ∈ Y₁
-    · have hda := hp₁.remainder_degree i hiY₁
-      have hdb := hp₂.old_degree i hiY₁
+    · have hda := hp₁.remainder_degree hiY₁
+      have hdb := hp₂.old_degree hiY₁
       omega
     · rcases mem_union.mp hi with hiX | hiR
       · rw [hzero₂ (mem_union_left _ hiX) hiY₁, add_zero] at hd
-        exact hd.trans (hp₁.degree i (mem_union_left _ hiX))
+        exact hd.trans (hp₁.degree (mem_union_left _ hiX))
       · rcases mem_union.mp hiR with hiR₁ | hiR₂
         · rw [hzero₂ (mem_union_right _ hiR₁) hiY₁, add_zero] at hd
-          exact hd.trans (hp₁.degree i (mem_union_right _ hiR₁))
+          exact hd.trans (hp₁.degree (mem_union_right _ hiR₁))
         · rw [hzero₁ hiR₂, zero_add] at hd
-          exact hd.trans (hp₂.degree i (mem_union_right _ hiR₂))
+          exact hd.trans (hp₂.degree (mem_union_right _ hiR₂))
 
 end ExistenceOfSteinerSystems

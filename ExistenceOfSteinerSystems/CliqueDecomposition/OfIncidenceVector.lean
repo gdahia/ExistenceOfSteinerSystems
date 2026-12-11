@@ -42,7 +42,7 @@ private lemma card_filter_mem_of_sum_cliqueVector_eq {G : SimpleGraph α} [Decid
 
 /-- A finite family with the graph's incidence sum is a clique decomposition. -/
 lemma isCliqueDecomposition_range_of_sum_cliqueVector_eq {G : SimpleGraph α}
-    [DecidableRel G.Adj] {q : ℕ} (C : ι → Finset α) (hcard : ∀ i, (C i).card = q)
+    [DecidableRel G.Adj] {q : ℕ} {C : ι → Finset α} (hcard : ∀ i, (C i).card = q)
     (h : ∑ i, cliqueVector (C i) = graphVector G) :
     G.IsCliqueDecomposition q (Set.range C) := by
   classical

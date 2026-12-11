@@ -61,11 +61,11 @@ noncomputable def starEnumerationEmbedding (E : Finset ι) : Fin E.card ↪ ι :
   E.equivFin.symm.toEmbedding.trans (Function.Embedding.subtype (· ∈ E))
 
 omit [DecidableEq ι] in
-lemma starEnumerationEmbedding_mem (E : Finset ι) (j : Fin E.card) :
+lemma starEnumerationEmbedding_mem {E : Finset ι} (j : Fin E.card) :
     starEnumerationEmbedding E j ∈ E := (E.equivFin.symm j).property
 
 omit [DecidableEq ι] in
-lemma starEnumerationEmbedding_surj (E : Finset ι) {i : ι} (hi : i ∈ E) :
+lemma starEnumerationEmbedding_surj {E : Finset ι} {i : ι} (hi : i ∈ E) :
     ∃ j, starEnumerationEmbedding E j = i := by
   exact ⟨E.equivFin ⟨i, hi⟩, by simp [starEnumerationEmbedding]⟩
 
@@ -75,9 +75,9 @@ private lemma starEnumerationEmbedding_image (E : Finset ι) :
   constructor
   · rintro hi
     obtain ⟨j, _, rfl⟩ := mem_image.mp hi
-    exact starEnumerationEmbedding_mem E j
+    exact starEnumerationEmbedding_mem j
   · intro hi
-    obtain ⟨j, rfl⟩ := starEnumerationEmbedding_surj E hi
+    obtain ⟨j, rfl⟩ := starEnumerationEmbedding_surj hi
     exact mem_image.mpr ⟨j, mem_univ _, rfl⟩
 
 /-- Join enumerations of disjoint finite fibers into one embedding. -/
@@ -91,14 +91,14 @@ noncomputable def starFiberEnumeration {s : ℕ} (F : Fin s → Finset ι)
     change starEnumerationEmbedding (F i) j = starEnumerationEmbedding (F i') j' at h
     have hii : i = i' := by
       by_contra hne
-      exact disjoint_left.mp (hF hne) (starEnumerationEmbedding_mem (F i) j)
-        (h.symm ▸ starEnumerationEmbedding_mem (F i') j')
+      exact disjoint_left.mp (hF hne) (starEnumerationEmbedding_mem j)
+        (h.symm ▸ starEnumerationEmbedding_mem j')
     subst i'
     have hjj : j = j' := (starEnumerationEmbedding (F i)).injective h
     subst j'
     rfl
 
-lemma starFiberEnumeration_fiber {s : ℕ} (F : Fin s → Finset ι)
+lemma starFiberEnumeration_fiber {s : ℕ} {F : Fin s → Finset ι}
     (hF : Pairwise (fun i j => Disjoint (F i) (F j))) (i : Fin s) :
     starPhaseInputFiber (starFiberEnumeration F hF) i = F i := by
   change univ.image (starEnumerationEmbedding (F i)) = F i

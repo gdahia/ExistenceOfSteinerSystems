@@ -59,14 +59,14 @@ theorem HasFiniteAbsorbers.absorber_of_bounded_refiner {k : ℕ}
   have hback (Q : Finset (Finset (Fin n))) :
       (restrictPairGraph Q (S Q)).map
         (mapEmbedding (Function.Embedding.subtype (fun x => x ∈ S Q))).toEmbedding = Q :=
-    restrictPairGraph_map Q (S Q) (fun e he => subset_biUnion_of_mem id he)
+    restrictPairGraph_map (fun e he => subset_biUnion_of_mem id he)
   have hpieces : ∀ Q : Finset (Finset (Fin n)),
       ∃ A : Finset (Finset ((S Q) ⊕ Fin N)), Q ∈ H →
         IsRootedPairAbsorber k (restrictPairGraph Q (S Q)) A := by
     intro Q
     by_cases hQ : Q ∈ H
     · have hdiv : IsPairDivisible k (restrictPairGraph Q (S Q)) :=
-        IsPairDivisible.of_map _ (hback Q ▸ href.divisible Q hQ)
+        IsPairDivisible.of_map (hback Q ▸ href.divisible hQ)
       have hpair : Pseudorandom.IsUniform (restrictPairGraph Q (S Q)) 2 := by
         intro e he
         have heQ : e.map (Function.Embedding.subtype (fun x => x ∈ S Q)) ∈ Q := by
@@ -75,7 +75,7 @@ theorem HasFiniteAbsorbers.absorber_of_bounded_refiner {k : ℕ}
                 (mapEmbedding (Function.Embedding.subtype (fun x => x ∈ S Q))).toEmbedding :=
             mem_map.mpr ⟨e, he, rfl⟩
           simpa only [hback Q] using hm
-        simpa using hunif _ (href.subset Q hQ heQ)
+        simpa using hunif _ (href.subset hQ heQ)
       obtain ⟨A, hA⟩ := hN (S Q) (by simpa using hC Q hQ)
         (restrictPairGraph Q (S Q)) hpair hdiv
       exact ⟨A, fun _ => hA⟩
@@ -93,7 +93,7 @@ theorem HasFiniteAbsorbers.absorber_of_bounded_refiner {k : ℕ}
       _ = ((S Q).card + N).choose 2 := by simp
       _ ≤ M := Nat.choose_le_choose 2 (by grind [hC Q hQ])
   obtain ⟨G, hG, hGbase, hGprivate, hGload⟩ := exists_private_pair_embeddings
-    H S N C M T Z D d A (X ∪ R) hunif hD hC hAu hAc
+    (S := S) hunif hD hC hAu hAc
       (fun Q hQ => (hA Q hQ).fresh) hT hbudget hd (by simpa using hspace)
   have hGoff : ∀ Q ∈ H, ∃ B, IsPairDecomposition k (G Q) B := by
     intro Q hQ
@@ -123,7 +123,7 @@ theorem HasFiniteAbsorbers.absorber_of_bounded_refiner {k : ℕ}
       · exact hback Q
     obtain ⟨B, hB⟩ := (hA Q hQ).on
     exact ⟨_, by simpa only [map_union, hrootmap, ← hg] using hB.map g⟩
-  have habs := href.absorber G hGbase hGprivate hGoff hGon
+  have habs := href.absorber hGbase hGprivate hGoff hGon
   refine ⟨R ∪ H.biUnion G, ?_, habs, ?_⟩
   · intro e he
     have hec : e.card = 2 := by

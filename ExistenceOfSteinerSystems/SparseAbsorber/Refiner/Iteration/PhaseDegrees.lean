@@ -55,7 +55,7 @@ lemma edge_push_degree_budget {p : ι → Finset α} {X : Finset ι}
     (hpool : S.card ≤ 8 * U.card) (hU : 0 < U.card) (v : α) :
     M * (k - 1) * (labeledPairDegree p X v + X.card * (k - 2) / U.card + 1) ≤
       (M * (k - 1) * (8 * (k - 2) + 2)) * (d + 1) := by
-  have hcard := labeled_pair_card_le_degree p X S d hs (fun v _ => hd v)
+  have hcard := labeled_pair_card_le_degree hs (fun v _ => hd v)
   have havg := refiner_pool_average_le (c := k - 2) hcard hpool hU
   have hv := hd v
   calc
@@ -71,7 +71,7 @@ lemma star_phase_degree_budget {p : ι → Finset α} {X : Finset ι}
     (hd : ∀ v, labeledPairDegree p X v ≤ d)
     (hpool : S.card ≤ 8 * W.card) (hW : 0 < W.card) (v : α) :
     C * (labeledPairDegree p X v + X.card / W.card + 1) ≤ 10 * C * (d + 1) := by
-  have hcard := labeled_pair_card_le_degree p X S d hs (fun v _ => hd v)
+  have hcard := labeled_pair_card_le_degree hs (fun v _ => hd v)
   have havg : X.card / W.card ≤ 8 * d := by
     simpa using refiner_pool_average_le (c := 1) hcard hpool hW
   have hv := hd v

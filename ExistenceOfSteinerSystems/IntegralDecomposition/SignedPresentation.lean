@@ -64,12 +64,12 @@ section Construction
 
 variable [Fintype α]
 
-private lemma exists_integralCliqueIncidence (k : ℕ) (hk : 3 ≤ k)
+private lemma exists_integralCliqueIncidence {k : ℕ} (hk : 3 ≤ k)
     (hn : k + 2 ≤ Fintype.card α) {L : Finset (Finset α)}
     (hL : L ⊆ univ.powersetCard 2) (hdiv : IsPairDivisible k L) :
     ∃ w, ∑ b ∈ univ.powersetCard k, (w b).natAbs ≤ 2 ^ 8 * L.card ∧
       integralCliqueIncidence k w = integerIndicator L := by
-  obtain ⟨w, hwL, hw⟩ := exists_integral_clique_decomposition k hk hn hL hdiv
+  obtain ⟨w, hwL, hw⟩ := exists_integral_clique_decomposition hk hn hL hdiv
   refine ⟨w, hwL, ?_⟩
   ext e
   by_cases he : e.card = 2
@@ -95,12 +95,12 @@ private lemma clique_occurrence_sum (k : ℕ) (m : Finset α → ℕ) :
   split_ifs <;> simp
 
 /-- Expand the integral decomposition into at most `2 ^ 8 * L.card` signed clique copies. -/
-theorem exists_signedCliquePresentation (k : ℕ) (hk : 3 ≤ k)
+theorem exists_signedCliquePresentation {k : ℕ} (hk : 3 ≤ k)
     (hn : k + 2 ≤ Fintype.card α) {L : Finset (Finset α)}
     (hL : L ⊆ univ.powersetCard 2) (hdiv : IsPairDivisible k L) :
     ∃ S : SignedCliquePresentation k L,
       Fintype.card S.Positive + Fintype.card S.Negative ≤ 2 ^ 8 * L.card := by
-  obtain ⟨w, hwL, hw⟩ := exists_integralCliqueIncidence k hk hn hL hdiv
+  obtain ⟨w, hwL, hw⟩ := exists_integralCliqueIncidence hk hn hL hdiv
   let P := Σ b : {b : Finset α // b ∈ univ.powersetCard k}, Fin (w b).toNat
   let N := Σ b : {b : Finset α // b ∈ univ.powersetCard k}, Fin (-w b).toNat
   refine ⟨{
@@ -184,6 +184,7 @@ abbrev PositiveIncidence := Σ i : S.Positive, {e : Finset α // e ∈ (S.positi
   subst j
   rfl
 
+variable {S} in
 @[simp] lemma matchedPositive_edge (j : S.NegativeIncidence) :
     (S.matchedPositive j).2.val = j.2.val := rfl
 

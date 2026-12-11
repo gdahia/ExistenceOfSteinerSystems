@@ -32,11 +32,11 @@ variable {α ι κ : Type} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
 omit [DecidableEq κ] in
 private lemma IsLabeledPairDivisible.indexed_biUnion {k : ℕ} {p : ι → Finset α}
-    (I : Finset κ) (E : κ → Finset ι)
+    {I : Finset κ} {E : κ → Finset ι}
     (hE : ∀ i ∈ I, IsLabeledPairDivisible k p (E i))
     (hd : (I : Set κ).PairwiseDisjoint E) :
     IsLabeledPairDivisible k p (I.biUnion E) := by
-  have h := IsLabeledPairDivisible.biUnion (k := k) (p := p) (I.image E) ?_ ?_
+  have h := IsLabeledPairDivisible.biUnion (k := k) (p := p) (J := I.image E) ?_ ?_
   · simpa only [image_biUnion, Function.comp_def, id_eq] using h
   · intro Q hQ
     obtain ⟨i, hi, rfl⟩ := mem_image.mp hQ
@@ -49,9 +49,9 @@ private lemma IsLabeledPairDivisible.indexed_biUnion {k : ℕ} {p : ι → Finse
 omit [DecidableEq κ] in
 /-- Assemble private star refiners, retaining untouched input edges in the
 remainder. The divisibility hypothesis is stated only for original inputs. -/
-theorem assemble_star_refiners {k : ℕ} (p : ι → Finset α)
-    (I : Finset κ) (X B : Finset ι) (S R Y : κ → Finset ι)
-    (H : κ → Finset (Finset ι))
+theorem assemble_star_refiners {k : ℕ} {p : ι → Finset α}
+    {I : Finset κ} {X B : Finset ι} {S R Y : κ → Finset ι}
+    {H : κ → Finset (Finset ι)}
     (hstar : ∀ i ∈ I, IsLabeledStarRefiner k p (R i) (S i) (Y i) (H i))
     (hSX : ∀ i ∈ I, S i ⊆ X) (hBX : B ⊆ X)
     (hcover : X ⊆ B ∪ I.biUnion S)
@@ -68,16 +68,16 @@ theorem assemble_star_refiners {k : ℕ} (p : ι → Finset α)
     · exact mem_union_left _ (hBX heB)
     · obtain ⟨i, hi, heY⟩ := mem_biUnion.mp heY
       exact mem_union_right _ (mem_biUnion.mpr ⟨i, hi, (hstar i hi).remainder_subset heY⟩)
-  · apply IsLabeledPairDivisible.indexed_biUnion I R
+  · apply IsLabeledPairDivisible.indexed_biUnion
     · exact fun i hi => (hstar i hi).reserve_divisible
     · intro i hi j hj hij
       exact (hprivate hi hj hij).mono subset_union_right subset_union_right
   · intro Q hQ
     obtain ⟨i, hi, hQ⟩ := mem_biUnion.mp hQ
-    exact (hstar i hi).divisible Q hQ
+    exact (hstar i hi).divisible hQ
   · intro Q hQ e he
     obtain ⟨i, hi, hQ⟩ := mem_biUnion.mp hQ
-    rcases mem_union.mp ((hstar i hi).subset Q hQ he) with heS | heR
+    rcases mem_union.mp ((hstar i hi).subset hQ he) with heS | heR
     · exact mem_union_left _ (hSX i hi heS)
     · exact mem_union_right _ (mem_biUnion.mpr ⟨i, hi, heR⟩)
   · intro L hLX hL
@@ -86,7 +86,7 @@ theorem assemble_star_refiners {k : ℕ} (p : ι → Finset α)
         J.biUnion id ⊆ (L ∩ S i) ∪ R i ∧
         ((L ∩ S i) ∪ R i) \ J.biUnion id ⊆ Y i := by
       intro i
-      exact (hstar i i.property).refine (L ∩ S i) inter_subset_right
+      exact (hstar i i.property).refine inter_subset_right
         (hdiv L hLX hL i i.property)
     choose J hJH hJdis hJsub hJrem using hex
     let Jall := (univ : Finset I).biUnion J

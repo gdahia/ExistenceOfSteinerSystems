@@ -30,7 +30,7 @@ open Finset
 
 /-- Relabel the two roots of one fixed fake-edge template. -/
 private theorem fake_edge_template_on_two_vertices {α : Type*} [DecidableEq α] [Fintype α]
-    (k N : ℕ) (F : Finset (Finset (Fin 2 ⊕ Fin N)))
+    {k N : ℕ} {F : Finset (Finset (Fin 2 ⊕ Fin N))}
     (hF : Pseudorandom.IsUniform F 2) (hfresh : ∀ q ∈ F, ∃ v, Sum.inr v ∈ q)
     (hsig : HasPairEdgeSignature k ((univ : Finset (Fin 2)).map Function.Embedding.inl) F)
     (hα : Fintype.card α = 2) :
@@ -67,8 +67,8 @@ private lemma mapped_graph_support_card_le {α β : Type*} [DecidableEq β]
     exact mem_map.mpr ⟨a, mem_univ _, hav⟩
   simpa using card_le_card hsub
 
-private lemma subtype_root_map {α : Type*} (S : Finset α) (N : ℕ)
-    (g : S ⊕ Fin N ↪ α) (hg : ∀ a, g (Sum.inl a) = a.val) :
+private lemma subtype_root_map {α : Type*} {S : Finset α} {N : ℕ}
+    {g : S ⊕ Fin N ↪ α} (hg : ∀ a, g (Sum.inl a) = a.val) :
     ((univ : Finset S).map Function.Embedding.inl).map g = S := by
   ext v
   simp only [mem_map, mem_univ, true_and]
@@ -83,11 +83,11 @@ variable {ι : Type*} [DecidableEq ι]
 /-- A fixed positive fake-edge template gives a finite quantitative conversion
 of every labeled refiner satisfying the greedy embedding budgets. -/
 theorem labeled_refiner_replace_with_fake_edges
-    (k N : ℕ) (F₀ : Finset (Finset (Fin 2 ⊕ Fin N)))
+    {k N : ℕ} {F₀ : Finset (Finset (Fin 2 ⊕ Fin N))}
     (hF₀ : Pseudorandom.IsUniform F₀ 2) (hfresh₀ : ∀ q ∈ F₀, ∃ v, Sum.inr v ∈ q)
     (hsig₀ : HasPairEdgeSignature k ((univ : Finset (Fin 2)).map Function.Embedding.inl) F₀)
-    (n : ℕ) (p : ι → Finset (Fin n)) (R X : Finset ι) (H : Finset (Finset ι))
-    (C T Z d : ℕ) (href : IsLabeledPairRefiner k p R X H)
+    {n : ℕ} {p : ι → Finset (Fin n)} {R X : Finset ι} {H : Finset (Finset ι)}
+    {C T Z d : ℕ} (href : IsLabeledPairRefiner k p R X H)
     (hpairs : ∀ i ∈ X ∪ R, (p i).card = 2) (hp : Set.InjOn p X)
     (hpiece : ∀ Q ∈ H, Q.card ≤ C)
     (hpart : ∀ i ∈ X ∪ R, (H.filter (i ∈ ·)).card ≤ C)
@@ -128,13 +128,13 @@ theorem labeled_refiner_replace_with_fake_edges
       A.card = M := by
     intro i
     by_cases hi : i ∈ R
-    · obtain ⟨A, hu, hf, hs, hc⟩ := fake_edge_template_on_two_vertices k N F₀ hF₀ hfresh₀ hsig₀
+    · obtain ⟨A, hu, hf, hs, hc⟩ := fake_edge_template_on_two_vertices hF₀ hfresh₀ hsig₀
         (α := S i) (by simpa using hpairs i (mem_union_right X hi))
       exact ⟨A, fun _ => ⟨hu, hf, hs, hc⟩⟩
     · exact ⟨∅, fun h => False.elim (hi h)⟩
   choose A hA using htemplates
   obtain ⟨G, hG, hGF, hGprivate, hGload⟩ := exists_private_pair_embeddings
-    R S N 2 M T Z d d A F hF hFD
+    hF hFD
       (fun i hi => (hpairs i (mem_union_right X hi)).le)
       (fun i hi => (hA i hi).1) (fun i hi => (hA i hi).2.2.2.le)
       (fun i hi => (hA i hi).2.1) hT hbudget hroots (by simpa using hspace)
@@ -146,7 +146,7 @@ theorem labeled_refiner_replace_with_fake_edges
   have hGsig (i : ι) (hi : i ∈ R) : HasPairEdgeSignature k (p i) (G i) := by
     obtain ⟨g, hgroot, hg⟩ := hG i hi
     have hs := ((hA i hi).2.2.1).map g
-    rw [subtype_root_map (S i) N g hgroot] at hs
+    rw [subtype_root_map hgroot] at hs
     simpa only [hg] using hs
   have hGu (i : ι) (hi : i ∈ R) : Pseudorandom.IsUniform (G i) 2 := by
     obtain ⟨g, hgroot, hg⟩ := hG i hi
@@ -217,7 +217,7 @@ theorem labeled_refiner_replace_with_fake_edges
       have h := mapped_graph_support_card_le (A i) g
       simpa only [Fintype.card_sum, Fintype.card_coe, Fintype.card_fin, S,
         hpairs i (mem_union_right X hi), Nat.add_comm 2 N] using h
-  refine ⟨R', H', href.replace G' hG'private hG'sig hX hp, ?_, ?_, hRdegree, ?_, ?_, card_image_le⟩
+  refine ⟨R', H', href.replace hG'private hG'sig hX hp, ?_, ?_, hRdegree, ?_, ?_, card_image_le⟩
   · intro e he
     rcases mem_union.mp he with he | he
     · exact hF e he
@@ -235,10 +235,10 @@ theorem labeled_refiner_replace_with_fake_edges
       _ = M * R.card := by simp [Nat.mul_comm]
   · intro Q hQ
     obtain ⟨Q, hQH, rfl⟩ := mem_image.mp hQ
-    exact replacement_piece_support_le Q G' C (N + 2) (hpiece Q hQH)
-      (fun i hi => hsupport i (href.subset Q hQH hi))
+    exact replacement_piece_support_le (hpiece Q hQH)
+      (fun i hi => hsupport i (href.subset hQH hi))
   · intro v
-    exact (replacement_vertex_incidence_le (X ∪ R) H G' C hG'private href.subset hpart v).trans
+    exact (replacement_vertex_incidence_le hG'private href.subset hpart v).trans
       (Nat.mul_le_mul_left C (hEdegree v))
 
 end ExistenceOfSteinerSystems

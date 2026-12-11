@@ -38,8 +38,8 @@ omit [Fintype α] in
 /-- Orthogonal boosters and independent hinges turn an integral presentation
 into a finite absorber with the whole original vertex set independent. Each signed clique copy
 contributes at most `7 * k ^ 4` fresh vertices. -/
-theorem exists_finite_absorber_of_signedCliquePresentation [Finite α] (k : ℕ) (hk : 3 ≤ k)
-    (L : Finset (Finset α)) (hL : Pseudorandom.IsUniform L 2)
+theorem exists_finite_absorber_of_signedCliquePresentation [Finite α] {k : ℕ} (hk : 3 ≤ k)
+    {L : Finset (Finset α)} (hL : Pseudorandom.IsUniform L 2)
     (S : SignedCliquePresentation k L) :
     ∃ N ≤ (Fintype.card S.Positive + Fintype.card S.Negative) * (7 * k ^ 4),
       ∃ A : Finset (Finset (α ⊕ Fin N)),
@@ -56,7 +56,7 @@ theorem exists_finite_absorber_of_signedCliquePresentation [Finite α] (k : ℕ)
     cases i with
     | inl i => exact S.positive_card i
     | inr i => exact S.negative_card i
-  obtain ⟨N, hN, ⟨F⟩⟩ := exists_private_boosters k hk root hroot
+  obtain ⟨N, hN, ⟨F⟩⟩ := exists_private_boosters hk hroot
   let β := α ⊕ Fin N
   let J := S.NegativeIncidence
   let negPort : J → Finset β := fun j => F.port (Sum.inr j.1) j.2
@@ -64,17 +64,17 @@ theorem exists_finite_absorber_of_signedCliquePresentation [Finite α] (k : ℕ)
     F.port (Sum.inl (S.matchedPositive j).1) (S.matchedPositive j).2
   let edge : J → Finset β := fun j => j.2.val.map Function.Embedding.inl
   have hnegCard (j : J) : (negPort j).card = k :=
-    (F.on (Sum.inr j.1)).1 _ (F.port_mem _ _)
+    (F.on (Sum.inr j.1)).1 _ (F.port_mem _)
   have hposCard (j : J) : (posPort j).card = k :=
-    (F.on (Sum.inl (S.matchedPositive j).1)).1 _ (F.port_mem _ _)
+    (F.on (Sum.inl (S.matchedPositive j).1)).1 _ (F.port_mem _)
   have heCard (j : J) : (edge j).card = 2 := by
     simpa only [edge, card_map] using (mem_powersetCard.mp j.2.property).2
   have hports (j : J) : negPort j ∩ posPort j = edge j := by
-    have h := F.port_inter (Sum.inr j.1) (Sum.inl (S.matchedPositive j).1)
+    have h := F.port_inter (i := Sum.inr j.1) (j := Sum.inl (S.matchedPositive j).1)
       (by simp) j.2 (S.matchedPositive j).2
-    simpa only [S.matchedPositive_edge j, inter_self] using h
+    simpa only [SignedCliquePresentation.matchedPositive_edge j, inter_self] using h
   obtain ⟨M, hM, H, hH, hfreshH, hdisjH⟩ :=
-    exists_private_hinges k hk negPort posPort edge hnegCard hposCard heCard hports
+    exists_private_hinges hk hnegCard hposCard heCard hports
   let Γ := β ⊕ Fin M
   let iB : β ↪ Γ := Function.Embedding.inl
   let iA : α ↪ Γ := (Function.Embedding.inl : α ↪ β).trans iB
@@ -85,7 +85,7 @@ theorem exists_finite_absorber_of_signedCliquePresentation [Finite α] (k : ℕ)
   let port : ∀ i, {e // e ∈ (root i).powersetCard 2} → Finset Γ :=
     fun i e => (F.port i e).map iB
   have hportMem : ∀ i e, port i e ∈ B i := fun i e =>
-    mem_map.mpr ⟨F.port i e, F.port_mem i e, rfl⟩
+    mem_map.mpr ⟨F.port i e, F.port_mem e, rfl⟩
   have hportInj : ∀ i, Function.Injective (port i) := fun i e f h =>
     F.port_injective i ((map_injective iB) h)
   let fN : J ↪ (Σ i : S.Negative, {b // b ∈ B (Sum.inr i)}) :=
@@ -110,7 +110,7 @@ theorem exists_finite_absorber_of_signedCliquePresentation [Finite α] (k : ℕ)
     rw [disjoint_map]
     exact F.disjoint hij
   have hHG (j : J) (i : I) : Disjoint (H j) (G i) :=
-    fresh_graph_disjoint_old (H j) (F.graph i) (hfreshH j)
+    fresh_graph_disjoint_old (F.graph i) (hfreshH j)
   let AG := univ.biUnion G
   let AH := univ.biUnion H
   let A := AG ∪ AH
@@ -140,15 +140,15 @@ theorem exists_finite_absorber_of_signedCliquePresentation [Finite α] (k : ℕ)
       (∑ i : S.Negative, integerIndicator (G (Sum.inr i))) +
         ∑ j, integerIndicator (H j) := by
     rw [integerIndicator_union hGAH]
-    rw [integerIndicator_biUnion univ G (fun i _ j _ hij => hGdisj hij),
-      integerIndicator_biUnion univ H (fun i _ j _ hij => hdisjH hij),
+    rw [integerIndicator_biUnion (I := univ) (fun i _ j _ hij => hGdisj hij),
+      integerIndicator_biUnion (I := univ) (fun i _ j _ hij => hdisjH hij),
       Fintype.sum_sum_type]
   have hGL (i : I) : Disjoint (G i) L' := by
-    have h := fresh_graph_disjoint_old (F.graph i) L (F.fresh i)
+    have h := fresh_graph_disjoint_old L (F.fresh (i := i))
     have hm := (disjoint_map (f := (mapEmbedding iB).toEmbedding)).mpr h
     simpa only [map_graph_map] using hm
   have hHL (j : J) : Disjoint (H j) L' := by
-    have h := fresh_graph_disjoint_old (H j)
+    have h := fresh_graph_disjoint_old
       (L.map (mapEmbedding (Function.Embedding.inl : α ↪ β)).toEmbedding) (hfreshH j)
     simpa only [map_graph_map] using h
   have hAL : Disjoint A L' := by
@@ -165,18 +165,15 @@ theorem exists_finite_absorber_of_signedCliquePresentation [Finite α] (k : ℕ)
       (∑ i, integerIndicator ((S.negative i).map iA |>.powersetCard 2)) = integerIndicator L' := by
     have h := congrArg (integerPushforward iA) S.balance
     simpa only [map_sub, map_sum, integerPushforward_indicator, ← powersetCard_map] using h
-  obtain ⟨⟨BO, hBO⟩, ⟨BI, hBI⟩⟩ := signed_clique_switching k (by omega)
-    (fun i => (S.positive i).map iA) (fun i => (S.negative i).map iA)
-    (fun i => G (Sum.inl i)) (fun i => G (Sum.inr i))
+  obtain ⟨⟨BO, hBO⟩, ⟨BI, hBI⟩⟩ := signed_clique_switching (by omega)
     (fun i => hGBooster (Sum.inl i)) (fun i => hGBooster (Sum.inr i))
-    (fun i => B (Sum.inl i)) (fun i => B (Sum.inr i))
     (fun i => hGOn (Sum.inl i)) (fun i => hGOn (Sum.inr i))
-    fP fN (fun j => (edge j).map iB) H
-    (fun j => (hH j).toIsCliqueHinge) A L' hAuniform hLuniform hAL hAtotal hnegative hbalance
+    fP fN
+    (fun j => (hH j).toIsCliqueHinge) hAuniform hLuniform hAL hAtotal hnegative hbalance
   let flat := flattenExtension α N M
   let Aflat := A.map (mapEmbedding flat.toEmbedding).toEmbedding
   have hold (t : Finset α) : (t.map iA).map flat.toEmbedding = t.map Function.Embedding.inl := by
-    simpa only [map_map] using flattenExtension_map_old α N M t
+    simpa only [map_map] using flattenExtension_map_old N M t
   have hLflat : L'.map (mapEmbedding flat.toEmbedding).toEmbedding =
       L.map (mapEmbedding Function.Embedding.inl).toEmbedding := by
     ext e
@@ -200,13 +197,13 @@ theorem exists_finite_absorber_of_signedCliquePresentation [Finite α] (k : ℕ)
       rcases mem_union.mp hqA with hqG | hqH
       · obtain ⟨i, hi, hqi⟩ := mem_biUnion.mp hqG
         obtain ⟨e, he, rfl⟩ := mem_map.mp hqi
-        obtain ⟨v, hv⟩ := F.fresh i e he
+        obtain ⟨v, hv⟩ := F.fresh e he
         exact ⟨Sum.inl (Sum.inr v), mem_map.mpr ⟨Sum.inr v, hv, rfl⟩, by simp⟩
       · obtain ⟨j, hj, hqj⟩ := mem_biUnion.mp hqH
         obtain ⟨v, hv⟩ := hfreshH j q hqj
         exact ⟨Sum.inr v, hv, by simp⟩
     obtain ⟨v, hv, hvo⟩ := hfresh
-    obtain ⟨w, hw⟩ := flattenExtension_fresh α N M v hvo
+    obtain ⟨w, hw⟩ := flattenExtension_fresh hvo
     exact ⟨w, mem_map.mpr ⟨v, hv, hw⟩⟩
   · have h := hBI.map flat.toEmbedding
     rw [map_union, hLflat] at h

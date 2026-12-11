@@ -76,12 +76,12 @@ private lemma two_mul_nibble_threshold_le {δ r Δ : ℝ} (hδ0 : 0 < δ) (hδ1 
       mul_pos hδ0 (pow_pos (by linarith : (0 : ℝ) < r) 3)]
 
 /-- **Pseudorandom hypergraph matchings** (Ehard, Glock and Joos, Theorem 1.2). -/
-theorem exists_pseudorandom_matching (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (r : ℕ) (hr : 2 ≤ r)
-    {Δ : ℝ} (hΔ : Real.exp (2 ^ 24 * r ^ 4 / δ ^ 2) ≤ Δ) (V : Type) [Finite V] [DecidableEq V]
-    (H : Finset (Finset V)) (huni : IsUniform H r) (hdeg : ∀ v, degree H v ≤ Δ)
+theorem exists_pseudorandom_matching {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) {r : ℕ} (hr : 2 ≤ r)
+    {Δ : ℝ} (hΔ : Real.exp (2 ^ 24 * r ^ 4 / δ ^ 2) ≤ Δ) {V : Type} [Finite V] [DecidableEq V]
+    {H : Finset (Finset V)} (huni : IsUniform H r) (hdeg : ∀ v, degree H v ≤ Δ)
     (hcod : ∀ u v, u ≠ v → codegree H u v ≤ Δ ^ (1 - δ))
-    (hcard : H.card ≤ Real.exp (Δ ^ ((δ / (50 * r ^ 2)) ^ 2))) (ι : Type) [Fintype ι]
-    (W : ι → Finset V → ℝ) (hW0 : ∀ k, ∀ e ∈ H, 0 ≤ W k e)
+    (hcard : H.card ≤ Real.exp (Δ ^ ((δ / (50 * r ^ 2)) ^ 2))) {ι : Type} [Fintype ι]
+    {W : ι → Finset V → ℝ} (hW0 : ∀ k, ∀ e ∈ H, 0 ≤ W k e)
     (hι : Fintype.card ι ≤ Real.exp (Δ ^ ((δ / (50 * r ^ 2)) ^ 2))) :
     ∃ M ⊆ H, IsMatching M ∧
       ∀ k, (∀ e ∈ H, W k e * Δ ^ (1 + δ) ≤ weight (W k) H) →
@@ -137,8 +137,8 @@ theorem exists_pseudorandom_matching (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) 
     (by rw [hσ, div_le_one (by positivity)]; linarith)
     ((Real.exp_le_exp.2 (matching_threshold_le hδ0 hδ1 hR)).trans hΔ)
     (two_mul_nibble_threshold_le hδ0 hδ1 hR hΔ)
-  exact exists_matching_of_matchingFacts r hr δ ε a b ρ ρ σ _ hε ha0 rfl hb1 ha5 hδa hρ0.le
-    hρ0.le hσ0 (fun D hD V _ _ H => Nibble.nibble_marginal r hr hρ0 hρ0.le hσ0 (by norm_num)
-      hsum hD V H) Δ F V H huni hdeg hcod hcard ι W hW0 hι
+  exact exists_matching_of_matchingFacts hr hε ha0 rfl hb1 ha5 hδa hρ0.le
+    hρ0.le hσ0 (fun D hD V _ _ H => Nibble.nibble_marginal hr hρ0 hρ0.le hσ0 (by norm_num)
+      hsum hD (V := V) (H := H)) F huni hdeg hcod hcard hW0 hι
 
 end Pseudorandom

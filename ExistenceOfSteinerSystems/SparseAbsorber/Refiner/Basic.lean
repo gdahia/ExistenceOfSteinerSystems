@@ -39,8 +39,8 @@ variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
 omit [DecidableEq ι] in
 /-- Combine a finite family of decompositions of disjoint edge sets. -/
-private lemma IsPairDecomposition.biUnion {k : ℕ} (I : Finset ι)
-    (E B : ι → Finset (Finset α))
+private lemma IsPairDecomposition.biUnion {k : ℕ} {I : Finset ι}
+    {E B : ι → Finset (Finset α)}
     (hB : ∀ i ∈ I, IsPairDecomposition k (E i) (B i))
     (hdisj : (I : Set ι).PairwiseDisjoint E) :
     IsPairDecomposition k (I.biUnion E) (I.biUnion B) := by
@@ -82,9 +82,9 @@ chosen from the fixed family `H`. -/
 structure IsPairRefiner (k : ℕ) (R X : Finset (Finset α))
     (H : Finset (Finset (Finset α))) : Prop where
   disjoint : Disjoint R X
-  divisible : ∀ Q ∈ H, IsPairDivisible k Q
-  subset : ∀ Q ∈ H, Q ⊆ X ∪ R
-  refine : ∀ L ⊆ X, IsPairDivisible k L →
+  divisible : ∀ ⦃Q⦄, Q ∈ H → IsPairDivisible k Q
+  subset : ∀ ⦃Q⦄, Q ∈ H → Q ⊆ X ∪ R
+  refine : ∀ ⦃L⦄, L ⊆ X → IsPairDivisible k L →
     ∃ J ⊆ H, (J : Set (Finset (Finset α))).PairwiseDisjoint id ∧
       J.biUnion id = R ∪ L
 
@@ -93,7 +93,7 @@ from the other private absorbers. The selected pieces use their on-decomposition
 all other pieces use their off-decomposition. -/
 theorem IsPairRefiner.absorber {k : ℕ} {R X : Finset (Finset α)}
     {H : Finset (Finset (Finset α))} (h : IsPairRefiner k R X H)
-    (A : Finset (Finset α) → Finset (Finset α))
+    {A : Finset (Finset α) → Finset (Finset α)}
     (hbase : ∀ Q ∈ H, Disjoint (A Q) (X ∪ R))
     (hprivate : (H : Set (Finset (Finset α))).PairwiseDisjoint A)
     (hoff : ∀ Q ∈ H, ∃ B, IsPairDecomposition k (A Q) B)
@@ -108,7 +108,7 @@ theorem IsPairRefiner.absorber {k : ℕ} {R X : Finset (Finset α)}
     · obtain ⟨Q, hQ, heQ⟩ := mem_biUnion.mp heA
       exact disjoint_left.mp (hbase Q hQ) heQ (mem_union_left _ heX)
   · intro L hLX hL
-    obtain ⟨J, hJH, hJdisj, hJcover⟩ := h.refine L hLX hL
+    obtain ⟨J, hJH, hJdisj, hJcover⟩ := h.refine hLX hL
     let E : Finset (Finset α) → Finset (Finset α) :=
       fun Q => A Q ∪ if Q ∈ J then Q else ∅
     have hdec : ∀ Q ∈ H, ∃ B, IsPairDecomposition k (E Q) B := by
@@ -132,8 +132,8 @@ theorem IsPairRefiner.absorber {k : ℕ} {R X : Finset (Finset α)}
       rcases hs Q heQ with heQA | ⟨hQJ, heQQ⟩ <;>
         rcases hs T heT with heTA | ⟨hTJ, heTT⟩
       · exact disjoint_left.mp (hprivate hQ hT hQT) heQA heTA
-      · exact disjoint_left.mp (hbase Q hQ) heQA (h.subset T hT heTT)
-      · exact disjoint_left.mp (hbase T hT) heTA (h.subset Q hQ heQQ)
+      · exact disjoint_left.mp (hbase Q hQ) heQA (h.subset hT heTT)
+      · exact disjoint_left.mp (hbase T hT) heTA (h.subset hQ heQQ)
       · exact disjoint_left.mp (hJdisj hQJ hTJ hQT) heQQ heTT
     have hcover : H.biUnion E = (R ∪ H.biUnion A) ∪ L := by
       have hsub : H.biUnion E = H.biUnion A ∪ J.biUnion id := by
@@ -151,7 +151,7 @@ theorem IsPairRefiner.absorber {k : ℕ} {R X : Finset (Finset α)}
           · exact ⟨Q, hJH hQ, Or.inr ⟨hQ, heQ⟩⟩
       rw [hsub, hJcover]
       ac_rfl
-    exact ⟨H.biUnion blocks, hcover ▸ IsPairDecomposition.biUnion H E blocks hblocks hEDisj⟩
+    exact ⟨H.biUnion blocks, hcover ▸ IsPairDecomposition.biUnion hblocks hEDisj⟩
 
 /-- The assembled absorber inherits the sum of the private degree costs. -/
 private lemma refiner_absorber_degree_le (R : Finset (Finset α))

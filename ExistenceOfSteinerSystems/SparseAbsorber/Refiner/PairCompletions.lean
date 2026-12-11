@@ -34,8 +34,8 @@ open Finset
 variable {α : Type*} [DecidableEq α]
 
 /-- Complete all prescribed pairs with bounded additional vertex participation. -/
-theorem exists_balanced_pair_completions (k m : ℕ) (hk : 3 ≤ k)
-    (e : Fin m → Finset α) (Y : Finset α)
+theorem exists_balanced_pair_completions {k m : ℕ} (hk : 3 ≤ k)
+    {e : Fin m → Finset α} {Y : Finset α}
     (he : ∀ i, (e i).card = 2) (hdisj : ∀ i, Disjoint (e i) Y)
     (hY : k - 2 ≤ Y.card) :
     ∃ S : Fin m → Finset α,
@@ -73,7 +73,7 @@ theorem exists_balanced_pair_completions (k m : ℕ) (hk : 3 ≤ k)
         _ ≤ U.card := card_image_le
         _ ≤ _ := by
           simpa only [U, f, sum_const, card_univ, Fintype.card_fin, smul_eq_mul] using
-            cyclicRequestEmbedding_load hYpos (fun _ : Fin m => k-2) (fun _ => hY) w
+            cyclicRequestEmbedding_load hYpos (n := fun _ : Fin m => k-2) (fun _ => hY) w
     · have hempty : univ.filter (v ∈ F ·) = ∅ := by
         apply eq_empty_iff_forall_notMem.mpr
         intro i hi
@@ -98,8 +98,8 @@ theorem exists_balanced_pair_completions (k m : ℕ) (hk : 3 ≤ k)
     omega
 
 /-- The balanced completion theorem for a finset of arbitrary edge labels. -/
-theorem exists_balanced_pair_completions_on {ι : Type*} (k : ℕ) (hk : 3 ≤ k)
-    (I : Finset ι) (e : ι → Finset α) (Y : Finset α)
+theorem exists_balanced_pair_completions_on {ι : Type*} {k : ℕ} (hk : 3 ≤ k)
+    {I : Finset ι} {e : ι → Finset α} {Y : Finset α}
     (he : ∀ i ∈ I, (e i).card = 2) (hdisj : ∀ i ∈ I, Disjoint (e i) Y)
     (hY : k - 2 ≤ Y.card) :
     ∃ S : ι → Finset α,
@@ -120,7 +120,7 @@ theorem exists_balanced_pair_completions_on {ι : Type*} (k : ℕ) (hk : 3 ≤ k
     · intro hi
       exact mem_map.mpr ⟨I.equivFin ⟨i, hi⟩, mem_univ _, by simp [f]⟩
   obtain ⟨S₀, hcard, hroot, hpool, hload⟩ := exists_balanced_pair_completions
-    k I.card hk (fun j => e (f j)) Y (fun j => he _ (hfI j))
+    hk (fun j => he _ (hfI j))
       (fun j => hdisj _ (hfI j)) hY
   let S (i : ι) := if hi : i ∈ I then S₀ (I.equivFin ⟨i, hi⟩) else e i
   have hSf (j : Fin I.card) : S (f j) = S₀ j := by

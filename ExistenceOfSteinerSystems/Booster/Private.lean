@@ -46,25 +46,25 @@ structure PrivateBoosterFamily (k : ℕ) (s : ι → Finset α) (N : ℕ) where
   /-- The port assigned to each root edge of a private booster. -/
   port : ∀ i, {e // e ∈ (s i).powersetCard 2} → Finset (α ⊕ Fin N)
   booster : ∀ i, IsOrthogonalBooster k ((s i).map Function.Embedding.inl) (graph i)
-  fresh : ∀ i, ∀ q ∈ graph i, ∃ v, Sum.inr v ∈ q
+  fresh : ∀ {i}, ∀ q ∈ graph i, ∃ v, Sum.inr v ∈ q
   disjoint : Pairwise (fun i j => Disjoint (graph i) (graph j))
   on : ∀ i, IsPairDecomposition k
     (graph i ∪ ((s i).map Function.Embedding.inl).powersetCard 2) (blocks i)
-  port_mem : ∀ i e, port i e ∈ blocks i
-  port_old : ∀ i e, port i e ∩ univ.map Function.Embedding.inl =
+  port_mem : ∀ {i} e, port i e ∈ blocks i
+  port_old : ∀ {i} e, port i e ∩ univ.map Function.Embedding.inl =
     e.val.map Function.Embedding.inl
   port_injective : ∀ i, Function.Injective (port i)
-  port_inter : ∀ i j, i ≠ j → ∀ e f,
+  port_inter : ∀ {i j}, i ≠ j → ∀ e f,
     port i e ∩ port j f = (e.val ∩ f.val).map Function.Embedding.inl
 
 omit [DecidableEq ι] in
 /-- A finite family of cliques admits pairwise private boosters, with at most `2 * k ^ 2` fresh
 vertices per booster. -/
-theorem exists_private_boosters (k : ℕ) (hk : 3 ≤ k)
-    (s : ι → Finset α) (hs : ∀ i, (s i).card = k) :
+theorem exists_private_boosters {k : ℕ} (hk : 3 ≤ k)
+    {s : ι → Finset α} (hs : ∀ i, (s i).card = k) :
     ∃ N ≤ Fintype.card ι * (2 * k ^ 2), Nonempty (PrivateBoosterFamily k s N) := by
   classical
-  choose p hp hpk A hA hfresh using fun i => exists_rooted_orthogonal_booster k hk (s i) (hs i)
+  choose p hp hpk A hA hfresh using fun i => exists_rooted_orthogonal_booster hk (hs i)
   let β := fun i => Fin k × ZMod (p i)
   let : ∀ i, NeZero (p i) := fun i => ⟨(hp i).ne_zero⟩
   choose B hB C hC hOld hInj using fun i => (hA i).exists_ports (by omega) (hfresh i)
@@ -105,7 +105,7 @@ theorem exists_private_boosters (k : ℕ) (hk : 3 ≤ k)
     obtain ⟨v, hv⟩ := hfresh i q hqA
     exact ⟨Fintype.equivFin Γ ⟨i, v⟩, mem_map.mpr ⟨Sum.inr v, hv, rfl⟩⟩
   · intro i j hij
-    have hd := private_graphs_disjoint β A hfresh hij
+    have hd := private_graphs_disjoint hfresh hij
     have hd' : Disjoint
         (((A i).map (mapEmbedding (privateEmbedding β i)).toEmbedding).map
           (mapEmbedding g).toEmbedding)
@@ -131,8 +131,7 @@ theorem exists_private_boosters (k : ℕ) (hk : 3 ≤ k)
   · intro i e e' he
     exact hInj i ((map_injective (f i)) he)
   · intro i j hij e e'
-    have h := private_sets_inter β hij (C i e) (C j e') e.val e'.val
-      (hOld i e) (hOld j e')
+    have h := private_sets_inter (β := β) hij (hOld i e) (hOld j e')
     have h' := congrArg (fun t => t.map g) h
     rw [map_inter, map_map, map_map, hgold] at h'
     exact h'

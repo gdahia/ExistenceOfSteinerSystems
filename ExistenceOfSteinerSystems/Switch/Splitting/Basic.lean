@@ -73,18 +73,18 @@ lemma coordinate_injective (q : ℕ) : Function.Injective (coordinate q) := by
 @[expose] def Q₁ (q : ℕ) (a d : ZMod (p q)) : Finset (Fin q × ZMod (p q)) :=
   affineBlock (coordinate q) (fun i ↦ coordinate q i ^ 2) a d
 
-@[simp] lemma mem_Q₀ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (y : ZMod (p q)) :
+@[simp] lemma mem_Q₀ {q : ℕ} (a d : ZMod (p q)) (i : Fin q) (y : ZMod (p q)) :
     (i, y) ∈ Q₀ q a d ↔ y = a + d * coordinate q i := by
   simp [Q₀]
 
-@[simp] lemma mem_Q₁ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (y : ZMod (p q)) :
+@[simp] lemma mem_Q₁ {q : ℕ} (a d : ZMod (p q)) (i : Fin q) (y : ZMod (p q)) :
     (i, y) ∈ Q₁ q a d ↔ y = coordinate q i ^ 2 + a + d * coordinate q i := by
   simp [Q₁]
 
-lemma isNClique_Q₀ (q : ℕ) (a d : ZMod (p q)) : (P q).IsNClique q (Q₀ q a d) := by
+lemma isNClique_Q₀ {q : ℕ} (a d : ZMod (p q)) : (P q).IsNClique q (Q₀ q a d) := by
   simpa [P, Q₀] using isNClique_affineBlock (coordinate q) 0 a d
 
-lemma isNClique_Q₁ (q : ℕ) (a d : ZMod (p q)) : (P q).IsNClique q (Q₁ q a d) := by
+lemma isNClique_Q₁ {q : ℕ} (a d : ZMod (p q)) : (P q).IsNClique q (Q₁ q a d) := by
   simpa [P, Q₁] using isNClique_affineBlock (coordinate q)
     (fun i ↦ coordinate q i ^ 2) a d
 
@@ -138,7 +138,7 @@ private lemma card_vertices_le (q : ℕ) :
   simpa using Nat.mul_le_mul_left q (p_le_factorial_add_one q)
 
 /-- Every other affine block meets the distinguished zero block in at most one vertex. -/
-lemma card_inter_Q₀_le_one (q : ℕ) (a d : ZMod (p q))
+lemma card_inter_Q₀_le_one {q : ℕ} {a d : ZMod (p q)}
     (h : Q₀ q a d ≠ Q₀ q 0 0) : (Q₀ q a d ∩ Q₀ q 0 0).card ≤ 1 := by
   exact (isCliqueDecomposition_Q₀ q).card_inter_le_one ⟨a, d, rfl⟩ ⟨0, 0, rfl⟩ h
 

@@ -46,7 +46,7 @@ private lemma starPhaseWeight_split {m q : ℕ} (c : α) (f : MatchingTemplateVe
   simp only [sum_boole, Nat.cast_id]
   omega
 
-private lemma starPhaseCenter_load_le (m : Fin s → ℕ) (c : Fin s ↪ α) (d : α → ℕ)
+private lemma starPhaseCenter_load_le {m : Fin s → ℕ} {c : Fin s ↪ α} {d : α → ℕ}
     (hm : ∀ i, m i ≤ d (c i)) (v : α) :
     (∑ i, if c i = v then m i else 0) ≤ d v := by
   classical
@@ -57,7 +57,7 @@ private lemma starPhaseCenter_load_le (m : Fin s → ℕ) (c : Fin s ↪ α) (d 
     simp [hne]
 
 private lemma starPhasePlacement_fresh_load (hUW : Disjoint U W) (hW : 0 < W.card)
-    (m : Fin s → ℕ) (q : ℕ) (old : ∀ i, Fin (m i) → U) (v : α) :
+    {m : Fin s → ℕ} (q : ℕ) (old : ∀ i, Fin (m i) → U) (v : α) :
     (∑ i, (univ.filter (fun j : Fin (m i) × Fin q =>
       starPhasePlacement hUW hW m q old i (Sum.inr j) = v)).card) ≤
       (∑ i, m i * q) / W.card + 1 := by
@@ -95,7 +95,7 @@ private lemma starPhasePlacement_fresh_load (hUW : Disjoint U W) (hW : 0 < W.car
     simp only [hempty, card_empty, sum_const_zero]
     exact Nat.zero_le _
 
-private lemma mul_div_upper_bound (a q b : ℕ) (hb : 0 < b) :
+private lemma mul_div_upper_bound (a q : ℕ) {b : ℕ} (hb : 0 < b) :
     (a * q) / b ≤ q * (a / b + 1) := by
   have ha : a ≤ b * (a / b + 1) := by
     have hmod := Nat.mod_lt a hb
@@ -107,8 +107,8 @@ private lemma mul_div_upper_bound (a q b : ℕ) (hb : 0 < b) :
 /-- Center loads, original leaf loads, and cyclic fresh-leaf loads sum to a constant
 multiple of the original degree plus the average placement load. -/
 theorem starPhasePlacement_weighted_load_le (hUW : Disjoint U W) (hW : 0 < W.card)
-    (m : Fin s → ℕ) (q : ℕ) (old : ∀ i, Fin (m i) → U)
-    (c : Fin s ↪ α) (d : α → ℕ) (Xcard : ℕ)
+    {m : Fin s → ℕ} (q : ℕ) {old : ∀ i, Fin (m i) → U}
+    {c : Fin s ↪ α} {d : α → ℕ} {Xcard : ℕ}
     (hsum : ∑ i, m i ≤ Xcard) (hm : ∀ i, m i ≤ d (c i))
     (hold : ∀ v, (∑ i, (univ.filter (fun j => (old i j : α) = v)).card) ≤ d v)
     (v : α) :
@@ -117,13 +117,13 @@ theorem starPhasePlacement_weighted_load_le (hUW : Disjoint U W) (hW : 0 < W.car
       starPhaseVertexWeight (m i) a) ≤
         (q + 2) * (d v + Xcard / W.card + 1) := by
   classical
-  have hc := starPhaseCenter_load_le m c d hm v
+  have hc := starPhaseCenter_load_le hm v
   have ho := hold v
-  have hf := starPhasePlacement_fresh_load hUW hW m q old v
+  have hf := starPhasePlacement_fresh_load hUW hW q old v
   have htotal : (∑ i, m i * q) / W.card ≤ q * (Xcard / W.card + 1) := by
     rw [← sum_mul]
     exact (Nat.div_le_div_right (Nat.mul_le_mul_right q hsum)).trans
-      (mul_div_upper_bound Xcard q W.card hW)
+      (mul_div_upper_bound Xcard q hW)
   have heq : (∑ i, ∑ a ∈ univ.filter
       (starVertexMap (c i) (starPhasePlacement hUW hW m q old i) · = v),
       starPhaseVertexWeight (m i) a) =

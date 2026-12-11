@@ -69,29 +69,29 @@ private lemma card_blockCopies_le [Fintype ι] (q : ℕ) (positive : ι → Bool
   intro i hi
   exact card_blocks_le q (positive i)
 
-private lemma card_splitClique (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
+private lemma card_splitClique {C : ι → Finset α} (hC : ∀ i, (C i).card = q)
     {positive : ι → Bool} (b : BlockCopies q positive) : (splitClique C hC b).card = q := by
   obtain ⟨i, s, hs⟩ := b
   simp only [splitClique, Finset.card_map]
   cases hb : positive i
   · obtain ⟨hne, a, d, rfl⟩ := (by simpa [blocks, hb] using hs :
       s ≠ Q₀ q 0 0 ∧ ∃ a d, Q₀ q a d = s)
-    exact (isNClique_Q₀ q a d).card_eq
+    exact (isNClique_Q₀ a d).card_eq
   · obtain ⟨a, d, rfl⟩ := mem_D₁.mp (by simpa [blocks, hb] using hs)
-    exact (isNClique_Q₁ q a d).card_eq
+    exact (isNClique_Q₁ a d).card_eq
 
 variable [DecidableEq α] [DecidableEq ι]
 
-private lemma sum_blocks_sub_sum_blocks_not (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
+private lemma sum_blocks_sub_sum_blocks_not {C : ι → Finset α} (hC : ∀ i, (C i).card = q)
     (i : ι) (positive : Bool) :
     (∑ s ∈ blocks q positive, cliqueVector (s.map (embedding C hC i))) -
       (∑ s ∈ blocks q (!positive), cliqueVector (s.map (embedding C hC i))) =
         if positive then cliqueVector ((C i).map (rootInclusion α ι q))
           else -cliqueVector ((C i).map (rootInclusion α ι q)) := by
-  rw [cliqueVector_root_eq_sub C hC i]
+  rw [cliqueVector_root_eq_sub hC i]
   cases positive <;> simp [blocks, neg_sub]
 
-private lemma sum_splitCliqueVector [Fintype ι] (C : ι → Finset α)
+private lemma sum_splitCliqueVector [Fintype ι] {C : ι → Finset α}
     (hC : ∀ i, (C i).card = q) (positive : ι → Bool) :
     (∑ b : BlockCopies q positive, cliqueVector (splitClique C hC b)) =
       ∑ i, ∑ s ∈ blocks q (positive i), cliqueVector (s.map (embedding C hC i)) := by
@@ -102,8 +102,8 @@ private lemma sum_splitCliqueVector [Fintype ι] (C : ι → Finset α)
 
 /-- The positive and negative split copies have the same signed incidence as the old graph. -/
 lemma sum_splitCliqueVector_eq_add [Finite α] [Fintype ι]
-    (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (positive : ι → Bool)
-    (G : SimpleGraph α) [DecidableRel G.Adj]
+    {C : ι → Finset α} (hC : ∀ i, (C i).card = q) {positive : ι → Bool}
+    {G : SimpleGraph α} [DecidableRel G.Adj]
     [DecidableRel (G.map (rootInclusion α ι q)).Adj]
     (h : ∑ i, (if positive i then cliqueVector (C i) else -cliqueVector (C i)) =
       graphVector G) :
@@ -120,8 +120,8 @@ lemma sum_splitCliqueVector_eq_add [Finite α] [Fintype ι]
 omit [DecidableEq ι] in
 /-- The split family pairs positive and negative copies through every edge. -/
 lemma nonempty_equiv_splitEdgeCopies_sum_fin [Finite α] [Fintype ι]
-    (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (positive : ι → Bool)
-    (G : SimpleGraph α) [DecidableRel G.Adj]
+    {C : ι → Finset α} (hC : ∀ i, (C i).card = q) {positive : ι → Bool}
+    {G : SimpleGraph α} [DecidableRel G.Adj]
     [DecidableRel (G.map (rootInclusion α ι q)).Adj]
     (h : ∑ i, (if positive i then cliqueVector (C i) else -cliqueVector (C i)) =
       graphVector G) (e : Sym2 (Vertex α ι q)) :
@@ -130,6 +130,6 @@ lemma nonempty_equiv_splitEdgeCopies_sum_fin [Finite α] [Fintype ι]
         EdgeCopies (splitClique C hC (positive := fun i ↦ !positive i)) e ⊕
           Fin (if e ∈ (G.map (rootInclusion α ι q)).edgeSet then 1 else 0)) := by
   classical
-  exact nonempty_equiv_edgeCopies_sum_fin (sum_splitCliqueVector_eq_add C hC positive G h) e
+  exact nonempty_equiv_edgeCopies_sum_fin (sum_splitCliqueVector_eq_add hC h) e
 
 end SimpleGraph.SplittingFamily

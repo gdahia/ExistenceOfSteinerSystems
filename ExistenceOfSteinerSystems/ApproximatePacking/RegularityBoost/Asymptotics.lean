@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Tactic.Lemma
 
 /-!
@@ -88,7 +89,7 @@ private lemma mul_le_exp_mul {k : ℕ} (hk : 3 ≤ k) {c c' L : ℝ} (hc : 0 < c
       _ ≤ 2 ^ 28 * (k : ℝ) ^ 10 * c := by gcongr; norm_num
       _ ≤ L * c := by gcongr
   have hB : 2 * (((2 * k + 5 : ℕ) : ℝ) * c') ≤ Real.exp (L * c / 2) := by
-    rw [(by push_cast; ring : L * c / 2 = (10 : ℕ) * (L * c / 20)), Real.exp_nat_mul]
+    rw [(by push_cast; ring : L * c / 2 = (10 : ℕ) * (L * c / 20)), Real.exp_natCast_mul]
     calc
       _ ≤ 2 * ((4 * (k : ℝ)) * (2 * 10 ^ 4 * (k : ℝ) ^ 9)) := by push_cast; gcongr; linarith
       _ = 160000 * (k : ℝ) ^ 10 := by ring
@@ -318,7 +319,7 @@ lemma robustPackingThreshold_le_exp {k : ℕ} (hk : 3 ≤ k) {η : ℝ} (hη0 : 
       _ ≤ 100 * ((k : ℝ) ^ 2) ^ 2 := by gcongr; exact choose_two_add_one_le_sq (by omega)
       _ = 100 * (k : ℝ) ^ 4 := by ring
       _ ≤ _ := mul_pow_le_of_le (by omega) (by norm_num) (by norm_num) le_rfl
-  rw [← Real.exp_log (by positivity : 0 < 2 / η), ← Real.exp_nat_mul, div_eq_mul_one_div 2 η,
+  rw [← Real.exp_log (by positivity : 0 < 2 / η), ← Real.exp_natCast_mul, div_eq_mul_one_div 2 η,
     Real.log_mul two_ne_zero (by positivity), Real.exp_le_exp]
   exact mul_le_mul hM (by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)])
     (by positivity) (by positivity)

@@ -61,22 +61,22 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 section Round
 
-variable (A : Finset (Finset V)) {a D : ℝ}
+variable {A : Finset (Finset V)} {a D : ℝ}
 
 /-- Union bound for the new degrees. -/
-private lemma round_bad_le (ha : 0 ≤ a) (hD : 0 ≤ D) (r : ℕ) (hr : 1 ≤ r)
-    (huni : IsUniform A r) (hdeg : ∀ u, (degree A u : ℝ) ≤ D) (K : ℝ) (hK : 0 < K)
-    (hcod : ∀ u w, u ≠ w → (codegree A u w : ℝ) ≤ K) (lam D' : ℝ) (hlam : 0 < lam)
+private lemma round_bad_le (ha : 0 ≤ a) (hD : 0 ≤ D) {r : ℕ} (hr : 1 ≤ r)
+    (huni : IsUniform A r) (hdeg : ∀ u, (degree A u : ℝ) ≤ D) {K : ℝ} (hK : 0 < K)
+    (hcod : ∀ u w, u ≠ w → (codegree A u w : ℝ) ≤ K) {lam D' : ℝ} (hlam : 0 < lam)
     (hD' : D * Real.exp (-(a * (((r - 1 : ℕ) : ℝ) * D - ((r - 1 : ℕ) : ℝ) ^ 2 * K))) + lam ≤
       D')
-    (U : Finset V) (hU : ∀ e ∈ A, e ⊆ U) :
+    {U : Finset V} (hU : ∀ e ∈ A, e ⊆ U) :
     pProb (roundP A a D) (fun ω => ∃ v, D' < degree (alive A ω) v) ≤
       U.card * Real.exp (-(lam ^ 2 / (2 * (2 * a * r ^ 2 * K * D ^ 2 + r * K * lam)))) := by
   have hP := roundP_isPMF A ha D
   have hsub : ∀ ω, (∃ v, D' < degree (alive A ω) v) →
       ∃ v ∈ U, lam ≤ (degP A ω v : ℝ) - pE (roundP A a D) (fun ω => (degP A ω v : ℝ)) := by
     rintro ω ⟨v, hv⟩
-    have hEle := pE_degP_le A D ha r huni hdeg K hK.le hcod v
+    have hEle := pE_degP_le ha huni hdeg hK.le hcod v
     have h1 : (degree (alive A ω) v : ℝ) ≤ degP A ω v := by
       exact_mod_cast degree_alive_le_degP A ω v
     have hD'pos : 0 < D' := by
@@ -99,24 +99,24 @@ private lemma round_bad_le (ha : 0 ≤ a) (hD : 0 ≤ D) (r : ℕ) (hr : 1 ≤ r
         lam ≤ (degP A ω v : ℝ) - pE (roundP A a D) (fun ω => (degP A ω v : ℝ))) :=
         pProb_exists_le hP U _
     _ ≤ ∑ v ∈ U, Real.exp (-(lam ^ 2 / (2 * (2 * a * r ^ 2 * K * D ^ 2 + r * K * lam)))) :=
-        sum_le_sum fun v _ => degP_tail A D ha hD r hr huni hdeg K hK hcod v lam hlam
+        sum_le_sum fun v _ => degP_tail ha hD hr huni hdeg hK hcod v hlam
     _ = _ := by rw [sum_const, nsmul_eq_mul]
 
 /-- An alive edge stays alive and the state stays good with probability at least
 `Real.exp (-(a * (r * D)))` minus the failure probability of the round. -/
-private lemma round_alive_good_ge (ha : 0 ≤ a) (hD : 0 ≤ D) (r : ℕ) (hr : 1 ≤ r)
-    (huni : IsUniform A r) (hdeg : ∀ u, (degree A u : ℝ) ≤ D) (K : ℝ) (hK : 0 < K)
-    (hcod : ∀ u w, u ≠ w → (codegree A u w : ℝ) ≤ K) (lam D' : ℝ) (hlam : 0 < lam)
+private lemma round_alive_good_ge (ha : 0 ≤ a) (hD : 0 ≤ D) {r : ℕ} (hr : 1 ≤ r)
+    (huni : IsUniform A r) (hdeg : ∀ u, (degree A u : ℝ) ≤ D) {K : ℝ} (hK : 0 < K)
+    (hcod : ∀ u w, u ≠ w → (codegree A u w : ℝ) ≤ K) {lam D' : ℝ} (hlam : 0 < lam)
     (hD' : D * Real.exp (-(a * (((r - 1 : ℕ) : ℝ) * D - ((r - 1 : ℕ) : ℝ) ^ 2 * K))) + lam ≤
       D')
-    (U : Finset V) (hU : ∀ e ∈ A, e ⊆ U) {e : Finset V} (he : e ∈ A) :
+    {U : Finset V} (hU : ∀ e ∈ A, e ⊆ U) {e : Finset V} (he : e ∈ A) :
     Real.exp (-(a * (r * D))) -
         U.card * Real.exp (-(lam ^ 2 / (2 * (2 * a * r ^ 2 * K * D ^ 2 + r * K * lam)))) ≤
       pProb (roundP A a D)
         (fun ω => e ∈ alive A ω ∧ ∀ v, (degree (alive A ω) v : ℝ) ≤ D') := by
   have hP := roundP_isPMF A ha D
-  have h1 := prob_alive_ge A D ha he r (huni e he) (fun u _ => hdeg u)
-  have h2 := round_bad_le A ha hD r hr huni hdeg K hK hcod lam D' hlam hD' U hU
+  have h1 := prob_alive_ge ha he (huni e he) (fun u _ => hdeg u)
+  have h2 := round_bad_le ha hD hr huni hdeg hK hcod hlam hD' hU
   have h3 : pProb (roundP A a D) (fun ω => e ∈ alive A ω) ≤
       pProb (roundP A a D) (fun ω => e ∈ alive A ω ∧ ∀ v, (degree (alive A ω) v : ℝ) ≤ D') +
       pProb (roundP A a D) (fun ω => ∃ v, D' < degree (alive A ω) v) := by
@@ -184,7 +184,7 @@ private lemma step_sum (a D : ℝ) (μ : State V → ℝ) (g : State V → ℝ) 
     simp
   · simp
 
-private lemma step_nonneg (a D : ℝ) (ha : 0 ≤ a) {μ : State V → ℝ} (hμ : ∀ S, 0 ≤ μ S)
+private lemma step_nonneg {a : ℝ} (D : ℝ) (ha : 0 ≤ a) {μ : State V → ℝ} (hμ : ∀ S, 0 ≤ μ S)
     (S' : State V) : 0 ≤ step a D μ S' := by
   classical
   unfold step
@@ -211,7 +211,7 @@ private lemma inv_next {H : Finset (Finset V)} {S : State V} (hS : Inv H S) (ω 
     rw [mem_union] at hg
     rcases hg with hg | hg
     · exact h4 f (alive_subset _ ω hf) g hg
-    · exact disjoint_alive_acc _ ω f hf g hg
+    · exact disjoint_alive_acc f hf g hg
 
 /-! ## Properties of the process -/
 
@@ -249,7 +249,7 @@ private lemma beta_nonneg (t : ℕ) : 0 ≤ beta r K U a D lam t := by
 
 private lemma proc_nonneg (P : Params H r K U a D lam) : ∀ t S, 0 ≤ proc H a D t S
   | 0, S => by simp only [proc]; split_ifs <;> norm_num
-  | t + 1, S => step_nonneg _ _ (P.ha t) (proc_nonneg P t) S
+  | t + 1, S => step_nonneg _ (P.ha t) (proc_nonneg P t) S
 
 private lemma proc_sum (P : Params H r K U a D lam) : ∀ t, ∑ S, proc H a D t S = 1
   | 0 => by simp [proc]
@@ -266,7 +266,7 @@ private lemma proc_sum (P : Params H r K U a D lam) : ∀ t, ∑ S, proc H a D t
           · rw [mul_one]
       _ = 1 := proc_sum P t
 
-private lemma proc_inv (P : Params H r K U a D lam) : ∀ t S, proc H a D t S ≠ 0 → Inv H S
+private lemma proc_inv (P : Params H r K U a D lam) : ∀ {t S}, proc H a D t S ≠ 0 → Inv H S
   | 0, S => by
     intro h
     simp only [proc] at h
@@ -285,7 +285,7 @@ private lemma proc_inv (P : Params H r K U a D lam) : ∀ t S, proc H a D t S �
     refine sum_eq_zero fun S _ => ?_
     by_cases hμ : proc H a D t S = 0
     · rw [hμ, zero_mul]
-    · have hS := proc_inv P t S hμ
+    · have hS := proc_inv P hμ
       split_ifs with hg hSS
       · have : (fun ω => if next S ω = S' then (1 : ℝ) else 0) = fun _ => 0 := by
           funext ω
@@ -332,17 +332,17 @@ private lemma alive_ge (P : Params H r K U a D lam) {e : Finset V} (he : e ∈ H
       have hb := beta_nonneg (r := r) (K := K) (U := U) (a := a) (D := D) (lam := lam) t
       by_cases hμ : proc H a D t S = 0
       · simp [hμ]
-      have hS := proc_inv P t S hμ
+      have hS := proc_inv P hμ
       rw [mul_assoc, ← mul_sub]
       apply mul_le_mul_of_nonneg_left _ hμ0
       by_cases hg : Good (D t) S.1
       · rw [ite_eq_left hg]
         by_cases heS : e ∈ S.1
         · rw [ite_eq_left ⟨heS, hg⟩, one_mul]
-          have hround := round_alive_good_ge S.1 (P.ha t) (P.hD t) r P.hr (P.uni_of_sub hS.1)
-            hg K P.hK (P.cod_of_sub hS.1) (lam t) (D (t + 1)) (P.hlam t) (P.hstep t) U
+          have hround := round_alive_good_ge (P.ha t) (P.hD t) P.hr (P.uni_of_sub hS.1)
+            hg P.hK (P.cod_of_sub hS.1) (P.hlam t) (P.hstep t)
             (fun f hf => P.hU f (hS.1 hf)) heS
-          rw [← pProb_eq_pE _ _ (fun ω h => ite_eq_left h) (fun ω h => ite_eq_right h)]
+          rw [← pProb_eq_pE (fun ω h => ite_eq_left h) (fun ω h => ite_eq_right h)]
           exact hround
         · rw [ite_eq_right (fun h => heS h.1), zero_mul, zero_sub]
           have := pE_nonneg (roundP_isPMF S.1 (P.ha t) (D t))
@@ -395,7 +395,7 @@ private lemma inM_ge (P : Params H r K U a D lam) {e : Finset V} (he : e ∈ H) 
       have hμ0 := proc_nonneg P T S
       by_cases hμ : proc H a D T S = 0
       · simp [hμ]
-      have hS := proc_inv P T S hμ
+      have hS := proc_inv P hμ
       rw [mul_assoc, ← mul_add]
       apply mul_le_mul_of_nonneg_left _ hμ0
       by_cases hg : Good (D T) S.1
@@ -415,10 +415,10 @@ private lemma inM_ge (P : Params H r K U a D lam) {e : Finset V} (he : e ∈ H) 
               fun ω => if e ∈ acc S.1 ω then 1 else 0 := by
             funext ω
             simp [next, heM]
-          rw [heq, ← pProb_eq_pE _ _ (fun ω h => ite_eq_left h) (fun ω h => ite_eq_right h)]
+          rw [heq, ← pProb_eq_pE (fun ω h => ite_eq_left h) (fun ω h => ite_eq_right h)]
           by_cases heA : e ∈ S.1
           · rw [ite_eq_left ⟨heA, hg⟩, one_mul]
-            exact prob_acc_ge S.1 (D T) (P.ha T) heA hne r (P.huni e he) (fun u _ => hg u)
+            exact prob_acc_ge (P.ha T) heA hne (P.huni e he) (fun u _ => hg u)
           · rw [ite_eq_right (fun h => heA h.1), zero_mul]
             exact pProb_nonneg (roundP_isPMF _ (P.ha T) _) _
       · rw [ite_eq_right hg, ite_eq_right (fun h : e ∈ S.1 ∧ Good (D T) S.1 => hg h.2),
@@ -446,11 +446,11 @@ lemma outM_sum (P : Params H r K U a D lam) (T : ℕ) : ∑ M, outM H a D T M = 
   unfold outM
   rw [sum_comm, ← proc_sum P T, ← Fintype.sum_prod_type']
 
-lemma outM_support (P : Params H r K U a D lam) (T : ℕ) (M : Finset (Finset V))
+lemma outM_support (P : Params H r K U a D lam) {T : ℕ} {M : Finset (Finset V)}
     (h : outM H a D T M ≠ 0) : IsMatching M ∧ M ⊆ H := by
   unfold outM at h
   obtain ⟨_, _, hA⟩ := exists_ne_zero_of_sum_ne_zero h
-  have := proc_inv P T _ hA
+  have := proc_inv P hA
   exact ⟨this.2.2.1, this.2.1⟩
 
 open Classical in

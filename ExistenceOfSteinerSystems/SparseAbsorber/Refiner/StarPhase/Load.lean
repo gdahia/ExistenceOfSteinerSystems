@@ -36,8 +36,8 @@ variable {α β ι κ : Type} [DecidableEq α] [DecidableEq β]
   [DecidableEq ι] [DecidableEq κ]
 
 omit [DecidableEq ι] [DecidableEq κ] in
-private lemma biUnion_map_preserving_support (p : ι → Finset α) (p' : κ → Finset α)
-    (f : ι ↪ κ) (hf : ∀ i, p' (f i) = p i) (Q : Finset ι) :
+private lemma biUnion_map_preserving_support {p : ι → Finset α} {p' : κ → Finset α}
+    {f : ι ↪ κ} (hf : ∀ i, p' (f i) = p i) (Q : Finset ι) :
     (Q.map f).biUnion p' = Q.biUnion p := by
   ext v
   simp only [mem_biUnion, mem_map]
@@ -48,8 +48,8 @@ private lemma biUnion_map_preserving_support (p : ι → Finset α) (p' : κ →
     exact ⟨f i, ⟨i, hi, rfl⟩, (hf i).symm ▸ hv⟩
 
 omit [DecidableEq ι] [DecidableEq κ] in
-lemma refinementVertexDegree_map_labels (p : ι → Finset α) (p' : κ → Finset α)
-    (f : ι ↪ κ) (hf : ∀ i, p' (f i) = p i) (H : Finset (Finset ι)) (v : α) :
+lemma refinementVertexDegree_map_labels {p : ι → Finset α} {p' : κ → Finset α}
+    {f : ι ↪ κ} (hf : ∀ i, p' (f i) = p i) (H : Finset (Finset ι)) (v : α) :
     refinementVertexDegree p' (H.map (mapEmbedding f).toEmbedding) v =
       refinementVertexDegree p H v := by
   unfold refinementVertexDegree
@@ -57,7 +57,7 @@ lemma refinementVertexDegree_map_labels (p : ι → Finset α) (p' : κ → Fins
   congr 1
   ext Q
   simp only [mem_filter, Function.comp_apply, RelEmbedding.coe_toEmbedding, mapEmbedding_apply,
-    biUnion_map_preserving_support p p' f hf Q]
+    biUnion_map_preserving_support hf Q]
 
 omit [DecidableEq ι] in
 private lemma refinementVertexDegree_map_vertices_le [Fintype α]
@@ -81,12 +81,12 @@ private lemma refinementVertexDegree_map_vertices_le [Fintype α]
 
 omit [DecidableEq ι] in
 lemma labeledPairDegree_map_vertices_le_weight [Fintype α]
-    (p : ι → Finset α) (E : Finset ι) (f : α → β)
-    (hf : ∀ i ∈ E, Set.InjOn f (p i)) (C : ℕ) (w : α → ℕ)
+    {p : ι → Finset α} {E : Finset ι} {f : α → β}
+    (hf : ∀ i ∈ E, Set.InjOn f (p i)) {C : ℕ} {w : α → ℕ}
     (hw : ∀ a, labeledPairDegree p E a ≤ C * w a) (v : β) :
     labeledPairDegree (fun i => (p i).image f) E v ≤
       C * ∑ a ∈ (univ : Finset α).filter (f · = v), w a := by
-  rw [labeledPairDegree_map_vertices p E f hf v, mul_sum]
+  rw [labeledPairDegree_map_vertices hf v, mul_sum]
   apply (sum_le_sum (fun a _ => hw a)).trans
   apply sum_le_sum_of_subset_of_nonneg
   · intro a ha
@@ -96,8 +96,8 @@ lemma labeledPairDegree_map_vertices_le_weight [Fintype α]
 
 omit [DecidableEq ι] in
 lemma refinementVertexDegree_map_vertices_le_weight [Fintype α]
-    (p : ι → Finset α) (H : Finset (Finset ι)) (f : α → β)
-    (C : ℕ) (w : α → ℕ) (hw : ∀ a, refinementVertexDegree p H a ≤ C * w a)
+    {p : ι → Finset α} {H : Finset (Finset ι)} (f : α → β)
+    {C : ℕ} {w : α → ℕ} (hw : ∀ a, refinementVertexDegree p H a ≤ C * w a)
     (v : β) :
     refinementVertexDegree (fun i => (p i).image f) H v ≤
       C * ∑ a ∈ (univ : Finset α).filter (f · = v), w a := by
@@ -144,8 +144,8 @@ lemma localStarFamily_vertex_weight {m q M D : ℕ}
     rw [localStarFamily_leaf_participation]
     simpa [starPhaseVertexWeight] using hD v
 
-lemma star_center_divisibility {k : ℕ} (p : ι → Finset α)
-    {X S L : Finset ι} (c : α) (hc : X.filter (c ∈ p ·) = S)
+lemma star_center_divisibility {k : ℕ} {p : ι → Finset α}
+    {X S L : Finset ι} {c : α} (hc : X.filter (c ∈ p ·) = S)
     (hL : L ⊆ X) (hdiv : IsLabeledPairDivisible k p L) :
     k - 1 ∣ (L ∩ S).card := by
   have heq : L ∩ S = L.filter (c ∈ p ·) := by

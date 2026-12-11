@@ -41,7 +41,7 @@ open Finset
 variable {α : Type*} [DecidableEq α] [Fintype α]
 
 private lemma card_high_degree_le {G : Finset (Finset α)}
-    (hG : Pseudorandom.IsUniform G 2) (T Z : ℕ) (hT : 0 < T)
+    (hG : Pseudorandom.IsUniform G 2) {T Z : ℕ} (hT : 0 < T)
     (hsize : 2 * G.card ≤ T * Z) :
     (univ.filter (fun v => T < Pseudorandom.degree G v)).card ≤ Z := by
   let W := univ.filter (fun v => T < Pseudorandom.degree G v)
@@ -65,10 +65,10 @@ omit [Fintype α] in
 at its prescribed roots. -/
 private lemma degree_union_le_root_load {β : Type*} [Fintype β]
     (f : β ↪ α) {t M T : ℕ}
-    (G : Finset (Finset α)) (A : Finset (Finset (β ⊕ Fin t)))
-    (g : β ⊕ Fin t ↪ α) (hroot : ∀ a, g (Sum.inl a) = f a)
+    {G : Finset (Finset α)} {A : Finset (Finset (β ⊕ Fin t))}
+    {g : β ⊕ Fin t ↪ α} (hroot : ∀ a, g (Sum.inl a) = f a)
     (hfresh : ∀ b, Pseudorandom.degree G (g (Sum.inr b)) ≤ T)
-    (hcard : A.card ≤ M) (load : α → ℕ)
+    (hcard : A.card ≤ M) {load : α → ℕ}
     (hload : ∀ v, Pseudorandom.degree G v ≤ T + M + M * load v) :
     ∀ v, Pseudorandom.degree (G ∪ A.map (mapEmbedding g).toEmbedding) v ≤
       T + M + M * (load v + if v ∈ univ.map f then 1 else 0) := by
@@ -98,10 +98,10 @@ private lemma degree_union_le_root_load {β : Type*} [Fintype β]
 /-- Simultaneously embed private rooted pair graphs with a bounded accumulated
 load. The numerical assumptions reserve space for the high-degree vertices
 and for all neighbours of each new gadget. -/
-theorem exists_private_pair_embeddings {ι : Type*} (I : Finset ι) (S : ι → Finset α)
-    (t s M T Z D d : ℕ)
-    (A : (i : ι) → Finset (Finset ((S i) ⊕ Fin t)))
-    (F : Finset (Finset α))
+theorem exists_private_pair_embeddings {ι : Type*} {I : Finset ι} {S : ι → Finset α}
+    {t s M T Z D d : ℕ}
+    {A : (i : ι) → Finset (Finset ((S i) ⊕ Fin t))}
+    {F : Finset (Finset α)}
     (hF : Pseudorandom.IsUniform F 2)
     (hFD : ∀ v, Pseudorandom.degree F v ≤ D)
     (hS : ∀ i ∈ I, (S i).card ≤ s)
@@ -153,7 +153,7 @@ theorem exists_private_pair_embeddings {ι : Type*} (I : Finset ι) (S : ι → 
       obtain ⟨e, heA, rfl⟩ := mem_map.mp he
       simpa using hA j (mem_insert_of_mem hj) e heA
     let W : Finset α := univ.filter (fun v => T < Pseudorandom.degree U v)
-    have hW : W.card ≤ Z := card_high_degree_le hU T Z hT (by
+    have hW : W.card ≤ Z := card_high_degree_le hU hT (by
       exact (Nat.mul_le_mul_left 2 hUc).trans (by nlinarith [hbudgetI]))
     have hFU : Pseudorandom.IsUniform (F ∪ U) 2 := by
       intro e he
@@ -176,7 +176,7 @@ theorem exists_private_pair_embeddings {ι : Type*} (I : Finset ι) (S : ι → 
       have hm := Nat.mul_le_mul_right (2 * (D + T + M + M * d)) hsi
       nlinarith
     obtain ⟨g, hgroot, hgW, hgavoid⟩ := exists_rooted_embedding_avoiding_pairs
-      f W (F ∪ U) t (D + T + M + M * d) hFU hFUD hsizei
+      f hFU hFUD hsizei
     let B := (A i).map (mapEmbedding g).toEmbedding
     have hBdisj : Disjoint B (F ∪ U) := by
       apply disjoint_left.mpr
@@ -220,8 +220,8 @@ theorem exists_private_pair_embeddings {ι : Type*} (I : Finset ι) (S : ι → 
       have hlow : ∀ b, Pseudorandom.degree U (g (Sum.inr b)) ≤ T := by
         intro b
         exact le_of_not_gt (fun hb => hgW b (mem_filter.mpr ⟨mem_univ _, hb⟩))
-      have hstep := degree_union_le_root_load f U (A i) g hgroot hlow
-        (hAc i (mem_insert_self _ _)) (fun v => (I.filter (v ∈ S ·)).card) hload v
+      have hstep := degree_union_le_root_load f hgroot hlow
+        (hAc i (mem_insert_self _ _)) hload v
       have hf : (univ.map f : Finset α) = S i := by
         ext x
         simp only [mem_map, mem_univ, true_and, f, Function.Embedding.subtype_apply]

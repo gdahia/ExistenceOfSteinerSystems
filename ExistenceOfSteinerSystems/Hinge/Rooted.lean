@@ -35,7 +35,7 @@ variable {α β : Type*} [DecidableEq α] [DecidableEq β]
 /-- Attach a hinge along both roots, with no old vertices outside their union. -/
 theorem IsCliqueHinge.attach {k : ℕ} {s t e : Finset α} {H : Finset (Finset α)}
     (h : IsCliqueHinge k s t e H)
-    (u v d : Finset β) (hu : u.card = k) (hv : v.card = k)
+    {u v d : Finset β} (hu : u.card = k) (hv : v.card = k)
     (hd : d.card = 2) (huv : u ∩ v = d) :
     ∃ K : Finset (Finset (β ⊕ α)),
       IsCliqueHinge k (u.map Function.Embedding.inl) (v.map Function.Embedding.inl)
@@ -46,7 +46,7 @@ theorem IsCliqueHinge.attach {k : ℕ} {s t e : Finset α} {H : Finset (Finset �
       rw [h.intersection]
       exact mem_singleton_self e
     exact (mem_powersetCard.mp (mem_inter.mp hm).1).2
-  obtain ⟨f, hfs, hft, _, hold⟩ := exists_two_root_embedding s t u v
+  obtain ⟨f, hfs, hft, _, hold⟩ := exists_two_root_embedding
     (h.left_card.trans hu.symm) (h.right_card.trans hv.symm)
     (by rw [h.vertex_intersection, huv, he, hd])
   have hfe : e.map f = d.map Function.Embedding.inl := by
@@ -60,19 +60,19 @@ theorem IsCliqueHinge.attach {k : ℕ} {s t e : Finset α} {H : Finset (Finset �
 
 /-- Any two cliques sharing one pair admit a hinge on a finite extension.
 The only old vertices used are in the prescribed roots. -/
-theorem exists_rooted_hinge (k : ℕ) (hk : 3 ≤ k)
-    (s t e : Finset β) (hs : s.card = k) (ht : t.card = k)
+theorem exists_rooted_hinge {k : ℕ} (hk : 3 ≤ k)
+    {s t e : Finset β} (hs : s.card = k) (ht : t.card = k)
     (he : e.card = 2) (hst : s ∩ t = e) :
     ∃ p : ℕ, p.Prime ∧ p ≤ 2 * k ∧ ∃ H : Finset (Finset (β ⊕ (Fin k × ZMod p))),
       IsCliqueHinge k (s.map Function.Embedding.inl) (t.map Function.Embedding.inl)
         (e.map Function.Embedding.inl) H ∧
       ∀ q ∈ H, ∀ b, Sum.inl b ∈ q → b ∈ s ∪ t := by
   classical
-  obtain ⟨p, hp, hpk, u, A, hA⟩ := exists_orthogonal_booster k hk
+  obtain ⟨p, hp, hpk, u, A, hA⟩ := exists_orthogonal_booster hk
   obtain ⟨d, hd⟩ := powersetCard_nonempty.mpr
     (show 2 ≤ u.card by rw [hA.root_card]; omega)
   obtain ⟨v, hH⟩ := hA.exists_hinge (by omega) hd
-  obtain ⟨H, hh, hv⟩ := hH.attach s t e hs ht he hst
+  obtain ⟨H, hh, hv⟩ := hH.attach hs ht he hst
   exact ⟨p, hp, hpk, H, hh, hv⟩
 
 end ExistenceOfSteinerSystems

@@ -50,7 +50,7 @@ private lemma exists_isCliqueDecomposition_of_dvd {q n : ℕ} (hq : 3 ≤ q)
 /-- **Wilson's theorem for clique decompositions.** For each `q ≥ 2` and every
 `n ≥ 2 ^ 2 ^ (2 ^ 10 * q ^ 3)`, the complete graph on `Fin n` has a decomposition into cliques of
 size `q` if and only if `q - 1 ∣ n - 1` and `q.choose 2 ∣ n.choose 2`. -/
-theorem exists_isCliqueDecomposition_iff_dvd (q : ℕ) (hq : 2 ≤ q) {n : ℕ}
+theorem exists_isCliqueDecomposition_iff_dvd {q n : ℕ} (hq : 2 ≤ q)
     (hn : 2 ^ 2 ^ (2 ^ 10 * q ^ 3) ≤ n) :
     (∃ 𝒞 : Set (Finset (Fin n)), (⊤ : SimpleGraph (Fin n)).IsCliqueDecomposition q 𝒞) ↔
       q - 1 ∣ n - 1 ∧ q.choose 2 ∣ n.choose 2 := by
@@ -63,11 +63,11 @@ theorem exists_isCliqueDecomposition_iff_dvd (q : ℕ) (hq : 2 ≤ q) {n : ℕ}
 /-- **Wilson's theorem for clique decompositions.** For each `q ≥ 2`, eventually in `n`, the
 complete graph on `Fin n` has a decomposition into cliques of size `q` exactly when the two
 divisibility conditions hold. -/
-theorem eventually_exists_isCliqueDecomposition_iff_dvd (q : ℕ) (hq : 2 ≤ q) :
+theorem eventually_exists_isCliqueDecomposition_iff_dvd {q : ℕ} (hq : 2 ≤ q) :
     ∀ᶠ n : ℕ in Filter.atTop,
       (∃ 𝒞 : Set (Finset (Fin n)), (⊤ : SimpleGraph (Fin n)).IsCliqueDecomposition q 𝒞) ↔
         q - 1 ∣ n - 1 ∧ q.choose 2 ∣ n.choose 2 :=
-  eventually_atTop.2 ⟨_, fun _ ↦ exists_isCliqueDecomposition_iff_dvd q hq⟩
+  eventually_atTop.2 ⟨_, fun _ ↦ exists_isCliqueDecomposition_iff_dvd hq⟩
 
 /-- The threshold `c` works for the clique decomposition theorem: for every order at least `c`,
 the complete graph has a decomposition into cliques of size `q` exactly when the two divisibility
@@ -81,20 +81,20 @@ noncomputable instance instDecidableIsCliqueDecompositionThreshold (q : ℕ) :
   fun _ => Classical.propDecidable _
 
 /-- Some threshold works for the clique decomposition theorem. -/
-private theorem exists_isCliqueDecompositionThreshold (q : ℕ) (hq : 2 ≤ q) :
+private theorem exists_isCliqueDecompositionThreshold {q : ℕ} (hq : 2 ≤ q) :
     ∃ c : ℕ, IsCliqueDecompositionThreshold q c :=
-  ⟨_, fun _ ↦ exists_isCliqueDecomposition_iff_dvd q hq⟩
+  ⟨_, fun _ ↦ exists_isCliqueDecomposition_iff_dvd hq⟩
 
 /-- The least `n₀` such that the equivalence of `exists_isCliqueDecomposition_iff_dvd` holds for
 every `n ≥ n₀`. -/
 noncomputable def cliqueDecompositionThreshold (q : ℕ) (hq : 2 ≤ q) : ℕ :=
-  Nat.find (exists_isCliqueDecompositionThreshold q hq)
+  Nat.find (exists_isCliqueDecompositionThreshold hq)
 
 /-- The decomposition exists at every order at least `cliqueDecompositionThreshold q`. -/
-theorem exists_isCliqueDecomposition_iff_dvd_of_ge (q : ℕ) (hq : 2 ≤ q) (n : ℕ)
+theorem exists_isCliqueDecomposition_iff_dvd_of_ge {q n : ℕ} (hq : 2 ≤ q)
     (hn : n ≥ cliqueDecompositionThreshold q hq) :
     (∃ 𝒞 : Set (Finset (Fin n)), (⊤ : SimpleGraph (Fin n)).IsCliqueDecomposition q 𝒞) ↔
       q - 1 ∣ n - 1 ∧ q.choose 2 ∣ n.choose 2 :=
-  (Nat.find_spec (exists_isCliqueDecompositionThreshold q hq)) n hn
+  (Nat.find_spec (exists_isCliqueDecompositionThreshold hq)) n hn
 
 end SimpleGraph

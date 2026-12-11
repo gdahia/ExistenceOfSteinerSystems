@@ -43,9 +43,11 @@ def privateEmbedding (i : ι) : α ⊕ β i ↪ α ⊕ (Σ j, β j) :=
 @[simp] private lemma privateEmbedding_old (i : ι) (a : α) :
     privateEmbedding β i (Sum.inl a) = Sum.inl a := rfl
 
-@[simp] private lemma privateEmbedding_fresh (i : ι) (b : β i) :
+variable {β} in
+@[simp] private lemma privateEmbedding_fresh {i : ι} (b : β i) :
     privateEmbedding (α := α) β i (Sum.inr b) = Sum.inr ⟨i, b⟩ := rfl
 
+variable {β} in
 lemma privateEmbedding_index {i j : ι} {x : α ⊕ β i} {b : β j}
     (h : privateEmbedding β i x = Sum.inr ⟨j, b⟩) : i = j := by
   cases x with
@@ -58,7 +60,8 @@ private lemma map_old_privateEmbedding (i : ι) (s : Finset α) :
   rw [map_map]
   rfl
 
-private lemma mem_map_privateEmbedding_old (i : ι) (S : Finset (α ⊕ β i)) (a : α) :
+variable {β} in
+private lemma mem_map_privateEmbedding_old {i : ι} (S : Finset (α ⊕ β i)) (a : α) :
     Sum.inl a ∈ S.map (privateEmbedding β i) ↔ Sum.inl a ∈ S := by
   constructor
   · intro h
@@ -71,9 +74,10 @@ private lemma mem_map_privateEmbedding_old (i : ι) (S : Finset (α ⊕ β i)) (
   · intro h
     exact mem_map.mpr ⟨Sum.inl a, h, rfl⟩
 
+variable {β} in
 /-- Distinct private tags force edge-disjointness. -/
 theorem private_graphs_disjoint
-    (G : ∀ i, Finset (Finset (α ⊕ β i)))
+    {G : ∀ i, Finset (Finset (α ⊕ β i))}
     (hfresh : ∀ i, ∀ q ∈ G i, ∃ b, Sum.inr b ∈ q)
     {i j : ι} (hij : i ≠ j) :
     Disjoint ((G i).map (mapEmbedding (privateEmbedding β i)).toEmbedding)
@@ -88,11 +92,12 @@ theorem private_graphs_disjoint
     rw [hqj]
     exact mem_map.mpr ⟨Sum.inr b, hb, rfl⟩
   obtain ⟨x, _, hx⟩ := mem_map.mp hb'
-  exact hij (privateEmbedding_index β hx).symm
+  exact hij (privateEmbedding_index hx).symm
 
+variable {β} in
 /-- A private gadget shares no edge with any graph on the old vertices. -/
-theorem private_graph_disjoint_old (i : ι)
-    (G : Finset (Finset (α ⊕ β i))) (F : Finset (Finset α))
+theorem private_graph_disjoint_old {i : ι}
+    {G : Finset (Finset (α ⊕ β i))} (F : Finset (Finset α))
     (hfresh : ∀ q ∈ G, ∃ b, Sum.inr b ∈ q) :
     Disjoint (G.map (mapEmbedding (privateEmbedding β i)).toEmbedding)
       (F.map (mapEmbedding Function.Embedding.inl).toEmbedding) := by
@@ -111,9 +116,10 @@ theorem private_graph_disjoint_old (i : ι)
 
 variable [Fintype α] [DecidableEq α] [DecidableEq ι] [∀ i, DecidableEq (β i)]
 
+variable {β} in
 /-- Private blocks intersect only on their old vertices. -/
 theorem private_sets_inter {i j : ι} (hij : i ≠ j)
-    (S : Finset (α ⊕ β i)) (T : Finset (α ⊕ β j)) (e f : Finset α)
+    {S : Finset (α ⊕ β i)} {T : Finset (α ⊕ β j)} {e f : Finset α}
     (hS : S ∩ univ.map Function.Embedding.inl = e.map Function.Embedding.inl)
     (hT : T ∩ univ.map Function.Embedding.inl = f.map Function.Embedding.inl) :
     S.map (privateEmbedding β i) ∩ T.map (privateEmbedding β j) =
@@ -134,8 +140,8 @@ theorem private_sets_inter {i j : ι} (hij : i ≠ j)
       obtain ⟨hs, ht⟩ := mem_inter.mp h
       obtain ⟨a, _, ha⟩ := mem_map.mp hs
       obtain ⟨b, _, hb⟩ := mem_map.mp ht
-      exact False.elim (hij ((privateEmbedding_index β ha).trans
-        (privateEmbedding_index β hb).symm))
+      exact False.elim (hij ((privateEmbedding_index ha).trans
+        (privateEmbedding_index hb).symm))
     · intro h
       obtain ⟨a, _, ha⟩ := mem_map.mp h
       cases ha

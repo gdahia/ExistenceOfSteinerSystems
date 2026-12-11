@@ -166,8 +166,8 @@ lemma sum_degree_le (A : Finset (Finset V)) (T : Finset V) :
   · omega
 
 /-- Two filters of the same finset that agree outside `B` differ in size by at most `#B`. -/
-lemma abs_card_filter_sub_le {β : Type*} (s : Finset β) (p q : β → Prop)
-    [DecidablePred p] [DecidablePred q] (B : Finset β)
+lemma abs_card_filter_sub_le {β : Type*} {s : Finset β} {p q : β → Prop}
+    [DecidablePred p] [DecidablePred q] {B : Finset β}
     (hB : ∀ x ∈ s, x ∉ B → (p x ↔ q x)) :
     |((s.filter p).card : ℝ) - (s.filter q).card| ≤ B.card := by
   classical
@@ -207,7 +207,7 @@ lemma codegree_mono {A B : Finset (Finset V)} (h : A ⊆ B) (u w : V) :
   card_le_card (filter_subset_filter _ h)
 
 /-- In an `r`-uniform hypergraph, `∑ w ∈ univ.erase v, codegree A v w = (r - 1) * degree A v`. -/
-lemma sum_codegree_erase [Fintype V] (A : Finset (Finset V)) (r : ℕ) (hA : IsUniform A r)
+lemma sum_codegree_erase [Fintype V] {A : Finset (Finset V)} {r : ℕ} (hA : IsUniform A r)
     (v : V) : ∑ w ∈ univ.erase v, codegree A v w = (r - 1) * degree A v := by
   simp_rw [codegree_eq_sum]
   rw [sum_comm, degree_eq_sum, mul_sum]

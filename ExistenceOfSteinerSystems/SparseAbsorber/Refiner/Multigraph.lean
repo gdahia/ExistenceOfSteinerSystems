@@ -65,7 +65,7 @@ lemma HasPairEdgeSignature.singleton (k : ℕ) (e : Finset α) :
 
 omit [DecidableEq ι] in
 /-- Pairwise private graphs have exactly additive degrees. -/
-private lemma degree_biUnion_eq (I : Finset ι) (G : ι → Finset (Finset α))
+private lemma degree_biUnion_eq {I : Finset ι} {G : ι → Finset (Finset α)}
     (hG : (I : Set ι).PairwiseDisjoint G) (v : α) :
     Pseudorandom.degree (I.biUnion G) v = ∑ i ∈ I, Pseudorandom.degree (G i) v := by
   unfold Pseudorandom.degree
@@ -80,7 +80,7 @@ private lemma degree_biUnion_eq (I : Finset ι) (G : ι → Finset (Finset α))
 omit [DecidableEq ι] in
 /-- Replacement preserves the two divisibility conditions. -/
 private theorem IsLabeledPairDivisible.replace {k : ℕ} {p : ι → Finset α} {E : Finset ι}
-    (h : IsLabeledPairDivisible k p E) (G : ι → Finset (Finset α))
+    (h : IsLabeledPairDivisible k p E) {G : ι → Finset (Finset α)}
     (hG : (E : Set ι).PairwiseDisjoint G)
     (hsig : ∀ i ∈ E, HasPairEdgeSignature k (p i) (G i)) :
     IsPairDivisible k (E.biUnion G) := by
@@ -91,14 +91,14 @@ private theorem IsLabeledPairDivisible.replace {k : ℕ} {p : ι → Finset α} 
     apply Nat.modEq_zero_iff_dvd.mp
     exact hm.trans (by simpa using h.1.modEq_zero_nat)
   · intro v
-    rw [degree_biUnion_eq E G hG v]
+    rw [degree_biUnion_eq hG v]
     have hm := Nat.ModEq.sum (fun i hi => (hsig i hi).degree v)
     apply Nat.modEq_zero_iff_dvd.mp
     exact hm.trans (by simpa only [← card_filter, labeledPairDegree] using (h.2 v).modEq_zero_nat)
 
 omit [DecidableEq ι] in
 /-- Disjoint sets of labels give disjoint graphs when all replacements are private. -/
-private lemma biUnion_disjoint_of_label_disjoint (E : Finset ι) (G : ι → Finset κ)
+private lemma biUnion_disjoint_of_label_disjoint {E : Finset ι} {G : ι → Finset κ}
     (hG : (E : Set ι).PairwiseDisjoint G) {Q T : Finset ι}
     (hQ : Q ⊆ E) (hT : T ⊆ E) (hQT : Disjoint Q T) :
     Disjoint (Q.biUnion G) (T.biUnion G) := by
@@ -114,9 +114,9 @@ refiner, but divisibility and disjointness count edge labels. -/
 structure IsLabeledPairRefiner (k : ℕ) (p : ι → Finset α) (R X : Finset ι)
     (H : Finset (Finset ι)) : Prop where
   disjoint : Disjoint R X
-  divisible : ∀ Q ∈ H, IsLabeledPairDivisible k p Q
-  subset : ∀ Q ∈ H, Q ⊆ X ∪ R
-  refine : ∀ L ⊆ X, IsLabeledPairDivisible k p L →
+  divisible : ∀ ⦃Q⦄, Q ∈ H → IsLabeledPairDivisible k p Q
+  subset : ∀ ⦃Q⦄, Q ∈ H → Q ⊆ X ∪ R
+  refine : ∀ ⦃L⦄, L ⊆ X → IsLabeledPairDivisible k p L →
     ∃ J ⊆ H, (J : Set (Finset ι)).PairwiseDisjoint id ∧ J.biUnion id = R ∪ L
 
 /-- Finite unions of replaced label sets commute with taking a family union. -/
@@ -128,7 +128,7 @@ private lemma biUnion_image_biUnion (J : Finset (Finset ι)) (G : ι → Finset 
 
 omit [DecidableEq ι] in
 /-- Injective support maps identify labeled and ordinary divisibility. -/
-lemma labeledPairDivisible_iff_image {k : ℕ} (p : ι → Finset α) (E : Finset ι)
+lemma labeledPairDivisible_iff_image {k : ℕ} {p : ι → Finset α} {E : Finset ι}
     (hp : Set.InjOn p E) : IsLabeledPairDivisible k p E ↔ IsPairDivisible k (E.image p) := by
   have hc : (E.image p).card = E.card := card_image_of_injOn hp
   have hd (v : α) : Pseudorandom.degree (E.image p) v = labeledPairDegree p E v := by
@@ -140,7 +140,7 @@ lemma labeledPairDivisible_iff_image {k : ℕ} (p : ι → Finset α) (E : Finse
 omit [DecidableEq ι] in
 /-- Every simple subgraph of the supported input graph is the image of a
 unique corresponding subset of input labels. -/
-private lemma exists_labeled_subgraph (p : ι → Finset α) (X : Finset ι)
+private lemma exists_labeled_subgraph {p : ι → Finset α} {X : Finset ι}
     {L : Finset (Finset α)} (hL : L ⊆ X.image p) :
     ∃ Q ⊆ X, Q.image p = L := by
   refine ⟨X.filter (p · ∈ L), filter_subset _ _, ?_⟩
@@ -157,7 +157,7 @@ private lemma exists_labeled_subgraph (p : ι → Finset α) (X : Finset ι)
 labeled refiner into an ordinary pair refiner. Original input edges are kept. -/
 theorem IsLabeledPairRefiner.replace {k : ℕ} {p : ι → Finset α} {R X : Finset ι}
     {H : Finset (Finset ι)} (h : IsLabeledPairRefiner k p R X H)
-    (G : ι → Finset (Finset α)) (hG : ((X ∪ R : Finset ι) : Set ι).PairwiseDisjoint G)
+    {G : ι → Finset (Finset α)} (hG : ((X ∪ R : Finset ι) : Set ι).PairwiseDisjoint G)
     (hsig : ∀ i ∈ X ∪ R, HasPairEdgeSignature k (p i) (G i))
     (hX : ∀ i ∈ X, G i = {p i}) (hp : Set.InjOn p X) :
     IsPairRefiner k (R.biUnion G) (X.image p) (H.image (fun Q => Q.biUnion G)) := by
@@ -172,34 +172,34 @@ theorem IsLabeledPairRefiner.replace {k : ℕ} {p : ι → Finset α} {R X : Fin
       exact ⟨i, hi, by rw [hX i (hQ hi)]; exact mem_singleton_self _⟩
   constructor
   · rw [← himage X Subset.rfl]
-    exact biUnion_disjoint_of_label_disjoint (X ∪ R) G hG
+    exact biUnion_disjoint_of_label_disjoint hG
       subset_union_right subset_union_left h.disjoint
   · intro Q hQ
     obtain ⟨Q, hQH, rfl⟩ := mem_image.mp hQ
-    exact (h.divisible Q hQH).replace G
-      (fun i hi j hj hij => hG (h.subset Q hQH hi) (h.subset Q hQH hj) hij)
-      (fun i hi => hsig i (h.subset Q hQH hi))
+    exact (h.divisible hQH).replace
+      (fun i hi j hj hij => hG (h.subset hQH hi) (h.subset hQH hj) hij)
+      (fun i hi => hsig i (h.subset hQH hi))
   · intro Q hQ
     obtain ⟨Q, hQH, rfl⟩ := mem_image.mp hQ
     intro e he
     obtain ⟨i, hi, hei⟩ := mem_biUnion.mp he
-    rcases mem_union.mp (h.subset Q hQH hi) with hiX | hiR
+    rcases mem_union.mp (h.subset hQH hi) with hiX | hiR
     · apply mem_union_left
       rw [hX i hiX, mem_singleton] at hei
       exact mem_image.mpr ⟨i, hiX, hei.symm⟩
     · exact mem_union_right _ (mem_biUnion.mpr ⟨i, hiR, hei⟩)
   · intro L hL hdiv
-    obtain ⟨Q, hQ, hQL⟩ := exists_labeled_subgraph p X hL
+    obtain ⟨Q, hQ, hQL⟩ := exists_labeled_subgraph hL
     have hQdiv : IsLabeledPairDivisible k p Q :=
-      (labeledPairDivisible_iff_image p Q (hp.mono hQ)).mpr (hQL ▸ hdiv)
-    obtain ⟨J, hJH, hJdisj, hJcover⟩ := h.refine Q hQ hQdiv
+      (labeledPairDivisible_iff_image (E := Q) (hp.mono hQ)).mpr (hQL ▸ hdiv)
+    obtain ⟨J, hJH, hJdisj, hJcover⟩ := h.refine hQ hQdiv
     refine ⟨J.image (fun P => P.biUnion G), image_subset_image hJH, ?_, ?_⟩
     · intro U hU V hV hUV
       obtain ⟨U, hUJ, rfl⟩ := mem_image.mp hU
       obtain ⟨V, hVJ, rfl⟩ := mem_image.mp hV
       have huv : U ≠ V := fun huv => hUV (congrArg (fun P => P.biUnion G) huv)
-      exact biUnion_disjoint_of_label_disjoint (X ∪ R) G hG
-        (h.subset U (hJH hUJ)) (h.subset V (hJH hVJ)) (hJdisj hUJ hVJ huv)
+      exact biUnion_disjoint_of_label_disjoint hG
+        (h.subset (hJH hUJ)) (h.subset (hJH hVJ)) (hJdisj hUJ hVJ huv)
     · rw [biUnion_image_biUnion, hJcover, union_biUnion, himage Q hQ, hQL]
 
 end ExistenceOfSteinerSystems

@@ -195,7 +195,7 @@ lemma exists_of_pProb_lt_one (hP : IsPMF P) {S : (ι → α) → Prop} (h : pPro
   linarith
 
 /-- A probability is the expectation of any indicator function of the event. -/
-lemma pProb_eq_pE (S : (ι → α) → Prop) (g : (ι → α) → ℝ) (h1 : ∀ ω, S ω → g ω = 1)
+lemma pProb_eq_pE {S : (ι → α) → Prop} {g : (ι → α) → ℝ} (h1 : ∀ ω, S ω → g ω = 1)
     (h0 : ∀ ω, ¬ S ω → g ω = 0) : pProb P S = pE P g := by
   classical
   unfold pProb
@@ -208,7 +208,8 @@ lemma pProb_eq_pE (S : (ι → α) → Prop) (g : (ι → α) → ℝ) (h1 : ∀
 lemma pProb_cylinder (hP : IsPMF P) (S : Finset ι) (x : ι → α) :
     pProb P (fun ω => ∀ i ∈ S, ω i = x i) = ∏ i ∈ S, P i (x i) := by
   classical
-  rw [pProb_eq_pE _ (fun ω => ∏ i, (if i ∈ S then (if ω i = x i then (1 : ℝ) else 0) else 1))]
+  rw [pProb_eq_pE
+    (g := fun ω => ∏ i, (if i ∈ S then (if ω i = x i then (1 : ℝ) else 0) else 1))]
   · rw [pE_prod (fun i a => if i ∈ S then (if a = x i then (1 : ℝ) else 0) else 1)]
     have : ∀ i, ∑ a, P i a * (if i ∈ S then (if a = x i then (1 : ℝ) else 0) else 1) =
         if i ∈ S then P i (x i) else 1 := by

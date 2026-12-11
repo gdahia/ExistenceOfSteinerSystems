@@ -53,30 +53,30 @@ private lemma IsCliqueHinge.left_integral_incidence {k : ℕ} (hk : 2 ≤ k)
 
 omit [Fintype α] in
 private lemma nonnegative_selected_remainder
-    (B : I → Finset (Finset α))
+    {B : I → Finset (Finset α)}
     (f : J ↪ (Σ i : I, {b : Finset α // b ∈ B i})) (b : Finset α) :
     0 ≤ (((∑ i, integerIndicator (B i)) - ∑ j, Pi.single (f j).2.val 1) :
       Finset α → ℤ) b := by
   simp only [Pi.sub_apply, Finset.sum_apply]
-  exact sub_nonneg.mpr (selected_block_coefficients_le B f b)
+  exact sub_nonneg.mpr (selected_block_coefficients_le f b)
 
 omit [Fintype α] in
 /-- The two global switching states. Every negative root incidence gets a
 hinge, while distinct positive ports account for the matched positive incidences. -/
 theorem signed_clique_switching [Finite α] {P N : Type*} [Fintype P] [Fintype N]
-    (k : ℕ) (hk : 2 ≤ k)
-    (sp : P → Finset α) (sn : N → Finset α)
-    (AP : P → Finset (Finset α)) (AN : N → Finset (Finset α))
+    {k : ℕ} (hk : 2 ≤ k)
+    {sp : P → Finset α} {sn : N → Finset α}
+    {AP : P → Finset (Finset α)} {AN : N → Finset (Finset α)}
     (hAP : ∀ i, IsOrthogonalBooster k (sp i) (AP i))
     (hAN : ∀ i, IsOrthogonalBooster k (sn i) (AN i))
-    (BP : P → Finset (Finset α)) (BN : N → Finset (Finset α))
+    {BP : P → Finset (Finset α)} {BN : N → Finset (Finset α)}
     (hBP : ∀ i, IsPairDecomposition k (AP i ∪ (sp i).powersetCard 2) (BP i))
     (hBN : ∀ i, IsPairDecomposition k (AN i ∪ (sn i).powersetCard 2) (BN i))
     (fP : J ↪ (Σ i : P, {b : Finset α // b ∈ BP i}))
     (fN : J ↪ (Σ i : N, {b : Finset α // b ∈ BN i}))
-    (edge : J → Finset α) (H : J → Finset (Finset α))
+    {edge : J → Finset α} {H : J → Finset (Finset α)}
     (hH : ∀ j, IsCliqueHinge k (fN j).2.val (fP j).2.val (edge j) (H j))
-    (A L : Finset (Finset α)) (hA : Pseudorandom.IsUniform A 2)
+    {A L : Finset (Finset α)} (hA : Pseudorandom.IsUniform A 2)
     (hL : Pseudorandom.IsUniform L 2) (hAL : Disjoint A L)
     (hAtotal : integerIndicator A =
       (∑ i, integerIndicator (AP i)) + (∑ i, integerIndicator (AN i)) +
@@ -117,13 +117,13 @@ theorem signed_clique_switching [Finite α] {P N : Type*} [Fintype P] [Fintype N
     rw [map_sum]
     apply sum_congr rfl
     intro j hj
-    rw [integralCliqueIncidence_single k ((hH j).left_card), ← integerIndicator_eq_sum_single]
+    rw [integralCliqueIncidence_single ((hH j).left_card), ← integerIndicator_eq_sum_single]
   have hPortP : C (∑ j, Pi.single (fP j).2.val 1) =
       ∑ j, integerIndicator ((fP j).2.val.powersetCard 2) := by
     rw [map_sum]
     apply sum_congr rfl
     intro j hj
-    rw [integralCliqueIncidence_single k ((hH j).right_card), ← integerIndicator_eq_sum_single]
+    rw [integralCliqueIncidence_single ((hH j).right_card), ← integerIndicator_eq_sum_single]
   have hLeft : C (∑ j, integerIndicator (HL j)) = (∑ j, integerIndicator (H j)) +
       (∑ j, integerIndicator ((fN j).2.val.powersetCard 2)) - ∑ j, Pi.single (edge j) 1 := by
     rw [map_sum, ← sum_add_distrib, ← sum_sub_distrib]
@@ -140,10 +140,10 @@ theorem signed_clique_switching [Finite α] {P N : Type*} [Fintype P] [Fintype N
       ∑ j, integerIndicator (HR j)
   have hnOff (b : Finset α) : 0 ≤ wOff b := by
     exact add_nonneg (add_nonneg (integerIndicator_sum_nonneg OP b)
-      (nonnegative_selected_remainder BN fN b)) (integerIndicator_sum_nonneg HL b)
+      (nonnegative_selected_remainder fN b)) (integerIndicator_sum_nonneg HL b)
   have hnOn (b : Finset α) : 0 ≤ wOn b := by
     exact add_nonneg (add_nonneg (integerIndicator_sum_nonneg ON b)
-      (nonnegative_selected_remainder BP fP b)) (integerIndicator_sum_nonneg HR b)
+      (nonnegative_selected_remainder fP b)) (integerIndicator_sum_nonneg HR b)
   have hOff : C wOff = integerIndicator A := by
     dsimp only [wOff]
     rw [map_add, map_add, map_sub, hOffP, hOnN, hPortN, hLeft, ← hnegative, hAtotal]
@@ -153,8 +153,8 @@ theorem signed_clique_switching [Finite α] {P N : Type*} [Fintype P] [Fintype N
     rw [map_add, map_add, map_sub, hOffN, hOnP, hPortP, hRight, ← hnegative,
       integerIndicator_union hAL, hAtotal, ← hbalance]
     abel
-  exact ⟨exists_pairDecomposition_of_nonnegative_incidence hA wOff (fun b _ => hnOff b) hOff,
+  exact ⟨exists_pairDecomposition_of_nonnegative_incidence hA (fun b _ => hnOff b) hOff,
     exists_pairDecomposition_of_nonnegative_incidence
-      (fun e he => (mem_union.mp he).elim (hA e) (hL e)) wOn (fun b _ => hnOn b) hOn⟩
+      (fun e he => (mem_union.mp he).elim (hA e) (hL e)) (fun b _ => hnOn b) hOn⟩
 
 end ExistenceOfSteinerSystems

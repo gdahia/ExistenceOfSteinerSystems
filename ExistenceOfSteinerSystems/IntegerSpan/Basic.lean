@@ -97,7 +97,7 @@ private lemma cliqueVector_union_pair {T : Finset α} {a b : α}
   abel
 
 /-- Four clique vectors cancel to an alternating four-cycle. -/
-private lemma cliqueVector_add_sub_sub_eq_four_cycle (T : Finset α) {a c i j : α}
+private lemma cliqueVector_add_sub_sub_eq_four_cycle {T : Finset α} {a c i j : α}
     (h : [a, c, i, j].Nodup) (hT : Disjoint T {a, c, i, j}) :
     cliqueVector (T ∪ {i, j}) + cliqueVector (T ∪ {a, c}) -
         cliqueVector (T ∪ {i, a}) - cliqueVector (T ∪ {j, c}) =
@@ -161,7 +161,7 @@ lemma sub (hw : HasBoundedCliqueCombination q M w) (hz : HasBoundedCliqueCombina
     HasBoundedCliqueCombination q (M + M') (w - z) := by
   simpa [sub_eq_add_neg] using hw.add hz.neg
 
-lemma sum {ι : Type*} (s : Finset ι) {M : ι → ℕ} {w : ι → Sym2 α → ℤ}
+lemma sum {ι : Type*} {s : Finset ι} {M : ι → ℕ} {w : ι → Sym2 α → ℤ}
     (h : ∀ i ∈ s, HasBoundedCliqueCombination q (M i) (w i)) :
     HasBoundedCliqueCombination q (∑ i ∈ s, M i) (∑ i ∈ s, w i) := by
   classical
@@ -211,7 +211,7 @@ lemma hasBoundedCliqueCombination_four_cycle {q : ℕ} (hq : 2 ≤ q)
   obtain ⟨T, hTsub, hTcard⟩ := Finset.exists_subset_card_eq havailable
   have hT : Disjoint T {a, c, i, j} :=
     Finset.disjoint_left.mpr (fun x hx hxroot ↦ (Finset.mem_compl.mp (hTsub hx)) hxroot)
-  rw [← cliqueVector_add_sub_sub_eq_four_cycle T h hT]
+  rw [← cliqueVector_add_sub_sub_eq_four_cycle h hT]
   simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil,
     List.nodup_nil, not_false_eq_true, and_true, not_or] at h
   refine ((HasBoundedCliqueCombination.add (M := 1) (M' := 1) ?_ ?_).sub (M' := 1) ?_).sub

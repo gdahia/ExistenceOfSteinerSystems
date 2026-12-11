@@ -35,7 +35,7 @@ open Finset
 The hypotheses are the numerical conditions from Ehard–Glock–Joos after substituting
 the exact clique counts. -/
 theorem exists_cliquePacking_with_local_leave_bound
-    (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (k : ℕ) (hk : 3 ≤ k) :
+    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) {k : ℕ} (hk : 3 ≤ k) :
     ∃ Δ₀ : ℝ, ∀ n : ℕ,
       let Δ : ℝ := (n - 2).choose (k - 2)
       let r : ℕ := k.choose 2
@@ -76,7 +76,7 @@ theorem exists_cliquePacking_with_local_leave_bound
   have hcod : ∀ e f, e ≠ f → (Pseudorandom.codegree H e f : ℝ) ≤ Δ ^ (1 - δ) := by
     intro e f hef
     apply le_trans _ hcode
-    have h := cliqueHypergraph_codegree_le V hk e f hef
+    have h := cliqueHypergraph_codegree_le V hk hef
     simp only [V, card_univ, Fintype.card_fin] at h
     exact_mod_cast h
   have hcard : (H.card : ℝ) ≤ Real.exp (Δ ^ ((δ / (50 * r ^ 2)) ^ 2)) := by
@@ -100,9 +100,9 @@ theorem exists_cliquePacking_with_local_leave_bound
     rw [hsum]
     exact hmass
   obtain ⟨M, hMH, hM, hleave⟩ :=
-    Pseudorandom.exists_matching_with_local_leave_bound δ hδ0 hδ1 (k.choose 2) hr hΔ
-      (Finset (Fin n)) H (cliqueHypergraph_uniform V k) hmax hcod hcard
-      (Fin n) S 0 hmin (by simpa using hn) hweights
+    Pseudorandom.exists_matching_with_local_leave_bound hδ0 hδ1 hr hΔ
+      (cliqueHypergraph_uniform V k) hmax hcod hcard
+      hmin (by simpa using hn) hweights
   obtain ⟨B, _, hB⟩ := cliqueHypergraph_matching_decomposition hMH hM
   refine ⟨M.biUnion id, B, ?_, hB, ?_⟩
   · intro e he

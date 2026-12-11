@@ -57,7 +57,7 @@ private lemma card_pairNeighbors_le {F : Finset (Finset α)}
       simp [Pseudorandom.degree, Nat.mul_comm]
 
 private lemma card_pairNeighbors_biUnion_le {F : Finset (Finset α)}
-    (hF : Pseudorandom.IsUniform F 2) (S : Finset α) (D : ℕ)
+    (hF : Pseudorandom.IsUniform F 2) (S : Finset α) {D : ℕ}
     (hD : ∀ v, Pseudorandom.degree F v ≤ D) :
     (S.biUnion (pairNeighbors F)).card ≤ 2 * S.card * D := by
   calc
@@ -93,8 +93,8 @@ private lemma subset_of_pairNeighbors_avoid {F : Finset (Finset α)}
 
 /-- Find fresh vertices that create no forbidden edge with the roots or one
 another. The forbidden set can include vertices with excessive embedding load. -/
-private theorem exists_fresh_vertices_avoiding_pairs (V S Z : Finset α)
-    (F : Finset (Finset α)) (t D : ℕ)
+private theorem exists_fresh_vertices_avoiding_pairs {V S Z : Finset α}
+    {F : Finset (Finset α)} {t D : ℕ}
     (hF : Pseudorandom.IsUniform F 2)
     (hD : ∀ v, Pseudorandom.degree F v ≤ D)
     (hsize : S.card + Z.card + t + 2 * (S.card + t) * D < V.card) :
@@ -110,7 +110,7 @@ private theorem exists_fresh_vertices_avoiding_pairs (V S Z : Finset α)
     have hW : W.card < V.card := by
       have hcST : (S ∪ T).card ≤ S.card + t := by
         simpa [hTc] using card_union_le S T
-      have hn := card_pairNeighbors_biUnion_le hF (S ∪ T) D hD
+      have hn := card_pairNeighbors_biUnion_le hF (S ∪ T) hD
       have hcW : W.card ≤ (S ∪ T).card + Z.card +
           ((S ∪ T).biUnion (pairNeighbors F)).card :=
         (card_union_le _ _).trans (Nat.add_le_add_right (card_union_le _ _) _)
@@ -142,7 +142,7 @@ omit [DecidableEq α] in
 avoids the existing graph; fresh vertices also avoid the specified set. -/
 theorem exists_rooted_embedding_avoiding_pairs {β : Type*}
     [DecidableEq β] [Fintype α] [Fintype β]
-    (f : α ↪ β) (Z : Finset β) (F : Finset (Finset β)) (t D : ℕ)
+    (f : α ↪ β) {Z : Finset β} {F : Finset (Finset β)} {t D : ℕ}
     (hF : Pseudorandom.IsUniform F 2)
     (hD : ∀ v, Pseudorandom.degree F v ≤ D)
     (hsize : Fintype.card α + Z.card + t +
@@ -154,7 +154,8 @@ theorem exists_rooted_embedding_avoiding_pairs {β : Type*}
   let S : Finset β := univ.map f
   have hSc : S.card = Fintype.card α := by simp [S]
   obtain ⟨T, _, hTc, hTdisj, hsafe⟩ :=
-    exists_fresh_vertices_avoiding_pairs univ S Z F t D hF hD (by simpa [hSc] using hsize)
+    exists_fresh_vertices_avoiding_pairs (V := univ) (S := S) (Z := Z) (t := t) hF hD
+      (by simpa [hSc] using hsize)
   let gT : Fin t ↪ β := (T.equivFinOfCardEq hTc).symm.toEmbedding.trans
     (Function.Embedding.subtype (fun x => x ∈ T))
   have hgT (b : Fin t) : gT b ∈ T :=

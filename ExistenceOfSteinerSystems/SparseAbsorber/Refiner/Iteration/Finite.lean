@@ -51,12 +51,12 @@ structure BoundedRefinement {α ι : Type} [DecidableEq α] [DecidableEq ι]
   /-- The family of labeled refinement pieces. -/
   family : Finset (Finset (ι ⊕ Fin m))
   old_support : ∀ i, support (Sum.inl i) = p i
-  fresh : ∀ i ∈ reserve, ∃ j, i = Sum.inr j
+  fresh : ∀ ⦃i⦄, i ∈ reserve → ∃ j, i = Sum.inr j
   refiner : IsLabeledPairRefinerWithRemainder k support reserve
     (X.map Function.Embedding.inl) remainder family
   participation : HasRefinementParticipation C reserve
     (X.map Function.Embedding.inl) remainder family
-  supported : ∀ i ∈ X.map Function.Embedding.inl ∪ reserve,
+  supported : ∀ ⦃i⦄, i ∈ X.map Function.Embedding.inl ∪ reserve →
     support i ∈ S.powersetCard 2
   remainder_card : remainder.card ≤ B
   degree_bound : ∀ v, (labeledPairDegree support reserve v : ℝ) ≤ b
@@ -102,17 +102,17 @@ private noncomputable def BoundedRefinement.prepend {k C B m : ℕ}
       ((X.map Function.Embedding.inl).map f ∪ R₁.map f) := by
     apply disjoint_left.mpr
     intro i hi hj
-    obtain ⟨j,rfl⟩ := r.fresh i hi
+    obtain ⟨j,rfl⟩ := r.fresh hi
     rw [← map_union] at hj
     obtain ⟨x,_,hx⟩ := mem_map.mp hj
     change Sum.inl x = Sum.inr j at hx
     cases hx
-  have hr₁ := hr.map_labels r.support f r.old_support
+  have hr₁ := hr.map_labels (f := f) r.old_support
   have hr' := hr₁.trans r.refiner hnew
   have hc' := HasRefinementParticipation.trans hr₁ r.refiner
     (hc.map_labels f) r.participation hnew
   have htransport : ∀ i, (r.support ∘ e.symm) (e i) = r.support i := by simp
-  have hr'' := hr'.map_labels (r.support ∘ e.symm) e.toEmbedding htransport
+  have hr'' := hr'.map_labels (f := e.toEmbedding) htransport
   have hc'' := hc'.map_labels e.toEmbedding
   rw [flattenExtension_map_old] at hr'' hc''
   refine ⟨m+r.m, r.support ∘ e.symm, R.map e.toEmbedding,
@@ -133,14 +133,14 @@ private noncomputable def BoundedRefinement.prepend {k C B m : ℕ}
       obtain ⟨z,hz⟩ := hfresh j hj
       rw [heq] at hz
       cases hz
-    · obtain ⟨z,hz⟩ := r.fresh _ hj
+    · obtain ⟨z,hz⟩ := r.fresh hj
       cases hz
   · intro i hi
     have hmap : X.map Function.Embedding.inl ∪ R.map e.toEmbedding =
         (((X.map Function.Embedding.inl).map f) ∪ R).map e.toEmbedding := by
       conv_rhs => rw [map_union]
       congr 1
-      exact (flattenExtension_map_old ι m r.m X).symm
+      exact (flattenExtension_map_old m r.m X).symm
     rw [hmap] at hi
     obtain ⟨j,hj,rfl⟩ := mem_map.mp hi
     change (r.support ∘ e.symm) (e j) ∈ S.powersetCard 2
@@ -155,14 +155,14 @@ private noncomputable def BoundedRefinement.prepend {k C B m : ℕ}
         change r.support (Sum.inl i) ∈ S.powersetCard 2
         rw [r.old_support]
         exact hs i (mem_union_right _ hi')
-      · obtain ⟨hz,hcard⟩ := mem_powersetCard.mp (r.supported j (mem_union_right _ hi))
+      · obtain ⟨hz,hcard⟩ := mem_powersetCard.mp (r.supported (mem_union_right _ hi))
         exact mem_powersetCard.mpr ⟨hz.trans hZS,hcard⟩
   · intro v
-    rw [labeledPairDegree_map_preserving_support _ _ _ htransport]
+    rw [labeledPairDegree_map_preserving_support htransport]
     have hdis : Disjoint (R₁.map f) r.reserve :=
       (hnew.mono_right subset_union_right).symm
     rw [labeledPairDegree_union _ hdis,
-      labeledPairDegree_map_preserving_support p₁ r.support f r.old_support,
+      labeledPairDegree_map_preserving_support (f := f) r.old_support,
       Nat.cast_add]
     exact add_le_add (hd v) (r.degree_bound v)
 
@@ -175,8 +175,8 @@ private noncomputable def BoundedRefinement.enlarge {k C B : ℕ} {p : ι → Fi
 
 theorem exists_bounded_refinement {k C s₀ : ℕ}
     (hC : 0 < C) (hs₀ : 0 < s₀) (hstep : WeakPairRefineDownStep k C s₀) :
-    ∀ s : ℕ, ∀ (α ι : Type) [Finite α] [DecidableEq α] [Finite ι] [DecidableEq ι]
-      (p : ι → Finset α) (X : Finset ι) (S : Finset α) (d : ℕ),
+    ∀ {s : ℕ}, ∀ {α ι : Type} [Finite α] [DecidableEq α] [Finite ι] [DecidableEq ι]
+      {p : ι → Finset α} {X : Finset ι} {S : Finset α} {d : ℕ},
       S.card = s →
       (∀ i ∈ X, p i ∈ S.powersetCard 2) →
       (∀ e, (X.filter (p · = e)).card ≤ multiplicityPacketSize k) →
@@ -193,14 +193,14 @@ theorem exists_bounded_refinement {k C s₀ : ℕ}
     let q := multiplicityPacketSize k
     by_cases hsmall : s < s₀
     · have hcard : X.card ≤ q*s₀.choose 2 :=
-        (labeled_pair_card_le_multiplicity p X S q hs hq).trans
+        (labeled_pair_card_le_multiplicity hs hq).trans
           (Nat.mul_le_mul_left q (Nat.choose_le_choose 2 (by omega)))
       exact ⟨BoundedRefinement.identity k C _ p X S _
         (refinerPotential_nonneg _ _ _ _) hs hcard⟩
     · let a := min d (q*(s-1))
       have hda (v : α) : labeledPairDegree p X v ≤ a := by
         apply le_min (hd v)
-        simpa [hScard] using labeled_pair_degree_le_multiplicity p X S q hs hq v
+        simpa [hScard] using labeled_pair_degree_le_multiplicity hs hq v
       obtain ⟨m,p₁,R₁,Y₁,H₁,Z,hp,hfresh,hr,hc,hs₁,hZS,hZcard,hY,hYq,hRdeg⟩ :=
         hstep α ι p X S a (by omega) hs hq hda
       have hZlt : Z.card < s := by rw [hScard] at hZcard; omega
@@ -213,12 +213,11 @@ theorem exists_bounded_refinement {k C s₀ : ℕ}
             labeledPairDegree p₁ (X.map Function.Embedding.inl ∪ R₁) v :=
           card_le_card (filter_subset_filter _ hr.remainder_subset)
         rw [labeledPairDegree_union p₁ hr.disjoint.symm,
-          labeledPairDegree_map_preserving_support p p₁ Function.Embedding.inl hp] at hmono
+          labeledPairDegree_map_preserving_support (f := Function.Embedding.inl) hp] at hmono
         have hx := hda v
         have hR := hRdeg v
         nlinarith
-      obtain ⟨r⟩ := ih Z.card hZlt α (ι ⊕ Fin m) p₁ Y₁ Z ((C+1)*(a+1))
-        rfl hYsupport hYq hYdegree
+      obtain ⟨r⟩ := ih Z.card hZlt rfl hYsupport hYq hYdegree
       let r' := BoundedRefinement.prepend p₁ R₁ Y₁ H₁ hp hfresh hr hc hs₁ hZS
         (fun v => Nat.cast_le.mpr (hRdeg v)) r
       exact ⟨r'.enlarge (refinerPotential_step hC (by omega) (by simpa [hScard] using hZcard))⟩

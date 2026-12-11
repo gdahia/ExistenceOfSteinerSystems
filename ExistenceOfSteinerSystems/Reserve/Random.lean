@@ -40,7 +40,7 @@ namespace ExistenceOfSteinerSystems
 
 open Finset Pseudorandom
 
-private lemma complete_pair_star_card (n : ℕ) (v : Fin n) :
+private lemma complete_pair_star_card {n : ℕ} (v : Fin n) :
     (((univ : Finset (Fin n)).powersetCard 2).filter (v ∈ ·)).card = n - 1 := by
   change degree (univ.powersetCard 2) v = n - 1
   simp [degree_pairs]
@@ -63,7 +63,7 @@ private lemma fullCliqueReserve_degree_fin {n k : ℕ} (hk : 3 ≤ k) (e f : Fin
 `μ` is the expected number of completions and `τ` the expected reserve degree.
 The hypothesis bounds the probability that any of their concentration estimates fails. -/
 theorem exists_cliqueReserve_of_probability_bound
-    (n k m : ℕ) (hk : 3 ≤ k) (hn : k ≤ n) (hm : 0 < m) :
+    {n k m : ℕ} (hk : 3 ≤ k) (hn : k ≤ n) (hm : 0 < m) :
     let D : ℝ := (n - 2).choose (k - 2)
     let C : ℝ := (n - 3).choose (k - 3)
     let r : ℕ := k.choose 2 - 1
@@ -98,15 +98,15 @@ theorem exists_cliqueReserve_of_probability_bound
     fun e => fullCliqueReserve_card_fin (by omega) e.property
   have hcardB : ∀ v, (B v).card = n - 1 := by
     intro v
-    exact (singletonFamily_card (S v)).trans (complete_pair_star_card n v)
+    exact (singletonFamily_card (S v)).trans (complete_pair_star_card v)
   have hdegB : ∀ v f, (degree (B v) f : ℝ) ≤ 1 := by
     intro v f
     change (degree (singletonFamily (S v)) f : ℝ) ≤ 1
     rw [singletonFamily_degree]
     split_ifs <;> norm_num
   obtain ⟨R, hRE, hA, hB⟩ :=
-    exists_subset_preserving_two_uniform_counts E m hm A B r 1
-      ((n - 2).choose (k - 2)) (n - 1) C 1 (μ / 2) τ
+    exists_subset_preserving_two_uniform_counts (V := E) (A := A) (B := B) (rA := r)
+      (tA := μ / 2) hm
       (fun _ _ hQ => cliqueReserveChoices_subset hQ)
       (fun v _ hQ => singletonFamily_subset (filter_subset _ _) hQ)
       (fun _ _ hQ => cliqueReserveChoices_size hQ)

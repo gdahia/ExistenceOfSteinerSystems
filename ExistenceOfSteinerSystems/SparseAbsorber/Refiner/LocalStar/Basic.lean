@@ -40,9 +40,9 @@ structure IsLabeledStarRefiner (k : ℕ) (p : ι → Finset α)
   disjoint : Disjoint R X
   remainder_subset : Y ⊆ R
   reserve_divisible : IsLabeledPairDivisible k p R
-  divisible : ∀ Q ∈ H, IsLabeledPairDivisible k p Q
-  subset : ∀ Q ∈ H, Q ⊆ X ∪ R
-  refine : ∀ L ⊆ X, (k - 1) ∣ L.card →
+  divisible : ∀ ⦃Q⦄, Q ∈ H → IsLabeledPairDivisible k p Q
+  subset : ∀ ⦃Q⦄, Q ∈ H → Q ⊆ X ∪ R
+  refine : ∀ ⦃L⦄, L ⊆ X → (k - 1) ∣ L.card →
     ∃ J ⊆ H, (J : Set (Finset ι)).PairwiseDisjoint id ∧
       J.biUnion id ⊆ L ∪ R ∧ (L ∪ R) \ J.biUnion id ⊆ Y
 
@@ -67,10 +67,10 @@ private lemma localStarFamily_disjoint (M : ℕ) {J : Finset (Finset β)} (hJ : 
   obtain ⟨T, hT, rfl⟩ := mem_image.mp hQ
   obtain ⟨U, hU, rfl⟩ := mem_image.mp hP
   exact localStarPiece_disjoint
-    (hJ T hT U hU (fun h => hQP (congrArg (fun T => localStarPiece M T 0) h))) M 0 0
+    (hJ T hT U hU (fun h => hQP (congrArg (fun T => localStarPiece M T 0) h))) (M := M) 0 0
 
 omit [DecidableEq β] in
-private lemma exists_input_leaf_set (M : ℕ) (X : Finset β) {L : Finset (LocalStarLabel β M)}
+private lemma exists_input_leaf_set {M : ℕ} {X : Finset β} {L : Finset (LocalStarLabel β M)}
     (hL : L ⊆ X.map Function.Embedding.inl) :
     ∃ U ⊆ X, U.map Function.Embedding.inl = L := by
   classical
@@ -94,7 +94,7 @@ private lemma localStarFamily_refines {k M : ℕ} (hM : 0 < M)
       (J : Set (Finset (LocalStarLabel β M))).PairwiseDisjoint id ∧
       J.biUnion id ⊆ L ∪ localStarReserve M H J₀ ∧
       (L ∪ localStarReserve M H J₀) \ J.biUnion id ⊆ localStarRemainder M H J₀ := by
-  obtain ⟨U, hUX, hUL⟩ := exists_input_leaf_set M X hL
+  obtain ⟨U, hUX, hUL⟩ := exists_input_leaf_set hL
   have hUdiv : (k - 1) ∣ U.card := by
     have hc : U.card = L.card := by rw [← hUL, card_map]
     rwa [hc]
@@ -113,7 +113,7 @@ private lemma localStarFamily_refines {k M : ℕ} (hM : 0 < M)
     obtain ⟨heLR, heJ⟩ := mem_sdiff.mp he
     have hinternal : none ∉ localStarSupport M e := by
       intro hecenter
-      obtain ⟨v, rfl⟩ := (center_mem_localStarSupport M e).mp hecenter
+      obtain ⟨v, rfl⟩ := (center_mem_localStarSupport e).mp hecenter
       apply heJ
       rw [localStarFamily_union, inl_mem_localStarPiece_union, hJU]
       rcases mem_union.mp heLR with heL | heR
@@ -139,12 +139,12 @@ theorem localStarRefiner_of_template {k M : ℕ} (hk : 2 ≤ k) (hM : 0 < M)
       (localStarReserve M H J₀) (X.map Function.Embedding.inl)
       (localStarRemainder M H J₀) (localStarFamily M H) := by
   constructor
-  · exact localStarReserve_disjoint_input H J₀ X (hJ₀cover ▸ hXR.symm)
+  · exact localStarReserve_disjoint_input H (hJ₀cover ▸ hXR.symm)
   · exact filter_subset _ _
   · exact localStarReserve_divisible hk hMcard hMdegree H hJ₀ (fun T hT => hH T (hJ₀H hT))
   · intro Q hQ
     obtain ⟨T, hT, rfl⟩ := mem_image.mp hQ
-    exact localStarPiece_divisible hk M (hH T hT) 0
+    exact localStarPiece_divisible hk (hH T hT) 0
   · intro Q hQ
     obtain ⟨T, hT, rfl⟩ := mem_image.mp hQ
     apply localStarPiece_subset_reserve hM hT
@@ -152,15 +152,15 @@ theorem localStarRefiner_of_template {k M : ℕ} (hk : 2 ≤ k) (hM : 0 < M)
     exact hHsub T hT
   · exact fun _ hL hdiv => localStarFamily_refines hM hJ₀cover hmatch hL hdiv
 
-lemma localStarRemainder_no_center (M : ℕ) (H J₀ : Finset (Finset β)) :
-    ∀ e ∈ localStarRemainder M H J₀, none ∉ localStarSupport M e :=
+lemma localStarRemainder_no_center {M : ℕ} {H J₀ : Finset (Finset β)} :
+    ∀ ⦃e⦄, e ∈ localStarRemainder M H J₀ → none ∉ localStarSupport M e :=
   fun _ he => (mem_filter.mp he).2
 
 lemma localStarFamily_leaf_participation (M : ℕ) (H : Finset (Finset β)) (v : β) :
     ((localStarFamily M H).filter
       (fun Q => some v ∈ Q.biUnion (localStarSupport M))).card = degree H v := by
   rw [localStarFamily, filter_image,
-    card_image_of_injective _ (localStarPiece_injective M 0)]
+    card_image_of_injective _ (localStarPiece_injective (M := M) 0)]
   simp only [leaf_mem_localStarPiece_vertices]
   rfl
 
@@ -180,7 +180,7 @@ lemma localStarFamily_piece_bounds {k M : ℕ} (hk : 2 ≤ k)
   have hTne : T.Nonempty := card_pos.mp (by rw [hH T hT]; omega)
   refine ⟨?_, ?_, ?_⟩
   · rw [card_localStarPiece, hH T hT, Nat.sub_add_cancel (by omega : 1 ≤ k)]
-  · rw [localStarPiece_vertices M T 0 hTne]
+  · rw [localStarPiece_vertices (M := M) 0 hTne]
     have hnot : none ∉ T.map ⟨some, Option.some_injective β⟩ := by
       intro h
       obtain ⟨v, _, hv⟩ := mem_map.mp h
@@ -197,9 +197,9 @@ lemma localStarReserve_support_card {M : ℕ} {H J₀ : Finset (Finset β)}
   · cases e with
     | inl v => exact False.elim (not_inl_mem_localStarBase M _ v hebase)
     | inr e =>
-      obtain ⟨T, _, heT⟩ := mem_biUnion.mp ((inr_mem_localStarBase M _ e.1 e.2).mp hebase).1
+      obtain ⟨T, _, heT⟩ := mem_biUnion.mp ((inr_mem_localStarBase _ e.1 e.2).mp hebase).1
       simpa [localStarSupport] using (mem_powersetCard.mp heT).2
   · obtain ⟨T, _, heT⟩ := mem_biUnion.mp heextra
-    exact localStarPiece_support_card M T (Fin.last M) e heT
+    exact localStarPiece_support_card heT
 
 end ExistenceOfSteinerSystems

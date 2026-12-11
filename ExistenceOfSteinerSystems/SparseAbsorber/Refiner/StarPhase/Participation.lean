@@ -43,9 +43,9 @@ private lemma starPhase_biUnion_input (input : StarPhaseInput m ↪ ι) :
   aesop
 
 open Classical in
-lemma starPhase_participation {C : ℕ} (input : StarPhaseInput m ↪ ι)
-    (H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q)))
-    (X B : Finset ι) (hcover : X = B ∪ univ.biUnion (starPhaseInputFiber input))
+lemma starPhase_participation {C : ℕ} {input : StarPhaseInput m ↪ ι}
+    {H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))}
+    {X B : Finset ι} (hcover : X = B ∪ univ.biUnion (starPhaseInputFiber input))
     (hB : Disjoint B (univ.biUnion (starPhaseInputFiber input)))
     (hJ : ∀ i, (J i).biUnion id = matchingReserve (m i) q)
     (hpart : ∀ i, HasRefinementParticipation C
@@ -62,7 +62,7 @@ lemma starPhase_participation {C : ℕ} (input : StarPhaseInput m ↪ ι)
       starPhaseLocalInput input i ∪ starPhaseLocalReserve (M := M) input H J i := by
     intro i
     exact (map_subset_map.mpr (filter_subset _ _)).trans subset_union_right
-  have hp := HasRefinementParticipation.biUnion C univ _ _ _ _ (fun i _ => hpart i)
+  have hp := HasRefinementParticipation.biUnion (fun i _ => hpart i)
     (fun i _ => hsub i) (fun i _ => hY i) (starPhase_ambient_private input H J)
   have hsuball : ∀ Q ∈ univ.biUnion (starPhaseLocalFamily (M := M) input H),
       Q ⊆ univ.biUnion (starPhaseLocalInput input) ∪
@@ -83,58 +83,58 @@ lemma starPhase_participation {C : ℕ} (input : StarPhaseInput m ↪ ι)
     · apply disjoint_left.mpr
       intro e heB heR
       obtain ⟨i, _, hei⟩ := mem_biUnion.mp heR
-      exact disjoint_left.mp (starPhaseReserve_disjoint_old input H J hJ i B) hei heB
+      exact disjoint_left.mp (starPhaseReserve_disjoint_old input H hJ i B) hei heB
   have hp' := hp.add_untouched hsuball hB'
   rw [starPhase_biUnion_input, ← map_union, ← union_comm B, ← hcover] at hp'
   simpa only [union_comm] using hp'
 
 omit [DecidableEq ι] in
 open Classical in
-lemma starPhaseLocalReserve_pair_support (p : ι → Finset α)
-    (input : StarPhaseInput m ↪ ι) (c : Fin s → α)
-    (g : ∀ i, MatchingTemplateVertex (m i) q → α)
+lemma starPhaseLocalReserve_pair_support {p : ι → Finset α}
+    {input : StarPhaseInput m ↪ ι} {c : Fin s → α}
+    {g : ∀ i, MatchingTemplateVertex (m i) q → α}
     (hp : ∀ i j, p (input ⟨i, j⟩) = {c i, g i (Sum.inl j)})
     (hc : ∀ i v, g i v ≠ c i)
-    (H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q)))
+    {H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))}
     (hJ : ∀ i, J i ⊆ H i) (hg : ∀ i T, T ∈ H i → Set.InjOn (g i) T)
-    (i : Fin s) {e : ι ⊕ StarPhaseNewLabel m q M}
+    {i : Fin s} {e : ι ⊕ StarPhaseNewLabel m q M}
     (he : e ∈ starPhaseLocalReserve input H J i) :
     (starPhaseSupport p (fun i => starVertexMap (c i) (g i)) e).card = 2 := by
   classical
   obtain ⟨x, hx, rfl⟩ := mem_map.mp he
-  rw [starPhaseSupport_labelMap p _ input hp]
-  rw [card_image_of_injOn (localStarReserve_injOn (hJ i) (c i) (g i) (hg i) (hc i) hx)]
+  rw [starPhaseSupport_labelMap hp]
+  rw [card_image_of_injOn (localStarReserve_injOn (hJ i) (hg i) (hc i) hx)]
   exact localStarReserve_support_card hx
 
 omit [DecidableEq ι] in
 open Classical in
-lemma starPhaseLocalRemainder_support (p : ι → Finset α)
-    (input : StarPhaseInput m ↪ ι) (c : Fin s → α)
-    (g : ∀ i, MatchingTemplateVertex (m i) q → α)
+lemma starPhaseLocalRemainder_support {p : ι → Finset α}
+    {input : StarPhaseInput m ↪ ι} {c : Fin s → α}
+    {g : ∀ i, MatchingTemplateVertex (m i) q → α}
     (hp : ∀ i j, p (input ⟨i, j⟩) = {c i, g i (Sum.inl j)})
-    (H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q)))
-    (Z : Finset α) (hg : ∀ i v, g i v ∈ Z) (i : Fin s)
+    {H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))}
+    {Z : Finset α} (hg : ∀ i v, g i v ∈ Z) {i : Fin s}
     {e : ι ⊕ StarPhaseNewLabel m q M}
     (he : e ∈ starPhaseLocalRemainder input H J i) :
     starPhaseSupport p (fun i => starVertexMap (c i) (g i)) e ⊆ Z := by
   classical
   obtain ⟨x, hx, rfl⟩ := mem_map.mp he
-  rw [starPhaseSupport_labelMap p _ input hp]
+  rw [starPhaseSupport_labelMap hp]
   intro v hv
-  obtain ⟨w, rfl⟩ := localStarRemainder_mapped_support (c i) (g i) hx hv
+  obtain ⟨w, rfl⟩ := localStarRemainder_mapped_support hx hv
   exact hg i w
 
 omit [DecidableEq ι] in
 open Classical in
-lemma starPhaseLocalReserve_degree (p : ι → Finset α)
-    (input : StarPhaseInput m ↪ ι) (c : Fin s → α)
-    (g : ∀ i, MatchingTemplateVertex (m i) q → α)
+lemma starPhaseLocalReserve_degree {p : ι → Finset α}
+    {input : StarPhaseInput m ↪ ι} {c : Fin s → α}
+    {g : ∀ i, MatchingTemplateVertex (m i) q → α}
     (hp : ∀ i j, p (input ⟨i, j⟩) = {c i, g i (Sum.inl j)})
     (hc : ∀ i v, g i v ≠ c i)
-    (H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q)))
+    {H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))}
     (hH : ∀ i, IsUniform (H i) q) (hJ : ∀ i, J i ⊆ H i)
     (hg : ∀ i T, T ∈ H i → Set.InjOn (g i) T)
-    (D : ℕ) (hD : ∀ i v, degree (H i) v ≤ D) (hcard : ∀ i, (H i).card ≤ m i * D)
+    {D : ℕ} (hD : ∀ i v, degree (H i) v ≤ D) (hcard : ∀ i, (H i).card ≤ m i * D)
     (i : Fin s) (v : α) :
     labeledPairDegree (starPhaseSupport p (fun i => starVertexMap (c i) (g i)))
       (starPhaseLocalReserve (M := M) input H J i) v ≤
@@ -143,20 +143,20 @@ lemma starPhaseLocalReserve_degree (p : ι → Finset α)
           (starVertexMap (c i) (g i) · = v), starPhaseVertexWeight (m i) a := by
   classical
   rw [starPhaseLocalReserve,
-    labeledPairDegree_map_preserving_support _ _ (starPhaseLabelMap input i)
-      (starPhaseSupport_labelMap p _ input hp i)]
-  exact labeledPairDegree_map_vertices_le_weight (localStarSupport M) _ _
-    (fun x hx => localStarReserve_injOn (hJ i) (c i) (g i) (hg i) (hc i) hx) _ _
+    labeledPairDegree_map_preserving_support (f := starPhaseLabelMap input i)
+      (starPhaseSupport_labelMap (i := i) hp)]
+  exact labeledPairDegree_map_vertices_le_weight
+    (fun x hx => localStarReserve_injOn (hJ i) (hg i) (hc i) hx)
     (localStarReserve_vertex_weight (hH i) (hJ i) (hD i) (hcard i)) v
 
 omit [DecidableEq ι] in
 open Classical in
-lemma starPhaseLocalFamily_degree (p : ι → Finset α)
-    (input : StarPhaseInput m ↪ ι) (c : Fin s → α)
-    (g : ∀ i, MatchingTemplateVertex (m i) q → α)
+lemma starPhaseLocalFamily_degree {p : ι → Finset α}
+    {input : StarPhaseInput m ↪ ι} {c : Fin s → α}
+    {g : ∀ i, MatchingTemplateVertex (m i) q → α}
     (hp : ∀ i j, p (input ⟨i, j⟩) = {c i, g i (Sum.inl j)})
-    (H : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q)))
-    (D : ℕ) (hD : ∀ i v, degree (H i) v ≤ D) (hcard : ∀ i, (H i).card ≤ m i * D)
+    {H : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))}
+    {D : ℕ} (hD : ∀ i v, degree (H i) v ≤ D) (hcard : ∀ i, (H i).card ≤ m i * D)
     (i : Fin s) (v : α) :
     refinementVertexDegree (starPhaseSupport p (fun i => starVertexMap (c i) (g i)))
       (starPhaseLocalFamily (M := M) input H i) v ≤ D *
@@ -164,9 +164,9 @@ lemma starPhaseLocalFamily_degree (p : ι → Finset α)
           (starVertexMap (c i) (g i) · = v), starPhaseVertexWeight (m i) a := by
   classical
   rw [starPhaseLocalFamily,
-    refinementVertexDegree_map_labels _ _ (starPhaseLabelMap input i)
-      (starPhaseSupport_labelMap p _ input hp i)]
-  exact refinementVertexDegree_map_vertices_le_weight (localStarSupport M) _ _ _ _
+    refinementVertexDegree_map_labels (f := starPhaseLabelMap input i)
+      (starPhaseSupport_labelMap (i := i) hp)]
+  exact refinementVertexDegree_map_vertices_le_weight _
     (localStarFamily_vertex_weight (hD i) (hcard i)) v
 
 end ExistenceOfSteinerSystems

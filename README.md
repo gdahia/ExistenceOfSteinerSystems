@@ -1,13 +1,11 @@
 # Wilson's theorem for clique decompositions
 
-Lean 4 formalization of Wilson's theorem for clique decompositions, in the form of Theorem 1.1 of
-the note [`wilson_clique_decompositions.tex`](wilson_clique_decompositions.tex): for each fixed
-$q \ge 2$, every complete graph $K_n$ with $n \ge 2^{2^{2^{10} q^3}}$ has a partition of its edges
+Lean 4 formalization of Wilson's theorem for clique decompositions: for each fixed $q \ge 2$, every complete graph $K_n$ with $n \ge 2^{2^{2^{10} q^3}}$ has a partition of its edges
 into copies of $K_q$ exactly when $q - 1$ divides $n - 1$ and $\binom q2$ divides $\binom n2$.
 
 ## Results
 
-**Theorem 1** (`SimpleGraph.exists_isCliqueDecomposition_iff_dvd`, Theorem 1.1 of the note). Let
+**Theorem 1** (`SimpleGraph.exists_isCliqueDecomposition_iff_dvd`). Let
 $q \ge 2$ be an integer. Then, for every $n \ge 2^{2^{2^{10} q^3}}$,
 
 $$
@@ -20,8 +18,7 @@ where a $K_q$-decomposition of a graph $G$ is a family of $q$-cliques of $G$ suc
 of $G$ lies in exactly one of them (`SimpleGraph.IsCliqueDecomposition`), and $K_n$ is the
 complete graph on `Fin n`.
 
-The note proves the equivalence for every $n$ beyond a threshold $n_0(q)$ that it does not
-evaluate. The library makes every constant of the sufficiency proof explicit: the degree threshold
+Wilson's theorem asserts the equivalence for every $n$ beyond some threshold $n_0(q)$. The library makes every constant of the sufficiency proof explicit: the degree threshold
 of the pseudorandom matching theorem, the tolerance and threshold of the approximate packing, the
 density and threshold of the random reserve, the size of the finite absorbers and the density of
 the sparse absorbers. Together they give the threshold $2^{2^{2^{10} q^3}}$.

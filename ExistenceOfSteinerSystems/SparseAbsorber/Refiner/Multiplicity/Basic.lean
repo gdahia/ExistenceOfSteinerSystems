@@ -41,7 +41,7 @@ private lemma labeledPairDegree_constant (e : Finset α) (E : Finset ι) (v : α
 omit [DecidableEq ι] in
 /-- A packet of parallel edges is divisible if its cardinality is divisible
 by both clique moduli. -/
-private lemma labeledPairDivisible_constant (k q : ℕ) (e : Finset α) (E : Finset ι)
+private lemma labeledPairDivisible_constant {k q : ℕ} (e : Finset α) {E : Finset ι}
     (hq : q ∣ E.card) (hc : k.choose 2 ∣ q) (hd : k - 1 ∣ q) :
     IsLabeledPairDivisible k (fun _ => e) E := by
   constructor
@@ -60,7 +60,7 @@ private lemma matchingInput_union_reserve (m q : ℕ) :
 
 /-- One parallel class has a constant-size remainder and bounded participation
 of every label in the family of possible divisible packets. -/
-theorem exists_parallel_class_refiner (k q m : ℕ) (e : Finset α)
+theorem exists_parallel_class_refiner {k q : ℕ} (m : ℕ) (e : Finset α)
     (hq : 0 < q) (hc : k.choose 2 ∣ q) (hd : k - 1 ∣ q) :
     ∃ Y : Finset (MatchingTemplateVertex m q),
     ∃ H : Finset (Finset (MatchingTemplateVertex m q)),
@@ -73,7 +73,7 @@ theorem exists_parallel_class_refiner (k q m : ℕ) (e : Finset α)
         (J : Set (Finset (MatchingTemplateVertex m q))).PairwiseDisjoint id ∧
         J.biUnion id ⊆ L ∪ matchingReserve m q ∧
         (L ∪ matchingReserve m q) \ J.biUnion id ⊆ Y := by
-  obtain ⟨H, Y, hYR, hYc, hH, hHinter, hHdeg, hmatch⟩ := exists_bounded_matching_template m q hq
+  obtain ⟨H, Y, hYR, hYc, hH, hHinter, hHdeg, hmatch⟩ := exists_bounded_matching_template m hq
   have hforall : ∀ L ⊆ matchingInput m q, ∃ J ⊆ H,
       (J : Set (Finset (MatchingTemplateVertex m q))).PairwiseDisjoint id ∧
       J.biUnion id ⊆ L ∪ matchingReserve m q ∧
@@ -93,9 +93,9 @@ theorem exists_parallel_class_refiner (k q m : ℕ) (e : Finset α)
   constructor
   · exact (matchingInput_disjoint_reserve m q).symm
   · exact hYR.trans subset_union_right
-  · exact labeledPairDivisible_constant k q e _ (by simp) hc hd
+  · exact labeledPairDivisible_constant e (by simp) hc hd
   · intro Q hQ
-    exact labeledPairDivisible_constant k q e Q (by rw [hH Q hQ]) hc hd
+    exact labeledPairDivisible_constant e (by rw [hH Q hQ]) hc hd
   · intro Q _
     rw [matchingInput_union_reserve]
     exact subset_univ _

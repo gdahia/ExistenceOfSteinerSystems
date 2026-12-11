@@ -68,38 +68,38 @@ private lemma starPhasePoolEmbedding_mem (hUW : Disjoint U W) (x : U ⊕ Fin W.c
 
 omit [DecidableEq α] in
 lemma starPhasePlacement_injOn (hUW : Disjoint U W) (hW : 0 < W.card)
-    (m : Fin s → ℕ) (q : ℕ) (old : ∀ i, Fin (m i) → U)
+    {m : Fin s → ℕ} {q : ℕ} (old : ∀ i, Fin (m i) → U)
     (hpool : 2 * q ≤ W.card) (i : Fin s) (j : ℕ) :
     Set.InjOn (starPhasePlacement hUW hW m q old i) (matchingTemplateWindow (m i) q j) := by
   classical
   intro x hx y hy hxy
-  apply matchingWindowMap_injOn hW m q old hpool i j hx hy
+  apply matchingWindowMap_injOn hW old hpool i j hx hy
   exact (starPhasePoolEmbedding hUW).injective hxy
 
 lemma starPhasePlacement_mem (hUW : Disjoint U W) (hW : 0 < W.card)
-    (m : Fin s → ℕ) (q : ℕ) (old : ∀ i, Fin (m i) → U)
-    (i : Fin s) (v : MatchingTemplateVertex (m i) q) :
+    {m : Fin s → ℕ} {q : ℕ} (old : ∀ i, Fin (m i) → U)
+    ⦃i : Fin s⦄ (v : MatchingTemplateVertex (m i) q) :
     starPhasePlacement hUW hW m q old i v ∈ U ∪ W :=
   starPhasePoolEmbedding_mem hUW _
 
 lemma starPhasePlacement_ne_center (hUW : Disjoint U W) (hW : 0 < W.card)
-    (m : Fin s → ℕ) (q : ℕ) (old : ∀ i, Fin (m i) → U) (c : Fin s → α)
-    (hc : ∀ i, c i ∉ U ∪ W) (i : Fin s) (v : MatchingTemplateVertex (m i) q) :
+    {m : Fin s → ℕ} {q : ℕ} (old : ∀ i, Fin (m i) → U) {c : Fin s → α}
+    (hc : ∀ i, c i ∉ U ∪ W) ⦃i : Fin s⦄ (v : MatchingTemplateVertex (m i) q) :
     starPhasePlacement hUW hW m q old i v ≠ c i := by
   classical
   intro h
-  exact hc i (h ▸ starPhasePlacement_mem hUW hW m q old i v)
+  exact hc i (h ▸ starPhasePlacement_mem hUW hW old v)
 
 omit [DecidableEq α] in
 @[simp] lemma starPhasePlacement_old (hUW : Disjoint U W) (hW : 0 < W.card)
-    (m : Fin s → ℕ) (q : ℕ) (old : ∀ i, Fin (m i) → U)
-    (i : Fin s) (v : Fin (m i)) :
+    {m : Fin s → ℕ} (q : ℕ) (old : ∀ i, Fin (m i) → U)
+    {i : Fin s} (v : Fin (m i)) :
     starPhasePlacement hUW hW m q old i (Sum.inl v) = (old i v).val := rfl
 
 omit [DecidableEq α] in
 @[simp] lemma starPhasePlacement_fresh (hUW : Disjoint U W) (hW : 0 < W.card)
-    (m : Fin s → ℕ) (q : ℕ) (old : ∀ i, Fin (m i) → U)
-    (i : Fin s) (v : Fin (m i) × Fin q) :
+    {m : Fin s → ℕ} {q : ℕ} (old : ∀ i, Fin (m i) → U)
+    {i : Fin s} (v : Fin (m i) × Fin q) :
     starPhasePlacement hUW hW m q old i (Sum.inr v) =
       ((W.equivFin).symm (cyclicRequestMap hW (fun i => m i * q) i (finProdFinEquiv v))).val := rfl
 

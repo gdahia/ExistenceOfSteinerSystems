@@ -52,7 +52,7 @@ def right (s : ι → Finset β) (f : ∀ i, s i ↪ α) (i : ι) : β ↪ Verte
     grind
 
 @[simp] lemma right_of_mem {s : ι → Finset β} (f : ∀ i, s i ↪ α)
-    (i : ι) {b : β} (hb : b ∈ s i) : right s f i b = left s (f i ⟨b, hb⟩) := by
+    {i : ι} {b : β} (hb : b ∈ s i) : right s f i b = left s (f i ⟨b, hb⟩) := by
   simp [right, left, hb]
 
 private lemma right_eq_left_iff {s : ι → Finset β} (f : ∀ i, s i ↪ α) (i : ι) (b : β) (a : α) :
@@ -76,17 +76,17 @@ lemma right_mem_range_left_iff {s : ι → Finset β} (f : ∀ i, s i ↪ α) (i
     obtain ⟨hb, _⟩ := (right_eq_left_iff f i b a).mp ha.symm
     exact hb
   · intro hb
-    exact ⟨f i ⟨b, hb⟩, (right_of_mem f i hb).symm⟩
+    exact ⟨f i ⟨b, hb⟩, (right_of_mem f hb).symm⟩
 
 /-- The root of an attached copy is the prescribed finite set of old vertices. -/
-lemma map_root_eq_map_left {s : ι → Finset β} (f : ∀ i, s i ↪ α)
-    (i : ι) {t : Finset α} (ht : Set.range (f i) = (t : Set α)) :
+lemma map_root_eq_map_left {s : ι → Finset β} {f : ∀ i, s i ↪ α}
+    {i : ι} {t : Finset α} (ht : Set.range (f i) = (t : Set α)) :
     (s i).map (right s f i) = t.map (left s) := by
   ext v
   constructor
   · intro hv
     obtain ⟨b, hb, rfl⟩ := Finset.mem_map.mp hv
-    rw [right_of_mem f i hb]
+    rw [right_of_mem f hb]
     apply Finset.mem_map.mpr
     refine ⟨f i ⟨b, hb⟩, ?_, rfl⟩
     change f i ⟨b, hb⟩ ∈ (t : Set α)
@@ -97,7 +97,7 @@ lemma map_root_eq_map_left {s : ι → Finset β} (f : ∀ i, s i ↪ α)
     change a ∈ (t : Set α) at ha
     rw [← ht] at ha
     obtain ⟨⟨b, hb⟩, rfl⟩ := ha
-    exact Finset.mem_map.mpr ⟨b, hb, right_of_mem f i hb⟩
+    exact Finset.mem_map.mpr ⟨b, hb, right_of_mem f hb⟩
 
 /-- Each copy contributes precisely its nonroot vertices. -/
 lemma card_vertex [Fintype α] [Fintype β] [Fintype ι] (s : ι → Finset β) :

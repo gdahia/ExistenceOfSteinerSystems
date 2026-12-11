@@ -97,12 +97,12 @@ private lemma mem_reach_self (a₀ : α) (M : α → Finset β) :
   | [] => by simp [reach]
   | x :: L => by simp only [reach]; exact mem_union_left _ (mem_reach_self a₀ M L)
 
-private lemma card_reach (edges : α → Finset (Finset β)) (a₀ : α) (M : α → Finset β) :
-    ∀ L : List (α × Finset β), Valid edges a₀ M L → L.length + 1 ≤ (reach a₀ M L).card
+private lemma card_reach {edges : α → Finset (Finset β)} {a₀ : α} {M : α → Finset β} :
+    ∀ {L : List (α × Finset β)}, Valid edges a₀ M L → L.length + 1 ≤ (reach a₀ M L).card
   | [] => by simp [reach]
   | x :: L => by
     rintro ⟨hV, -, -, -, hxr, hY⟩
-    have ih := card_reach edges a₀ M L hV
+    have ih := card_reach hV
     have hdisj : Disjoint (reach a₀ M L) (Y M x.2) := by
       rw [disjoint_left]
       intro v hv hvY
@@ -112,21 +112,21 @@ private lemma card_reach (edges : α → Finset (Finset β)) (a₀ : α) (M : α
     have := hY.card_pos
     omega
 
-private lemma length_lt_card (edges : α → Finset (Finset β)) (a₀ : α) (M : α → Finset β)
-    (L : List (α × Finset β)) (hV : Valid edges a₀ M L) : L.length < Fintype.card α := by
-  have h1 := card_reach edges a₀ M L hV
+private lemma length_lt_card {edges : α → Finset (Finset β)} {a₀ : α} {M : α → Finset β}
+    {L : List (α × Finset β)} (hV : Valid edges a₀ M L) : L.length < Fintype.card α := by
+  have h1 := card_reach hV
   have h2 := card_le_univ (reach a₀ M L)
   omega
 
 omit [DecidableEq α] in
 private lemma pot_of_ge (M : α → Finset β) :
-    ∀ (L : List (α × Finset β)) (j : ℕ), L.length ≤ j → pot M L j = 0
+    ∀ {L : List (α × Finset β)} {j : ℕ}, L.length ≤ j → pot M L j = 0
   | [], j, _ => rfl
   | x :: L, j, hj => by
     simp only [List.length_cons] at hj
     simp only [pot]
     rw [Function.update_of_ne (by omega)]
-    exact pot_of_ge M L j (by omega)
+    exact pot_of_ge M (by omega)
 
 omit [DecidableEq α] in
 private lemma pot_le (M : α → Finset β) :
@@ -139,7 +139,7 @@ private lemma pot_le (M : α → Finset β) :
     · rw [Function.update_of_ne hj]; exact pot_le M L j
 
 omit [DecidableEq α] in
-private lemma pot_cons_of_lt (M : α → Finset β) (x : α × Finset β) (L : List (α × Finset β)) {j : ℕ}
+private lemma pot_cons_of_lt (M : α → Finset β) (x : α × Finset β) {L : List (α × Finset β)} {j : ℕ}
     (hj : j < L.length) : pot M (x :: L) j = pot M L j := by
   simp only [pot]
   rw [Function.update_of_ne (by omega)]
@@ -152,9 +152,9 @@ private lemma pot_cons_self (M : α → Finset β) (x : α × Finset β) (L : Li
 
 /-- Changing `M` at a vertex `a` outside the reached set, to an edge avoiding the tree, does not
 affect the tree. -/
-private lemma congr_update (edges : α → Finset (Finset β)) (a₀ : α) (M : α → Finset β) (a : α)
-    (e : Finset β) :
-    ∀ L : List (α × Finset β), a ∉ reach a₀ M L → Disjoint e (used L) →
+private lemma congr_update (edges : α → Finset (Finset β)) {a₀ : α} {M : α → Finset β} {a : α}
+    {e : Finset β} :
+    ∀ {L : List (α × Finset β)}, a ∉ reach a₀ M L → Disjoint e (used L) →
       reach a₀ (Function.update M a e) L = reach a₀ M L ∧
       pot (Function.update M a e) L = pot M L ∧
       (Valid edges a₀ M L → Valid edges a₀ (Function.update M a e) L)
@@ -162,7 +162,7 @@ private lemma congr_update (edges : α → Finset (Finset β)) (a₀ : α) (M : 
   | x :: L, ha, he => by
     simp only [reach, mem_union, not_or] at ha
     simp only [used, disjoint_union_right] at he
-    obtain ⟨ih1, ih2, ih3⟩ := congr_update edges a₀ M a e L ha.1 he.1
+    obtain ⟨ih1, ih2, ih3⟩ := congr_update edges ha.1 he.1
     have hY : Y (Function.update M a e) x.2 = Y M x.2 := by
       ext v
       rw [mem_Y, mem_Y]
@@ -182,16 +182,16 @@ private lemma congr_update (edges : α → Finset (Finset β)) (a₀ : α) (M : 
       exact hxr v hv
 
 /-- The union of the tree edges and the `M`-edges of reached vertices is small. -/
-private lemma cover_bound (edges : α → Finset (Finset β)) (r : ℕ) (hr : 2 ≤ r)
-    (hsize : ∀ a, ∀ e ∈ edges a, e.card ≤ r - 1) (D : Finset α) (a₀ : α) (ha₀ : a₀ ∉ D)
-    (M : α → Finset β) (hM : IsMatchingOn edges D M) :
-    ∀ L : List (α × Finset β), Valid edges a₀ M L →
+private lemma cover_bound {edges : α → Finset (Finset β)} {r : ℕ} (hr : 2 ≤ r)
+    (hsize : ∀ a, ∀ e ∈ edges a, e.card ≤ r - 1) {D : Finset α} {a₀ : α} (ha₀ : a₀ ∉ D)
+    {M : α → Finset β} (hM : IsMatchingOn edges D M) :
+    ∀ {L : List (α × Finset β)}, Valid edges a₀ M L →
       (used L ∪ (reach a₀ M L).biUnion M).card ≤ (2 * r - 3) * ((reach a₀ M L).card - 1)
   | [] => by simp [used, reach, hM.2.1 a₀ ha₀]
   | x :: L => by
     intro hV
     obtain ⟨hV', hx1, hx2, hxu, hxr, hYne⟩ := hV
-    have ih := cover_bound edges r hr hsize D a₀ ha₀ M hM L hV'
+    have ih := cover_bound hr hsize ha₀ hM hV'
     obtain ⟨y, hy⟩ := hYne
     have hMle : ∀ v, (M v).card ≤ r - 1 := fun v => by
       by_cases hv : v ∈ D
@@ -250,9 +250,9 @@ private lemma cover_bound (edges : α → Finset (Finset β)) (r : ℕ) (hr : 2 
 
 /-- Augmentation along the tree: an edge at a reached vertex avoiding the tree and all `M`-edges
 either completes the matching or yields a lexicographically better tree. -/
-private lemma aug (edges : α → Finset (Finset β)) (D : Finset α) (a₀ : α) :
-    ∀ (L : List (α × Finset β)) (M : α → Finset β), IsMatchingOn edges D M →
-      Valid edges a₀ M L → ∀ (a : α) (e : Finset β), a ∈ reach a₀ M L → e ∈ edges a →
+private lemma aug {edges : α → Finset (Finset β)} {D : Finset α} {a₀ : α} :
+    ∀ {L : List (α × Finset β)} {M : α → Finset β}, IsMatchingOn edges D M →
+      Valid edges a₀ M L → ∀ {a : α} {e : Finset β}, a ∈ reach a₀ M L → e ∈ edges a →
       Disjoint e (used L) → (∀ v, Disjoint (M v) e) →
       (∃ M', IsMatchingOn edges (insert a₀ D) M') ∨
       ∃ (M' : α → Finset β) (L' : List (α × Finset β)) (i : ℕ), IsMatchingOn edges D M' ∧
@@ -283,19 +283,19 @@ private lemma aug (edges : α → Finset (Finset β)) (D : Finset α) (a₀ : α
     obtain ⟨hV', hx1, hx2, hxu, hxr, hYne⟩ := hV
     simp only [used, disjoint_union_right] at hu
     by_cases haL : a ∈ reach a₀ M L
-    · rcases aug edges D a₀ L M hM hV' a e haL he hu.1 hMe with h | ⟨M', L', i, h1, h2, h3, h4, h5⟩
+    · rcases aug hM hV' haL he hu.1 hMe with h | ⟨M', L', i, h1, h2, h3, h4, h5⟩
       · exact Or.inl h
       · right
         refine ⟨M', L', i, h1, h2, by simp only [List.length_cons]; omega, fun j hj => ?_, ?_⟩
-        · rw [h4 j hj, pot_cons_of_lt M x L (by omega)]
-        · rwa [pot_cons_of_lt M x L h3]
+        · rw [h4 j hj, pot_cons_of_lt M x (by omega)]
+        · rwa [pot_cons_of_lt M x h3]
     · have haY : a ∈ Y M x.2 := by
         simp only [reach, mem_union] at ha
         exact ha.resolve_left haL
       have haD : a ∈ D := by
         by_contra hD
         exact mem_Y.1 haY (by rw [hM.2.1 a hD]; exact disjoint_empty_left _)
-      obtain ⟨hc1, hc2, hc3⟩ := congr_update edges a₀ M a e L haL hu.1
+      obtain ⟨hc1, hc2, hc3⟩ := congr_update edges haL hu.1
       set M' := Function.update M a e with hM'def
       have hM' : IsMatchingOn edges D M' := by
         refine ⟨?_, ?_, ?_⟩
@@ -334,7 +334,7 @@ private lemma aug (edges : α → Finset (Finset β)) (D : Finset α) (a₀ : α
           rw [hM'def, Function.update_of_ne hva]
           exact hxr v hv
         · intro j hj
-          rw [pot_cons_of_lt _ x L hj, pot_cons_of_lt _ x L hj, hc2]
+          rw [pot_cons_of_lt _ x hj, pot_cons_of_lt _ x hj, hc2]
         · rw [pot_cons_self, pot_cons_self, hYx, card_erase_of_mem haY]
           have : (Y M x.2).card ≤ Fintype.card α := card_le_univ _
           have : 1 ≤ (Y M x.2).card := card_pos.2 ⟨a, haY⟩
@@ -342,14 +342,14 @@ private lemma aug (edges : α → Finset (Finset β)) (D : Finset α) (a₀ : α
       · have hdis : ∀ v, Disjoint (M' v) x.2 := fun v => by
           by_contra h
           exact hne ⟨v, mem_Y.2 h⟩
-        rcases aug edges D a₀ L M' hM' (hc3 hV') x.1 x.2 (hc1 ▸ hx1) hx2 hxu hdis with
+        rcases aug hM' (hc3 hV') (hc1 ▸ hx1) hx2 hxu hdis with
           h | ⟨M'', L', i, h1, h2, h3, h4, h5⟩
         · exact Or.inl h
         · right
           refine ⟨M'', L', i, h1, h2, by simp only [List.length_cons]; omega,
             fun j hj => ?_, ?_⟩
-          · rw [h4 j hj, hc2, pot_cons_of_lt M x L (by omega)]
-          · rw [pot_cons_of_lt M x L h3, ← hc2]; exact h5
+          · rw [h4 j hj, hc2, pot_cons_of_lt M x (by omega)]
+          · rw [pot_cons_of_lt M x h3, ← hc2]; exact h5
 
 /-- Bounded potential as an element of a finite lexicographically ordered type. -/
 private def potF (M : α → Finset β) (L : List (α × Finset β)) :
@@ -363,11 +363,11 @@ private lemma potF_lt {M M' : α → Finset β} {L L' : List (α × Finset β)} 
   ⟨⟨i, hi⟩, fun j hj => Fin.ext (h1 j hj).symm, h2⟩
 
 /-- Extending a matching of `D` to `insert a₀ D`. -/
-private lemma extend (edges : α → Finset (Finset β)) (r : ℕ) (hr : 2 ≤ r)
+private lemma extend {edges : α → Finset (Finset β)} {r : ℕ} (hr : 2 ≤ r)
     (hsize : ∀ a, ∀ e ∈ edges a, e.card ≤ r - 1)
     (hcover : ∀ I : Finset α, I.Nonempty → ∀ C : Finset β,
       C.card ≤ (2 * r - 3) * (I.card - 1) → ∃ a ∈ I, ∃ e ∈ edges a, Disjoint e C)
-    (D : Finset α) (a₀ : α) (ha₀ : a₀ ∉ D) (M : α → Finset β) (L : List (α × Finset β))
+    {D : Finset α} {a₀ : α} (ha₀ : a₀ ∉ D) {M : α → Finset β} {L : List (α × Finset β)}
     (hM : IsMatchingOn edges D M) (hV : Valid edges a₀ M L) :
     ∃ M', IsMatchingOn edges (insert a₀ D) M' := by
   suffices H : ∀ p, ∀ (M : α → Finset β) (L : List (α × Finset β)), IsMatchingOn edges D M →
@@ -379,29 +379,29 @@ private lemma extend (edges : α → Finset (Finset β)) (r : ℕ) (hr : 2 ≤ r
   intro M L hM hV hp
   subst hp
   obtain ⟨a, ha, e, he, hdisj⟩ := hcover (reach a₀ M L) ⟨a₀, mem_reach_self a₀ M L⟩
-    (used L ∪ (reach a₀ M L).biUnion M) (cover_bound edges r hr hsize D a₀ ha₀ M hM L hV)
+    (used L ∪ (reach a₀ M L).biUnion M) (cover_bound hr hsize ha₀ hM hV)
   rw [disjoint_union_right] at hdisj
   have hu := hdisj.1
   have hr' : ∀ v ∈ reach a₀ M L, Disjoint e (M v) := fun v hv =>
     disjoint_of_subset_right (subset_biUnion_of_mem M hv) hdisj.2
-  have hlen := length_lt_card edges a₀ M L hV
+  have hlen := length_lt_card hV
   by_cases hne : (Y M e).Nonempty
   · have hV' : Valid edges a₀ M ((a, e) :: L) := ⟨hV, ha, he, hu, hr', hne⟩
     refine ih _ (potF_lt (i := L.length) hlen (fun j hj => ?_) ?_) M _ hM hV' rfl
-    · exact pot_cons_of_lt M _ L hj
-    · rw [pot_cons_self, pot_of_ge M L _ le_rfl]
+    · exact pot_cons_of_lt M _ hj
+    · rw [pot_cons_self, pot_of_ge M le_rfl]
       have : (Y M e).card ≤ Fintype.card α := card_le_univ _
       dsimp only
       omega
   · have hMe : ∀ v, Disjoint (M v) e := fun v => by
       by_contra h
       exact hne ⟨v, mem_Y.2 h⟩
-    rcases aug edges D a₀ L M hM hV a e ha he hu hMe with h | ⟨M', L', i, h1, h2, h3, h4, h5⟩
+    rcases aug hM hV ha he hu hMe with h | ⟨M', L', i, h1, h2, h3, h4, h5⟩
     · exact h
     · exact ih _ (potF_lt (by omega) h4 h5) M' L' h1 h2 rfl
 
 omit [DecidableEq α] [DecidableEq β] [Fintype α] in
-private lemma exists_matchingOn [Finite α] (edges : α → Finset (Finset β)) (r : ℕ) (hr : 2 ≤ r)
+private lemma exists_matchingOn [Finite α] {edges : α → Finset (Finset β)} {r : ℕ} (hr : 2 ≤ r)
     (hsize : ∀ a, ∀ e ∈ edges a, e.card ≤ r - 1)
     (hcover : ∀ I : Finset α, I.Nonempty → ∀ C : Finset β,
       C.card ≤ (2 * r - 3) * (I.card - 1) → ∃ a ∈ I, ∃ e ∈ edges a, Disjoint e C)
@@ -412,7 +412,7 @@ private lemma exists_matchingOn [Finite α] (edges : α → Finset (Finset β)) 
   | empty => exact ⟨fun _ => ∅, by simp, fun _ _ => rfl, by simp⟩
   | insert a₀ D ha₀ ih =>
     obtain ⟨M, hM⟩ := ih
-    exact extend edges r hr hsize hcover D a₀ ha₀ M [] hM trivial
+    exact extend hr hsize hcover ha₀ (L := []) hM trivial
 
 end Haxell
 
@@ -420,14 +420,14 @@ end Haxell
 `a` and `B` in at most `r - 1` vertices (the `B`-parts of the edges at `a` are `edges a`).
 If for every nonempty `I ⊆ A` the family of `B`-parts of edges meeting `I` has vertex-cover
 number greater than `(2r - 3)(|I| - 1)`, then there is a matching saturating `A`. -/
-theorem haxell {α β : Type*} [Finite α] (r : ℕ) (hr : 2 ≤ r)
-    (edges : α → Finset (Finset β)) (hsize : ∀ a, ∀ e ∈ edges a, e.card ≤ r - 1)
+theorem haxell {α β : Type*} [Finite α] {r : ℕ} (hr : 2 ≤ r)
+    {edges : α → Finset (Finset β)} (hsize : ∀ a, ∀ e ∈ edges a, e.card ≤ r - 1)
     (hcover : ∀ I : Finset α, I.Nonempty → ∀ C : Finset β,
       C.card ≤ (2 * r - 3) * (I.card - 1) → ∃ a ∈ I, ∃ e ∈ edges a, Disjoint e C) :
     ∃ f : α → Finset β, (∀ a, f a ∈ edges a) ∧ ∀ a a', a ≠ a' → Disjoint (f a) (f a') := by
   classical
   have := Fintype.ofFinite α
-  obtain ⟨M, hM⟩ := Haxell.exists_matchingOn edges r hr hsize hcover univ
+  obtain ⟨M, hM⟩ := Haxell.exists_matchingOn hr hsize hcover univ
   exact ⟨M, fun a => hM.1 a (mem_univ a), hM.2.2⟩
 
 end Lovasz

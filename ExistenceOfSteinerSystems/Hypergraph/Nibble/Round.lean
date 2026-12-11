@@ -140,7 +140,7 @@ lemma acc_isMatching (A : Finset (Finset V)) (ω : Coin V → Bool) :
   rw [hf.2.1] at this
   exact Bool.noConfusion this
 
-lemma disjoint_alive_acc (A : Finset (Finset V)) (ω : Coin V → Bool) :
+lemma disjoint_alive_acc {A : Finset (Finset V)} {ω : Coin V → Bool} :
     ∀ f ∈ alive A ω, ∀ g ∈ acc A ω, Disjoint f g := by
   intro f hf g hg
   simp only [alive, acc, mem_filter] at hf hg
@@ -163,11 +163,13 @@ section Prob
 variable (A : Finset (Finset V)) {a : ℝ} (D : ℝ)
 
 omit [Fintype V] in
+variable {A} in
 private lemma roundP_inl_true {f : Finset V} (hf : f ∈ A) :
     roundP A a D (Sum.inl f) true = 1 - Real.exp (-a) := by
   simp [roundP, qTrue, hf]
 
 omit [Fintype V] in
+variable {A} in
 private lemma roundP_inl_false {f : Finset V} (hf : f ∈ A) :
     roundP A a D (Sum.inl f) false = Real.exp (-a) := by
   simp [roundP, qTrue, hf]
@@ -206,15 +208,16 @@ private lemma prob_notDead (ha : 0 ≤ a) (T : Finset V) :
         ∏ u ∈ T, Real.exp (-(a * max 0 (D - degree A u))) := by
   rw [pProb_congr (notDead_iff A T), pProb_cylinder (roundP_isPMF A ha D), prod_disjSum]
   congr 1
-  · rw [prod_congr rfl (fun f hf => roundP_inl_false A D (mem_meet.mp hf).1), prod_const]
+  · rw [prod_congr rfl (fun f hf => roundP_inl_false D (mem_meet.mp hf).1), prod_const]
   · exact prod_congr rfl (fun u _ => roundP_inr_false A D u)
 
+variable {A D} in
 /-- The survival probability as a single exponential. -/
-private lemma prob_notDead_eq_exp (ha : 0 ≤ a) (T : Finset V)
+private lemma prob_notDead_eq_exp (ha : 0 ≤ a) {T : Finset V}
     (hdeg : ∀ u ∈ T, (degree A u : ℝ) ≤ D) :
     pProb (roundP A a D) (fun ω => ∀ u ∈ T, ¬ Dead A ω u) =
       Real.exp (-(a * ((meet A T).card + ∑ u ∈ T, (D - degree A u)))) := by
-  rw [prob_notDead A D ha, ← Real.exp_nat_mul, ← Real.exp_sum, ← Real.exp_add]
+  rw [prob_notDead A D ha, ← Real.exp_natCast_mul, ← Real.exp_sum, ← Real.exp_add]
   congr 1
   have : ∀ u ∈ T, max 0 (D - degree A u) = D - degree A u := fun u hu =>
     max_eq_right (by linarith [hdeg u hu])
@@ -222,10 +225,11 @@ private lemma prob_notDead_eq_exp (ha : 0 ≤ a) (T : Finset V)
   rw [mul_add, mul_sum, sum_neg_distrib]
   ring
 
+variable {A D} in
 /-- Lower bound `Real.exp (-(a * (#T * D)))` for the survival probability. -/
-private lemma prob_notDead_ge (ha : 0 ≤ a) (T : Finset V) (hdeg : ∀ u ∈ T, (degree A u : ℝ) ≤ D) :
+private lemma prob_notDead_ge (ha : 0 ≤ a) {T : Finset V} (hdeg : ∀ u ∈ T, (degree A u : ℝ) ≤ D) :
     Real.exp (-(a * (T.card * D))) ≤ pProb (roundP A a D) (fun ω => ∀ u ∈ T, ¬ Dead A ω u) := by
-  rw [prob_notDead_eq_exp A D ha T hdeg]
+  rw [prob_notDead_eq_exp ha hdeg]
   apply Real.exp_le_exp.mpr
   apply neg_le_neg
   apply mul_le_mul_of_nonneg_left _ ha
@@ -234,13 +238,14 @@ private lemma prob_notDead_ge (ha : 0 ≤ a) (T : Finset V) (hdeg : ∀ u ∈ T,
   rw [sum_sub_distrib, sum_const, nsmul_eq_mul]
   linarith
 
+variable {A D} in
 /-- Upper bound `Real.exp (-(a * (#T * D - #T ^ 2 * K)))` for the survival probability, using
 codegrees. -/
-lemma prob_notDead_le (ha : 0 ≤ a) (T : Finset V) (hdeg : ∀ u ∈ T, (degree A u : ℝ) ≤ D)
-    (K : ℝ) (hK : 0 ≤ K) (hcod : ∀ u ∈ T, ∀ w ∈ T, u ≠ w → (codegree A u w : ℝ) ≤ K) :
+lemma prob_notDead_le (ha : 0 ≤ a) {T : Finset V} (hdeg : ∀ u ∈ T, (degree A u : ℝ) ≤ D)
+    {K : ℝ} (hK : 0 ≤ K) (hcod : ∀ u ∈ T, ∀ w ∈ T, u ≠ w → (codegree A u w : ℝ) ≤ K) :
     pProb (roundP A a D) (fun ω => ∀ u ∈ T, ¬ Dead A ω u) ≤
       Real.exp (-(a * (T.card * D - T.card ^ 2 * K))) := by
-  rw [prob_notDead_eq_exp A D ha T hdeg]
+  rw [prob_notDead_eq_exp ha hdeg]
   apply Real.exp_le_exp.mpr
   apply neg_le_neg
   apply mul_le_mul_of_nonneg_left _ ha
@@ -260,17 +265,20 @@ lemma prob_notDead_le (ha : 0 ≤ a) (T : Finset V) (hdeg : ∀ u ∈ T, (degree
   rw [sum_sub_distrib, sum_const, nsmul_eq_mul]
   linarith
 
+variable {A} in
 private lemma alive_iff (ω : Coin V → Bool) {e : Finset V} (he : e ∈ A) :
     e ∈ alive A ω ↔ ∀ u ∈ e, ¬ Dead A ω u := by
   simp [alive, he]
 
+variable {A D} in
 /-- Lower bound on the probability that an alive edge stays alive. -/
-lemma prob_alive_ge (ha : 0 ≤ a) {e : Finset V} (he : e ∈ A) (r : ℕ) (her : e.card = r)
+lemma prob_alive_ge (ha : 0 ≤ a) {e : Finset V} (he : e ∈ A) {r : ℕ} (her : e.card = r)
     (hdeg : ∀ u ∈ e, (degree A u : ℝ) ≤ D) :
     Real.exp (-(a * (r * D))) ≤ pProb (roundP A a D) (fun ω => e ∈ alive A ω) := by
-  rw [pProb_congr (fun ω => alive_iff A ω he), ← her]
-  exact prob_notDead_ge A D ha e hdeg
+  rw [pProb_congr (fun ω => alive_iff ω he), ← her]
+  exact prob_notDead_ge ha hdeg
 
+variable {A} in
 private lemma acc_iff (ω : Coin V → Bool) {e : Finset V} (he : e ∈ A) (hne : e.Nonempty) :
     e ∈ acc A ω ↔ ∀ i ∈ (meet A e).disjSum (∅ : Finset V),
       ω i = (fun j => decide (j = Sum.inl e)) i := by
@@ -296,33 +304,35 @@ private lemma acc_iff (ω : Coin V → Bool) {e : Finset V} (he : e ∈ A) (hne 
       exact mem_meet.mpr ⟨hfA, u, hu2, hu1⟩
     simpa [hfe] using h (Sum.inl f) (inl_mem_disjSum.mpr hfm)
 
+variable {A} in
 /-- The exact acceptance probability. -/
 private lemma prob_acc (ha : 0 ≤ a) {e : Finset V} (he : e ∈ A) (hne : e.Nonempty) :
     pProb (roundP A a D) (fun ω => e ∈ acc A ω) =
       (1 - Real.exp (-a)) * Real.exp (-a) ^ ((meet A e).card - 1) := by
   have hem : e ∈ meet A e := mem_meet.mpr ⟨he, hne.choose, hne.choose_spec, hne.choose_spec⟩
-  rw [pProb_congr (fun ω => acc_iff A ω he hne), pProb_cylinder (roundP_isPMF A ha D),
+  rw [pProb_congr (fun ω => acc_iff ω he hne), pProb_cylinder (roundP_isPMF A ha D),
     prod_disjSum]
   simp only [prod_empty, mul_one]
   rw [← mul_prod_erase _ _ hem]
   simp only [decide_true]
-  rw [roundP_inl_true A D he]
+  rw [roundP_inl_true D he]
   congr 1
   rw [prod_congr rfl (g := fun _ => Real.exp (-a)) (fun f hf => by
       have h1 : decide (Sum.inl f = (Sum.inl e : Coin V)) = false := by
         simpa using ne_of_mem_erase hf
-      rw [h1]; exact roundP_inl_false A D (mem_meet.mp (mem_of_mem_erase hf)).1),
+      rw [h1]; exact roundP_inl_false D (mem_meet.mp (mem_of_mem_erase hf)).1),
     prod_const, card_erase_of_mem hem]
 
+variable {A D} in
 /-- Lower bound `(1 - Real.exp (-a)) * Real.exp (-(a * (r * D)))` on the acceptance
 probability. -/
-lemma prob_acc_ge (ha : 0 ≤ a) {e : Finset V} (he : e ∈ A) (hne : e.Nonempty) (r : ℕ)
+lemma prob_acc_ge (ha : 0 ≤ a) {e : Finset V} (he : e ∈ A) (hne : e.Nonempty) {r : ℕ}
     (her : e.card = r) (hdeg : ∀ u ∈ e, (degree A u : ℝ) ≤ D) :
     (1 - Real.exp (-a)) * Real.exp (-(a * (r * D))) ≤
       pProb (roundP A a D) (fun ω => e ∈ acc A ω) := by
-  rw [prob_acc A D ha he hne]
+  rw [prob_acc D ha he hne]
   apply mul_le_mul_of_nonneg_left _ (by linarith [Real.exp_le_one_iff.mpr (neg_nonpos.mpr ha)])
-  rw [← Real.exp_nat_mul]
+  rw [← Real.exp_natCast_mul]
   apply Real.exp_le_exp.mpr
   have h1 : (((meet A e).card - 1 : ℕ) : ℝ) ≤ r * D := by
     have h2 : (((meet A e).card - 1 : ℕ) : ℝ) ≤ (meet A e).card := by

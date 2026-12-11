@@ -37,7 +37,7 @@ open Finset
 
 /-- Edge completions first make every edge meet one pool, local star refiners
 move the remainder into two pools, and parallel-class refinement caps multiplicity. -/
-theorem weak_refine_down_of_star_phase (k : ℕ) (hk : 3 ≤ k)
+theorem weak_refine_down_of_star_phase {k : ℕ} (hk : 3 ≤ k)
     (hstar : PairStarRefinementStep k (starPhaseConstant k)) : HasWeakPairRefineDown k := by
   let q := multiplicityPacketSize k
   let T := starPhaseConstant k
@@ -57,10 +57,10 @@ theorem weak_refine_down_of_star_phase (k : ℕ) (hk : 3 ≤ k)
   change WeakPairRefineDownStep k C (8 * k + 8)
   intro α ι instFα instDα instFι instDι p X S d hS hs _hdmult hd
   obtain ⟨U,W,hUS,hWS,hUW,hUsize,hWsize,hUpos,hWpos,hUratio,hWratio,hZsize⟩ :=
-    exists_refiner_pools k S hS
+    exists_refiner_pools hS
   obtain ⟨R₁,Y₁,H₁,hr₁,_hall₁,hc₁,hnew₁,hs₁,hmeet₁,hd₁,_hv₁,_hRc₁,_hHc₁⟩ :=
-    exists_edgePush_pool_refiner k q hk (multiplicityPacketSize_pos k hk)
-      (Nat.dvd_lcm_left _ _) (Nat.dvd_lcm_right _ _) p X S U
+    exists_edgePush_pool_refiner (M := q) hk (multiplicityPacketSize_pos hk)
+      (Nat.dvd_lcm_left _ _) (Nat.dvd_lcm_right _ _)
       (fun i hi => (mem_powersetCard.mp (hs i hi)).2)
       (fun i hi => (mem_powersetCard.mp (hs i hi)).1) hUS hUsize
   let p₁ := globalEdgePushSupport p q
@@ -69,7 +69,8 @@ theorem weak_refine_down_of_star_phase (k : ℕ) (hk : 3 ≤ k)
     exact (hd₁ v).trans (edge_push_degree_budget hs hd hUratio hUpos v)
   have hX₁ : ∀ v, labeledPairDegree p₁ (X.map Function.Embedding.inl) v ≤ d := by
     intro v
-    rw [labeledPairDegree_map_preserving_support p p₁ Function.Embedding.inl (fun _ => rfl)]
+    rw [labeledPairDegree_map_preserving_support (p := p) (p' := p₁) (f := Function.Embedding.inl)
+      (fun _ => rfl)]
     exact hd v
   have hY₁ : ∀ v, labeledPairDegree p₁ Y₁ v ≤ (E + 1) * (d + 1) := by
     intro v
@@ -93,20 +94,20 @@ theorem weak_refine_down_of_star_phase (k : ℕ) (hk : 3 ≤ k)
   have hX₂ : ∀ v, labeledPairDegree p₂ (Y₁.map Function.Embedding.inl) v ≤
       (E + 1) * (d + 1) := by
     intro v
-    rw [labeledPairDegree_map_preserving_support p₁ p₂ Function.Embedding.inl hp₂]
+    rw [labeledPairDegree_map_preserving_support (f := Function.Embedding.inl) hp₂]
     exact hY₁ v
   have hdegY₂ := refiner_remainder_degree_le hr₂ hX₂ hR₂
   let R₁₂ := R₁.map Function.Embedding.inl ∪ R₂
   let H₁₂ := H₁.map (mapEmbedding Function.Embedding.inl).toEmbedding ∪ H₂
   obtain ⟨hr₁₂,hc₁₂⟩ := compose_refiner_extension hr₁ (hc₁.mono hEC) hp₂ hr₂
     (hc₂.mono hTC) hnew₂
-  have hR₁₂ := labeledPairDegree_mapped_union_le p₁ p₂ hp₂ R₁ R₂ _ _ hR₁ hR₂
+  have hR₁₂ := labeledPairDegree_mapped_union_le hp₂ hR₁ hR₂
   obtain ⟨Y₃,H₃,hr₃,hY₃R,hm₃,hQ₃,hpart₃,_hv₃,_hall₃⟩ :=
-    exists_global_multiplicity_refiner k q p₂ Y₂ (multiplicityPacketSize_pos k hk)
+    exists_global_multiplicity_refiner (q := q) p₂ Y₂ (multiplicityPacketSize_pos hk)
       (Nat.dvd_lcm_left _ _) (Nat.dvd_lcm_right _ _)
   let p₃ := multiplicitySupport p₂ q
   let R₃ := multiplicityReserve Y₂ q
-  have hc₃ := (multiplicity_refinement_participation Y₂ q Y₃ H₃ hY₃R hQ₃ hpart₃).mono hBC
+  have hc₃ := (multiplicity_refinement_participation hY₃R hQ₃ hpart₃).mono hBC
   have hnew₃ : ∀ i, Sum.inl i ∉ R₃ := fun i => mem_multiplicityReserve_inl Y₂ q i
   obtain ⟨hr,hc⟩ := compose_refiner_extension hr₁₂ hc₁₂ (p' := p₃) (fun _ => rfl)
     hr₃ hc₃ hnew₃
@@ -119,8 +120,8 @@ theorem weak_refine_down_of_star_phase (k : ℕ) (hk : 3 ≤ k)
     exact Nat.mul_le_mul_left q (hdegY₂ v)
   have hR : ∀ v, labeledPairDegree p₃ R v ≤ C * (d + 1) := by
     intro v
-    have hbound := labeledPairDegree_mapped_union_le p₂ p₃ (fun _ => rfl)
-      R₁₂ R₃ _ _ hR₁₂ hR₃ v
+    have hbound := labeledPairDegree_mapped_union_le (p := p₂) (p' := p₃) (fun _ => rfl)
+      hR₁₂ hR₃ v
     exact hbound.trans ((three_phase_degree_budget E T q d).trans
       (Nat.mul_le_mul_right (d + 1) hDC))
   have hs₁₂ : ∀ i ∈ (X.map Function.Embedding.inl).map Function.Embedding.inl ∪ R₁₂,
@@ -145,7 +146,7 @@ theorem weak_refine_down_of_star_phase (k : ℕ) (hk : 3 ≤ k)
     intro i hi
     cases i with
     | inl j => exact False.elim (hnew₃ j hi)
-    | inr j => exact hsY₂ j.1 ((mem_multiplicityReserve_inr Y₂ q j).mp hi)
+    | inr j => exact hsY₂ j.1 ((mem_multiplicityReserve_inr Y₂ j).mp hi)
   let old : ι ↪ MultiplicityLabel ((GlobalEdgePushLabel α ι q) ⊕ κ) q :=
     (Function.Embedding.inl.trans Function.Embedding.inl).trans Function.Embedding.inl
   have hXold : ((X.map Function.Embedding.inl).map Function.Embedding.inl).map
@@ -176,13 +177,13 @@ theorem weak_refine_down_of_star_phase (k : ℕ) (hk : 3 ≤ k)
     have hiR := hY₃R hi
     cases i with
     | inl j => exact False.elim (hnew₃ j hiR)
-    | inr j => exact hY₂ j.1 ((mem_multiplicityReserve_inr Y₂ q j).mp hiR)
+    | inr j => exact hY₂ j.1 ((mem_multiplicityReserve_inr Y₂ j).mp hiR)
   let β := ι × (Fin q × Finset α)
   let γ := (GlobalEdgePushLabel α ι q ⊕ κ) × Fin q
   let m := Fintype.card (β ⊕ (κ ⊕ γ))
   let e := normalizeThreeLabelExtensions ι β κ γ
-  obtain ⟨p',R',Y',H',hout⟩ := transport_weak_refinement p X S (U ∪ W) old e
-    (fun _ => rfl) p₃ R Y₃ H (fun i => by change p₂ (Sum.inl (Sum.inl i)) = p i; rw [hp₂]; rfl)
+  obtain ⟨p',R',Y',H',hout⟩ := transport_weak_refinement (p := p) (old := old) (e := e)
+    (fun _ => rfl) (fun i => by change p₂ (Sum.inl (Sum.inl i)) = p i; rw [hp₂]; rfl)
     hfresh hr hc hsfinal (union_subset hUS hWS) hZsize hYfinal hm₃ hR
   exact ⟨m,p',R',Y',H',U ∪ W,hout⟩
 

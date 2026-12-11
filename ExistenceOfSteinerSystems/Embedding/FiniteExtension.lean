@@ -37,16 +37,19 @@ variable (α : Type*) (N M : ℕ)
 @[expose] def flattenExtension : (α ⊕ Fin N) ⊕ Fin M ≃ α ⊕ Fin (N + M) :=
   (Equiv.sumAssoc α (Fin N) (Fin M)).trans (Equiv.sumCongr (Equiv.refl α) finSumFinEquiv)
 
+variable {α} in
 @[simp] private lemma flattenExtension_old (a : α) :
     flattenExtension α N M (Sum.inl (Sum.inl a)) = Sum.inl a := rfl
 
+variable {α} in
 lemma flattenExtension_map_old (s : Finset α) :
     ((s.map Function.Embedding.inl).map Function.Embedding.inl).map
       (flattenExtension α N M).toEmbedding = s.map Function.Embedding.inl := by
   rw [map_map, map_map]
   rfl
 
-lemma flattenExtension_fresh (x : (α ⊕ Fin N) ⊕ Fin M)
+variable {α N M} in
+lemma flattenExtension_fresh {x : (α ⊕ Fin N) ⊕ Fin M}
     (hx : ∀ a, x ≠ Sum.inl (Sum.inl a)) :
     ∃ v, flattenExtension α N M x = Sum.inr v := by
   rcases x with (a | b) | c

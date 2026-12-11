@@ -14,7 +14,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0"
+rev = "9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52"
 
 # The proof development; `Solution.lean` imports it.
 [[lean_lib]]

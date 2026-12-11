@@ -111,7 +111,7 @@ theorem exists_reserve_covering_all_sparse_leftovers {k m n : ℕ} (hk : 3 ≤ k
     exact Nat.floor_le (by positivity)
   have hdeg' : ∀ v ∈ (univ : Finset (Fin n)), Pseudorandom.degree L v ≤ d :=
     fun v _ => Nat.le_floor (hdeg v)
-  apply exists_cliquePacking_covering_sparse_leftover univ k d hk L R hL hR hLR hdeg'
+  apply exists_cliquePacking_covering_sparse_leftover hk hL hR hLR hdeg'
   intro e he
   have hlt := (reserve_usage_lt_of_le_mul hk hkn hn6 hp (by positivity)
     (reserve_tolerance_le hk hm) hd).trans_le (hcounts e (hL he))

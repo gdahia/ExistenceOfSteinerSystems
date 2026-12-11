@@ -36,7 +36,7 @@ private lemma rpow_sq' {Δ : ℝ} (hΔ : 0 < Δ) (x : ℝ) : (Δ ^ x) ^ 2 = Δ ^
   rw [← Real.rpow_natCast, ← Real.rpow_mul hΔ.le]; norm_num; ring_nf
 
 /-- The exponent for the degrees of the vertex partition. -/
-lemma e2_bound {Δ ε δ ξ C P p X : ℝ} (r : ℕ) (hΔ : 0 < Δ) (hξ : ξ = Δ ^ (-(2 * ε)))
+lemma e2_bound {Δ ε δ ξ C P p X : ℝ} {r : ℕ} (hΔ : 0 < Δ) (hξ : ξ = Δ ^ (-(2 * ε)))
     (hξ1 : ξ ≤ 1) (hC : C = Δ ^ (1 - δ)) (hp1 : 1 ≤ p) (hP1 : 1 ≤ P)
     (hPX : P ^ 2 ≤ X ^ (2 * r))
     (h5 : 128 * (r + 1) * X ^ (2 * r) * Δ ^ ε ≤ Δ ^ (δ - 4 * ε)) :
@@ -64,7 +64,7 @@ lemma e2_bound {Δ ε δ ξ C P p X : ℝ} (r : ℕ) (hΔ : 0 < Δ) (hξ : ξ = 
         rw [← hid]; field_simp
 
 /-- The exponent for the weights of the vertex partition. -/
-lemma e1_bound {Δ ε δ ξ η p X : ℝ} (r : ℕ) (hΔ : 0 < Δ) (hξ : ξ = Δ ^ (-(2 * ε)))
+lemma e1_bound {Δ ε δ ξ η p X : ℝ} {r : ℕ} (hΔ : 0 < Δ) (hξ : ξ = Δ ^ (-(2 * ε)))
     (hξ1 : ξ ≤ 1) (hη : η = Δ ^ (-(1 + δ))) (hp1 : 1 ≤ p)
     (hpX : (p ^ r) ^ 2 ≤ X ^ (2 * r))
     (h5 : 128 * (r + 1) * X ^ (2 * r) * Δ ^ ε ≤ Δ ^ (δ - 4 * ε)) :
@@ -148,7 +148,7 @@ lemma e5_bound {Δ ε ξ η β γ q pr : ℝ} (hΔ : 0 < Δ) (hξ0 : 0 ≤ ξ) (
     _ = γ ^ 2 := by rw [hγ]; field_simp; ring
 
 /-- The exponent for the weights of the union of matchings. -/
-lemma e6_bound {Δ ε a b ξ β γ q p P ω Y : ℝ} (r : ℕ) (hΔ : 1 ≤ Δ) (hξ0 : 0 ≤ ξ)
+lemma e6_bound {Δ ε a b ξ β γ q p P ω Y : ℝ} {r : ℕ} (hΔ : 1 ≤ Δ) (hξ0 : 0 ≤ ξ)
     (hξ1 : ξ ≤ 1 / 2) (hε : 0 ≤ ε) (ha : 0 ≤ a) (hq : 0 < q) (hp : Δ ^ b ≤ p) (hP : 0 < P)
     (hY : Y = Δ ^ (1 - a))
     (hqP : Y ≤ q * P) (hpr : p ^ r = p * P) (hβ : β = (1 + ξ) / p ^ r)

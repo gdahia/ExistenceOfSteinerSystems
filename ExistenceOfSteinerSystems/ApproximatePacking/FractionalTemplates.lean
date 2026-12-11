@@ -92,7 +92,7 @@ private lemma sum_template_incidence (𝒯 : Finset (Finset α))
   rw [← sum_filter, pair_filter_complement]
   split_ifs <;> simp
 
-private lemma templateLabel_degree (𝒯 : Finset (Finset α)) {k : ℕ}
+private lemma templateLabel_degree {𝒯 : Finset (Finset α)} {k : ℕ}
     (h𝒯 : ∀ T ∈ 𝒯, T.card = k + 2) {g : Finset α} (hg : g.card = 2) :
     (univ.filter (fun i : TemplateIndices 𝒯 => g ∈ templateLabel 𝒯 i)).card =
       templateDegree 𝒯 g * k.choose 2 := by
@@ -114,7 +114,7 @@ private lemma templateLabel_degree (𝒯 : Finset (Finset α)) {k : ℕ}
   exact_mod_cast h
 
 omit [DecidableEq α] in
-lemma templateIndices_card (𝒯 : Finset (Finset α)) {k : ℕ}
+lemma templateIndices_card {𝒯 : Finset (Finset α)} {k : ℕ}
     (h𝒯 : ∀ T ∈ 𝒯, T.card = k + 2) :
     Fintype.card (TemplateIndices 𝒯) = 𝒯.card * (k + 2).choose 2 := by
   rw [Fintype.card_sigma]
@@ -125,7 +125,7 @@ lemma templateIndices_card (𝒯 : Finset (Finset α)) {k : ℕ}
       simp [card_powersetCard, h𝒯 _ T.property]
     _ = _ := by simp
 
-private lemma templateLabel_codegree_le (𝒯 : Finset (Finset α)) {k : ℕ}
+private lemma templateLabel_codegree_le {𝒯 : Finset (Finset α)} {k : ℕ}
     (h𝒯 : ∀ T ∈ 𝒯, T.card = k + 2) (e g : Finset α) :
     (univ.filter (fun i : TemplateIndices 𝒯 =>
       e ∈ templateLabel 𝒯 i ∧ g ∈ templateLabel 𝒯 i)).card ≤
@@ -166,14 +166,14 @@ theorem templateLabel_fractional_degree {𝒯 : Finset (Finset α)} {k : ℕ}
     (∑ i : TemplateIndices 𝒯, if g ∈ templateLabel 𝒯 i then
       correctedTemplateWeight 𝒯 k D i.1.val i.2.val else 0) = 1 := by
   rw [sum_template_incidence 𝒯 _ hg]
-  exact correctedTemplateWeight_incidence hk 𝒯 h𝒯 hD hg hdegree
+  exact correctedTemplateWeight_incidence hk h𝒯 hD hg hdegree
 
 /-- All surviving `(k + 2)`-cliques used as templates. -/
 @[expose] def cliqueTemplates (V : Finset α) (k : ℕ) (F : Finset (Finset α)) :
     Finset (Finset α) :=
   (V.powersetCard (k + 2)).filter (fun T => Disjoint (T.powersetCard 2) F)
 
-lemma cliqueTemplates_uniform (V : Finset α) (k : ℕ) (F : Finset (Finset α)) :
+lemma cliqueTemplates_uniform {V : Finset α} {k : ℕ} {F : Finset (Finset α)} :
     ∀ T ∈ cliqueTemplates V k F, T.card = k + 2 :=
   fun _ hT => (mem_powersetCard.mp (mem_filter.mp hT).1).2
 
@@ -211,7 +211,7 @@ lemma templateLabel_clique_degree_le {V : Finset α} {k : ℕ} {F : Finset (Fins
       e ∈ templateLabel (cliqueTemplates V k F) i)).card ≤
         (V.card - 2).choose k * k.choose 2 := by
   by_cases he : e.card = 2
-  · rw [templateLabel_degree _ (cliqueTemplates_uniform V k F) he,
+  · rw [templateLabel_degree (cliqueTemplates_uniform (V := V) (k := k) (F := F)) he,
       cliqueTemplates_degree _ _ _ he]
     have h := survivingCliques_degree_le (V := V) (k := k + 2) (by omega) F e
     simp only [Nat.add_sub_cancel] at h
@@ -226,16 +226,17 @@ lemma templateLabel_clique_degree_le {V : Finset α} {k : ℕ} {F : Finset (Fins
     exact Nat.zero_le _
 
 lemma templateLabel_clique_codegree_le {V : Finset α} {k : ℕ} (hk : 1 ≤ k)
-    {F : Finset (Finset α)} (e g : Finset α) (heg : e ≠ g) :
+    {F : Finset (Finset α)} {e g : Finset α} (heg : e ≠ g) :
     (univ.filter (fun i : TemplateIndices (cliqueTemplates V k F) =>
       e ∈ templateLabel (cliqueTemplates V k F) i ∧
         g ∈ templateLabel (cliqueTemplates V k F) i)).card ≤
       (V.card - 3).choose (k - 1) * (k + 2).choose 2 := by
   by_cases he : e.card = 2
   · by_cases hg : g.card = 2
-    · apply (templateLabel_codegree_le _ (cliqueTemplates_uniform V k F) e g).trans
+    · apply (templateLabel_codegree_le (cliqueTemplates_uniform (V := V) (k := k) (F := F))
+        e g).trans
       rw [cliqueTemplates_union_degree _ _ _ he hg]
-      have h := survivingCliques_codegree_le (V := V) (k := k + 2) (by omega) F e g heg
+      have h := survivingCliques_codegree_le (V := V) (k := k + 2) (by omega) F heg
       rw [show k + 2 - 3 = k - 1 by omega] at h
       exact Nat.mul_le_mul_right _ h
     · have hz : (univ.filter (fun i : TemplateIndices (cliqueTemplates V k F) =>
@@ -264,11 +265,11 @@ lemma templateLabel_clique {V : Finset α} {k : ℕ} {F : Finset (Finset α)}
   refine ⟨i.1.val \ i.2.val, mem_powersetCard.mpr ⟨?_, ?_⟩, rfl⟩
   · exact sdiff_subset.trans (mem_powersetCard.mp (mem_filter.mp i.1.property).1).1
   · rw [card_sdiff_of_subset (mem_powersetCard.mp i.2.property).1,
-      cliqueTemplates_uniform V k F _ i.1.property, (mem_powersetCard.mp i.2.property).2]
+      cliqueTemplates_uniform _ i.1.property, (mem_powersetCard.mp i.2.property).2]
     omega
 
 lemma templateLabel_vertex {V : Finset α} {k : ℕ} {F : Finset (Finset α)}
-    (i : TemplateIndices (cliqueTemplates V k F)) {e : Finset α}
+    {i : TemplateIndices (cliqueTemplates V k F)} {e : Finset α}
     (he : e ∈ templateLabel (cliqueTemplates V k F) i) :
     e ∈ V.powersetCard 2 \ F := by
   have heT : e ∈ i.1.val.powersetCard 2 :=

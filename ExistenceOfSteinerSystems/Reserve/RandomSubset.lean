@@ -94,8 +94,8 @@ variable {β ι : Type*} [Finite β] [DecidableEq β] [Fintype ι]
 /-- A subset of `V` simultaneously preserves the expected counts of a family
 of uniform hypergraphs, provided the sum of the concentration bounds is below one. -/
 theorem exists_subset_preserving_uniform_counts
-    (V : Finset β) (m : ℕ) (hm : 0 < m)
-    (H : ι → Finset (Finset β)) (r : ι → ℕ) (D t : ι → ℝ)
+    {V : Finset β} {m : ℕ} (hm : 0 < m)
+    {H : ι → Finset (Finset β)} {r : ι → ℕ} {D t : ι → ℝ}
     (hV : ∀ i, ∀ e ∈ H i, e ⊆ V) (huni : ∀ i, IsUniform (H i) (r i))
     (hD : ∀ i, 0 < D i) (hdeg : ∀ i v, (degree (H i) v : ℝ) ≤ D i)
     (ht : ∀ i, 0 < t i)
@@ -110,7 +110,7 @@ theorem exists_subset_preserving_uniform_counts
   let μ : ι → ℝ := fun i => (H i).card * (1 / (m : ℝ)) ^ r i
   let B : ι → ℝ := fun i => Real.exp (-(t i ^ 2 /
     (2 * (D i * ((H i).card * (r i : ℝ)) / m + D i * t i))))
-  have hP := unif_isPMF (ι := β) m hm
+  have hP := unif_isPMF (ι := β) hm
   have hmean : ∀ i, pE (unif β m) (f i) = μ i := by
     intro i
     rw [cyl_pE hm]
@@ -135,10 +135,10 @@ theorem exists_subset_preserving_uniform_counts
     simp
   have hbad : ∀ i, pProb (unif β m) (fun ω => t i ≤ |f i ω - μ i|) ≤ 2 * B i := by
     intro i
-    have hu := cyl_upper hm (H i) (fun _ => 1) (by intros; norm_num)
-      id a (D i) ((H i).card * (r i : ℝ)) (hD i) (hgap i) (hmass i) (t i) (ht i)
-    have hl := cyl_lower hm (H i) (fun _ => 1) (by intros; norm_num)
-      id a (D i) ((H i).card * (r i : ℝ)) (hD i) (hgap i) (hmass i) (t i) (ht i)
+    have hu := cyl_upper hm (by intros; norm_num)
+      a (hD i) (hgap i) (hmass i) (ht i)
+    have hl := cyl_lower hm (by intros; norm_num)
+      a (hD i) (hgap i) (hmass i) (ht i)
     change pProb (unif β m) (fun ω => t i ≤ f i ω - pE (unif β m) (f i)) ≤ B i at hu
     change pProb (unif β m) (fun ω => t i ≤ pE (unif β m) (f i) - f i ω) ≤ B i at hl
     rw [hmean] at hu hl
@@ -182,9 +182,9 @@ variable {κ : Type*} [Fintype κ]
 /-- Apply the count-preservation theorem to two uniform families with separate error bounds.
 Keeping the disjoint-union bookkeeping here leaves applications with ordinary finite families. -/
 theorem exists_subset_preserving_two_uniform_counts
-    (V : Finset β) (m : ℕ) (hm : 0 < m)
-    (A : ι → Finset (Finset β)) (B : κ → Finset (Finset β))
-    (rA rB NA NB : ℕ) (DA DB tA tB : ℝ)
+    {V : Finset β} {m : ℕ} (hm : 0 < m)
+    {A : ι → Finset (Finset β)} {B : κ → Finset (Finset β)}
+    {rA rB NA NB : ℕ} {DA DB tA tB : ℝ}
     (hVA : ∀ i, ∀ e ∈ A i, e ⊆ V) (hVB : ∀ i, ∀ e ∈ B i, e ⊆ V)
     (huniA : ∀ i, IsUniform (A i) rA) (huniB : ∀ i, IsUniform (B i) rB)
     (hcardA : ∀ i, (A i).card = NA) (hcardB : ∀ i, (B i).card = NB)
@@ -231,7 +231,7 @@ theorem exists_subset_preserving_two_uniform_counts
       Sum.elim_inl, Sum.elim_inr, hcardA, hcardB, sum_const, card_univ, nsmul_eq_mul]
       using hprob
   obtain ⟨R, hRV, hR⟩ :=
-    exists_subset_preserving_uniform_counts V m hm H sizes bounds errors hV huni hD hdeg ht hp
+    exists_subset_preserving_uniform_counts hm hV huni hD hdeg ht hp
   refine ⟨R, hRV, ?_, ?_⟩
   · intro i
     simpa only [H, sizes, errors, Sum.elim_inl, hcardA] using hR (.inl i)

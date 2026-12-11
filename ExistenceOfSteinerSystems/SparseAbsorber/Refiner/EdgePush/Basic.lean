@@ -74,7 +74,7 @@ lemma edgePushReserve_degree (M : ℕ) (s e : Finset α) (v : α) :
   rw [hf, card_product]
   simp only [card_univ, Fintype.card_fin, Pseudorandom.degree]
 
-private lemma edgePushReserve_divisible (k M : ℕ) (s e : Finset α)
+private lemma edgePushReserve_divisible {k M : ℕ} (s e : Finset α)
     (hMc : k.choose 2 ∣ M) (hMd : k - 1 ∣ M) :
     IsLabeledPairDivisible k (edgePushSupport M e) (edgePushReserve M s e) := by
   constructor
@@ -132,9 +132,9 @@ private lemma edgePushClique_image {M : ℕ} (hM : 0 < M) (s e : Finset α) :
   · intro hf
     exact ⟨edgePushCliqueLabel hM e f, ⟨f, hf, rfl⟩, edgePushSupport_cliqueLabel hM e f⟩
 
-private lemma edgePushClique_divisible {k M : ℕ} (hM : 0 < M) (s e : Finset α)
+private lemma edgePushClique_divisible {k M : ℕ} (hM : 0 < M) {s : Finset α} (e : Finset α)
     (hs : s.card = k) : IsLabeledPairDivisible k (edgePushSupport M e) (edgePushClique hM s e) := by
-  rw [labeledPairDivisible_iff_image _ _ (edgePushClique_support_injective hM s e),
+  rw [labeledPairDivisible_iff_image (edgePushClique_support_injective hM s e),
     edgePushClique_image]
   constructor
   · rw [card_powersetCard, hs]
@@ -143,7 +143,7 @@ private lemma edgePushClique_divisible {k M : ℕ} (hM : 0 < M) (s e : Finset α
     split_ifs <;> simp
 
 /-- The one-edge push works for every input subset. -/
-theorem edgePush_refines_every_subset {M : ℕ} (hM : 0 < M) (s e : Finset α)
+theorem edgePush_refines_every_subset {M : ℕ} (hM : 0 < M) {s e : Finset α}
     (he : e ∈ s.powersetCard 2) :
     RefinesEverySubset (edgePushReserve M s e) {none} (edgePushReserve M s e)
       {edgePushClique hM s e} := by
@@ -176,24 +176,24 @@ theorem edgePush_refines_every_subset {M : ℕ} (hM : 0 < M) (s e : Finset α)
 
 /-- The reserve absorbs the choice of one input edge into a bounded clique;
 its remainder consists only of reserve labels. -/
-theorem edgePush_refiner {k M : ℕ} (hM : 0 < M) (s e : Finset α)
+theorem edgePush_refiner {k M : ℕ} (hM : 0 < M) {s e : Finset α}
     (hs : s.card = k) (he : e ∈ s.powersetCard 2)
     (hMc : k.choose 2 ∣ M) (hMd : k - 1 ∣ M) :
     IsLabeledPairRefinerWithRemainder k (edgePushSupport M e)
       (edgePushReserve M s e) {none} (edgePushReserve M s e) {edgePushClique hM s e} := by
   have hcsub := edgePushClique_subset hM s e
   refine ⟨by simp [disjoint_singleton_right], subset_union_right,
-    edgePushReserve_divisible k M s e hMc hMd, ?_, ?_, ?_⟩
+    edgePushReserve_divisible s e hMc hMd, ?_, ?_, ?_⟩
   · intro Q hQ
     obtain rfl := mem_singleton.mp hQ
-    exact edgePushClique_divisible hM s e hs
+    exact edgePushClique_divisible hM e hs
   · intro Q hQ
     obtain rfl := mem_singleton.mp hQ
     exact hcsub
   · intro L hL _
-    exact edgePush_refines_every_subset hM s e he L hL
+    exact edgePush_refines_every_subset hM he L hL
 
-lemma edgePush_participation {k M : ℕ} (hM : 0 < M) (s e : Finset α)
+lemma edgePush_participation {k M : ℕ} (hM : 0 < M) {s : Finset α} (e : Finset α)
     (hs : s.card = k) :
     HasRefinementParticipation (k.choose 2 + 1) (edgePushReserve M s e) {none}
       (edgePushReserve M s e) {edgePushClique hM s e} := by
@@ -216,7 +216,7 @@ lemma edgePush_participation {k M : ℕ} (hM : 0 < M) (s e : Finset α)
   · intro i _; exact (hdeg i).trans (by omega)
   · intro i _; exact (hdeg i).trans (by omega)
 
-lemma edgePush_support_subset {M : ℕ} (s e : Finset α)
+lemma edgePush_support_subset {M : ℕ} {s e : Finset α}
     (he : e ∈ s.powersetCard 2) {i : EdgePushLabel α M}
     (hi : i ∈ {none} ∪ edgePushReserve M s e) : edgePushSupport M e i ⊆ s := by
   cases i with
@@ -227,7 +227,7 @@ lemma edgePush_support_subset {M : ℕ} (s e : Finset α)
 
 /-- Every reserve edge meets the completion pool if the original clique is
 contained in the input pair and that pool. -/
-lemma edgePushReserve_meets_pool {M : ℕ} (s e Y : Finset α)
+lemma edgePushReserve_meets_pool {M : ℕ} {s e Y : Finset α}
     (he : e.card = 2) (hs : s ⊆ e ∪ Y) {i : EdgePushLabel α M}
     (hi : i ∈ edgePushReserve M s e) : ∃ v ∈ edgePushSupport M e i, v ∈ Y := by
   cases i with

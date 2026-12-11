@@ -37,7 +37,7 @@ open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
 omit [DecidableEq ι] in
-private lemma existsUnique_positive_of_sum_eq_one (S : Finset ι) (w : ι → ℤ)
+private lemma existsUnique_positive_of_sum_eq_one {S : Finset ι} {w : ι → ℤ}
     (hw : ∀ i ∈ S, 0 ≤ w i) (hs : ∑ i ∈ S, w i = 1) :
     ∃! i, i ∈ S ∧ 0 < w i := by
   classical
@@ -104,7 +104,7 @@ lemma integerIndicator_eq_sum_single (S : Finset ι) :
 /-- Selecting distinct occurrences from block families cannot subtract more
 than the total number of available occurrences of any block. -/
 lemma selected_block_coefficients_le {I J : Type*} [Fintype I] [Fintype J]
-    (B : I → Finset ι) (f : J ↪ (Σ i : I, {b : ι // b ∈ B i})) (b : ι) :
+    {B : I → Finset ι} (f : J ↪ (Σ i : I, {b : ι // b ∈ B i})) (b : ι) :
     (∑ j, (Pi.single (f j).2.val 1 : ι → ℤ) b) ≤ ∑ i, integerIndicator (B i) b := by
   classical
   let T := Σ i : I, {c : ι // c ∈ B i}
@@ -129,7 +129,7 @@ variable [Fintype α]
 /-- A nonnegative integral clique decomposition is an ordinary decomposition. -/
 theorem exists_pairDecomposition_of_nonnegative_incidence {k : ℕ}
     {E : Finset (Finset α)} (hE : Pseudorandom.IsUniform E 2)
-    (w : Finset α → ℤ) (hw : ∀ b ∈ univ.powersetCard k, 0 ≤ w b)
+    {w : Finset α → ℤ} (hw : ∀ b ∈ univ.powersetCard k, 0 ≤ w b)
     (hinc : integralCliqueIncidence k w = integerIndicator E) :
     ∃ B, IsPairDecomposition k E B := by
   let K := (univ : Finset α).powersetCard k
@@ -153,8 +153,8 @@ theorem exists_pairDecomposition_of_nonnegative_incidence {k : ℕ}
     rw [ite_eq_right heE] at hle
     omega
   · intro e he
-    obtain ⟨b, hb, hu⟩ := existsUnique_positive_of_sum_eq_one K
-      (fun b => if e ∈ b.powersetCard 2 then w b else 0) (hnonneg e)
+    obtain ⟨b, hb, hu⟩ := existsUnique_positive_of_sum_eq_one
+      (hnonneg e)
       (by rw [hsum, ite_eq_left he])
     have hmem (b : Finset α) :
         (b ∈ K ∧ 0 < if e ∈ b.powersetCard 2 then w b else 0) ↔

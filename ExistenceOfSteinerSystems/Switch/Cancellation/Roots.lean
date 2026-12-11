@@ -28,37 +28,37 @@ namespace SimpleGraph.CancellationSwitch
 
 open SplittingSwitch
 
-lemma right_eq_left_iff (q : ℕ) (i j : Fin q) (y z : ZMod (p q)) :
+lemma right_eq_left_iff {q : ℕ} (i j : Fin q) (y z : ZMod (p q)) :
     right q (i, y) = left q (j, z) ↔
       y = 0 ∧ i = j ∧ coordinate q i ^ 2 - coordinate q i = z := by
   rw [right, left, VertexGluing.right_eq_left_iff]
   simp [rootEmbedding, and_left_comm]
 
-@[simp] private lemma left_mem_Qplus_iff (q : ℕ) (i : Fin q) (y : ZMod (p q)) :
+@[simp] private lemma left_mem_Qplus_iff {q : ℕ} (i : Fin q) (y : ZMod (p q)) :
     left q (i, y) ∈ Qplus q ↔ y = 0 := by
   simp [Qplus]
 
-@[simp] private lemma right_mem_Qminus_iff (q : ℕ) (i : Fin q) (y : ZMod (p q)) :
+@[simp] private lemma right_mem_Qminus_iff {q : ℕ} (i : Fin q) (y : ZMod (p q)) :
     right q (i, y) ∈ Qminus q ↔ y = coordinate q i ^ 2 - coordinate q i := by
   simp [Qminus, C, sub_eq_add_neg]
 
-private lemma left_mem_Qminus_iff (q : ℕ) (i : Fin q) (y : ZMod (p q)) :
+private lemma left_mem_Qminus_iff {q : ℕ} (i : Fin q) (y : ZMod (p q)) :
     left q (i, y) ∈ Qminus q ↔ y = 0 ∧ coordinate q i ^ 2 - coordinate q i = 0 := by
   simp only [Qminus, Finset.mem_map, Prod.exists, C, mem_Q₁, right_eq_left_iff,
     add_zero, neg_one_mul]
   grind
 
-private lemma right_mem_Qplus_iff (q : ℕ) (i : Fin q) (y : ZMod (p q)) :
+private lemma right_mem_Qplus_iff {q : ℕ} (i : Fin q) (y : ZMod (p q)) :
     right q (i, y) ∈ Qplus q ↔ y = 0 ∧ coordinate q i ^ 2 - coordinate q i = 0 := by
   simp only [Qplus, Finset.mem_map, Prod.exists, mem_Q₀, zero_mul, add_zero]
   constructor
   · rintro ⟨j, z, rfl, h⟩
-    obtain ⟨hy, hij, hp⟩ := (right_eq_left_iff q i j y 0).mp h.symm
+    obtain ⟨hy, hij, hp⟩ := (right_eq_left_iff i j y 0).mp h.symm
     exact ⟨hy, hp⟩
   · rintro ⟨rfl, hp⟩
-    exact ⟨i, 0, rfl, ((right_eq_left_iff q i i 0 0).mpr ⟨rfl, rfl, hp⟩).symm⟩
+    exact ⟨i, 0, rfl, ((right_eq_left_iff i i 0 0).mpr ⟨rfl, rfl, hp⟩).symm⟩
 
-private lemma coordinate_sq_sub_eq_zero_iff (q : ℕ) (i : Fin q) :
+private lemma coordinate_sq_sub_eq_zero_iff {q : ℕ} (i : Fin q) :
     coordinate q i ^ 2 - coordinate q i = 0 ↔ i.val = 0 ∨ i.val = 1 := by
   rw [pow_two, ← mul_sub_one, mul_eq_zero, sub_eq_zero]
   simpa [coordinate, Nat.mod_eq_of_lt (i.isLt.trans (lt_p q)),
@@ -67,7 +67,7 @@ private lemma coordinate_sq_sub_eq_zero_iff (q : ℕ) (i : Fin q) :
       (ZMod.natCast_eq_natCast_iff' i.val 1 (p q))
 
 /-- The two root cliques share precisely the vertices at coordinates zero and one. -/
-lemma Qplus_inter_Qminus (q : ℕ) (hq : 2 ≤ q) :
+lemma Qplus_inter_Qminus {q : ℕ} (hq : 2 ≤ q) :
     Qplus q ∩ Qminus q =
       {left q (⟨0, by grind⟩, 0), left q (⟨1, by grind⟩, 0)} := by
   ext v
@@ -84,18 +84,18 @@ lemma Qplus_inter_Qminus (q : ℕ) (hq : 2 ≤ q) :
     rcases hv with rfl | rfl <;>
       simp [left_mem_Qminus_iff, coordinate]
 
-lemma card_Qplus_inter_Qminus (q : ℕ) (hq : 2 ≤ q) :
+lemma card_Qplus_inter_Qminus {q : ℕ} (hq : 2 ≤ q) :
     (Qplus q ∩ Qminus q).card = 2 := by
-  rw [Qplus_inter_Qminus q hq]
+  rw [Qplus_inter_Qminus hq]
   simp
 
-private lemma left_mem_union_roots_iff (q : ℕ) (v : Fin q × ZMod (p q)) :
+private lemma left_mem_union_roots_iff {q : ℕ} (v : Fin q × ZMod (p q)) :
     left q v ∈ Qplus q ∪ Qminus q ↔ left q v ∈ Qplus q := by
   obtain ⟨i, y⟩ := v
   simp only [Finset.mem_union, left_mem_Qplus_iff, left_mem_Qminus_iff]
   grind
 
-private lemma right_mem_union_roots_iff (q : ℕ) (v : Fin q × ZMod (p q)) :
+private lemma right_mem_union_roots_iff {q : ℕ} (v : Fin q × ZMod (p q)) :
     right q v ∈ Qplus q ∪ Qminus q ↔ right q v ∈ Qminus q := by
   obtain ⟨i, y⟩ := v
   simp only [Finset.mem_union, right_mem_Qplus_iff, right_mem_Qminus_iff]
@@ -112,12 +112,12 @@ lemma inf_cliqueGraph_union_roots (q : ℕ) :
     rcases hxy with hxy | hxy
     · obtain ⟨u, v, _, rfl, rfl⟩ := (map_adj (left q) (P q) x y).mp hxy
       left
-      exact cliqueGraph_adj.mpr ⟨hne, (left_mem_union_roots_iff q u).mp hx,
-        (left_mem_union_roots_iff q v).mp hy⟩
+      exact cliqueGraph_adj.mpr ⟨hne, (left_mem_union_roots_iff u).mp hx,
+        (left_mem_union_roots_iff v).mp hy⟩
     · obtain ⟨u, v, _, rfl, rfl⟩ := (map_adj (right q) (P q) x y).mp hxy
       right
-      exact cliqueGraph_adj.mpr ⟨hne, (right_mem_union_roots_iff q u).mp hx,
-        (right_mem_union_roots_iff q v).mp hy⟩
+      exact cliqueGraph_adj.mpr ⟨hne, (right_mem_union_roots_iff u).mp hx,
+        (right_mem_union_roots_iff v).mp hy⟩
   · intro hxy
     rcases hxy with hxy | hxy
     · obtain ⟨hne, hx, hy⟩ := cliqueGraph_adj.mp hxy

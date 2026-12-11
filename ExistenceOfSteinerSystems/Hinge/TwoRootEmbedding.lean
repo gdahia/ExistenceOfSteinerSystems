@@ -65,17 +65,17 @@ def unionPartition (s t : Finset α) :
     · obtain ⟨ht, hs⟩ := mem_sdiff.mp a.property
       simp only [dite_eq_right hs]
 
-@[simp] private lemma unionPartition_symm_inl (s t : Finset α) (a : (s \ t : Finset α)) :
+@[simp] private lemma unionPartition_symm_inl {s t : Finset α} (a : (s \ t : Finset α)) :
     ((unionPartition s t).symm (Sum.inl a)).val = a.val := rfl
 
-@[simp] private lemma unionPartition_symm_common (s t : Finset α) (a : (s ∩ t : Finset α)) :
+@[simp] private lemma unionPartition_symm_common {s t : Finset α} (a : (s ∩ t : Finset α)) :
     ((unionPartition s t).symm (Sum.inr (Sum.inl a))).val = a.val := rfl
 
-@[simp] private lemma unionPartition_symm_right (s t : Finset α) (a : (t \ s : Finset α)) :
+@[simp] private lemma unionPartition_symm_right {s t : Finset α} (a : (t \ s : Finset α)) :
     ((unionPartition s t).symm (Sum.inr (Sum.inr a))).val = a.val := rfl
 
 /-- Match two pairs of roots with the same individual and intersection sizes. -/
-private theorem exists_union_equiv (s t : Finset α) (u v : Finset β)
+private theorem exists_union_equiv {s t : Finset α} {u v : Finset β}
     (hs : s.card = u.card) (ht : t.card = v.card)
     (hi : (s ∩ t).card = (u ∩ v).card) :
     ∃ f : (s ∪ t : Finset α) ≃ (u ∪ v : Finset β),
@@ -124,8 +124,8 @@ private theorem exists_union_equiv (s t : Finset α) (u v : Finset β)
         Sum.map_inr, unionPartition_symm_right] using (iff_of_true hfb hb)
 
 omit [DecidableEq β] in
-private lemma attachEmbedding_map_subset {S : Finset α} {T : Finset β} (f : S ≃ T)
-    (s : Finset α) (t : Finset β) (hs : s ⊆ S) (ht : t ⊆ T)
+private lemma attachEmbedding_map_subset {S : Finset α} {T : Finset β} {f : S ≃ T}
+    {s : Finset α} {t : Finset β} (hs : s ⊆ S) (ht : t ⊆ T)
     (hf : ∀ a, (f a).val ∈ t ↔ a.val ∈ s) :
     s.map (attachEmbedding S T f) = t.map Function.Embedding.inl := by
   apply subset_antisymm
@@ -142,7 +142,7 @@ private lemma attachEmbedding_map_subset {S : Finset α} {T : Finset β} (f : S 
 
 /-- The same injection identifies both roots and keeps every other source
 vertex fresh. -/
-theorem exists_two_root_embedding (s t : Finset α) (u v : Finset β)
+theorem exists_two_root_embedding {s t : Finset α} {u v : Finset β}
     (hs : s.card = u.card) (ht : t.card = v.card)
     (hi : (s ∩ t).card = (u ∩ v).card) :
     ∃ f : α ↪ β ⊕ α,
@@ -150,19 +150,19 @@ theorem exists_two_root_embedding (s t : Finset α) (u v : Finset β)
       t.map f = v.map Function.Embedding.inl ∧
       (∀ a, a ∉ s ∪ t → f a = Sum.inr a) ∧
       ∀ a b, f a = Sum.inl b → b ∈ u ∪ v := by
-  obtain ⟨f, hfs, hft⟩ := exists_union_equiv s t u v hs ht hi
+  obtain ⟨f, hfs, hft⟩ := exists_union_equiv hs ht hi
   refine ⟨attachEmbedding (s ∪ t) (u ∪ v) f, ?_, ?_, ?_, ?_⟩
-  · exact attachEmbedding_map_subset f s u subset_union_left subset_union_left hfs
-  · exact attachEmbedding_map_subset f t v subset_union_right subset_union_right hft
+  · exact attachEmbedding_map_subset subset_union_left subset_union_left hfs
+  · exact attachEmbedding_map_subset subset_union_right subset_union_right hft
   · intro a ha
-    exact attachEmbedding_of_notMem _ _ f ha
+    exact attachEmbedding_of_notMem f ha
   · intro a b hab
     by_cases ha : a ∈ s ∪ t
     · have heq : (f ⟨a, ha⟩).val = b := by
         simpa only [attachEmbedding, Function.Embedding.coeFn_mk,
           dite_eq_left ha, Sum.inl.injEq] using hab
       exact heq ▸ (f ⟨a, ha⟩).property
-    · rw [attachEmbedding_of_notMem _ _ f ha] at hab
+    · rw [attachEmbedding_of_notMem f ha] at hab
       cases hab
 
 end ExistenceOfSteinerSystems

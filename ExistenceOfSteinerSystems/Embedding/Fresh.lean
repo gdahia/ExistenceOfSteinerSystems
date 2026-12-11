@@ -31,7 +31,7 @@ namespace Function.Embedding
 variable {W V : Type*}
 
 /-- Extend an embedding of a root set by vertices outside a prescribed finite set. -/
-lemma exists_extend_fresh [Finite W] [Infinite V] (r : Finset W) (g : r ↪ V)
+lemma exists_extend_fresh [Finite W] [Infinite V] {r : Finset W} (g : r ↪ V)
     {U : Set V} (hU : U.Finite) :
     ∃ f : W ↪ V, (∀ w : r, f w = g w) ∧ ∀ w ∉ r, f w ∉ U := by
   classical
@@ -58,7 +58,7 @@ lemma exists_extend_fresh [Finite W] [Infinite V] (r : Finset W) (g : r ↪ V)
     simpa [F, hw] using (hfresh ⟨w, hw⟩).1
 
 /-- An embedding extending a bijection of roots carries matching subsets onto each other. -/
-lemma map_eq_of_equiv {f : W ↪ V} {r : Finset W} {s : Finset V} (e : r ≃ s)
+lemma map_eq_of_equiv {f : W ↪ V} {r : Finset W} {s : Finset V} {e : r ≃ s}
     (hf : ∀ w : r, f w = e w) {r' : Finset W} {s' : Finset V} (hr' : r' ⊆ r) (hs' : s' ⊆ s)
     (hmem : ∀ w : r, (e w : V) ∈ s' ↔ (w : W) ∈ r') : r'.map f = s' := by
   ext v
@@ -74,7 +74,7 @@ lemma map_eq_of_equiv {f : W ↪ V} {r : Finset W} {s : Finset V} (e : r ≃ s)
 
 /-- Vertices of an image lie in the image of the roots or avoid the prescribed set. -/
 lemma mem_or_notMem_of_mem_map {f : W ↪ V} {r : Finset W} {U : Set V}
-    (hU : ∀ w ∉ r, f w ∉ U) (b : Finset W) {v : V} (hv : v ∈ b.map f) :
+    (hU : ∀ w ∉ r, f w ∉ U) {b : Finset W} {v : V} (hv : v ∈ b.map f) :
     v ∈ r.map f ∨ v ∉ U := by
   obtain ⟨w, -, rfl⟩ := Finset.mem_map.mp hv
   by_cases hw : w ∈ r

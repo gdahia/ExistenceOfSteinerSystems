@@ -33,7 +33,7 @@ variable {α β : Type*} [DecidableEq α] [DecidableEq β]
 omit [DecidableEq β] in
 /-- A root bijection carries each specified subset to its counterpart after gluing. -/
 lemma map_right_eq_map_left_of_equiv {s r : Finset α} {t u : Finset β}
-    (e : s ≃ t) (hr : r ⊆ s) (hu : u ⊆ t)
+    {e : s ≃ t} (hr : r ⊆ s) (hu : u ⊆ t)
     (hmem : ∀ x : s, (e x : β) ∈ u ↔ (x : α) ∈ r) :
     r.map (right s (e.toEmbedding.trans (Function.Embedding.subtype (· ∈ t)))) =
       u.map (left s) := by
@@ -59,8 +59,8 @@ lemma exists_embedding_map_pair {s t : Finset α} {u v : Finset β}
   obtain ⟨e, he₁, he₂⟩ := Finset.exists_equiv_union_mem_iff hs ht hi
   refine ⟨right (s ∪ t) (e.toEmbedding.trans (Function.Embedding.subtype (· ∈ u ∪ v))),
     ?_, ?_, ?_⟩
-  · exact map_right_eq_map_left_of_equiv e Finset.subset_union_left Finset.subset_union_left he₁
-  · exact map_right_eq_map_left_of_equiv e Finset.subset_union_right Finset.subset_union_right he₂
+  · exact map_right_eq_map_left_of_equiv Finset.subset_union_left Finset.subset_union_left he₁
+  · exact map_right_eq_map_left_of_equiv Finset.subset_union_right Finset.subset_union_right he₂
   · intro x a h
     obtain ⟨hx, he⟩ := (right_eq_left_iff _ x a).mp h
     rw [← he]

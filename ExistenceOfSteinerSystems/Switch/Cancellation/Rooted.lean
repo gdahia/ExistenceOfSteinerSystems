@@ -49,7 +49,7 @@ private lemma card_rootedVertex_le (α : Type*) [Fintype α] (q : ℕ) :
 
 /-- A cancellation switch can be placed on any prescribed pair of roots sharing an edge. -/
 lemma exists_isCliqueDecomposition_pair_of_card_inter_eq_two {α : Type*} [DecidableEq α]
-    (q : ℕ) (hq : 2 ≤ q) (s t : Finset α) (hs : s.card = q) (ht : t.card = q)
+    {q : ℕ} (hq : 2 ≤ q) {s t : Finset α} (hs : s.card = q) (ht : t.card = q)
     (hi : (s ∩ t).card = 2) :
     ∃ (G : SimpleGraph (RootedVertex α q)) (𝒟₁ 𝒟₂ : Set (Finset (RootedVertex α q))),
       G.IsCliqueDecomposition q 𝒟₁ ∧ G.IsCliqueDecomposition q 𝒟₂ ∧
@@ -60,7 +60,7 @@ lemma exists_isCliqueDecomposition_pair_of_card_inter_eq_two {α : Type*} [Decid
   obtain ⟨f, hf₁, hf₂, hfroot⟩ := VertexGluing.exists_embedding_map_pair
     ((isNClique_Qplus q).card_eq.trans hs.symm)
     ((isNClique_Qminus q).card_eq.trans ht.symm)
-    ((card_Qplus_inter_Qminus q hq).trans hi.symm)
+    ((card_Qplus_inter_Qminus hq).trans hi.symm)
   refine ⟨(T q).map f, (Finset.map f) '' Dplus q, (Finset.map f) '' Dminus q,
     (isCliqueDecomposition_Dplus q).map f, (isCliqueDecomposition_Dminus q).map f,
     ?_, ?_, ?_, ?_, ?_⟩

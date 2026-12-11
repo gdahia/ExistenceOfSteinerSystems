@@ -55,7 +55,7 @@ private lemma chainPrevious_subset (B U : ℕ → Finset α) (m : ℕ) :
       (subset_biUnion_of_mem (fun i => U i ∪ B i)
         (mem_range.mpr (show m - 1 < m by omega)))
 
-private lemma chain_prefix_disjoint (B U : ℕ → Finset α) (m : ℕ)
+private lemma chain_prefix_disjoint {B U : ℕ → Finset α} {m : ℕ}
     (h : ((range (m + 1) : Finset ℕ) : Set ℕ).PairwiseDisjoint (fun i => U i ∪ B i)) :
     Disjoint ((range m).biUnion (fun i => U i ∪ B i)) (U m ∪ B m) := by
   rw [disjoint_biUnion_left]
@@ -63,7 +63,8 @@ private lemma chain_prefix_disjoint (B U : ℕ → Finset α) (m : ℕ)
   exact h (mem_range.mpr (by have := mem_range.mp hi; omega))
     (mem_range.mpr (by omega)) (by have := mem_range.mp hi; omega)
 
-private lemma chain_cover_step (V T C S : Finset α) (hT : T ⊆ V) (hS : Disjoint V S) :
+private lemma chain_cover_step {V T : Finset α} (C : Finset α) {S : Finset α} (hT : T ⊆ V)
+    (hS : Disjoint V S) :
     (V \ T) ∪ ((T ∪ C) \ S) = (V ∪ C) \ S := by
   ext x
   by_cases hxS : x ∈ S
@@ -83,7 +84,7 @@ private lemma chain_cover_step (V T C S : Finset α) (hT : T ⊆ V) (hS : Disjoi
 
 /-- The induction invariant for the chain: all uncovered vertices lie in the
 last bin, with fewer than one full block remaining. -/
-theorem exists_chain_matching (q : ℕ) (hq : 0 < q) (B U : ℕ → Finset α) (m : ℕ)
+theorem exists_chain_matching {q : ℕ} (hq : 0 < q) {B U : ℕ → Finset α} {m : ℕ}
     (hB : ∀ i < m, (B i).card = q) (hU : ∀ i < m, (U i).card ≤ 1)
     (hUB : ∀ i < m, Disjoint (U i) (B i))
     (hdisj : ((range m : Finset ℕ) : Set ℕ).PairwiseDisjoint (fun i => U i ∪ B i)) :
@@ -105,13 +106,13 @@ theorem exists_chain_matching (q : ℕ) (hq : 0 < q) (B U : ℕ → Finset α) (
         (mem_range.mpr (by have := mem_range.mp hj; omega)) hij)
     let V := (range m).biUnion (fun i => U i ∪ B i)
     have hTV : T ⊆ V := hT.trans (chainPrevious_subset B U m)
-    have hd : Disjoint V (U m ∪ B m) := chain_prefix_disjoint B U m hdisj
+    have hd : Disjoint V (U m ∪ B m) := chain_prefix_disjoint hdisj
     have hAcard : (T ∪ U m).card ≤ q :=
       (card_union_le _ _).trans (by have := hU m (by omega); omega)
     have hAB : Disjoint (T ∪ U m) (B m) :=
       disjoint_union_left.mpr ⟨hd.mono hTV subset_union_right, hUB m (by omega)⟩
     obtain ⟨P, S, hSB, hpu, hpm, hpc, hsc⟩ :=
-      matching_step_with_remainder q hq (T ∪ U m) (B m) hAcard (hB m (by omega)) hAB
+      matching_step_with_remainder hq hAcard (hB m (by omega)) hAB
     have hPS : P.biUnion id ⊆ T ∪ (U m ∪ B m) := by
       rw [hpc, union_assoc]
       exact sdiff_subset
@@ -135,7 +136,7 @@ theorem exists_chain_matching (q : ℕ) (hq : 0 < q) (B U : ℕ → Finset α) (
       · exact hpu e he
     · rw [union_biUnion, hc, hpc, range_add_one, biUnion_insert]
       change (V \ T) ∪ ((T ∪ U m) ∪ B m) \ S = ((U m ∪ B m) ∪ V) \ S
-      rw [union_assoc, chain_cover_step V T (U m ∪ B m) S hTV
+      rw [union_assoc, chain_cover_step (U m ∪ B m) hTV
         (hd.mono_right (hSB.trans subset_union_right)), union_comm V]
     · rw [hsc]
       exact Nat.mod_lt _ hq

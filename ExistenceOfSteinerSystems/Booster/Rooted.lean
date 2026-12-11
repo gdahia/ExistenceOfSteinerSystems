@@ -49,11 +49,11 @@ variable {α β : Type*} [DecidableEq α]
     · simp only [dite_eq_right ha, dite_eq_left hb, Sum.inr_ne_inl] at hab
     · simpa only [dite_eq_right ha, dite_eq_right hb, Sum.inr.injEq] using hab
 
-lemma attachEmbedding_of_notMem (s : Finset α) (t : Finset β) (f : s ≃ t)
+lemma attachEmbedding_of_notMem {s : Finset α} {t : Finset β} (f : s ≃ t)
     {a : α} (ha : a ∉ s) : attachEmbedding s t f a = Sum.inr a := by
   simp [attachEmbedding, ha]
 
-private lemma attachEmbedding_root (s : Finset α) (t : Finset β) (f : s ≃ t) :
+private lemma attachEmbedding_root {s : Finset α} {t : Finset β} (f : s ≃ t) :
     s.map (attachEmbedding s t f) = t.map Function.Embedding.inl := by
   apply subset_antisymm
   · intro v hv
@@ -70,7 +70,7 @@ variable [DecidableEq β]
 
 /-- Attaching a booster along its root leaves all original vertices independent. -/
 theorem IsOrthogonalBooster.attach {k : ℕ} {s : Finset α} {A : Finset (Finset α)}
-    (h : IsOrthogonalBooster k s A) (t : Finset β) (f : s ≃ t) :
+    (h : IsOrthogonalBooster k s A) {t : Finset β} (f : s ≃ t) :
     let g := attachEmbedding s t f
     IsOrthogonalBooster k (t.map Function.Embedding.inl)
         (A.map (mapEmbedding g).toEmbedding) ∧
@@ -89,19 +89,19 @@ theorem IsOrthogonalBooster.attach {k : ℕ} {s : Finset α} {A : Finset (Finset
         (mem_powersetCard.mpr ⟨hes, hB.uniform_pairs e heA⟩)
     obtain ⟨v, hve, hvs⟩ := not_subset.mp hnot
     refine ⟨v, mem_map.mpr ⟨v, hve, ?_⟩⟩
-    exact attachEmbedding_of_notMem s t f hvs
+    exact attachEmbedding_of_notMem f hvs
 
 /-- A prescribed clique has a finite booster using only fresh vertices outside
 the clique. The ambient original type need not itself be finite. -/
-theorem exists_rooted_orthogonal_booster (k : ℕ) (hk : 3 ≤ k)
-    (t : Finset β) (ht : t.card = k) :
+theorem exists_rooted_orthogonal_booster {k : ℕ} (hk : 3 ≤ k)
+    {t : Finset β} (ht : t.card = k) :
     ∃ p : ℕ, p.Prime ∧ p ≤ 2 * k ∧
       ∃ A : Finset (Finset (β ⊕ (Fin k × ZMod p))),
         IsOrthogonalBooster k (t.map Function.Embedding.inl) A ∧
           ∀ e ∈ A, ∃ v, Sum.inr v ∈ e := by
   classical
-  obtain ⟨p, hp, hpk, s, A, hA⟩ := exists_orthogonal_booster k hk
+  obtain ⟨p, hp, hpk, s, A, hA⟩ := exists_orthogonal_booster hk
   let f : s ≃ t := Finset.equivOfCardEq (hA.root_card.trans ht.symm)
-  exact ⟨p, hp, hpk, _, hA.attach t f⟩
+  exact ⟨p, hp, hpk, _, hA.attach f⟩
 
 end ExistenceOfSteinerSystems

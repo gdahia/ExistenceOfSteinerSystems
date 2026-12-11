@@ -32,8 +32,8 @@ private lemma multiplicity_packet_bound (q : ℕ) : q ≤ 2 * 2 ^ (2 * q + 1) :=
   have h : 2 * q + 1 < 2 ^ (2 * q + 1) := Nat.lt_two_pow_self
   omega
 
-lemma multiplicity_refinement_participation (X : Finset ι) (q : ℕ)
-    (Y : Finset (MultiplicityLabel ι q)) (H : Finset (Finset (MultiplicityLabel ι q)))
+lemma multiplicity_refinement_participation {X : Finset ι} {q : ℕ}
+    {Y : Finset (MultiplicityLabel ι q)} {H : Finset (Finset (MultiplicityLabel ι q))}
     (hY : Y ⊆ multiplicityReserve X q)
     (hQ : ∀ Q ∈ H, Q.card = q ∧ (Q ∩ multiplicityInput X q).card ≤ 1)
     (hpart : ∀ i, (H.filter (i ∈ ·)).card ≤ 2 * 2 ^ (2 * q + 1)) :

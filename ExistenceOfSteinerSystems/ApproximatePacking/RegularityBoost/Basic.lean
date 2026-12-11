@@ -172,12 +172,12 @@ theorem exists_fractional_clique_boost {k : ℕ} (hk : 3 ≤ k) {n : ℕ} (hn : 
       (∑ i : TemplateIndices 𝒯, if e ∈ templateLabel 𝒯 i then w i else 0) = 1 := by
     intro e he
     exact templateLabel_fractional_degree (by omega)
-      (cliqueTemplates_uniform univ k F) hD
+      (cliqueTemplates_uniform (V := univ) (k := k) (F := F)) hD
       (mem_powersetCard.mp (mem_sdiff.mp he).1).2 (hpositive e he)
   refine ⟨w, ?_, ?_, hexact⟩
   · intro i
-    apply correctedTemplateWeight_bounds (by omega) 𝒯 hD hξ.le hξhalf hsmall
-      (cliqueTemplates_uniform univ k F _ i.1.property)
+    apply correctedTemplateWeight_bounds (by omega) hD hξ.le hξhalf hsmall
+      (cliqueTemplates_uniform _ i.1.property)
     intro e he
     apply hnear
     refine mem_sdiff.mpr ⟨?_, ?_⟩
@@ -189,7 +189,7 @@ theorem exists_fractional_clique_boost {k : ℕ} (hk : 3 ≤ k) {n : ℕ} (hn : 
     · have hzero : (∑ i : TemplateIndices 𝒯, if e ∈ templateLabel 𝒯 i then w i else 0) = 0 := by
         apply sum_eq_zero
         intro i _
-        exact ite_eq_right (fun hi => he (templateLabel_vertex i hi))
+        exact ite_eq_right (fun hi => he (templateLabel_vertex hi))
       rw [hzero]
       norm_num
 

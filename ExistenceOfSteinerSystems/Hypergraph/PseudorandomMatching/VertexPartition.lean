@@ -82,7 +82,7 @@ private lemma degree_part_le_degCyl {p : ℕ} (H : Finset (Finset V)) (x : V) (i
   split_ifs with h1 h2 h2 <;> norm_num
   exact absurd (fun v hv => h1 v (mem_of_mem_erase hv)) h2
 
-private lemma pE_degCyl {p : ℕ} (hp : 0 < p) (H : Finset (Finset V)) (r : ℕ)
+private lemma pE_degCyl {p : ℕ} (hp : 0 < p) {H : Finset (Finset V)} {r : ℕ}
     (huni : IsUniform H r) (x : V) (i : Fin p) :
     pE (unif V p) (degCyl H x i) = degree H x * (1 / (p : ℝ)) ^ (r - 1) := by
   unfold degCyl
@@ -96,7 +96,7 @@ private lemma pE_degCyl {p : ℕ} (hp : 0 < p) (H : Finset (Finset V)) (r : ℕ)
   rfl
 
 omit [Fintype V] in
-private lemma degCyl_gap_le (H : Finset (Finset V)) (x : V) (C : ℝ) (hC : 0 ≤ C)
+private lemma degCyl_gap_le {H : Finset (Finset V)} (x : V) {C : ℝ} (hC : 0 ≤ C)
     (hcod : ∀ u v, u ≠ v → (codegree H u v : ℝ) ≤ C) (v : V) :
     cylGap (ι := V) (H.filter (fun e => x ∈ e)) (fun _ => (1 : ℝ)) (fun e => e.erase x) v ≤
       C := by
@@ -118,8 +118,8 @@ private lemma degCyl_gap_le (H : Finset (Finset V)) (x : V) (C : ℝ) (hC : 0 �
     exact_mod_cast card_le_card hsub
 
 /-- Tail bound for the degrees. -/
-private lemma degCyl_tail {p : ℕ} (hp : 0 < p) (H : Finset (Finset V)) (r : ℕ) (hr : 1 ≤ r)
-    (huni : IsUniform H r) (Δ C ξ : ℝ) (hΔ : 0 < Δ) (hC : 0 < C) (hξ : 0 < ξ)
+private lemma degCyl_tail {p : ℕ} (hp : 0 < p) {H : Finset (Finset V)} {r : ℕ} (hr : 1 ≤ r)
+    (huni : IsUniform H r) {Δ C ξ : ℝ} (hΔ : 0 < Δ) (hC : 0 < C) (hξ : 0 < ξ)
     (hdeg : ∀ v, (degree H v : ℝ) ≤ Δ) (hcod : ∀ u v, u ≠ v → (codegree H u v : ℝ) ≤ C)
     (x : V) (i : Fin p) :
     pProb (unif V p) (fun τ => ξ * Δ / (p : ℝ) ^ (r - 1) ≤
@@ -139,9 +139,8 @@ private lemma degCyl_tail {p : ℕ} (hp : 0 < p) (H : Finset (Finset V)) (r : �
     have : ((H.filter (fun e => x ∈ e)).card : ℝ) ≤ Δ := hdeg x
     have : (0 : ℝ) ≤ r := by positivity
     nlinarith
-  have h := cyl_upper (ι := V) hp (H.filter (fun e => x ∈ e)) (fun _ => (1 : ℝ))
-    (fun _ _ => zero_le_one) (fun e => e.erase x) i C (r * Δ) hC
-    (degCyl_gap_le H x C hC.le hcod) hWt (ξ * Δ / (p : ℝ) ^ (r - 1)) (by positivity)
+  have h := cyl_upper (ι := V) hp (fun _ _ => zero_le_one) i hC (degCyl_gap_le x hC.le hcod)
+    hWt (t := ξ * Δ / (p : ℝ) ^ (r - 1)) (by positivity)
   refine h.trans (le_of_eq ?_)
   congr 2
   field_simp
@@ -157,7 +156,7 @@ private lemma weight_part_eq_cyl {p : ℕ} (H : Finset (Finset V)) (w : Finset V
   simp only [id]
   split_ifs <;> simp
 
-private lemma pE_weight_cyl {p : ℕ} (hp : 0 < p) (H : Finset (Finset V)) (r : ℕ)
+private lemma pE_weight_cyl {p : ℕ} (hp : 0 < p) {H : Finset (Finset V)} {r : ℕ}
     (huni : IsUniform H r) (w : Finset V → ℝ) (i : Fin p) :
     pE (unif V p) (cyl H w id i) = weight w H * (1 / (p : ℝ)) ^ r := by
   rw [cyl_pE hp, weight, sum_mul]
@@ -165,8 +164,8 @@ private lemma pE_weight_cyl {p : ℕ} (hp : 0 < p) (H : Finset (Finset V)) (r : 
   simp [huni e he]
 
 omit [Fintype V] in
-private lemma weight_gap_le (H : Finset (Finset V)) (Δ : ℝ)
-    (hdeg : ∀ v, (degree H v : ℝ) ≤ Δ) (w : Finset V → ℝ) (m : ℝ) (hm : 0 ≤ m)
+private lemma weight_gap_le {H : Finset (Finset V)} {Δ : ℝ}
+    (hdeg : ∀ v, (degree H v : ℝ) ≤ Δ) {w : Finset V → ℝ} {m : ℝ} (hm : 0 ≤ m)
     (hw : ∀ e ∈ H, w e ≤ m) (v : V) : cylGap (ι := V) H w id v ≤ Δ * m := by
   unfold cylGap
   calc ∑ e ∈ H.filter (fun e => v ∈ id e), w e ≤ ∑ e ∈ H.filter (fun e => v ∈ id e), m :=
@@ -175,9 +174,9 @@ private lemma weight_gap_le (H : Finset (Finset V)) (Δ : ℝ)
     _ ≤ Δ * m := mul_le_mul_of_nonneg_right (hdeg v) hm
 
 /-- Tail bounds for the weights, in both directions. -/
-private lemma weight_cyl_tail {p : ℕ} (hp : 0 < p) (H : Finset (Finset V)) (r : ℕ)
-    (huni : IsUniform H r) (Δ η ξ : ℝ) (hΔ : 0 < Δ) (hη : 0 < η) (hξ : 0 < ξ)
-    (hdeg : ∀ v, (degree H v : ℝ) ≤ Δ) (w : Finset V → ℝ) (hw0 : ∀ e ∈ H, 0 ≤ w e)
+private lemma weight_cyl_tail {p : ℕ} (hp : 0 < p) {H : Finset (Finset V)} {r : ℕ}
+    (huni : IsUniform H r) {Δ η ξ : ℝ} (hΔ : 0 < Δ) (hη : 0 < η) (hξ : 0 < ξ)
+    (hdeg : ∀ v, (degree H v : ℝ) ≤ Δ) {w : Finset V → ℝ} (hw0 : ∀ e ∈ H, 0 ≤ w e)
     (hwpos : 0 < weight w H) (hwmax : ∀ e ∈ H, w e ≤ η * weight w H) (i : Fin p) :
     pProb (unif V p) (fun τ => ξ * (weight w H / (p : ℝ) ^ r) ≤
         cyl H w id i τ - pE (unif V p) (cyl H w id i)) ≤
@@ -191,22 +190,22 @@ private lemma weight_cyl_tail {p : ℕ} (hp : 0 < p) (H : Finset (Finset V)) (r 
   have hWt : ∑ e ∈ H, w e * (id e).card ≤ r * ω := by
     rw [hω, weight, mul_sum]
     exact le_of_eq (sum_congr rfl fun e he => by simp [huni e he, mul_comm])
-  have hgap := weight_gap_le H Δ hdeg w (η * ω) (by positivity) hwmax
+  have hgap := weight_gap_le hdeg (by positivity) hwmax
   have ht : 0 < ξ * (ω / (p : ℝ) ^ r) := by positivity
   have heq : (ξ * (ω / (p : ℝ) ^ r)) ^ 2 / (2 * (Δ * (η * ω) * (r * ω) / p +
       Δ * (η * ω) * (ξ * (ω / (p : ℝ) ^ r)))) =
       ξ ^ 2 / (2 * Δ * η * (r * ((p : ℝ) ^ r) ^ 2 / p + ξ * (p : ℝ) ^ r)) := by
     field_simp
   constructor
-  · have h := cyl_upper (ι := V) hp H w hw0 id i (Δ * (η * ω)) (r * ω) hL0 hgap hWt _ ht
+  · have h := cyl_upper (ι := V) hp hw0 i hL0 hgap hWt ht
     rwa [heq] at h
-  · have h := cyl_lower (ι := V) hp H w hw0 id i (Δ * (η * ω)) (r * ω) hL0 hgap hWt _ ht
+  · have h := cyl_lower (ι := V) hp hw0 i hL0 hgap hWt ht
     rwa [heq] at h
 
 /-! ## Existence of a good vertex partition -/
 
 omit [Fintype V] in
-lemma degree_eq_zero_of_notMem_biUnion (A H : Finset (Finset V)) (hA : A ⊆ H) {x : V}
+lemma degree_eq_zero_of_notMem_biUnion {A H : Finset (Finset V)} (hA : A ⊆ H) {x : V}
     (hx : x ∉ H.biUnion id) : degree A x = 0 := by
   unfold degree
   rw [card_eq_zero, filter_eq_empty_iff]
@@ -215,14 +214,14 @@ lemma degree_eq_zero_of_notMem_biUnion (A H : Finset (Finset V)) (hA : A ⊆ H) 
 
 /-- A random vertex partition is good with positive probability, and an additional bad event
 `Bad` of probability at most `πB` can be avoided at the same time. -/
-private lemma vertex_partition_ext {p : ℕ} (hp : 0 < p) (H : Finset (Finset V)) (r : ℕ)
+private lemma vertex_partition_ext {p : ℕ} (hp : 0 < p) {H : Finset (Finset V)} {r : ℕ}
     (hr : 1 ≤ r)
-    (huni : IsUniform H r) (Δ C η ξ : ℝ) (hΔ : 0 < Δ) (hC : 0 < C) (hη : 0 < η) (hξ : 0 < ξ)
+    (huni : IsUniform H r) {Δ C η ξ : ℝ} (hΔ : 0 < Δ) (hC : 0 < C) (hη : 0 < η) (hξ : 0 < ξ)
     (hdeg : ∀ v, (degree H v : ℝ) ≤ Δ) (hcod : ∀ u v, u ≠ v → (codegree H u v : ℝ) ≤ C)
-    {ι : Type*} (W : ι → Finset V → ℝ) (K : Finset ι)
+    {ι : Type*} {W : ι → Finset V → ℝ} {K : Finset ι}
     (hW0 : ∀ k ∈ K, ∀ e ∈ H, 0 ≤ W k e) (hWpos : ∀ k ∈ K, 0 < weight (W k) H)
     (hWmax : ∀ k ∈ K, ∀ e ∈ H, W k e ≤ η * weight (W k) H)
-    (Bad : (V → Fin p) → Prop) (πB : ℝ) (hBad : pProb (unif V p) Bad ≤ πB)
+    {Bad : (V → Fin p) → Prop} {πB : ℝ} (hBad : pProb (unif V p) Bad ≤ πB)
     (hfail : ((H.biUnion id).card * p : ℝ) * Real.exp (-(ξ ^ 2 * Δ /
         (2 * C * (r * ((p : ℝ) ^ (r - 1)) ^ 2 / p + ξ * (p : ℝ) ^ (r - 1))))) +
       (2 * K.card * p : ℝ) * Real.exp (-(ξ ^ 2 /
@@ -232,7 +231,7 @@ private lemma vertex_partition_ext {p : ℕ} (hp : 0 < p) (H : Finset (Finset V)
         ξ * (weight (W k) H / (p : ℝ) ^ r)) ∧ ¬ Bad τ := by
   classical
   have hpR : (0 : ℝ) < p := by exact_mod_cast hp
-  have hP := unif_isPMF (ι := V) p hp
+  have hP := unif_isPMF (ι := V) hp
   set U := H.biUnion id with hU
   set E2 := ξ ^ 2 * Δ / (2 * C * (r * ((p : ℝ) ^ (r - 1)) ^ 2 / p + ξ * (p : ℝ) ^ (r - 1)))
   set E1 := ξ ^ 2 / (2 * Δ * η * (r * ((p : ℝ) ^ r) ^ 2 / p + ξ * (p : ℝ) ^ r))
@@ -246,18 +245,18 @@ private lemma vertex_partition_ext {p : ℕ} (hp : 0 < p) (H : Finset (Finset V)
       pE (unif V p) (cyl H (W ki.1) id ki.2) - cyl H (W ki.1) id ki.2 τ
   have h1 : pProb (unif V p) bad1 ≤ (U.card * p : ℝ) * Real.exp (-E2) := by
     refine (pProb_exists_le hP _ _).trans ?_
-    refine (sum_le_sum fun xi _ => degCyl_tail hp H r hr huni Δ C ξ hΔ hC hξ hdeg hcod
+    refine (sum_le_sum fun xi _ => degCyl_tail hp hr huni hΔ hC hξ hdeg hcod
       xi.1 xi.2).trans (le_of_eq ?_)
     rw [sum_const, card_product, card_univ, Fintype.card_fin, nsmul_eq_mul]; push_cast; ring
   have h2 : pProb (unif V p) bad2 ≤ (K.card * p : ℝ) * Real.exp (-E1) := by
     refine (pProb_exists_le hP _ _).trans ?_
-    refine (sum_le_sum fun ki hki => (weight_cyl_tail hp H r huni Δ η ξ hΔ hη hξ hdeg (W ki.1)
+    refine (sum_le_sum fun ki hki => (weight_cyl_tail hp huni hΔ hη hξ hdeg
       (hW0 _ (mem_product.mp hki).1) (hWpos _ (mem_product.mp hki).1)
       (hWmax _ (mem_product.mp hki).1) ki.2).1).trans (le_of_eq ?_)
     rw [sum_const, card_product, card_univ, Fintype.card_fin, nsmul_eq_mul]; push_cast; ring
   have h3 : pProb (unif V p) bad3 ≤ (K.card * p : ℝ) * Real.exp (-E1) := by
     refine (pProb_exists_le hP _ _).trans ?_
-    refine (sum_le_sum fun ki hki => (weight_cyl_tail hp H r huni Δ η ξ hΔ hη hξ hdeg (W ki.1)
+    refine (sum_le_sum fun ki hki => (weight_cyl_tail hp huni hΔ hη hξ hdeg
       (hW0 _ (mem_product.mp hki).1) (hWpos _ (mem_product.mp hki).1)
       (hWmax _ (mem_product.mp hki).1) ki.2).2).trans (le_of_eq ?_)
     rw [sum_const, card_product, card_univ, Fintype.card_fin, nsmul_eq_mul]; push_cast; ring
@@ -276,14 +275,14 @@ private lemma vertex_partition_ext {p : ℕ} (hp : 0 < p) (H : Finset (Finset V)
           degCyl H x i τ - pE (unif V p) (degCyl H x i)) :=
         fun h => n1 ⟨(x, i), mem_product.mpr ⟨hx, mem_univ _⟩, h⟩
       push Not at hn
-      rw [pE_degCyl hp H r huni x i, one_div_pow] at hn
+      rw [pE_degCyl hp huni x i, one_div_pow] at hn
       have hd := degree_part_le_degCyl H x i τ
       have : (degree H x : ℝ) * (1 / (p : ℝ) ^ (r - 1)) ≤ Δ * (1 / (p : ℝ) ^ (r - 1)) :=
         mul_le_mul_of_nonneg_right (hdeg x) (by positivity)
       have e : (1 + ξ) * Δ / (p : ℝ) ^ (r - 1) =
           Δ * (1 / (p : ℝ) ^ (r - 1)) + ξ * Δ / (p : ℝ) ^ (r - 1) := by ring
       rw [e]; linarith
-    · rw [degree_eq_zero_of_notMem_biUnion _ H (part_subset H τ i) hx]
+    · rw [degree_eq_zero_of_notMem_biUnion (part_subset H τ i) hx]
       simpa using hrhs
   · have hn2 : ¬ (ξ * (weight (W k) H / (p : ℝ) ^ r) ≤
         cyl H (W k) id i τ - pE (unif V p) (cyl H (W k) id i)) :=
@@ -292,15 +291,15 @@ private lemma vertex_partition_ext {p : ℕ} (hp : 0 < p) (H : Finset (Finset V)
         pE (unif V p) (cyl H (W k) id i) - cyl H (W k) id i τ) :=
       fun h => n3 ⟨(k, i), mem_product.mpr ⟨hk, mem_univ _⟩, h⟩
     push Not at hn2 hn3
-    rw [pE_weight_cyl hp H r huni, one_div_pow, ← div_eq_mul_one_div] at hn2 hn3
+    rw [pE_weight_cyl hp huni, one_div_pow, ← div_eq_mul_one_div] at hn2 hn3
     rw [weight_part_eq_cyl, abs_le]
     constructor <;> linarith
 
 /-- A random vertex partition is good with positive probability. -/
-lemma vertex_partition {p : ℕ} (hp : 0 < p) (H : Finset (Finset V)) (r : ℕ) (hr : 1 ≤ r)
-    (huni : IsUniform H r) (Δ C η ξ : ℝ) (hΔ : 0 < Δ) (hC : 0 < C) (hη : 0 < η) (hξ : 0 < ξ)
+lemma vertex_partition {p : ℕ} (hp : 0 < p) {H : Finset (Finset V)} {r : ℕ} (hr : 1 ≤ r)
+    (huni : IsUniform H r) {Δ C η ξ : ℝ} (hΔ : 0 < Δ) (hC : 0 < C) (hη : 0 < η) (hξ : 0 < ξ)
     (hdeg : ∀ v, (degree H v : ℝ) ≤ Δ) (hcod : ∀ u v, u ≠ v → (codegree H u v : ℝ) ≤ C)
-    {ι : Type*} (W : ι → Finset V → ℝ) (K : Finset ι)
+    {ι : Type*} {W : ι → Finset V → ℝ} {K : Finset ι}
     (hW0 : ∀ k ∈ K, ∀ e ∈ H, 0 ≤ W k e) (hWpos : ∀ k ∈ K, 0 < weight (W k) H)
     (hWmax : ∀ k ∈ K, ∀ e ∈ H, W k e ≤ η * weight (W k) H)
     (hfail : ((H.biUnion id).card * p : ℝ) * Real.exp (-(ξ ^ 2 * Δ /
@@ -311,8 +310,8 @@ lemma vertex_partition {p : ℕ} (hp : 0 < p) (H : Finset (Finset V)) (r : ℕ) 
       ∀ k ∈ K, ∀ i, |weight (W k) (part H τ i) - weight (W k) H / (p : ℝ) ^ r| ≤
         ξ * (weight (W k) H / (p : ℝ) ^ r) := by
   classical
-  obtain ⟨τ, h1, h2, -⟩ := vertex_partition_ext hp H r hr huni Δ C η ξ hΔ hC hη hξ hdeg hcod W K
-    hW0 hWpos hWmax (fun _ => False) 0 (by unfold pProb pE; simp) (by linarith)
+  obtain ⟨τ, h1, h2, -⟩ := vertex_partition_ext hp hr huni hΔ hC hη hξ hdeg hcod
+    hW0 hWpos hWmax (Bad := fun _ => False) (πB := 0) (by unfold pProb pE; simp) (by linarith)
   exact ⟨τ, h1, h2⟩
 
 end Pseudorandom

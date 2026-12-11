@@ -52,12 +52,12 @@ private lemma mem_cliqueSpan_iff_exists_sum (q : ℕ) (w : Sym2 α → ℤ) :
 
 /-- Every divisible graph on at least `q + 2` vertices has a signed clique representation. -/
 lemma IsCliqueDivisible.exists_sum_cliqueVector {q : ℕ} (hq : 2 ≤ q)
-    (hcard : q + 2 ≤ Fintype.card α) (G : SimpleGraph α) [DecidableRel G.Adj]
+    (hcard : q + 2 ≤ Fintype.card α) {G : SimpleGraph α} [DecidableRel G.Adj]
     (hG : G.IsCliqueDivisible q) :
     ∃ c : {s : Finset α // s.card = q} → ℤ,
       ∑ s, c s • cliqueVector s.val = graphVector G := by
   apply (mem_cliqueSpan_iff_exists_sum q (graphVector G)).mp
-  exact (mem_cliqueSpan_iff_isCliqueDivisibleVector q hq hcard (graphVector G)).mpr
+  exact (mem_cliqueSpan_iff_isCliqueDivisibleVector hq hcard (graphVector G)).mpr
     ((isCliqueDivisibleVector_graphVector_iff G q).mpr hG)
 
 /-- Separate an integer clique combination into positive and negative multiplicities. -/
@@ -71,12 +71,12 @@ private lemma sum_toNat_sub_sum_neg_toNat_cliqueVector {q : ℕ}
 
 /-- The positive clique copies cover the graph and the negative clique copies together. -/
 lemma IsCliqueDivisible.exists_nat_sum_cliqueVector_eq_add {q : ℕ} (hq : 2 ≤ q)
-    (hcard : q + 2 ≤ Fintype.card α) (G : SimpleGraph α) [DecidableRel G.Adj]
+    (hcard : q + 2 ≤ Fintype.card α) {G : SimpleGraph α} [DecidableRel G.Adj]
     (hG : G.IsCliqueDivisible q) :
     ∃ m n : {s : Finset α // s.card = q} → ℕ,
       (∀ s, m s = 0 ∨ n s = 0) ∧
       (∑ s, m s • cliqueVector s.val) = graphVector G + ∑ s, n s • cliqueVector s.val := by
-  obtain ⟨c, hc⟩ := hG.exists_sum_cliqueVector hq hcard G
+  obtain ⟨c, hc⟩ := hG.exists_sum_cliqueVector hq hcard
   refine ⟨fun s ↦ (c s).toNat, fun s ↦ (-c s).toNat, ?_, ?_⟩
   · intro s
     grind

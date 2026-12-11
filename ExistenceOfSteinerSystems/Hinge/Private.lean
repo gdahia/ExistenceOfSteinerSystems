@@ -33,8 +33,8 @@ variable {α ι : Type*} [DecidableEq α] [Fintype ι]
 
 /-- All hinge graphs live on a common extension by at most `5 * k ^ 2` fresh vertices per hinge
 and have disjoint edges. -/
-theorem exists_private_hinges (k : ℕ) (hk : 3 ≤ k)
-    (s t e : ι → Finset α) (hs : ∀ i, (s i).card = k)
+theorem exists_private_hinges {k : ℕ} (hk : 3 ≤ k)
+    {s t e : ι → Finset α} (hs : ∀ i, (s i).card = k)
     (ht : ∀ i, (t i).card = k) (he : ∀ i, (e i).card = 2)
     (hst : ∀ i, s i ∩ t i = e i) :
     ∃ N ≤ Fintype.card ι * (5 * k ^ 2), ∃ H : ι → Finset (Finset (α ⊕ Fin N)),
@@ -44,7 +44,7 @@ theorem exists_private_hinges (k : ℕ) (hk : 3 ≤ k)
       Pairwise (fun i j => Disjoint (H i) (H j)) := by
   classical
   choose n hn H hH hfresh using fun i =>
-    exists_independent_hinge k hk (s i) (t i) (e i) (hs i) (ht i) (he i) (hst i)
+    exists_independent_hinge hk (hs i) (ht i) (he i) (hst i)
   let β := fun i => Fin (n i)
   let Γ := Σ i, β i
   let N := Fintype.card Γ
@@ -64,7 +64,7 @@ theorem exists_private_hinges (k : ℕ) (hk : 3 ≤ k)
     obtain ⟨v, hv⟩ := hfresh i q hqH
     exact ⟨Fintype.equivFin Γ ⟨i, v⟩, mem_map.mpr ⟨Sum.inr v, hv, rfl⟩⟩
   · intro i j hij
-    have hd := private_graphs_disjoint β H hfresh hij
+    have hd := private_graphs_disjoint hfresh hij
     have hd' : Disjoint
         (((H i).map (mapEmbedding (privateEmbedding β i)).toEmbedding).map
           (mapEmbedding g).toEmbedding)

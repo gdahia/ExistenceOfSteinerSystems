@@ -60,7 +60,7 @@ variable {ι σ : Type*} [Fintype ι] [DecidableEq ι]
 noncomputable def unif (ι : Type*) (m : ℕ) : ι → Fin m → ℝ := fun _ _ => 1 / m
 
 omit [Fintype ι] [DecidableEq ι] in
-lemma unif_isPMF (m : ℕ) (hm : 0 < m) : IsPMF (unif ι m) := by
+lemma unif_isPMF {m : ℕ} (hm : 0 < m) : IsPMF (unif ι m) := by
   refine ⟨fun _ _ => by unfold unif; positivity, fun _ => ?_⟩
   simp only [unif, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp
@@ -85,11 +85,11 @@ lemma cyl_pE {m : ℕ} (hm : 0 < m) (S : Finset σ) (w : σ → ℝ) (B : σ →
   refine sum_congr rfl fun s _ => ?_
   rw [pE_const_mul]
   congr 1
-  have h := pProb_cylinder (unif_isPMF (ι := ι) m hm) (B s) (fun _ => a)
+  have h := pProb_cylinder (unif_isPMF (ι := ι) hm) (B s) (fun _ => a)
   simp only [unif, prod_const] at h
   rw [← h]; unfold pProb; congr 1; funext ω; split_ifs <;> rfl
 
-private lemma cyl_gap {m : ℕ} (S : Finset σ) (w : σ → ℝ) (hw : ∀ s ∈ S, 0 ≤ w s)
+private lemma cyl_gap {m : ℕ} {S : Finset σ} {w : σ → ℝ} (hw : ∀ s ∈ S, 0 ≤ w s)
     (B : σ → Finset ι) (a : Fin m) : CoordGap (cyl S w B a) (cylGap S w B) := by
   classical
   intro v ω b b'
@@ -139,18 +139,18 @@ private lemma sum_cylGap (S : Finset σ) (w : σ → ℝ) (B : σ → Finset ι)
   simp
 
 omit [Fintype ι] in
-private lemma cylGap_nonneg (S : Finset σ) (w : σ → ℝ) (hw : ∀ s ∈ S, 0 ≤ w s)
+private lemma cylGap_nonneg {S : Finset σ} {w : σ → ℝ} (hw : ∀ s ∈ S, 0 ≤ w s)
     (B : σ → Finset ι) (v : ι) : 0 ≤ cylGap S w B v :=
   sum_nonneg fun s hs => hw s (mem_filter.mp hs).1
 
 /-- Variance proxy for `cyl`. -/
-private lemma cyl_var_le {m : ℕ} (S : Finset σ) (w : σ → ℝ) (hw : ∀ s ∈ S, 0 ≤ w s)
-    (B : σ → Finset ι) (L Wt : ℝ) (hL : ∀ v, cylGap S w B v ≤ L)
+private lemma cyl_var_le {m : ℕ} {S : Finset σ} {w : σ → ℝ} (hw : ∀ s ∈ S, 0 ≤ w s)
+    {B : σ → Finset ι} {L Wt : ℝ} (hL : ∀ v, cylGap S w B v ≤ L)
     (hWt : ∑ s ∈ S, w s * (B s).card ≤ Wt) (hL0 : 0 ≤ L) :
     ∑ v, (1 / (m : ℝ)) * cylGap S w B v ^ 2 ≤ L * Wt / m := by
   have h1 : ∀ v, (1 / (m : ℝ)) * cylGap S w B v ^ 2 ≤ (L / m) * cylGap S w B v := by
     intro v
-    have h0 := cylGap_nonneg S w hw B v
+    have h0 := cylGap_nonneg hw B v
     have : cylGap S w B v ^ 2 ≤ L * cylGap S w B v := by
       rw [sq]; exact mul_le_mul_of_nonneg_right (hL v) h0
     rw [div_mul_eq_mul_div, one_mul, div_mul_eq_mul_div]
@@ -161,16 +161,16 @@ private lemma cyl_var_le {m : ℕ} (S : Finset σ) (w : σ → ℝ) (hw : ∀ s 
     _ = L * Wt / m := by ring
 
 /-- **Upper tail** for weighted monochromatic counts. -/
-lemma cyl_upper {m : ℕ} (hm : 0 < m) (S : Finset σ) (w : σ → ℝ) (hw : ∀ s ∈ S, 0 ≤ w s)
-    (B : σ → Finset ι) (a : Fin m) (L Wt : ℝ) (hL0 : 0 < L) (hL : ∀ v, cylGap S w B v ≤ L)
-    (hWt : ∑ s ∈ S, w s * (B s).card ≤ Wt) (t : ℝ) (ht : 0 < t) :
+lemma cyl_upper {m : ℕ} (hm : 0 < m) {S : Finset σ} {w : σ → ℝ} (hw : ∀ s ∈ S, 0 ≤ w s)
+    {B : σ → Finset ι} (a : Fin m) {L Wt : ℝ} (hL0 : 0 < L) (hL : ∀ v, cylGap S w B v ≤ L)
+    (hWt : ∑ s ∈ S, w s * (B s).card ≤ Wt) {t : ℝ} (ht : 0 < t) :
     pProb (unif ι m) (fun ω => t ≤ cyl S w B a ω - pE (unif ι m) (cyl S w B a)) ≤
       Real.exp (-(t ^ 2 / (2 * (L * Wt / m + L * t)))) := by
-  have h := pE_upper_tail (unif ι m) (unif_isPMF m hm) (cyl S w B a) (cylGap S w B)
-    (fun _ => 1 / (m : ℝ)) (fun _ => {a}) L hL0 (fun v => ⟨cylGap_nonneg S w hw B v, hL v⟩)
-    (cyl_gap S w hw B a) (cyl_rare S w B a) (fun v => by simp [unif]) t ht
+  have h := pE_upper_tail (unif_isPMF hm) (q := fun _ => 1 / (m : ℝ)) hL0
+    (fun v => ⟨cylGap_nonneg hw B v, hL v⟩) (cyl_gap hw B a) (cyl_rare S w B a)
+    (fun v => by simp [unif]) ht
   refine h.trans (Real.exp_le_exp.mpr (neg_le_neg ?_))
-  have hv := cyl_var_le (m := m) S w hw B L Wt hL hWt hL0.le
+  have hv := cyl_var_le (m := m) hw hL hWt hL0.le
   have hpos : 0 < 2 * ((∑ v, (1 / (m : ℝ)) * cylGap S w B v ^ 2) + L * t) := by
     have : 0 ≤ ∑ v, (1 / (m : ℝ)) * cylGap S w B v ^ 2 :=
       sum_nonneg fun v _ => by positivity
@@ -178,16 +178,16 @@ lemma cyl_upper {m : ℕ} (hm : 0 < m) (S : Finset σ) (w : σ → ℝ) (hw : �
   exact div_le_div_of_nonneg_left (by positivity) hpos (by linarith)
 
 /-- **Lower tail** for weighted monochromatic counts. -/
-lemma cyl_lower {m : ℕ} (hm : 0 < m) (S : Finset σ) (w : σ → ℝ) (hw : ∀ s ∈ S, 0 ≤ w s)
-    (B : σ → Finset ι) (a : Fin m) (L Wt : ℝ) (hL0 : 0 < L) (hL : ∀ v, cylGap S w B v ≤ L)
-    (hWt : ∑ s ∈ S, w s * (B s).card ≤ Wt) (t : ℝ) (ht : 0 < t) :
+lemma cyl_lower {m : ℕ} (hm : 0 < m) {S : Finset σ} {w : σ → ℝ} (hw : ∀ s ∈ S, 0 ≤ w s)
+    {B : σ → Finset ι} (a : Fin m) {L Wt : ℝ} (hL0 : 0 < L) (hL : ∀ v, cylGap S w B v ≤ L)
+    (hWt : ∑ s ∈ S, w s * (B s).card ≤ Wt) {t : ℝ} (ht : 0 < t) :
     pProb (unif ι m) (fun ω => t ≤ pE (unif ι m) (cyl S w B a) - cyl S w B a ω) ≤
       Real.exp (-(t ^ 2 / (2 * (L * Wt / m + L * t)))) := by
-  have h := pE_lower_tail (unif ι m) (unif_isPMF m hm) (cyl S w B a) (cylGap S w B)
-    (fun _ => 1 / (m : ℝ)) (fun _ => {a}) L hL0 (fun v => ⟨cylGap_nonneg S w hw B v, hL v⟩)
-    (cyl_gap S w hw B a) (cyl_rare S w B a) (fun v => by simp [unif]) t ht
+  have h := pE_lower_tail (unif_isPMF hm) (q := fun _ => 1 / (m : ℝ)) hL0
+    (fun v => ⟨cylGap_nonneg hw B v, hL v⟩) (cyl_gap hw B a) (cyl_rare S w B a)
+    (fun v => by simp [unif]) ht
   refine h.trans (Real.exp_le_exp.mpr (neg_le_neg ?_))
-  have hv := cyl_var_le (m := m) S w hw B L Wt hL hWt hL0.le
+  have hv := cyl_var_le (m := m) hw hL hWt hL0.le
   have hpos : 0 < 2 * ((∑ v, (1 / (m : ℝ)) * cylGap S w B v ^ 2) + L * t) := by
     have : 0 ≤ ∑ v, (1 / (m : ℝ)) * cylGap S w B v ^ 2 :=
       sum_nonneg fun v _ => by positivity

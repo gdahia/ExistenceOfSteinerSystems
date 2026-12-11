@@ -11,6 +11,7 @@ import ExistenceOfSteinerSystems.ApproximatePacking.CliquePacking
 import ExistenceOfSteinerSystems.Real.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Choose
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Tactic.Lemma
 
 /-!
@@ -66,14 +67,14 @@ private lemma isLittleO_nat_rpow {p q : ℝ} (hpq : p < q) :
   simpa only [Real.norm_eq_abs,
     abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg n) _)] using hn
 
-private lemma isLittleO_shifted_choose_rpow (a b d e : ℕ) (p q : ℝ)
+private lemma isLittleO_shifted_choose_rpow (a : ℕ) {b : ℕ} (d : ℕ) {e : ℕ} {p q : ℝ}
     (hpq : (b : ℝ) * p < (e : ℝ) * q) :
     (fun n : ℕ => ((n - a).choose b : ℝ) ^ p) =o[atTop]
       (fun n : ℕ => ((n - d).choose e : ℝ) ^ q) :=
   ((isTheta_shifted_choose_rpow a b p).trans_isLittleO
     (isLittleO_nat_rpow hpq)).trans_isTheta (isTheta_shifted_choose_rpow d e q).symm
 
-private lemma tendsto_shifted_choose_atTop (a b : ℕ) (hb : 0 < b) :
+private lemma tendsto_shifted_choose_atTop (a : ℕ) {b : ℕ} (hb : 0 < b) :
     Tendsto (fun n : ℕ => ((n - a).choose b : ℝ)) atTop atTop := by
   have h := (isTheta_shifted_choose a b).tendsto_norm_atTop_iff
   have ht : Tendsto (fun n : ℕ => (n : ℝ) ^ b) atTop atTop :=
@@ -83,7 +84,8 @@ private lemma tendsto_shifted_choose_atTop (a b : ℕ) (hb : 0 < b) :
   simpa [Function.comp_def] using h.mpr ht'
 
 /-- An exponential of any positive power of a growing clique count dominates polynomials. -/
-private lemma eventually_pow_le_exp_choose_rpow (a b p : ℕ) (hb : 0 < b) {c : ℝ} (hc : 0 < c) :
+private lemma eventually_pow_le_exp_choose_rpow (a : ℕ) {b : ℕ} (p : ℕ) (hb : 0 < b) {c : ℝ}
+    (hc : 0 < c) :
     ∀ᶠ n : ℕ in atTop, (n : ℝ) ^ p ≤ Real.exp (((n - a).choose b : ℝ) ^ c) := by
   have hbc : 0 < (b : ℝ) * c := mul_pos (by exact_mod_cast hb) hc
   have hlog := ((isLittleO_log_rpow_atTop hbc).comp_tendsto
@@ -103,7 +105,7 @@ private lemma eventually_pow_le_exp_choose_rpow (a b p : ℕ) (hb : 0 < b) {c : 
 /-- The numerical hypotheses of the matching application hold eventually whenever
 `δ (k - 2) < 1`. -/
 theorem eventually_exists_cliquePacking_with_power_leave
-    (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (k : ℕ) (hk : 3 ≤ k)
+    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) {k : ℕ} (hk : 3 ≤ k)
     (hδk : ((k - 2 : ℕ) : ℝ) * δ < 1) :
     ∀ᶠ n : ℕ in atTop,
       ∃ P B : Finset (Finset (Fin n)),
@@ -120,19 +122,18 @@ theorem eventually_exists_cliquePacking_with_power_leave
   have hε : 0 < ε := div_pos hδ0 (mul_pos (by norm_num)
     (sq_pos_of_pos (by exact_mod_cast hr)))
   have hb : 0 < k - 2 := by omega
-  obtain ⟨Δ₀, hΔ₀⟩ := exists_cliquePacking_with_local_leave_bound δ hδ0 hδ1 k hk
-  have hlim := tendsto_shifted_choose_atTop 2 (k - 2) hb
+  obtain ⟨Δ₀, hΔ₀⟩ := exists_cliquePacking_with_local_leave_bound hδ0 hδ1 hk
+  have hlim := tendsto_shifted_choose_atTop 2 hb
   have hcodeExponent : ((k - 3 : ℕ) : ℝ) * 1 <
       ((k - 2 : ℕ) : ℝ) * (1 - δ) := by
     have heq : ((k - 2 : ℕ) : ℝ) = ((k - 3 : ℕ) : ℝ) + 1 := by
       exact_mod_cast (by omega : k - 2 = k - 3 + 1)
     nlinarith
-  have hcode := (isLittleO_shifted_choose_rpow 3 (k - 3) 2 (k - 2)
-    1 (1 - δ) hcodeExponent).eventuallyLE
-  have hmass := ((isLittleO_shifted_choose_rpow 2 (k - 2) 1 1 δ 1
+  have hcode := (isLittleO_shifted_choose_rpow 3 2 hcodeExponent).eventuallyLE
+  have hmass := ((isLittleO_shifted_choose_rpow 2 1 (b := k - 2) (e := 1) (p := δ) (q := 1)
     (by simpa using hδk)).const_mul_left (r : ℝ)).eventuallyLE
-  have hexp := eventually_pow_le_exp_choose_rpow 2 (k - 2) k hb (sq_pos_of_pos hε)
-  have hexp1 := eventually_pow_le_exp_choose_rpow 2 (k - 2) 1 hb (sq_pos_of_pos hε)
+  have hexp := eventually_pow_le_exp_choose_rpow 2 k hb (sq_pos_of_pos hε)
+  have hexp1 := eventually_pow_le_exp_choose_rpow 2 1 hb (sq_pos_of_pos hε)
   filter_upwards [hlim.eventually_ge_atTop Δ₀, hlim.eventually_gt_atTop 0,
     hcode, hmass, hexp, hexp1] with n hn hnpos hcode hmass hexp hexp1
   have hcode' : ((n - 3).choose (k - 3) : ℝ) ≤
@@ -161,7 +162,7 @@ theorem eventually_exists_cliquePacking_with_power_leave
 /-- For every positive tolerance, sufficiently large complete graphs have clique
 packings whose uncovered graph has degree at most that tolerance times `n - 1`
 at every vertex. -/
-theorem eventually_exists_cliquePacking (k : ℕ) (hk : 3 ≤ k) (η : ℝ) (hη : 0 < η) :
+theorem eventually_exists_cliquePacking {k : ℕ} (hk : 3 ≤ k) {η : ℝ} (hη : 0 < η) :
     ∀ᶠ n : ℕ in atTop,
       ∃ P B : Finset (Finset (Fin n)),
         P ⊆ Finset.univ.powersetCard 2 ∧ IsPairDecomposition k P B ∧
@@ -184,8 +185,8 @@ theorem eventually_exists_cliquePacking (k : ℕ) (hk : 3 ≤ k) (η : ℝ) (hη
   have hε : 0 < δ / (50 * (k.choose 2 : ℝ) ^ 2) :=
     div_pos hδ0 (mul_pos (by norm_num) (sq_pos_of_pos (by exact_mod_cast hr)))
   have hlim := (tendsto_rpow_neg_atTop hε).comp
-    (tendsto_shifted_choose_atTop 2 (k - 2) (by omega))
-  filter_upwards [eventually_exists_cliquePacking_with_power_leave δ hδ0 hδ1 k hk hδk,
+    (tendsto_shifted_choose_atTop 2 (b := k - 2) (by omega))
+  filter_upwards [eventually_exists_cliquePacking_with_power_leave hδ0 hδ1 hk hδk,
     hlim.eventually (gt_mem_nhds hη)] with n hn herr
   obtain ⟨P, B, hP, hB, hleave⟩ := hn
   refine ⟨P, B, hP, hB, ?_⟩

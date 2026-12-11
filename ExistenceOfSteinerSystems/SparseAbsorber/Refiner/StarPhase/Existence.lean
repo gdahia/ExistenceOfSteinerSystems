@@ -98,10 +98,10 @@ lemma starPhaseConstant_le {k : ℕ} (hk : 3 ≤ k) : starPhaseConstant k ≤ 2 
 open Classical in
 /-- Choose and assemble all local refiners. Vertex degrees are controlled by
 the weighted load of the supplied placements. -/
-theorem exists_star_phase_of_load (k : ℕ) (hk : 2 ≤ k) {s : ℕ} (m : Fin s → ℕ)
-    (p : ι → Finset α) (X B : Finset ι) (V : Finset α)
-    (input : StarPhaseInput m ↪ ι) (c : Fin s → α)
-    (g : ∀ i, MatchingTemplateVertex (m i) (k - 1) → α)
+theorem exists_star_phase_of_load {k : ℕ} (hk : 2 ≤ k) {s : ℕ} {m : Fin s → ℕ}
+    {p : ι → Finset α} {X B : Finset ι} {V : Finset α}
+    {input : StarPhaseInput m ↪ ι} {c : Fin s → α}
+    {g : ∀ i, MatchingTemplateVertex (m i) (k - 1) → α}
     (hp : ∀ i j, p (input ⟨i, j⟩) = {c i, g i (Sum.inl j)})
     (hc : ∀ i v, g i v ≠ c i)
     (hg : ∀ i j, Set.InjOn (g i) (matchingTemplateWindow (m i) (k - 1) j))
@@ -111,7 +111,7 @@ theorem exists_star_phase_of_load (k : ℕ) (hk : 2 ≤ k) {s : ℕ} (m : Fin s 
     (hBdis : Disjoint B (univ.biUnion (starPhaseInputFiber input)))
     (hcenter : ∀ i, X.filter (c i ∈ p ·) = starPhaseInputFiber input i)
     (hBsupport : ∀ e ∈ B, p e ⊆ V) (hpair : ∀ e ∈ X, (p e).card = 2)
-    (b : α → ℕ)
+    {b : α → ℕ}
     (hload : ∀ v, (∑ i, ∑ a ∈
       (univ : Finset (Option (MatchingTemplateVertex (m i) (k - 1)))).filter
         (starVertexMap (c i) (g i) · = v), starPhaseVertexWeight (m i) a) ≤ b v) :
@@ -131,7 +131,7 @@ theorem exists_star_phase_of_load (k : ℕ) (hk : 2 ≤ k) {s : ℕ} (m : Fin s 
   let q := k - 1
   let D := starPhaseTemplateDegree k
   choose H J hH hX hD hwindow hJ hmatch hJcover hstar using
-    (fun i : Fin s => exists_local_star_refiner k (m i) hk)
+    (fun i : Fin s => exists_local_star_refiner (m i) hk)
   have hD' : ∀ i v, degree (H i) v ≤ D := hD
   have hcard : ∀ i, (H i).card ≤ m i * D := by
     intro i
@@ -141,17 +141,17 @@ theorem exists_star_phase_of_load (k : ℕ) (hk : 2 ≤ k) {s : ℕ} (m : Fin s 
     intro i T hT
     obtain ⟨j, _, hj⟩ := hwindow i T hT
     exact (hg i j).mono hj
-  have hlocal := starPhaseLocalRefiner p input c g hp hc H J hJ hwindow hg hstar
+  have hlocal := starPhaseLocalRefiner hp hc hJ hwindow hg hstar
   let R := univ.biUnion (starPhaseLocalReserve (M := M) input H J)
   let Y := B.map (Function.Embedding.inl : ι ↪ ι ⊕ StarPhaseNewLabel m q M) ∪
     univ.biUnion (starPhaseLocalRemainder (M := M) input H J)
   let F := univ.biUnion (starPhaseLocalFamily (M := M) input H)
   have href : IsLabeledPairRefinerWithRemainder k p' R (X.map Function.Embedding.inl) Y F :=
-    starPhase_isRefiner p input c g H J X B hB hinput hcover.le hcenter hJcover hlocal
+    starPhase_isRefiner hB hinput hcover.le hcenter hJcover hlocal
   have hpart : HasRefinementParticipation (starPhaseBaseConstant k) R
       (X.map Function.Embedding.inl) Y F := by
-    apply (starPhase_participation input H J X B hcover hBdis hJcover
-      (starPhaseLocalParticipation hk input H J hH hX hD')
+    apply (starPhase_participation hcover hBdis hJcover
+      (starPhaseLocalParticipation hk input J hH hX hD')
       (fun i => (hlocal i).subset)).mono
     exact le_max_left _ _
   refine ⟨R, Y, F, ?_, href, hpart, ?_, ?_, ?_, ?_⟩
@@ -160,7 +160,7 @@ theorem exists_star_phase_of_load (k : ℕ) (hk : 2 ≤ k) {s : ℕ} (m : Fin s 
     | inl e =>
       obtain ⟨i, _, hei⟩ := mem_biUnion.mp he
       exact False.elim (disjoint_left.mp
-        (starPhaseReserve_disjoint_old input H J hJcover i {e}) hei
+        (starPhaseReserve_disjoint_old input H hJcover i {e}) hei
         (mem_map.mpr ⟨e, mem_singleton_self _, rfl⟩))
     | inr e => exact ⟨e, rfl⟩
   · intro e he
@@ -168,12 +168,12 @@ theorem exists_star_phase_of_load (k : ℕ) (hk : 2 ≤ k) {s : ℕ} (m : Fin s 
     · obtain ⟨x, hx, rfl⟩ := mem_map.mp heX
       exact hpair x hx
     · obtain ⟨i, _, hei⟩ := mem_biUnion.mp heR
-      exact starPhaseLocalReserve_pair_support p input c g hp hc H J hJ hgi i hei
+      exact starPhaseLocalReserve_pair_support hp hc hJ hgi hei
   · intro e he v hv
     obtain ⟨i, _, hei⟩ := mem_biUnion.mp he
     obtain ⟨x, hx, rfl⟩ := mem_map.mp hei
     dsimp [p'] at hv
-    rw [starPhaseSupport_labelMap p (fun i => starVertexMap (c i) (g i)) input hp] at hv
+    rw [starPhaseSupport_labelMap (f := fun i => starVertexMap (c i) (g i)) hp] at hv
     obtain ⟨w, _, rfl⟩ := mem_image.mp hv
     cases w with
     | none => exact mem_union_left _ (hcX i)
@@ -183,7 +183,7 @@ theorem exists_star_phase_of_load (k : ℕ) (hk : 2 ≤ k) {s : ℕ} (m : Fin s 
     · obtain ⟨x, hx, rfl⟩ := mem_map.mp heB
       exact hBsupport x hx
     · obtain ⟨i, _, hei⟩ := mem_biUnion.mp heY
-      exact starPhaseLocalRemainder_support p input c g hp H J V hgV i hei
+      exact starPhaseLocalRemainder_support hp hgV hei
   · intro v
     have hDC : D ≤ starPhaseBaseConstant k :=
       (le_max_right _ _).trans (le_max_left _ _)
@@ -196,8 +196,8 @@ theorem exists_star_phase_of_load (k : ℕ) (hk : 2 ≤ k) {s : ℕ} (m : Fin s 
         _ ≤ ∑ i, (D * ((M + 1) * q)) *
             ∑ a ∈ (univ : Finset (Option (MatchingTemplateVertex (m i) q))).filter
               (starVertexMap (c i) (g i) · = v), starPhaseVertexWeight (m i) a :=
-          sum_le_sum (fun i _ => starPhaseLocalReserve_degree p input c g hp hc H J
-            hH hJ hgi D hD' hcard i v)
+          sum_le_sum (fun i _ => starPhaseLocalReserve_degree hp hc
+            hH hJ hgi hD' hcard i v)
         _ ≤ starPhaseBaseConstant k * b v := by
           rw [← mul_sum]
           exact Nat.mul_le_mul hAC (hload v)
@@ -208,7 +208,7 @@ theorem exists_star_phase_of_load (k : ℕ) (hk : 2 ≤ k) {s : ℕ} (m : Fin s 
         _ ≤ ∑ i, D *
             ∑ a ∈ (univ : Finset (Option (MatchingTemplateVertex (m i) q))).filter
               (starVertexMap (c i) (g i) · = v), starPhaseVertexWeight (m i) a :=
-          sum_le_sum (fun i _ => starPhaseLocalFamily_degree p input c g hp H D hD' hcard i v)
+          sum_le_sum (fun i _ => starPhaseLocalFamily_degree hp hD' hcard i v)
         _ ≤ starPhaseBaseConstant k * b v := by
           rw [← mul_sum]
           exact Nat.mul_le_mul hDC (hload v)

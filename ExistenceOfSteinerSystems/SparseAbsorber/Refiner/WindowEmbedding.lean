@@ -38,14 +38,14 @@ namespace ExistenceOfSteinerSystems
 
 open Finset
 
-private lemma matching_window_fresh_interval {m q j : ℕ} (x : Fin m × Fin q)
+private lemma matching_window_fresh_interval {m q j : ℕ} {x : Fin m × Fin q}
     (hx : Sum.inr x ∈ matchingTemplateWindow m q j) :
     (j - 1) * q ≤ (finProdFinEquiv x).val ∧
       (finProdFinEquiv x).val < (j - 1) * q + 2 * q := by
   have hb := x.2.isLt
   change (j - 1) * q ≤ x.2.val + q * x.1.val ∧
     x.2.val + q * x.1.val < (j - 1) * q + 2 * q
-  rcases (mem_matchingTemplateWindow_inr m q j x).mp hx with hj | ⟨_, hj⟩
+  rcases (mem_matchingTemplateWindow_inr j x).mp hx with hj | ⟨_, hj⟩
   · rw [hj]
     have hlo := Nat.mul_le_mul_right q (Nat.sub_le j 1)
     have hhi := Nat.mul_le_mul_right q (show j ≤ j - 1 + 1 by omega)
@@ -64,7 +64,7 @@ variable {α : Type*} {s N : ℕ}
 
 /-- Arbitrary identification of old inputs does not collapse a matching
 window: each window contains only one old input and at most two fresh bins. -/
-theorem matchingWindowMap_injOn (hN : 0 < N) (m : Fin s → ℕ) (q : ℕ)
+theorem matchingWindowMap_injOn (hN : 0 < N) {m : Fin s → ℕ} {q : ℕ}
     (old : ∀ i, Fin (m i) → α) (hpool : 2 * q ≤ N) (i : Fin s) (j : ℕ) :
     Set.InjOn (matchingWindowMap hN m q old i) (matchingTemplateWindow (m i) q j) := by
   intro x hx y hy hxy
@@ -72,16 +72,16 @@ theorem matchingWindowMap_injOn (hN : 0 < N) (m : Fin s → ℕ) (q : ℕ)
   | inl x =>
     cases y with
     | inl y =>
-      have hxj := (mem_matchingTemplateWindow_inl (m i) q j x).mp hx
-      have hyj := (mem_matchingTemplateWindow_inl (m i) q j y).mp hy
+      have hxj := (mem_matchingTemplateWindow_inl q j x).mp hx
+      have hyj := (mem_matchingTemplateWindow_inl q j y).mp hy
       exact congrArg Sum.inl (Fin.ext (hxj.trans hyj.symm))
     | inr y => cases hxy
   | inr x =>
     cases y with
     | inl y => cases hxy
     | inr y =>
-      have hxint := matching_window_fresh_interval x hx
-      have hyint := matching_window_fresh_interval y hy
+      have hxint := matching_window_fresh_interval hx
+      have hyint := matching_window_fresh_interval hy
       have hx' : (j - 1) * q ≤ (finProdFinEquiv x).val ∧
           (finProdFinEquiv x).val < (j - 1) * q + N := ⟨hxint.1, by omega⟩
       have hy' : (j - 1) * q ≤ (finProdFinEquiv y).val ∧

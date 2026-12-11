@@ -16,18 +16,15 @@ classification:
   msc2020: ["05B05", "05C70"]
 
 sources:
-  - title: "Wilson's theorem for clique decompositions: A self-contained proof by finite switches and absorption"
-    type: "other"
-    location: "wilson_clique_decompositions.tex"
-    relationship: "formalizes"
-    note: "The source note supplied with the repository. It states Theorem 1.1 and the finite switches of Lemma 2.2."
   - title: "An existence theory for pairwise balanced designs, III: Proof of the existence conjectures"
     authors: ["Richard M. Wilson"]
     id: "doi:10.1016/0097-3165(75)90067-9"
     type: "paper"
     location: "https://doi.org/10.1016/0097-3165(75)90067-9"
     relationship: "formalizes"
-    note: "The clique decomposition theorem attributed to Wilson in the source note."
+    note: >-
+      Wilson's theorem that, for each q ≥ 2 and every large enough n, K_n decomposes into copies
+      of K_q exactly when q - 1 divides n - 1 and binom(q, 2) divides binom(n, 2).
   - title: "A Short Proof of the Existence of $K_q^r$-absorbers"
     authors: ["Michelle Delcourt", "Tom Kelly", "Luke Postle"]
     id: "arXiv:2412.09710"
@@ -52,7 +49,7 @@ related_formalizations:
     note: >-
       The statement uses SimpleGraph, SimpleGraph.IsNClique and Nat.choose from Mathlib. The
       proofs use its hypergraphs, integer spans (Submodule.span), finite sums and filters.
-      Mathlib has no clique decompositions and none of the results of the source note.
+      Mathlib has no clique decompositions and none of the results formalized here.
   - id: "https://github.com/jtraverso/pseudorandom-hypergraph-matchings"
     relationship: "adapts"
     note: >-
@@ -76,10 +73,10 @@ related_formalizations:
 
 status:
   scope: >-
-    The target is Theorem 1.1 of the source note with the explicit threshold
+    The target is Wilson's theorem for clique decompositions with the explicit threshold
     2^(2^(2^10 q^3)), and it is proved in full.
     The necessity is a counting argument on the blocks of a clique decomposition.
-    The sufficiency follows the absorption approach that the source note describes.
+    The sufficiency follows an absorption approach.
     An integral lattice argument represents every q-divisible graph as a signed sum of
     q-cliques, and orthogonal boosters with private hinges turn the representation into
     a finite graph that decomposes both alone and together with the divisible graph.
@@ -95,7 +92,7 @@ status:
     which comes from an integer clique combination with a bounded sum of absolute
     coefficients, and the density and threshold of the sparse absorbers. Together they
     give the threshold 2^(2^(2^10 q^3)).
-    Challenge.lean states Theorem 1.1 only. The sorry counts refer to the library and
+    Challenge.lean states the main theorem only. The sorry counts refer to the library and
     Solution.lean; Challenge.lean has one placeholder for its statement.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -115,11 +112,10 @@ automation:
       framework: "Codex and Claude Code"
       tool_setup: "Lean 4, Mathlib, file editing, and shell commands."
       prompting_notes: >-
-        Formalize Wilson's theorem for clique decompositions following the supplied
-        LaTeX note, keep the Palomar submission layout, and reuse the absorber
+        Formalize Wilson's theorem for clique decompositions, keep the Palomar submission layout, and reuse the absorber
         development of an earlier commit of the repository. Later, one instruction to make
         the repository follow the Palomar submission rules of the maintainer, with
-        Challenge.lean stating only Theorem 1.1. Later, one instruction to finish the import
+        Challenge.lean stating only the main theorem. Later, one instruction to finish the import
         minimization and the docstrings that the previous instruction left unchanged. Later, one
         instruction to organize the library in modules. Later, one instruction to make the
         final adjustments that the maintainer's requirements mandate. Later, one instruction to
@@ -129,10 +125,14 @@ automation:
         part of the pseudorandom matching library that the proof needs; one to keep the
         imports of the library small for downstream users and fix the warnings; and one to
         fix the warnings of the copied files as well. Later, three instructions in turn: the
-        first asked the agent to work out the threshold n_0 of the note explicitly, the
-        second to state Theorem 1.1 with that explicit threshold in Challenge.lean and to
+        first asked the agent to work out the threshold n_0 of the proof explicitly, the
+        second to state the main theorem with that explicit threshold in Challenge.lean and to
         carry out the formalization of the bound over several sessions, and the third to
-        complete the roadmap of that formalization.
+        complete the roadmap of that formalization. Later, three instructions in turn: the first
+        asked the agent to make implicit, in the entire library, every argument that a later
+        explicit argument determines, the second to update the library to the Lean and Mathlib
+        versions of the latest TauCeti, so that it can be imported next to TauCeti, and the
+        third to split the two proofs that the new Mathlib flags as too long.
   notes: >-
     Codex and Claude Code agents, directed by Gabriel Dahia, wrote the library,
     Challenge.lean, Solution.lean, the README and this file. Later, the agent moved
@@ -163,9 +163,9 @@ automation:
     exposed only the definitions that later files unfold, made public only the imports
     that statements need, removed the warnings, reduced README.md and this file to the main
     result, and made the root file import every module of the library. After the agent
-    traced the constants of the note's proof to the threshold 2^(2^(2^10 q^3)), the
+    traced the constants of the proof to the threshold 2^(2^(2^10 q^3)), the
     maintainer chose that threshold for the statement. On a separate branch, the agent
-    restated Theorem 1.1 in Challenge.lean, Solution.lean and CompleteGraph.lean with it.
+    restated the main theorem in Challenge.lean, Solution.lean and CompleteGraph.lean with it.
     In an audit of the existing proof, it found that every constant could be made explicit
     without changing the route, and then replaced each eventual statement and existential
     constant by an explicit one: the degree threshold of Theorem 1.2 of Ehard, Glock and
@@ -174,12 +174,23 @@ automation:
     place of a quotient argument, a prime of Bertrand size for the boosters, the absorber
     size, the refiner constants, and the sparse absorber density with a polynomial bound
     on the absorber edges. It then assembled these into the explicit existence theorem
-    and removed two unused modules of the assembly. Every proof is checked by Lean.
+    and removed two unused modules of the assembly. Later, a Lean script listed the explicit
+    arguments of the library's lemmas that occur in the type of a later explicit argument.
+    Agents made them implicit and updated the call sites, passing an argument by name where
+    nothing else at the call site determines it, and a comparison of the statements before and
+    after showed that only their binders changed. Arguments that no call site can infer, such
+    as those that occur only inside a function application, stay explicit. The agent then
+    moved the library to Lean v4.37.0-rc1 and to the Mathlib commit that TauCeti pins, importing
+    the binomial bounds that Mathlib no longer imports transitively and replacing two
+    deprecated names. Finally, it moved steps of the two long proofs into lemmas of their own:
+    three numerical estimates of the nibble marginals, and the choice of the class counts, the
+    exponent estimates, the thinning of the class distributions and the disjointness of the
+    classes in the fixed-degree matching theorem. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
-    Theorem 1.1 asserts the existence of a threshold n_0(q). The Lean statement uses the
-    explicit threshold 2^(2^(2^10 q^3)), which the note does not state.
+    Wilson's theorem asserts only the existence of a threshold n_0(q). The Lean statement uses
+    the explicit threshold 2^(2^(2^10 q^3)).
 
 review:
   status: "unchecked"
@@ -189,14 +200,14 @@ review:
 alignment:
   namespace: "SimpleGraph"
   statements:
-    - source: "Theorem 1.1"
+    - source: "Wilson's theorem for clique decompositions"
       lean: "SimpleGraph.exists_isCliqueDecomposition_iff_dvd'"
       module: "ExistenceOfSteinerSystemsPalomar.Challenge"
       status: "proved"
       note: >-
         The library theorem is SimpleGraph.exists_isCliqueDecomposition_iff_dvd, with the
         explicit threshold 2^(2^(2^10 q^3)).
-    - source: "The K_q-decompositions of Theorem 1.1"
+    - source: "K_q-decompositions of K_n"
       lean: "SimpleGraph.IsCliqueDecomposition"
       module: "ExistenceOfSteinerSystemsPalomar.Challenge"
 

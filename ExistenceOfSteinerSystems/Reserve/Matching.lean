@@ -39,14 +39,14 @@ namespace ExistenceOfSteinerSystems
 The degree bound counts a candidate separately for each family in which it occurs. -/
 theorem exists_disjoint_representatives_of_degree_bound
     {α β : Type*} [Fintype α] [DecidableEq β]
-    (r D : ℕ) (hr : 2 ≤ r) (edges : α → Finset (Finset β))
+    {r D : ℕ} (hr : 2 ≤ r) {edges : α → Finset (Finset β)}
     (hsize : ∀ a, ∀ e ∈ edges a, e.card ≤ r - 1)
     (hmany : ∀ a, (2 * r - 3) * D < (edges a).card)
     (hdegree : ∀ b, ∑ a, Pseudorandom.degree (edges a) b ≤ D) :
     ∃ f : α → Finset β, (∀ a, f a ∈ edges a) ∧
       ∀ a a', a ≠ a' → Disjoint (f a) (f a') := by
   classical
-  apply Lovasz.haxell r hr edges hsize
+  apply Lovasz.haxell hr hsize
   intro I hI C hC
   by_contra h
   push Not at h
@@ -88,8 +88,8 @@ theorem exists_disjoint_representatives_of_degree_bound
 /-- Complete all demands with pairwise disjoint resource sets inside a disjoint reserve.
 Each output hyperedge consists of exactly its demand and one of its allowed completions. -/
 theorem exists_matching_covering_demands
-    {V : Type*} [DecidableEq V] (L R : Finset V) (hLR : Disjoint L R)
-    (r D : ℕ) (hr : 2 ≤ r) (choices : {v // v ∈ L} → Finset (Finset V))
+    {V : Type*} [DecidableEq V] {L R : Finset V} (hLR : Disjoint L R)
+    {r D : ℕ} (hr : 2 ≤ r) {choices : {v // v ∈ L} → Finset (Finset V)}
     (hsize : ∀ a, ∀ e ∈ choices a, e.card ≤ r - 1)
     (hreserve : ∀ a, ∀ e ∈ choices a, e ⊆ R)
     (hmany : ∀ a, (2 * r - 3) * D < (choices a).card)
@@ -99,7 +99,7 @@ theorem exists_matching_covering_demands
       ∀ e ∈ M, ∃ a : {v // v ∈ L}, ∃ c ∈ choices a, e = insert a.val c := by
   classical
   obtain ⟨f, hf, hdisj⟩ := exists_disjoint_representatives_of_degree_bound
-    r D hr choices hsize hmany hdegree
+    hr hsize hmany hdegree
   let M := univ.image (fun a : {v // v ∈ L} => insert a.val (f a))
   have hnot : ∀ (a b : {v // v ∈ L}), a.val ∉ f b := by
     intro a b ha

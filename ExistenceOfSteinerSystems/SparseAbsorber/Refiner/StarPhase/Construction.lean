@@ -76,7 +76,7 @@ abbrev StarPhaseNewLabel (m : Fin s → ℕ) (q M : ℕ) :=
 
 omit [DecidableEq ι] in
 @[simp] private lemma starPhaseLabelMap_old (input : StarPhaseInput m ↪ ι)
-    (i : Fin s) (j : Fin (m i)) :
+    {i : Fin s} (j : Fin (m i)) :
     starPhaseLabelMap (q := q) (M := M) input i (Sum.inl (Sum.inl j)) =
       Sum.inl (input ⟨i, j⟩) := rfl
 
@@ -142,11 +142,11 @@ lemma starPhaseLabelMap_private (input : StarPhaseInput m ↪ ι)
   | Sum.inr ⟨i, x⟩ => (localStarSupport M x).image (f i)
 
 omit [DecidableEq ι] in
-lemma starPhaseSupport_labelMap (p : ι → Finset α)
-    (f : ∀ i, Option (MatchingTemplateVertex (m i) q) → α)
-    (input : StarPhaseInput m ↪ ι)
+lemma starPhaseSupport_labelMap {p : ι → Finset α}
+    {f : ∀ i, Option (MatchingTemplateVertex (m i) q) → α}
+    {input : StarPhaseInput m ↪ ι}
     (hp : ∀ i j, p (input ⟨i, j⟩) = {f i none, f i (some (Sum.inl j))})
-    (i : Fin s) (x : LocalStarLabel (MatchingTemplateVertex (m i) q) M) :
+    {i : Fin s} (x : LocalStarLabel (MatchingTemplateVertex (m i) q) M) :
     starPhaseSupport p f (starPhaseLabelMap input i x) =
       (localStarSupport M x).image (f i) := by
   classical
@@ -157,7 +157,8 @@ lemma starPhaseSupport_labelMap (p : ι → Finset α)
 
 omit [DecidableEq ι] in
 lemma starPhaseReserve_disjoint_old (input : StarPhaseInput m ↪ ι)
-    (H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q)))
+    (H : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q)))
+    {J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))}
     (hJ : ∀ i, (J i).biUnion id = matchingReserve (m i) q) (i : Fin s)
     (X : Finset ι) :
     Disjoint ((localStarReserve M (H i) (J i)).map (starPhaseLabelMap input i))

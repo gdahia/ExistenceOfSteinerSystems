@@ -29,9 +29,9 @@ open Finset
 
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
-private lemma globalEdgePushReserve_support_subset {M : ℕ} (p S : ι → Finset α)
-    (I : Finset ι) (W : Finset α) (hS : ∀ i ∈ I, S i ⊆ W) :
-    ∀ j ∈ globalEdgePushReserve M p S I, globalEdgePushSupport p M j ⊆ W := by
+private lemma globalEdgePushReserve_support_subset {M : ℕ} {p S : ι → Finset α}
+    {I : Finset ι} {W : Finset α} (hS : ∀ i ∈ I, S i ⊆ W) :
+    ∀ ⦃j⦄, j ∈ globalEdgePushReserve M p S I → globalEdgePushSupport p M j ⊆ W := by
   intro j hj
   obtain ⟨i, hi, hji⟩ := mem_biUnion.mp hj
   obtain ⟨x, hx, rfl⟩ := mem_map.mp hji
@@ -42,9 +42,9 @@ private lemma globalEdgePushReserve_support_subset {M : ℕ} (p S : ι → Finse
     exact (mem_powersetCard.mp (mem_erase.mp (mem_edgePushReserve.mp hx)).2).1.trans (hS i hi)
 
 /-- A single edge-push phase makes every remainder edge meet the chosen pool. -/
-theorem exists_edgePush_pool_refiner (k M : ℕ) (hk : 3 ≤ k) (hM : 0 < M)
+theorem exists_edgePush_pool_refiner {k M : ℕ} (hk : 3 ≤ k) (hM : 0 < M)
     (hMc : k.choose 2 ∣ M) (hMd : k - 1 ∣ M)
-    (p : ι → Finset α) (X : Finset ι) (W U : Finset α)
+    {p : ι → Finset α} {X : Finset ι} {W U : Finset α}
     (hX : ∀ i ∈ X, (p i).card = 2) (hXW : ∀ i ∈ X, p i ⊆ W)
     (hUW : U ⊆ W) (hU : k - 2 ≤ U.card) :
     ∃ R Y : Finset (GlobalEdgePushLabel α ι M),
@@ -67,7 +67,7 @@ theorem exists_edgePush_pool_refiner (k M : ℕ) (hk : 3 ≤ k) (hM : 0 < M)
   have hIX : I ⊆ X := filter_subset _ _
   have heI : ∀ i ∈ I, (p i).card = 2 := fun i hi => hX i (hIX hi)
   obtain ⟨S, hScard, hroot, hpool, hload⟩ := exists_balanced_pair_completions_on
-    k hk I p U heI (fun i hi => (mem_filter.mp hi).2) hU
+    hk heI (fun i hi => (mem_filter.mp hi).2) hU
   have hpair : ∀ i ∈ I, p i ∈ (S i).powersetCard 2 :=
     fun i hi => mem_powersetCard.mpr ⟨hroot i hi, heI i hi⟩
   have hSW : ∀ i ∈ I, S i ⊆ W :=
@@ -79,8 +79,8 @@ theorem exists_edgePush_pool_refiner (k M : ℕ) (hk : 3 ≤ k) (hM : 0 < M)
     have hcard : I.card * (k - 2) / U.card ≤ X.card * (k - 2) / U.card :=
       Nat.div_le_div_right (Nat.mul_le_mul_right _ (card_le_card hIX))
     exact (hload v).trans (by omega)
-  obtain ⟨href, hall⟩ := global_edgePush_refiner hM p S I X hIX hScard hpair hMc hMd
-  have hpart := global_edgePush_participation hM p S I X hIX hScard hpair hMc hMd
+  obtain ⟨href, hall⟩ := global_edgePush_refiner hM hIX hScard hpair hMc hMd
+  have hpart := global_edgePush_participation hM hIX hScard hpair hMc hMd
   refine ⟨globalEdgePushReserve M p S I,
     globalEdgePushReserve M p S I ∪ (X \ I).map Function.Embedding.inl,
     globalEdgePushFamily hM p S I, href, hall, hpart, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -91,21 +91,21 @@ theorem exists_edgePush_pool_refiner (k M : ℕ) (hk : 3 ≤ k) (hM : 0 < M)
     rcases mem_union.mp hj with hjX | hjR
     · obtain ⟨i, hi, rfl⟩ := mem_map.mp hjX
       exact ⟨hX i hi, hXW i hi⟩
-    · exact ⟨globalEdgePushReserve_uniform p S I j hjR,
-        globalEdgePushReserve_support_subset p S I W hSW j hjR⟩
+    · exact ⟨globalEdgePushReserve_uniform hjR,
+        globalEdgePushReserve_support_subset hSW hjR⟩
   · intro j hj
     rcases mem_union.mp hj with hjR | hjX
-    · exact globalEdgePushReserve_meets_pool p S I U heI hpool j hjR
+    · exact globalEdgePushReserve_meets_pool heI hpool hjR
     · obtain ⟨i, hi, rfl⟩ := mem_map.mp hjX
       obtain ⟨hiX, hiI⟩ := mem_sdiff.mp hi
       have hn : ¬Disjoint (p i) U := fun hd => hiI (mem_filter.mpr ⟨hiX, hd⟩)
       exact not_disjoint_iff.mp hn
   · intro v
-    exact (globalEdgePushReserve_degree_le p S I hScard v).trans
+    exact (globalEdgePushReserve_degree_le p hScard v).trans
       (Nat.mul_le_mul_left _ (hload' v))
   · intro v
-    exact (globalEdgePushFamily_vertex_incidence_le hM p S I hpair v).trans (hload' v)
-  · exact (globalEdgePushReserve_card_le p S I hScard).trans
+    exact (globalEdgePushFamily_vertex_incidence_le hM hpair v).trans (hload' v)
+  · exact (globalEdgePushReserve_card_le p hScard).trans
       (Nat.mul_le_mul_left _ (card_le_card hIX))
   · exact card_image_le.trans (card_le_card hIX)
 

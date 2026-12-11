@@ -45,7 +45,7 @@ open SplittingSwitch
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι] {q : ℕ}
 
 /-- The signed splitting identity in the common ambient vertex set. -/
-lemma cliqueVector_root_eq_sub (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (i : ι) :
+lemma cliqueVector_root_eq_sub {C : ι → Finset α} (hC : ∀ i, (C i).card = q) (i : ι) :
     cliqueVector ((C i).map (rootInclusion α ι q)) =
       (∑ s ∈ D₁ q, cliqueVector (s.map (embedding C hC i))) -
         ∑ s ∈ (D₀ q).erase (Q₀ q 0 0), cliqueVector (s.map (embedding C hC i)) := by
@@ -54,15 +54,15 @@ lemma cliqueVector_root_eq_sub (C : ι → Finset α) (hC : ∀ i, (C i).card = 
 
 /-- Replacing every root by its splitting identity preserves a signed graph representation. -/
 lemma sum_smul_sub_eq_graphVector [Finite α] [Fintype ι]
-    (C : ι → Finset α) (hC : ∀ i, (C i).card = q) (c : ι → ℤ)
-    (G : SimpleGraph α) [DecidableRel G.Adj]
+    {C : ι → Finset α} (hC : ∀ i, (C i).card = q) {c : ι → ℤ}
+    {G : SimpleGraph α} [DecidableRel G.Adj]
     [DecidableRel (G.map (rootInclusion α ι q)).Adj]
     (h : ∑ i, c i • cliqueVector (C i) = graphVector G) :
     ∑ i, c i • ((∑ s ∈ D₁ q, cliqueVector (s.map (embedding C hC i))) -
       ∑ s ∈ (D₀ q).erase (Q₀ q 0 0), cliqueVector (s.map (embedding C hC i))) =
         graphVector (G.map (rootInclusion α ι q)) := by
   let := Fintype.ofFinite α
-  simp_rw [← cliqueVector_root_eq_sub C hC]
+  simp_rw [← cliqueVector_root_eq_sub hC]
   simpa using congrArg (mapEdgeVector (rootInclusion α ι q)) h
 
 end SimpleGraph.SplittingFamily

@@ -56,7 +56,7 @@ most `δ * n` and with at most `δ * n ^ 2` reserve labels and pieces. -/
       R.card ≤ δ * n ^ 2 ∧ H.card ≤ δ * n ^ 2
 
 private lemma image_original_labels {α β : Type*} [DecidableEq α] (X : Finset (Finset α))
-    (p : Finset α ⊕ β → Finset α)
+    {p : Finset α ⊕ β → Finset α}
     (hp : ∀ e, p (Sum.inl e) = e) :
     (X.map Function.Embedding.inl).image p = X := by
   classical
@@ -72,7 +72,7 @@ theorem HasSparseLabeledPairRefinersAt.toSimple {k C C' n : ℕ} {ρ δ : ℝ} (
     (hC' : C * (k ^ 4 + 2) ≤ C') (hn : 16 * (C + 1) * (k ^ 4 + 3) * (k ^ 5 + 8) ≤ δ * n) :
     HasSparsePairRefinersAt k C' ρ δ n := by
   classical
-  obtain ⟨N, F, hF, hfresh, hsig, hN, hFcard⟩ := exists_positive_fake_edge_signature k hk
+  obtain ⟨N, F, hF, hfresh, hsig, hN, hFcard⟩ := exists_positive_fake_edge_signature hk
   let M := F.card
   have hNk : (N : ℝ) ≤ k ^ 4 := by exact_mod_cast hN
   have hMk : (M : ℝ) ≤ k ^ 5 := by exact_mod_cast hFcard
@@ -83,8 +83,8 @@ theorem HasSparseLabeledPairRefinersAt.toSimple {k C C' n : ℕ} {ρ δ : ℝ} (
   have hCη : (C : ℝ) * η ≤ δ := by
     rw [mul_div_assoc', div_le_iff₀ hC₁]
     nlinarith
-  obtain ⟨T, Z, D, hT, hD, hTZ, hspace, hηbound⟩ := sparse_embedding_budgets 2 N M hη
-    (hηδ.trans hδ₁) (n := n) (by
+  obtain ⟨T, Z, D, hT, hD, hTZ, hspace, hηbound⟩ := sparse_embedding_budgets (C := 2) (N := N)
+    (M := M) hη (hηδ.trans hδ₁) (n := n) (by
       rw [div_mul_eq_mul_div, le_div_iff₀ hC₁]
       push_cast
       grw [hNk, hMk]
@@ -123,9 +123,9 @@ theorem HasSparseLabeledPairRefinersAt.toSimple {k C C' n : ℕ} {ρ δ : ℝ} (
     simp only [Function.Embedding.inl_apply, hp] at hij
     exact congrArg Sum.inl hij
   obtain ⟨R', H', hR', hu, _, hR'deg, hsupport, hinc, hH'c⟩ :=
-    labeled_refiner_replace_with_fake_edges k N F hF hfresh hsig n p R
-      (X.map Function.Embedding.inl) H C T Z D hR hpairs hinj hpiece hpart hdn hT hcount hspace
-  have himage := image_original_labels X p hp
+    labeled_refiner_replace_with_fake_edges hF hfresh hsig
+      hR hpairs hinj hpiece hpart hdn hT hcount hspace
+  have himage := image_original_labels X hp
   rw [himage] at hR' hu
   have hXbound (v : Fin n) : Pseudorandom.degree X v ≤ D := by
     rw [← himage]

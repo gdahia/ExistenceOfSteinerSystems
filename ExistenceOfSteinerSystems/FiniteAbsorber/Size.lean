@@ -81,7 +81,7 @@ lemma IsPairDivisible.map {k : ℕ} {E : Finset (Finset α)}
       exact dvd_zero _
 
 lemma IsPairDivisible.of_map {k : ℕ} {E : Finset (Finset α)}
-    (f : α ↪ β) (h : IsPairDivisible k (E.map (mapEmbedding f).toEmbedding)) :
+    {f : α ↪ β} (h : IsPairDivisible k (E.map (mapEmbedding f).toEmbedding)) :
     IsPairDivisible k E := by
   exact ⟨by simpa using h.1, fun v => by simpa only [degree_map_embedding] using h.2 (f v)⟩
 
@@ -89,7 +89,7 @@ lemma IsPairDivisible.of_map {k : ℕ} {E : Finset (Finset α)}
 def restrictPairGraph (Q : Finset (Finset α)) (S : Finset α) : Finset (Finset S) :=
   Q.image (fun e => e.subtype (· ∈ S))
 
-lemma restrictPairGraph_map (Q : Finset (Finset α)) (S : Finset α)
+lemma restrictPairGraph_map {Q : Finset (Finset α)} {S : Finset α}
     (hQS : ∀ e ∈ Q, e ⊆ S) :
     (restrictPairGraph Q S).map
       (mapEmbedding (Function.Embedding.subtype (fun x => x ∈ S))).toEmbedding = Q := by

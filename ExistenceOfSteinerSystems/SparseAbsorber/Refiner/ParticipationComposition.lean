@@ -35,25 +35,25 @@ lemma HasRefinementParticipation.map_labels {C : ℕ} {R X Y : Finset ι}
   constructor
   · intro Q hQ
     obtain ⟨Q,hQH,rfl⟩ := mem_map.mp hQ
-    simpa using h.piece_card Q hQH
+    simpa using h.piece_card hQH
   · intro Q hQ
     obtain ⟨Q,hQH,rfl⟩ := mem_map.mp hQ
     simpa only [mapEmbedding_apply, RelEmbedding.coe_toEmbedding, ← map_inter, card_map]
-      using h.old_card Q hQH
+      using h.old_card hQH
   · intro Q hQ
     obtain ⟨Q,hQH,rfl⟩ := mem_map.mp hQ
     simpa only [mapEmbedding_apply, RelEmbedding.coe_toEmbedding, ← map_inter, disjoint_map]
-      using h.old_remainder Q hQH
+      using h.old_remainder hQH
   · intro i hi
     obtain ⟨i,hiX,rfl⟩ := mem_map.mp hi
-    simpa only [degree_map_embedding] using h.old_degree i hiX
+    simpa only [degree_map_embedding] using h.old_degree hiX
   · intro i hi
     obtain ⟨i,hiX,rfl⟩ := mem_map.mp hi
-    simpa only [degree_map_embedding] using h.remainder_degree i hiX
+    simpa only [degree_map_embedding] using h.remainder_degree hiX
   · intro i hi
     rw [← map_union] at hi
     obtain ⟨i,hiX,rfl⟩ := mem_map.mp hi
-    simpa only [degree_map_embedding] using h.degree i hiX
+    simpa only [degree_map_embedding] using h.degree hiX
 
 lemma HasRefinementParticipation.add_untouched {C : ℕ} {R X Y U : Finset ι}
     {H : Finset (Finset ι)} (h : HasRefinementParticipation C R X Y H)
@@ -66,30 +66,30 @@ lemma HasRefinementParticipation.add_untouched {C : ℕ} {R X Y U : Finset ι}
   · exact h.piece_card
   · intro Q hQ
     rw [inter_union_distrib_left, disjoint_iff_inter_eq_empty.mp (hQU Q hQ), union_empty]
-    exact h.old_card Q hQ
+    exact h.old_card hQ
   · intro Q hQ
     apply disjoint_left.mpr
     intro i hiQ hi
     obtain ⟨hiX,hiY⟩ := mem_inter.mp hi
     rcases mem_union.mp hiX with hiX | hiU
     · rcases mem_union.mp hiY with hiY | hiU
-      · exact disjoint_left.mp (h.old_remainder Q hQ) hiQ (mem_inter.mpr ⟨hiX,hiY⟩)
+      · exact disjoint_left.mp (h.old_remainder hQ) hiQ (mem_inter.mpr ⟨hiX,hiY⟩)
       · exact disjoint_left.mp (hQU Q hQ) hiQ hiU
     · exact disjoint_left.mp (hQU Q hQ) hiQ hiU
   · intro i hi
     rcases mem_union.mp hi with hi | hi
-    · exact h.old_degree i hi
+    · exact h.old_degree hi
     · simp [hzero i hi]
   · intro i hi
     rcases mem_union.mp hi with hi | hi
-    · exact h.remainder_degree i hi
+    · exact h.remainder_degree hi
     · simp [hzero i hi]
   · intro i hi
     rcases mem_union.mp hi with hi | hi
     · rcases mem_union.mp hi with hi | hi
-      · exact h.degree i (mem_union_left _ hi)
+      · exact h.degree (mem_union_left _ hi)
       · simp [hzero i hi]
-    · exact h.degree i (mem_union_right _ hi)
+    · exact h.degree (mem_union_right _ hi)
 
 omit [DecidableEq τ] in
 private lemma component_inter_biUnion {I : Finset τ} {S E : τ → Finset ι}
@@ -127,8 +127,8 @@ private lemma component_degree_biUnion {I : Finset τ} {S : τ → Finset ι}
     exact ⟨⟨i,hi,hQ⟩,hxQ⟩
 
 omit [DecidableEq τ] in
-lemma HasRefinementParticipation.biUnion (C : ℕ) (I : Finset τ)
-    (R X Y : τ → Finset ι) (H : τ → Finset (Finset ι))
+lemma HasRefinementParticipation.biUnion {C : ℕ} {I : Finset τ}
+    {R X Y : τ → Finset ι} {H : τ → Finset (Finset ι)}
     (h : ∀ i ∈ I, HasRefinementParticipation C (R i) (X i) (Y i) (H i))
     (hsub : ∀ i ∈ I, ∀ Q ∈ H i, Q ⊆ X i ∪ R i)
     (hY : ∀ i ∈ I, Y i ⊆ X i ∪ R i)
@@ -139,31 +139,31 @@ lemma HasRefinementParticipation.biUnion (C : ℕ) (I : Finset τ)
   constructor
   · intro Q hQ
     obtain ⟨i,hi,hQ⟩ := mem_biUnion.mp hQ
-    exact (h i hi).piece_card Q hQ
+    exact (h i hi).piece_card hQ
   · intro Q hQ
     obtain ⟨i,hi,hQ⟩ := mem_biUnion.mp hQ
     rw [component_inter_biUnion hdisj hX hi (hsub i hi Q hQ)]
-    exact (h i hi).old_card Q hQ
+    exact (h i hi).old_card hQ
   · intro Q hQ
     obtain ⟨i,hi,hQ⟩ := mem_biUnion.mp hQ
     apply disjoint_iff_inter_eq_empty.mpr
     rw [← inter_assoc, component_inter_biUnion hdisj hX hi (hsub i hi Q hQ)]
     rw [component_inter_biUnion hdisj hY hi ((inter_subset_left).trans (hsub i hi Q hQ))]
     rw [inter_assoc]
-    exact (h i hi).old_remainder Q hQ |>.eq_bot
+    exact (h i hi).old_remainder hQ |>.eq_bot
   · intro x hx
     obtain ⟨i,hi,hx⟩ := mem_biUnion.mp hx
     rw [component_degree_biUnion hdisj hsub hi (mem_union_left _ hx)]
-    exact (h i hi).old_degree x hx
+    exact (h i hi).old_degree hx
   · intro x hx
     obtain ⟨i,hi,hx⟩ := mem_biUnion.mp hx
     rw [component_degree_biUnion hdisj hsub hi (hY i hi hx)]
-    exact (h i hi).remainder_degree x hx
+    exact (h i hi).remainder_degree hx
   · intro x hx
     have hx' : x ∈ I.biUnion (fun i => X i ∪ R i) := by
       simpa only [biUnion_union] using hx
     obtain ⟨i,hi,hx⟩ := mem_biUnion.mp hx'
     rw [component_degree_biUnion hdisj hsub hi hx]
-    exact (h i hi).degree x hx
+    exact (h i hi).degree hx
 
 end ExistenceOfSteinerSystems

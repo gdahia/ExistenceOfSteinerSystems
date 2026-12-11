@@ -35,8 +35,8 @@ variable {α : Type*} [DecidableEq α]
 
 /-- Two cliques sharing one pair admit an independent hinge on at most `5 * k ^ 2` fresh vertices,
 with no edge entirely in the original vertex set. -/
-theorem exists_independent_hinge (k : ℕ) (hk : 3 ≤ k)
-    (s t e : Finset α) (hs : s.card = k) (ht : t.card = k)
+theorem exists_independent_hinge {k : ℕ} (hk : 3 ≤ k)
+    {s t e : Finset α} (hs : s.card = k) (ht : t.card = k)
     (he : e.card = 2) (hst : s ∩ t = e) :
     ∃ N ≤ 5 * k ^ 2, ∃ H : Finset (Finset (α ⊕ Fin N)),
       IsIndependentCliqueHinge k (s.map Function.Embedding.inl)
@@ -68,7 +68,7 @@ theorem exists_independent_hinge (k : ℕ) (hk : 3 ≤ k)
     rw [union_inter_distrib_right, ← map_inter, disjoint_iff_inter_eq_empty.mp hd.symm,
       union_empty, inter_eq_left.mpr het]
   obtain ⟨p, q, hp, hq, hpk, hqk, H, hH, hV⟩ :=
-    exists_independent_hinge_with_middle k hk (s.map j) m (t.map j) (e.map j)
+    exists_independent_hinge_with_middle hk
       (by simpa using hs) hm (by simpa using ht) (by simpa using he) hsm hmt
       (by rw [← map_inter, hst])
   let _ : NeZero p := ⟨hp.ne_zero⟩

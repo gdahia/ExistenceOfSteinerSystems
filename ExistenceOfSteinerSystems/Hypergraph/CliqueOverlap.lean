@@ -109,7 +109,7 @@ theorem sum_cliqueHypergraph_codegree_le {V : Finset α} {k d : ℕ} (hk : 3 ≤
     intro e he
     split_ifs with hef
     · exact (cliqueHypergraph_codegree_disjoint (hL he) hf hef).le
-    · exact cliqueHypergraph_codegree_le V hk e f (by
+    · exact cliqueHypergraph_codegree_le V hk (by
         intro heq
         exact hfL (heq ▸ he))
   calc

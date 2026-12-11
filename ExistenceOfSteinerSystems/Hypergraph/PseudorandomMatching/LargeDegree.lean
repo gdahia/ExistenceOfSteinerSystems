@@ -38,7 +38,7 @@ private lemma mul_rpow_le_rpow {C D α β c : ℝ} (hD : 1 ≤ D) (hC : C ≤ D 
     Real.rpow_le_rpow_of_exponent_le hD (by linarith : c + α ≤ β)]
 
 private lemma two_pow_le_exp (n : ℕ) : (2 : ℝ) ^ n ≤ Real.exp n := by
-  rw [← mul_one (n : ℝ), Real.exp_nat_mul]
+  rw [← mul_one (n : ℝ), Real.exp_natCast_mul]
   gcongr
   linarith [Real.add_one_le_exp 1]
 

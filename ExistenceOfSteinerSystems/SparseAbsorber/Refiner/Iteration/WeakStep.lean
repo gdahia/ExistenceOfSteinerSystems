@@ -83,7 +83,7 @@ lemma weakRefinementConstant_pos (k : ℕ) : 0 < weakRefinementConstant k :=
 lemma weakRefinementConstant_add_two_le {k : ℕ} (hk : 3 ≤ k) :
     weakRefinementConstant k + 2 ≤ 2 ^ (8 * k ^ 2) := by
   have hq : multiplicityPacketSize k + 1 ≤ k ^ 2 := by
-    grw [multiplicityPacketSize_le k hk]
+    grw [multiplicityPacketSize_le hk]
     obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ k)
     simp only [Nat.add_sub_cancel]
     nlinarith

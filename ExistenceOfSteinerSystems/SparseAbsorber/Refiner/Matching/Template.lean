@@ -71,30 +71,30 @@ def matchingInputSlot (m q i : ℕ) : Finset (MatchingTemplateVertex m q) :=
 def matchingReserveBin (m q i : ℕ) : Finset (MatchingTemplateVertex m q) :=
   ((matchingIndexFiber m i).product (univ : Finset (Fin q))).map Function.Embedding.inr
 
-@[simp] lemma mem_matchingInput_inl (m q : ℕ) (j : Fin m) :
+@[simp] lemma mem_matchingInput_inl {m : ℕ} (q : ℕ) (j : Fin m) :
     Sum.inl j ∈ matchingInput m q := by simp [matchingInput]
 
-@[simp] lemma not_mem_matchingInput_inr (m q : ℕ) (j : Fin m × Fin q) :
+@[simp] lemma not_mem_matchingInput_inr {m q : ℕ} (j : Fin m × Fin q) :
     Sum.inr j ∉ matchingInput m q := by simp [matchingInput]
 
-@[simp] lemma mem_matchingReserve_inr (m q : ℕ) (j : Fin m × Fin q) :
+@[simp] lemma mem_matchingReserve_inr {m q : ℕ} (j : Fin m × Fin q) :
     Sum.inr j ∈ matchingReserve m q := by simp [matchingReserve]
 
-@[simp] lemma not_mem_matchingReserve_inl (m q : ℕ) (j : Fin m) :
+@[simp] lemma not_mem_matchingReserve_inl {m : ℕ} (q : ℕ) (j : Fin m) :
     Sum.inl j ∉ matchingReserve m q := by simp [matchingReserve]
 
-@[simp] private lemma mem_matchingInputSlot_inl (m q i : ℕ) (j : Fin m) :
+@[simp] private lemma mem_matchingInputSlot_inl {m : ℕ} (q i : ℕ) (j : Fin m) :
     Sum.inl j ∈ matchingInputSlot m q i ↔ j.val = i := by
   simp [matchingInputSlot, matchingIndexFiber]
 
-@[simp] private lemma not_mem_matchingInputSlot_inr (m q i : ℕ) (j : Fin m × Fin q) :
+@[simp] private lemma not_mem_matchingInputSlot_inr {m q : ℕ} (i : ℕ) (j : Fin m × Fin q) :
     Sum.inr j ∉ matchingInputSlot m q i := by simp [matchingInputSlot]
 
-@[simp] private lemma mem_matchingReserveBin_inr (m q i : ℕ) (j : Fin m × Fin q) :
+@[simp] private lemma mem_matchingReserveBin_inr {m q : ℕ} (i : ℕ) (j : Fin m × Fin q) :
     Sum.inr j ∈ matchingReserveBin m q i ↔ j.1.val = i := by
   simp [matchingReserveBin, matchingIndexFiber]
 
-@[simp] private lemma not_mem_matchingReserveBin_inl (m q i : ℕ) (j : Fin m) :
+@[simp] private lemma not_mem_matchingReserveBin_inl {m : ℕ} (q i : ℕ) (j : Fin m) :
     Sum.inl j ∉ matchingReserveBin m q i := by simp [matchingReserveBin]
 
 private lemma matchingIndexFiber_card_le (m i : ℕ) : (matchingIndexFiber m i).card ≤ 1 := by
@@ -173,18 +173,18 @@ private lemma matchingTemplateWindow_card_le (m q i : ℕ) :
     (matchingInputSlot m q i ∪ matchingReserveBin m q i)).card ≤ _
   omega
 
-@[simp] lemma mem_matchingTemplateWindow_inl (m q i : ℕ) (j : Fin m) :
+@[simp] lemma mem_matchingTemplateWindow_inl {m : ℕ} (q i : ℕ) (j : Fin m) :
     Sum.inl j ∈ matchingTemplateWindow m q i ↔ j.val = i := by
   by_cases hi : i = 0 <;> simp [matchingTemplateWindow, chainWindow, chainPrevious, hi]
 
-lemma mem_matchingTemplateWindow_inr (m q i : ℕ) (j : Fin m × Fin q) :
+lemma mem_matchingTemplateWindow_inr {m q : ℕ} (i : ℕ) (j : Fin m × Fin q) :
     Sum.inr j ∈ matchingTemplateWindow m q i ↔
       j.1.val = i ∨ (i ≠ 0 ∧ j.1.val = i - 1) := by
   by_cases hi : i = 0
   · simp [matchingTemplateWindow, chainWindow, chainPrevious, hi]
   · simp [matchingTemplateWindow, chainWindow, chainPrevious, hi, or_comm]
 
-private lemma matchingTemplateWindow_multiplicity (m q : ℕ) (v : MatchingTemplateVertex m q) :
+private lemma matchingTemplateWindow_multiplicity {m q : ℕ} (v : MatchingTemplateVertex m q) :
     ((range m).filter (fun i => v ∈ matchingTemplateWindow m q i)).card ≤ 2 := by
   have hsub : (range m).filter (fun i => v ∈ matchingTemplateWindow m q i) ⊆
       {matchingVertexIndex v, matchingVertexIndex v + 1} := by
@@ -192,10 +192,10 @@ private lemma matchingTemplateWindow_multiplicity (m q : ℕ) (v : MatchingTempl
     have hv := (mem_filter.mp hi).2
     cases v with
     | inl j =>
-      have h := (mem_matchingTemplateWindow_inl m q i j).mp hv
+      have h := (mem_matchingTemplateWindow_inl q i j).mp hv
       simp [matchingVertexIndex, h]
     | inr j =>
-      have h := (mem_matchingTemplateWindow_inr m q i j).mp hv
+      have h := (mem_matchingTemplateWindow_inr i j).mp hv
       simp only [matchingVertexIndex, Sum.elim_inr, mem_insert, mem_singleton]
       omega
   exact (card_le_card hsub).trans (card_insert_le _ _ |>.trans (by simp))
@@ -229,7 +229,7 @@ lemma matchingTemplate_card_le {m q : ℕ}
           exact Nat.pow_le_pow_right (by decide) (matchingTemplateWindow_card_le m q i)
     _ = _ := by simp
 
-private lemma matching_selected_prefix (m q : ℕ) {L : Finset (MatchingTemplateVertex m q)}
+private lemma matching_selected_prefix {m q : ℕ} {L : Finset (MatchingTemplateVertex m q)}
     (hL : L ⊆ matchingInput m q) :
     (range m).biUnion (fun i => (matchingInputSlot m q i ∩ L) ∪ matchingReserveBin m q i) =
       L ∪ matchingReserve m q := by
@@ -244,13 +244,13 @@ private lemma matching_selected_prefix (m q : ℕ) {L : Finset (MatchingTemplate
     · intro hv
       exact ⟨j.val, j.isLt, rfl, hv⟩
   | inr j =>
-    have hnot : Sum.inr j ∉ L := fun h => not_mem_matchingInput_inr m q j (hL h)
+    have hnot : Sum.inr j ∉ L := fun h => not_mem_matchingInput_inr j (hL h)
     simp only [mem_biUnion, mem_range, mem_union, mem_inter, not_mem_matchingInputSlot_inr,
       false_and, mem_matchingReserveBin_inr, false_or, hnot, mem_matchingReserve_inr, or_true]
     exact ⟨fun _ => trivial, fun _ => ⟨j.1.val, j.1.isLt, rfl⟩⟩
 
 /-- A bounded-degree matching template with a fixed small exceptional reserve set. -/
-private theorem exists_bounded_matching_template_with_windows (m q : ℕ) (hq : 0 < q) :
+private theorem exists_bounded_matching_template_with_windows (m : ℕ) {q : ℕ} (hq : 0 < q) :
     ∃ H : Finset (Finset (MatchingTemplateVertex m q)),
       ∃ Z : Finset (MatchingTemplateVertex m q),
         Z ⊆ matchingReserve m q ∧ Z.card ≤ q ∧ IsUniform H q ∧
@@ -282,8 +282,8 @@ private theorem exists_bounded_matching_template_with_windows (m q : ℕ) (hq : 
     have hc := card_le_card hsub
     rw [matchingTemplateWindow_inter_input] at hc
     exact hc.trans (matchingInputSlot_card_le m q i)
-  · exact degree_window_template_le (range m) (matchingTemplateWindow m q) q (2 * q + 1) 2
-      (fun i _ => matchingTemplateWindow_card_le m q i) (matchingTemplateWindow_multiplicity m q)
+  · exact degree_window_template_le q
+      (fun i _ => matchingTemplateWindow_card_le m q i) matchingTemplateWindow_multiplicity
   · intro T hT
     obtain ⟨i, hi, hTi⟩ := mem_biUnion.mp hT
     exact ⟨i, mem_range.mp hi, (mem_powersetCard.mp hTi).1⟩
@@ -296,7 +296,7 @@ private theorem exists_bounded_matching_template_with_windows (m q : ℕ) (hq : 
         (union_subset_union inter_subset_left (Subset.refl _))
         (union_subset_union inter_subset_left (Subset.refl _))
     obtain ⟨M, T, hT, hM, _, hmatch, hcover, hsmall⟩ :=
-      exists_chain_matching q hq (matchingReserveBin m q) U m
+      exists_chain_matching hq
         (fun i hi => matchingReserveBin_card hi)
         (fun i _ => (card_le_card inter_subset_left).trans (matchingInputSlot_card_le m q i))
         (fun i _ => (matchingInputSlot_disjoint_bin m q i).mono_left inter_subset_left)
@@ -308,10 +308,10 @@ private theorem exists_bounded_matching_template_with_windows (m q : ℕ) (hq : 
       apply powersetCard_mono
       exact union_subset_union (Subset.refl _)
         (union_subset_union inter_subset_left (Subset.refl _))
-    · rw [hcover, matching_selected_prefix m q hL]
+    · rw [hcover, matching_selected_prefix hL]
 
 /-- The matching-template interface without the additional placement locality. -/
-theorem exists_bounded_matching_template (m q : ℕ) (hq : 0 < q) :
+theorem exists_bounded_matching_template (m : ℕ) {q : ℕ} (hq : 0 < q) :
     ∃ H : Finset (Finset (MatchingTemplateVertex m q)),
       ∃ Z : Finset (MatchingTemplateVertex m q),
         Z ⊆ matchingReserve m q ∧ Z.card ≤ q ∧ IsUniform H q ∧
@@ -320,11 +320,11 @@ theorem exists_bounded_matching_template (m q : ℕ) (hq : 0 < q) :
         ∀ L ⊆ matchingInput m q, ∃ M ⊆ H, ∃ T ⊆ Z,
           IsMatching M ∧ M.biUnion id = (L ∪ matchingReserve m q) \ T ∧ T.card < q := by
   obtain ⟨H, Z, hZ, hZcard, hH, hinter, hdegree, _, hmatch⟩ :=
-    exists_bounded_matching_template_with_windows m q hq
+    exists_bounded_matching_template_with_windows m hq
   exact ⟨H, Z, hZ, hZcard, hH, hinter, hdegree, hmatch⟩
 
 /-- Divisible input subsets have perfect matchings in the same fixed template. -/
-theorem exists_bounded_perfect_matching_template_with_windows (m q : ℕ) (hq : 0 < q) :
+theorem exists_bounded_perfect_matching_template_with_windows (m : ℕ) {q : ℕ} (hq : 0 < q) :
     ∃ H : Finset (Finset (MatchingTemplateVertex m q)),
       IsUniform H q ∧ (∀ e ∈ H, (e ∩ matchingInput m q).card ≤ 1) ∧
       (∀ v, degree H v ≤ 2 * 2 ^ (2 * q + 1)) ∧
@@ -332,7 +332,7 @@ theorem exists_bounded_perfect_matching_template_with_windows (m q : ℕ) (hq : 
       ∀ L ⊆ matchingInput m q, q ∣ L.card → ∃ M ⊆ H,
         IsMatching M ∧ M.biUnion id = L ∪ matchingReserve m q := by
   obtain ⟨H, Z, hZR, _, hH, hinter, hdegree, hwindow, hmatch⟩ :=
-    exists_bounded_matching_template_with_windows m q hq
+    exists_bounded_matching_template_with_windows m hq
   refine ⟨H, hH, hinter, hdegree, hwindow, ?_⟩
   intro L hL hdiv
   obtain ⟨M, hMH, T, hTZ, hM, hcover, hsmall⟩ := hmatch L hL
@@ -346,14 +346,14 @@ theorem exists_bounded_perfect_matching_template_with_windows (m q : ℕ) (hq : 
     (fun e he => hH e (hMH he)) hT hcover hsmall hdiv'
   exact ⟨M, hMH, hM, by simpa [hempty] using hcover⟩
 
-theorem exists_bounded_perfect_matching_template (m q : ℕ) (hq : 0 < q) :
+theorem exists_bounded_perfect_matching_template (m : ℕ) {q : ℕ} (hq : 0 < q) :
     ∃ H : Finset (Finset (MatchingTemplateVertex m q)),
       IsUniform H q ∧ (∀ e ∈ H, (e ∩ matchingInput m q).card ≤ 1) ∧
       (∀ v, degree H v ≤ 2 * 2 ^ (2 * q + 1)) ∧
       ∀ L ⊆ matchingInput m q, q ∣ L.card → ∃ M ⊆ H,
         IsMatching M ∧ M.biUnion id = L ∪ matchingReserve m q := by
   obtain ⟨H, hH, hinter, hdegree, _, hmatch⟩ :=
-    exists_bounded_perfect_matching_template_with_windows m q hq
+    exists_bounded_perfect_matching_template_with_windows m hq
   exact ⟨H, hH, hinter, hdegree, hmatch⟩
 
 end ExistenceOfSteinerSystems

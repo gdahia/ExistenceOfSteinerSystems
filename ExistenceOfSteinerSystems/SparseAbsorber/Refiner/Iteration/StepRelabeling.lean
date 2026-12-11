@@ -37,25 +37,25 @@ noncomputable def normalizeThreeLabelExtensions (ι β γ τ : Type*)
   ((Equiv.sumAssoc (ι ⊕ β) γ τ).trans (Equiv.sumAssoc ι β (γ ⊕ τ))).trans
     (Equiv.sumCongr (Equiv.refl ι) (Fintype.equivFin (β ⊕ (γ ⊕ τ))))
 
-@[simp] private lemma normalizeThreeLabelExtensions_old (ι β γ τ : Type*)
+@[simp] private lemma normalizeThreeLabelExtensions_old {ι : Type*} (β γ τ : Type*)
     [Fintype β] [Fintype γ] [Fintype τ] (i : ι) :
     normalizeThreeLabelExtensions ι β γ τ (Sum.inl (Sum.inl (Sum.inl i))) = Sum.inl i := rfl
 
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
 omit [DecidableEq ι] [DecidableEq κ] in
-private lemma support_fiber_card_map (p : ι → Finset α) (p' : κ → Finset α)
-    (f : ι ↪ κ) (hf : ∀ i, p' (f i) = p i) (E : Finset ι) (e : Finset α) :
+private lemma support_fiber_card_map {p : ι → Finset α} {p' : κ → Finset α}
+    {f : ι ↪ κ} (hf : ∀ i, p' (f i) = p i) (E : Finset ι) (e : Finset α) :
     ((E.map f).filter (p' · = e)).card = (E.filter (p · = e)).card := by
   rw [filter_map]
   simp only [Function.comp_apply, hf, card_map]
 
 /-- Relabeling preserves all fields needed by a weak refinement step. -/
 theorem transport_weak_refinement {k C d m : ℕ}
-    (p : ι → Finset α) (X : Finset ι) (S Z : Finset α)
-    (old : ι ↪ κ) (e : κ ≃ ι ⊕ Fin m)
+    {p : ι → Finset α} {X : Finset ι} {S Z : Finset α}
+    {old : ι ↪ κ} {e : κ ≃ ι ⊕ Fin m}
     (he : ∀ i, e (old i) = Sum.inl i)
-    (p₀ : κ → Finset α) (R Y : Finset κ) (H : Finset (Finset κ))
+    {p₀ : κ → Finset α} {R Y : Finset κ} {H : Finset (Finset κ)}
     (hp : ∀ i, p₀ (old i) = p i) (hnew : ∀ i, old i ∉ R)
     (hr : IsLabeledPairRefinerWithRemainder k p₀ R (X.map old) Y H)
     (hc : HasRefinementParticipation C R (X.map old) Y H)
@@ -83,7 +83,7 @@ theorem transport_weak_refinement {k C d m : ℕ}
     congr 1
     ext i
     exact he i
-  have hro := hr.map_labels p' e.toEmbedding hep
+  have hro := hr.map_labels (f := e.toEmbedding) hep
   have hco := hc.map_labels e.toEmbedding
   rw [hX] at hro hco
   refine ⟨p', R.map e.toEmbedding, Y.map e.toEmbedding,
@@ -110,10 +110,10 @@ theorem transport_weak_refinement {k C d m : ℕ}
     rw [hep]
     exact hY j hj
   · intro f
-    rw [support_fiber_card_map p₀ p' e.toEmbedding hep]
+    rw [support_fiber_card_map (f := e.toEmbedding) hep]
     exact hm f
   · intro v
-    rw [labeledPairDegree_map_preserving_support p₀ p' e.toEmbedding hep]
+    rw [labeledPairDegree_map_preserving_support (f := e.toEmbedding) hep]
     exact hdeg v
 
 end ExistenceOfSteinerSystems

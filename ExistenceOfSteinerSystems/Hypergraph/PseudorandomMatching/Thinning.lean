@@ -54,8 +54,8 @@ noncomputable def marg (μ : Finset (Finset V) → ℝ) (e : Finset V) : ℝ :=
   ∑ M, μ M * (if e ∈ M then 1 else 0)
 
 /-- **Thinning.** -/
-lemma thinning (A : Finset (Finset V)) (μ : Finset (Finset V) → ℝ) (hμ0 : ∀ M, 0 ≤ μ M)
-    (hμ1 : ∑ M, μ M = 1) (x : ℝ) (hx0 : 0 ≤ x) (hmarg : ∀ e ∈ A, x ≤ marg μ e) :
+lemma thinning {A : Finset (Finset V)} {μ : Finset (Finset V) → ℝ} (hμ0 : ∀ M, 0 ≤ μ M)
+    (hμ1 : ∑ M, μ M = 1) {x : ℝ} (hx0 : 0 ≤ x) (hmarg : ∀ e ∈ A, x ≤ marg μ e) :
     ∃ ν : Finset (Finset V) → ℝ, (∀ N, 0 ≤ ν N) ∧ ∑ N, ν N = 1 ∧
       (∀ N, ν N ≠ 0 → ∃ M, μ M ≠ 0 ∧ N ⊆ M ∧ N ⊆ A) ∧ ∀ e ∈ A, marg ν e = x := by
   classical

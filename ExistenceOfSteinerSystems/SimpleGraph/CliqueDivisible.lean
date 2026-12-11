@@ -58,8 +58,9 @@ lemma IsCliqueDivisible.sdiff [Finite α] {G H : SimpleGraph α} {q : ℕ}
   · rw [edgeSet_sdiff, Set.ncard_sdiff (edgeSet_mono hHG)]
     exact Nat.dvd_sub hGcard hHcard
 
-/-- A nonempty complete graph satisfies the note's two arithmetic conditions. -/
-lemma isCliqueDivisible_top_iff (q n : ℕ) (hn : 0 < n) :
+/-- A nonempty complete graph is `q`-divisible exactly when `q - 1 ∣ n - 1` and
+`q.choose 2 ∣ n.choose 2`. -/
+lemma isCliqueDivisible_top_iff (q : ℕ) {n : ℕ} (hn : 0 < n) :
     (⊤ : SimpleGraph (Fin n)).IsCliqueDivisible q ↔
       q - 1 ∣ n - 1 ∧ q.choose 2 ∣ n.choose 2 := by
   rw [isCliqueDivisible_iff]

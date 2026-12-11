@@ -49,7 +49,7 @@ private lemma localStarFamily_input_vertex_bound {M : ℕ} {H : Finset (Finset �
   exact hX T hT
 
 private lemma localStarFamily_window {M : ℕ} {H : Finset (Finset β)}
-    (W : ℕ → Finset β) (m : ℕ) (hwindow : ∀ T ∈ H, ∃ i < m, T ⊆ W i)
+    {W : ℕ → Finset β} {m : ℕ} (hwindow : ∀ T ∈ H, ∃ i < m, T ⊆ W i)
     {Q : Finset (LocalStarLabel β M)} (hQ : Q ∈ localStarFamily M H) :
     ∃ i < m, Q.biUnion (localStarSupport M) ⊆
       insert none ((W i).map ⟨some, Option.some_injective β⟩) := by
@@ -62,11 +62,11 @@ private lemma localStarFamily_window {M : ℕ} {H : Finset (Finset β)}
   | some v =>
     apply mem_insert_of_mem
     apply mem_map.mpr
-    exact ⟨v, hTi ((leaf_mem_localStarPiece_vertices M T 0 v).mp hv), rfl⟩
+    exact ⟨v, hTi ((leaf_mem_localStarPiece_vertices (M := M) T 0 v).mp hv), rfl⟩
 
 /-- Local star refiners exist for every number of input leaves. Their block
 family retains explicit adjacent-bin locality and uniformly bounded degree. -/
-theorem exists_local_star_refiner (k m : ℕ) (hk : 2 ≤ k) :
+theorem exists_local_star_refiner {k : ℕ} (m : ℕ) (hk : 2 ≤ k) :
     let q := k - 1
     let M := Nat.lcm (k.choose 2) q
     ∃ H J₀ : Finset (Finset (MatchingTemplateVertex m q)),
@@ -85,7 +85,7 @@ theorem exists_local_star_refiner (k m : ℕ) (hk : 2 ≤ k) :
     dsimp [M]
     exact Nat.lcm_pos (Nat.choose_pos hk) hq
   obtain ⟨H, hH, hinput, hdegree, hwindow, hmatch⟩ :=
-    exists_bounded_perfect_matching_template_with_windows m q hq
+    exists_bounded_perfect_matching_template_with_windows m hq
   obtain ⟨J₀, hJ₀H, hJ₀, hJ₀cover⟩ := hmatch ∅ (empty_subset _) (by simp)
   simp only [empty_union] at hJ₀cover
   refine ⟨H, J₀, hH, hinput, hdegree, hwindow, hJ₀H, hJ₀, hJ₀cover, ?_⟩
@@ -93,7 +93,7 @@ theorem exists_local_star_refiner (k m : ℕ) (hk : 2 ≤ k) :
     (matchingInput_disjoint_reserve m q) hH ?_ hJ₀H hJ₀ hJ₀cover hmatch
   intro T _ v _
   cases v with
-  | inl v => exact mem_union_left _ (mem_matchingInput_inl m q v)
-  | inr v => exact mem_union_right _ (mem_matchingReserve_inr m q v)
+  | inl v => exact mem_union_left _ (mem_matchingInput_inl q v)
+  | inr v => exact mem_union_right _ (mem_matchingReserve_inr v)
 
 end ExistenceOfSteinerSystems

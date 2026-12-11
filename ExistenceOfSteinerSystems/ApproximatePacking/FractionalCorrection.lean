@@ -78,7 +78,8 @@ private lemma choose_two_normalized {k : ℕ} (hk : 2 ≤ k) :
   field_simp
   nlinarith
 
-private lemma pairSelectorWeight_sum {k : ℕ} (hk : 2 ≤ k) (R e : Finset V) (hR : R.card = k) :
+private lemma pairSelectorWeight_sum {k : ℕ} (hk : 2 ≤ k) {R : Finset V} (e : Finset V)
+    (hR : R.card = k) :
     (∑ f ∈ R.powersetCard 2, pairSelectorWeight k e f) =
       (if e ∈ R.powersetCard 2 then 1 else 0) - (e ∩ R).card + 1 := by
   have hk1 : (k : ℝ) - 1 ≠ 0 := by
@@ -133,7 +134,7 @@ theorem pairSelectorWeight_incidence {k : ℕ} (hk : 2 ≤ k)
     · intro h
       exact ⟨fun v hv => mem_sdiff.mpr ⟨heT hv, fun hv' => disjoint_left.mp h hv hv'⟩,
         hecard⟩
-  rw [pairSelectorWeight_sum hk _ _ hR, hinter]
+  rw [pairSelectorWeight_sum hk _ hR, hinter]
   by_cases heg : e = g
   · subst g
     have hne : e.Nonempty := card_pos.mp (by omega)
@@ -200,7 +201,7 @@ noncomputable def correctedTemplateWeight (𝒯 : Finset (Finset V)) (k : ℕ)
 /-- Exact fractional incidence at every pair with a positive number of templates.
 No divisibility assumption enters this regularization step. -/
 theorem correctedTemplateWeight_incidence {k : ℕ} (hk : 2 ≤ k)
-    (𝒯 : Finset (Finset V)) (h𝒯 : ∀ T ∈ 𝒯, T.card = k + 2)
+    {𝒯 : Finset (Finset V)} (h𝒯 : ∀ T ∈ 𝒯, T.card = k + 2)
     {D : ℝ} (hD : 0 < D) {g : Finset V} (hg : g.card = 2)
     (hdegree : 0 < templateDegree 𝒯 g) :
     (∑ T ∈ 𝒯.filter (g ⊆ ·), ∑ f ∈ (T \ g).powersetCard 2,
@@ -224,7 +225,7 @@ theorem correctedTemplateWeight_incidence {k : ℕ} (hk : 2 ≤ k)
       ring
 
 private lemma abs_correctedTemplateWeight_sub_le {k : ℕ} (hk : 2 ≤ k)
-    (𝒯 : Finset (Finset V)) (D : ℝ) {T f : Finset V} (hT : T.card = k + 2)
+    {𝒯 : Finset (Finset V)} {D : ℝ} {T f : Finset V} (hT : T.card = k + 2)
     {a : ℝ} (ha : 0 ≤ a)
     (hc : ∀ e ∈ T.powersetCard 2,
       |(1 - templateDegree 𝒯 e / D) / templateDegree 𝒯 e| ≤ a) :
@@ -266,7 +267,7 @@ private lemma normalized_template_deficit_bound {D N ξ : ℝ} (hD : 0 < D)
 /-- Template degrees within a sufficiently small fixed relative error give
 positive weights bounded by twice their uniform baseline. -/
 theorem correctedTemplateWeight_bounds {k : ℕ} (hk : 2 ≤ k)
-    (𝒯 : Finset (Finset V)) {D ξ : ℝ} (hD : 0 < D)
+    {𝒯 : Finset (Finset V)} {D ξ : ℝ} (hD : 0 < D)
     (hξ0 : 0 ≤ ξ) (hξhalf : ξ ≤ 1 / 2)
     (hsmall : 16 * ξ * ((k + 2).choose 2 : ℝ) * (k.choose 2 : ℝ) ≤ 1)
     {T f : Finset V} (hT : T.card = k + 2)
@@ -275,7 +276,7 @@ theorem correctedTemplateWeight_bounds {k : ℕ} (hk : 2 ≤ k)
     0 ≤ correctedTemplateWeight 𝒯 k D T f ∧
       correctedTemplateWeight 𝒯 k D T f ≤ 2 / (D * (k.choose 2 : ℝ)) := by
   have hC : (0 : ℝ) < k.choose 2 := by exact_mod_cast Nat.choose_pos hk
-  have hbound := abs_correctedTemplateWeight_sub_le hk 𝒯 D (f := f) hT
+  have hbound := abs_correctedTemplateWeight_sub_le hk (f := f) hT
     (show 0 ≤ 2 * ξ / D by positivity)
     (fun e he => normalized_template_deficit_bound hD hξ0 hξhalf
       (hdegree e he).1 (hdegree e he).2)

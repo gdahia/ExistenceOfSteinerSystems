@@ -40,7 +40,7 @@ variable {α ι : Type*} [Fintype α] {q : ℕ}
 def oldVertices (α ι : Type*) [Fintype α] (q : ℕ) : Finset (Vertex α ι q) :=
   Finset.univ.map (rootInclusion α ι q)
 
-private lemma disjoint_sdiff_cliqueGraph_oldVertices (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
+private lemma disjoint_sdiff_cliqueGraph_oldVertices {C : ι → Finset α} (hC : ∀ i, (C i).card = q)
     {i j : ι} (hij : i ≠ j) :
     Disjoint (((P q).map (embedding C hC i)) \ cliqueGraph (oldVertices α ι q))
       (((P q).map (embedding C hC j)) \ cliqueGraph (oldVertices α ι q)) := by
@@ -49,7 +49,7 @@ private lemma disjoint_sdiff_cliqueGraph_oldVertices (C : ι → Finset α) (hC 
 
 variable [DecidableEq α] [DecidableEq ι]
 
-private lemma card_inter_oldVertices (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
+private lemma card_inter_oldVertices {C : ι → Finset α} (hC : ∀ i, (C i).card = q)
     (i : ι) (b : Finset (Fin q × ZMod (p q))) :
     (b.map (embedding C hC i) ∩ oldVertices α ι q).card = (b ∩ Q₀ q 0 0).card := by
   classical
@@ -57,16 +57,16 @@ private lemma card_inter_oldVertices (C : ι → Finset α) (hC : ∀ i, (C i).c
     Finset.mem_map, Set.mem_range] using
     VertexFamilyGluing.card_filter_map_range_left (rootEmbedding C hC) i b
 
-lemma card_map_Q₁_inter_oldVertices_le_two (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
+lemma card_map_Q₁_inter_oldVertices_le_two {C : ι → Finset α} (hC : ∀ i, (C i).card = q)
     (i : ι) (a d : ZMod (p q)) :
     ((Q₁ q a d).map (embedding C hC i) ∩ oldVertices α ι q).card ≤ 2 := by
   rw [card_inter_oldVertices]
-  exact card_inter_Q₁_Q₀_le_two q a d
+  exact card_inter_Q₁_Q₀_le_two a d
 
-lemma card_map_Q₀_inter_oldVertices_le_one (C : ι → Finset α) (hC : ∀ i, (C i).card = q)
-    (i : ι) (a d : ZMod (p q)) (hne : Q₀ q a d ≠ Q₀ q 0 0) :
+lemma card_map_Q₀_inter_oldVertices_le_one {C : ι → Finset α} (hC : ∀ i, (C i).card = q)
+    (i : ι) {a d : ZMod (p q)} (hne : Q₀ q a d ≠ Q₀ q 0 0) :
     ((Q₀ q a d).map (embedding C hC i) ∩ oldVertices α ι q).card ≤ 1 := by
   rw [card_inter_oldVertices]
-  exact card_inter_Q₀_le_one q a d hne
+  exact card_inter_Q₀_le_one hne
 
 end SimpleGraph.SplittingFamily

@@ -169,7 +169,7 @@ private lemma filter_mk_eq_pair (a b : α) :
 
 omit [DecidableEq α] in
 /-- For loop-free vectors the sum of degrees counts each edge weight twice. -/
-lemma sum_edgeDegree_eq_twice_totalEdgeWeight (w : Sym2 α → ℤ)
+lemma sum_edgeDegree_eq_twice_totalEdgeWeight {w : Sym2 α → ℤ}
     (hdiag : ∀ v, w s(v, v) = 0) :
     ∑ v, edgeDegree w v = 2 * totalEdgeWeight w := by
   classical

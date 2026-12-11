@@ -40,7 +40,7 @@ variable {F : Type*} [Field F]
 
 /-- Two values uniquely determine the affine part of a quadratic with prescribed
 leading coefficient. -/
-private lemma existsUnique_affine_interpolation (c x y u v : F) (hxy : x ≠ y) :
+private lemma existsUnique_affine_interpolation (c : F) {x y : F} (u v : F) (hxy : x ≠ y) :
     ∃! ab : F × F, ab.1 * x + ab.2 + c * x ^ 2 = u ∧
       ab.1 * y + ab.2 + c * y ^ 2 = v := by
   let a := (u - v - c * (x ^ 2 - y ^ 2)) / (x - y)
@@ -64,7 +64,7 @@ private lemma existsUnique_affine_interpolation (c x y u v : F) (hxy : x ≠ y) 
 
 /-- A nonzero quadratic cannot vanish at three distinct points. -/
 private lemma quadratic_coefficient_eq_zero_of_three_roots
-    (a b c x y z : F) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+    {a b c x y z : F} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
     (hx : a * x + b + c * x ^ 2 = 0)
     (hy : a * y + b + c * y ^ 2 = 0)
     (hz : a * z + b + c * z ^ 2 = 0) : c = 0 := by
@@ -103,7 +103,7 @@ private lemma transversalBlock_part_injective (x : ι → F) (c a b : F) :
   rw [mem_transversalBlock] at hu hv
   rw [hu, hv, hfirst]
 
-private lemma transversalBlock_common_root (x : ι → F) (c a b c' a' b' : F)
+private lemma transversalBlock_common_root {x : ι → F} {c a b c' a' b' : F}
     {v : ι × F} (hv : v ∈ transversalBlock x c a b)
     (hv' : v ∈ transversalBlock x c' a' b') :
     (a - a') * x v.1 + (b - b') + (c - c') * (x v.1) ^ 2 = 0 := by
@@ -113,7 +113,8 @@ private lemma transversalBlock_common_root (x : ι → F) (c a b c' a' b' : F)
 /-- Blocks with different quadratic coefficients share at most two vertices.
 Thus a block from one decomposition contains at most one pair from a block
 of the other decomposition. -/
-lemma transversalBlock_inter_card_le (x : ι ↪ F) (c a b c' a' b' : F) (hcc : c ≠ c') :
+lemma transversalBlock_inter_card_le (x : ι ↪ F) {c : F} (a b : F) {c' : F} (a' b' : F)
+    (hcc : c ≠ c') :
     ((transversalBlock x c a b) ∩ (transversalBlock x c' a' b')).card ≤ 2 := by
   by_contra h
   have hlt : 2 < ((transversalBlock x c a b) ∩ (transversalBlock x c' a' b')).card := by omega
@@ -126,10 +127,10 @@ lemma transversalBlock_inter_card_le (x : ι ↪ F) (c a b c' a' b' : F) (hcc : 
   have hxz : x u.1 ≠ x w.1 := fun h => huw (hinj hu hw (x.injective h))
   have hyz : x v.1 ≠ x w.1 := fun h => hvw (hinj hv hw (x.injective h))
   have hzero := quadratic_coefficient_eq_zero_of_three_roots
-    (a - a') (b - b') (c - c') (x u.1) (x v.1) (x w.1) hxy hxz hyz
-    (transversalBlock_common_root x c a b c' a' b' hu hu')
-    (transversalBlock_common_root x c a b c' a' b' hv hv')
-    (transversalBlock_common_root x c a b c' a' b' hw hw')
+    hxy hxz hyz
+    (transversalBlock_common_root hu hu')
+    (transversalBlock_common_root hv hv')
+    (transversalBlock_common_root hw hw')
   exact hcc (sub_eq_zero.mp hzero)
 
 variable [Fintype F]
@@ -162,7 +163,7 @@ private lemma transversalBlocks_unique_cover (x : ι ↪ F) (c : F)
     intro h
     exact huv (hinj (by simp) (by simp) h)
   obtain ⟨ab, hab, huniq⟩ :=
-    existsUnique_affine_interpolation c (x u.1) (x v.1) u.2 v.2
+    existsUnique_affine_interpolation c u.2 v.2
       (fun h => hparts (x.injective h))
   refine ⟨transversalBlock x c ab.1 ab.2, ?_, ?_⟩
   · constructor

@@ -88,10 +88,10 @@ lemma survivingCliques_degree_le {V : Finset α} {k : ℕ} (hk : 2 ≤ k)
     exact Nat.zero_le _
 
 lemma survivingCliques_codegree_le {V : Finset α} {k : ℕ} (hk : 3 ≤ k)
-    (F : Finset (Finset α)) (e f : Finset α) (hef : e ≠ f) :
+    (F : Finset (Finset α)) {e f : Finset α} (hef : e ≠ f) :
     codegree (survivingCliques V k F) e f ≤ (V.card - 3).choose (k - 3) :=
   (codegree_mono (survivingCliques_subset V k F) e f).trans
-    (cliqueHypergraph_codegree_le V hk e f hef)
+    (cliqueHypergraph_codegree_le V hk hef)
 
 private lemma survivingCliques_card_le (V : Finset α) {k : ℕ} (hk : 2 ≤ k)
     (F : Finset (Finset α)) :

@@ -55,8 +55,8 @@ lemma RefinesEverySubset.map_labels {R X Y : Finset ι} {H : Finset (Finset ι)}
     exact map_subset_map.mpr hJrem
 
 omit [DecidableEq κ] in
-lemma RefinesEverySubset.biUnion (I : Finset κ)
-    (R X Y : κ → Finset ι) (H : κ → Finset (Finset ι))
+lemma RefinesEverySubset.biUnion {I : Finset κ}
+    {R X Y : κ → Finset ι} {H : κ → Finset (Finset ι)}
     (h : ∀ i ∈ I, RefinesEverySubset (R i) (X i) (Y i) (H i))
     (hsub : ∀ i ∈ I, ∀ Q ∈ H i, Q ⊆ X i ∪ R i)
     (hdisj : (I : Set κ).PairwiseDisjoint (fun i => X i ∪ R i)) :
@@ -108,7 +108,7 @@ lemma RefinesEverySubset.biUnion (I : Finset κ)
 
 omit [DecidableEq κ] in
 private lemma IsLabeledPairDivisible.biUnion_indexed {k : ℕ} {p : ι → Finset α}
-    (I : Finset κ) (R : κ → Finset ι)
+    {I : Finset κ} {R : κ → Finset ι}
     (hR : ∀ i ∈ I, IsLabeledPairDivisible k p (R i))
     (hdisj : (I : Set κ).PairwiseDisjoint R) :
     IsLabeledPairDivisible k p (I.biUnion R) := by
@@ -129,8 +129,8 @@ private lemma IsLabeledPairDivisible.biUnion_indexed {k : ℕ} {p : ι → Finse
 omit [DecidableEq κ] in
 /-- Assemble the refiners of disjoint parallel classes. -/
 theorem IsLabeledPairRefinerWithRemainder.biUnion
-    {k : ℕ} {p : ι → Finset α} (I : Finset κ)
-    (R X Y : κ → Finset ι) (H : κ → Finset (Finset ι))
+    {k : ℕ} {p : ι → Finset α} {I : Finset κ}
+    {R X Y : κ → Finset ι} {H : κ → Finset (Finset ι)}
     (h : ∀ i ∈ I, IsLabeledPairRefinerWithRemainder k p (R i) (X i) (Y i) (H i))
     (hall : ∀ i ∈ I, RefinesEverySubset (R i) (X i) (Y i) (H i))
     (hdisj : (I : Set κ).PairwiseDisjoint (fun i => X i ∪ R i)) :
@@ -151,17 +151,17 @@ theorem IsLabeledPairRefinerWithRemainder.biUnion
     rcases mem_union.mp ((h i hi).remainder_subset hei) with heX | heR
     · exact mem_union_left _ (mem_biUnion.mpr ⟨i, hi, heX⟩)
     · exact mem_union_right _ (mem_biUnion.mpr ⟨i, hi, heR⟩)
-  · exact IsLabeledPairDivisible.biUnion_indexed I R (fun i hi => (h i hi).reserve_divisible)
+  · exact IsLabeledPairDivisible.biUnion_indexed (fun i hi => (h i hi).reserve_divisible)
       (fun i hi j hj hij => (hdisj hi hj hij).mono subset_union_right subset_union_right)
   · intro Q hQ
     obtain ⟨i, hi, hQi⟩ := mem_biUnion.mp hQ
-    exact (h i hi).divisible Q hQi
+    exact (h i hi).divisible hQi
   · intro Q hQ e heQ
     obtain ⟨i, hi, hQi⟩ := mem_biUnion.mp hQ
-    rcases mem_union.mp ((h i hi).subset Q hQi heQ) with heX | heR
+    rcases mem_union.mp ((h i hi).subset hQi heQ) with heX | heR
     · exact mem_union_left _ (mem_biUnion.mpr ⟨i, hi, heX⟩)
     · exact mem_union_right _ (mem_biUnion.mpr ⟨i, hi, heR⟩)
   · intro L hL _
-    exact RefinesEverySubset.biUnion I R X Y H hall (fun i hi => (h i hi).subset) hdisj L hL
+    exact RefinesEverySubset.biUnion hall (fun i hi => (h i hi).subset) hdisj L hL
 
 end ExistenceOfSteinerSystems

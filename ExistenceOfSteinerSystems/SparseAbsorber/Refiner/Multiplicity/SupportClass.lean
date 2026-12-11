@@ -30,7 +30,7 @@ open Finset
 
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
-private lemma packet_participation_map_le (H : Finset (Finset ι)) (f : ι ↪ κ) (B : ℕ)
+private lemma packet_participation_map_le {H : Finset (Finset ι)} (f : ι ↪ κ) {B : ℕ}
     (hH : ∀ i, (H.filter (i ∈ ·)).card ≤ B) (j : κ) :
     ((H.map (mapEmbedding f).toEmbedding).filter (j ∈ ·)).card ≤ B := by
   classical
@@ -60,7 +60,7 @@ private lemma packet_participation_map_le (H : Finset (Finset ι)) (f : ι ↪ �
     exact Nat.zero_le _
 
 /-- A parallel class keeps the original input names and allocates `q` private labels per input. -/
-theorem exists_labeled_parallel_class_refiner (k q : ℕ) (p : ι → Finset α)
+theorem exists_labeled_parallel_class_refiner {k q : ℕ} (p : ι → Finset α)
     (X : Finset ι) (e : Finset α) (hq : 0 < q)
     (hc : k.choose 2 ∣ q) (hd : k - 1 ∣ q) :
     ∃ Y : Finset (MultiplicityLabel ι q),
@@ -76,20 +76,21 @@ theorem exists_labeled_parallel_class_refiner (k q : ℕ) (p : ι → Finset α)
   classical
   let f := matchingTemplateLabelEmbedding q (multiplicityFiberEmbedding p X e)
   obtain ⟨Y, H, href, hYR, hYc, hQ, hdeg, hall⟩ :=
-    exists_parallel_class_refiner k q (multiplicityFiber p X e).card e hq hc hd
+    exists_parallel_class_refiner (multiplicityFiber p X e).card e hq hc hd
   have hinput : (matchingInput (multiplicityFiber p X e).card q).map f =
       multiplicityInput (multiplicityFiber p X e) q := by
     rw [matchingTemplateLabelEmbedding_input, multiplicityFiberEmbedding_range]
   have hreserve : (matchingReserve (multiplicityFiber p X e).card q).map f =
       multiplicityReserve (multiplicityFiber p X e) q := by
     rw [matchingTemplateLabelEmbedding_reserve, multiplicityFiberEmbedding_range]
-  have hf : ∀ j, multiplicitySupport p q (f j) = e := multiplicityTemplate_support p X e q
-  have hmap := href.map_labels (multiplicitySupport p q) f hf
+  have hf : ∀ j, multiplicitySupport p q (f j) = e :=
+    multiplicityTemplate_support (p := p) (X := X) (e := e) (q := q)
+  have hmap := href.map_labels hf
   rw [hinput, hreserve] at hmap
   have hall' := (show RefinesEverySubset _ _ _ _ from hall).map_labels f
   rw [hinput, hreserve] at hall'
   refine ⟨Y.map f, H.map (mapEmbedding f).toEmbedding, hmap, ?_, ?_, ?_,
-    packet_participation_map_le H f _ hdeg, hall'⟩
+    packet_participation_map_le f hdeg, hall'⟩
   · rw [← hreserve]
     exact map_subset_map.mpr hYR
   · simpa only [card_map] using hYc

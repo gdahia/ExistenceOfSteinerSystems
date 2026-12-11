@@ -57,8 +57,8 @@ private lemma fakeEdgeBase_uniform (k : ℕ) : Pseudorandom.IsUniform (fakeEdgeB
   intro e he
   exact (mem_powersetCard.mp (mem_of_mem_erase he)).2
 
-private lemma fakeEdgeBase_fresh (k : ℕ) :
-    ∀ e ∈ fakeEdgeBase k, ∃ v, Sum.inr v ∈ e := by
+private lemma fakeEdgeBase_fresh {k : ℕ} :
+    ∀ ⦃e⦄, e ∈ fakeEdgeBase k → ∃ v, Sum.inr v ∈ e := by
   intro e he
   by_contra h
   have hsub : e ⊆ fakeEdgeRoot k := by
@@ -70,7 +70,7 @@ private lemma fakeEdgeBase_fresh (k : ℕ) :
     rw [fakeEdgeRoot_card, fakeEdgeBase_uniform k e he])
   exact (mem_erase.mp he).1 heq
 
-private lemma fakeEdgeBase_card (k : ℕ) (hk : 2 ≤ k) :
+private lemma fakeEdgeBase_card {k : ℕ} (hk : 2 ≤ k) :
     (fakeEdgeBase k).card = k.choose 2 - 1 := by
   rw [fakeEdgeBase, card_erase_of_mem (fakeEdgeRoot_mem k), card_powersetCard, card_univ]
   simp only [Fintype.card_sum, Fintype.card_fin]
@@ -83,7 +83,7 @@ private lemma fakeEdgeBase_degree_old (k : ℕ) (a : Fin 2) :
     degree_sdiff (singleton_subset_iff.mpr (fakeEdgeRoot_mem k)), degree_pairs]
   simp [Pseudorandom.degree, fakeEdgeRoot, Fintype.card_sum, filter_singleton]
 
-private lemma fakeEdgeBase_degree_fresh (k : ℕ) (hk : 2 ≤ k) (a : Fin (k - 2)) :
+private lemma fakeEdgeBase_degree_fresh {k : ℕ} (hk : 2 ≤ k) (a : Fin (k - 2)) :
     Pseudorandom.degree (fakeEdgeBase k) (Sum.inr a) = k - 1 := by
   rw [fakeEdgeBase, ← sdiff_singleton_eq_erase,
     degree_sdiff (singleton_subset_iff.mpr (fakeEdgeRoot_mem k)), degree_pairs]
@@ -102,7 +102,7 @@ private lemma modEq_pred_mul_pred {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hba
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
 omit [DecidableEq ι] in
-private lemma degree_biUnion_eq_of_disjoint (I : Finset ι) (G : ι → Finset (Finset α))
+private lemma degree_biUnion_eq_of_disjoint {I : Finset ι} {G : ι → Finset (Finset α)}
     (hd : (I : Set ι).PairwiseDisjoint G) (v : α) :
     Pseudorandom.degree (I.biUnion G) v = ∑ i ∈ I, Pseudorandom.degree (G i) v := by
   unfold Pseudorandom.degree
@@ -113,7 +113,7 @@ private lemma degree_biUnion_eq_of_disjoint (I : Finset ι) (G : ι → Finset (
 
 omit [DecidableEq α] in
 lemma degree_map_eq_zero_of_not_range {β : Type*} [DecidableEq β]
-    (G : Finset (Finset α)) (f : α ↪ β) (v : β) (hv : ∀ a, f a ≠ v) :
+    (G : Finset (Finset α)) {f : α ↪ β} {v : β} (hv : ∀ a, f a ≠ v) :
     Pseudorandom.degree (G.map (mapEmbedding f).toEmbedding) v = 0 := by
   apply card_eq_zero.mpr
   apply filter_eq_empty_iff.mpr
@@ -123,7 +123,7 @@ lemma degree_map_eq_zero_of_not_range {β : Type*} [DecidableEq β]
   exact hv a hav
 
 /-- Any number of private clique-minus-pair copies, with exact counts. -/
-private theorem exists_private_fake_edge_copies (k m : ℕ) (hk : 2 ≤ k) :
+private theorem exists_private_fake_edge_copies {k : ℕ} (m : ℕ) (hk : 2 ≤ k) :
     ∃ F : Finset (Finset (Fin 2 ⊕ (Σ _i : Fin m, Fin (k - 2)))),
       Pseudorandom.IsUniform F 2 ∧
       (∀ e ∈ F, ∃ v, Sum.inr v ∈ e) ∧
@@ -137,9 +137,9 @@ private theorem exists_private_fake_edge_copies (k m : ℕ) (hk : 2 ≤ k) :
   let G := fun i : Fin m => (fakeEdgeBase k).map (mapEmbedding (f i)).toEmbedding
   let F := univ.biUnion G
   have hdisj : Pairwise (fun i j => Disjoint (G i) (G j)) := fun i j hij =>
-    private_graphs_disjoint β (fun _ => fakeEdgeBase k) (fun _ => fakeEdgeBase_fresh k) hij
+    private_graphs_disjoint (fun _ => fakeEdgeBase_fresh (k := k)) hij
   have hdegree (v : Fin 2 ⊕ Γ) : Pseudorandom.degree F v = ∑ i, Pseudorandom.degree (G i) v :=
-    degree_biUnion_eq_of_disjoint univ G (fun i _ j _ hij => hdisj hij) v
+    degree_biUnion_eq_of_disjoint (fun i _ j _ hij => hdisj hij) v
   refine ⟨F, ?_, ?_, ?_, ?_, ?_⟩
   · intro e he
     obtain ⟨i, hi, hei⟩ := mem_biUnion.mp he
@@ -149,11 +149,11 @@ private theorem exists_private_fake_edge_copies (k m : ℕ) (hk : 2 ≤ k) :
   · intro e he
     obtain ⟨i, hi, hei⟩ := mem_biUnion.mp he
     obtain ⟨e, hbase, rfl⟩ := mem_map.mp hei
-    obtain ⟨v, hv⟩ := fakeEdgeBase_fresh k e hbase
+    obtain ⟨v, hv⟩ := fakeEdgeBase_fresh hbase
     exact ⟨⟨i, v⟩, mem_map.mpr ⟨Sum.inr v, hv, rfl⟩⟩
   · rw [show F.card = ∑ i : Fin m, (G i).card from
       card_biUnion (fun i _ j _ hij => hdisj hij)]
-    simp only [G, card_map, fakeEdgeBase_card k hk, sum_const, card_univ, Fintype.card_fin,
+    simp only [G, card_map, fakeEdgeBase_card hk, sum_const, card_univ, Fintype.card_fin,
       smul_eq_mul]
   · intro a
     rw [hdegree]
@@ -166,17 +166,17 @@ private theorem exists_private_fake_edge_copies (k m : ℕ) (hk : 2 ≤ k) :
     rw [hdegree, sum_eq_single i]
     · change Pseudorandom.degree ((fakeEdgeBase k).map (mapEmbedding (f i)).toEmbedding)
         (f i (Sum.inr v)) = _
-      rw [degree_map_embedding, fakeEdgeBase_degree_fresh k hk]
+      rw [degree_map_embedding, fakeEdgeBase_degree_fresh hk]
     · intro j hj hji
       apply degree_map_eq_zero_of_not_range
       intro x hx
-      exact hji (privateEmbedding_index β hx)
+      exact hji (privateEmbedding_index hx)
     · simp
 
 /-- A bounded positive fake pair: its old vertices have the signature of
 one edge, all fresh vertices have divisible degrees, and no edge is entirely old. It has at most
 `k ^ 4` fresh vertices and at most `k ^ 5` edges. -/
-theorem exists_positive_fake_edge (k : ℕ) (hk : 3 ≤ k) :
+theorem exists_positive_fake_edge {k : ℕ} (hk : 3 ≤ k) :
     ∃ N : ℕ, ∃ F : Finset (Finset (Fin 2 ⊕ Fin N)),
       Pseudorandom.IsUniform F 2 ∧
       (∀ e ∈ F, ∃ v, Sum.inr v ∈ e) ∧
@@ -193,7 +193,7 @@ theorem exists_positive_fake_edge (k : ℕ) (hk : 3 ≤ k) :
     simp only [m, a]
     grw [Nat.sub_le, Nat.lcm_le_mul hc (by omega), Nat.choose_le_pow, Nat.sub_le, ← pow_succ]
   let Γ := Σ _i : Fin m, Fin (k - 2)
-  obtain ⟨F, hF, hfresh, hcard, hOld, hNew⟩ := exists_private_fake_edge_copies k m (by omega)
+  obtain ⟨F, hF, hfresh, hcard, hOld, hNew⟩ := exists_private_fake_edge_copies (k := k) m (by omega)
   let N := Fintype.card Γ
   let g : (Fin 2 ⊕ Γ) ≃ (Fin 2 ⊕ Fin N) :=
     Equiv.sumCongr (Equiv.refl _) (Fintype.equivFin Γ)

@@ -76,12 +76,12 @@ theorem transversal_orthogonal_booster (x : ι ↪ F) (hk : 3 ≤ Fintype.card �
       obtain ⟨ab, _, rfl⟩ := mem_image.mp hb
       rw [← powersetCard_inter, card_powersetCard]
       have h := Nat.choose_le_choose 2
-        (transversalBlock_inter_card_le x 1 ab.1 ab.2 0 0 0 one_ne_zero)
+        (transversalBlock_inter_card_le x ab.1 ab.2 0 0 one_ne_zero)
       simpa using h
 
 /-- Every block size at least three admits a finite orthogonal booster over a prime field of
 order at most `2 * k`. -/
-theorem exists_orthogonal_booster (k : ℕ) (hk : 3 ≤ k) :
+theorem exists_orthogonal_booster {k : ℕ} (hk : 3 ≤ k) :
     ∃ p : ℕ, p.Prime ∧ p ≤ 2 * k ∧ ∃ s : Finset (Fin k × ZMod p),
       ∃ A : Finset (Finset (Fin k × ZMod p)), IsOrthogonalBooster k s A := by
   obtain ⟨p, hp, hkp, hp2⟩ := Nat.exists_prime_lt_and_le_two_mul k (by grind)

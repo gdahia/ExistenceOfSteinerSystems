@@ -77,12 +77,12 @@ private lemma starPhaseLocalInput_eq (input : StarPhaseInput m ↪ ι) (i : Fin 
     exact ⟨input ⟨i, j⟩, ⟨j, rfl⟩, rfl⟩
 
 open Classical in
-lemma starPhaseLocalRefiner {k : ℕ} (p : ι → Finset α)
-    (input : StarPhaseInput m ↪ ι) (c : Fin s → α)
-    (g : ∀ i, MatchingTemplateVertex (m i) q → α)
+lemma starPhaseLocalRefiner {k : ℕ} {p : ι → Finset α}
+    {input : StarPhaseInput m ↪ ι} {c : Fin s → α}
+    {g : ∀ i, MatchingTemplateVertex (m i) q → α}
     (hp : ∀ i j, p (input ⟨i, j⟩) = {c i, g i (Sum.inl j)})
     (hc : ∀ i v, g i v ≠ c i)
-    (H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q)))
+    {H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))}
     (hJ : ∀ i, J i ⊆ H i)
     (hwindow : ∀ i T, T ∈ H i → ∃ j < m i, T ⊆ matchingTemplateWindow (m i) q j)
     (hg : ∀ i j, Set.InjOn (g i) (matchingTemplateWindow (m i) q j))
@@ -97,23 +97,22 @@ lemma starPhaseLocalRefiner {k : ℕ} (p : ι → Finset α)
     intro T hT
     obtain ⟨j, _, hTj⟩ := hwindow i T hT
     exact (hg i j).mono hTj
-  have hmap := (hstar i).map_vertices (starVertexMap (c i) (g i)) ?_
-  · have hlabels := hmap.map_labels (starPhaseSupport (M := M) p (fun i => starVertexMap (c i)
-    (g i)))
-      (starPhaseLabelMap input i)
-      (starPhaseSupport_labelMap p (fun i => starVertexMap (c i) (g i)) input hp i)
+  have hmap := (hstar i).map_vertices (f := starVertexMap (c i) (g i)) ?_
+  · have hlabels := hmap.map_labels
+      (starPhaseSupport_labelMap (f := fun i => starVertexMap (c i) (g i)) (i := i) hp)
     rw [starPhaseLocalInput_eq]
     exact hlabels
   · intro x hx
     rcases mem_union.mp hx with hx | hx
     · obtain ⟨v, _, rfl⟩ := mem_map.mp hx
-      exact localStarInput_injOn M (c i) (g i) (hc i) v
-    · exact localStarReserve_injOn (hJ i) (c i) (g i) hinj (hc i) hx
+      exact localStarInput_injOn M (hc i) v
+    · exact localStarReserve_injOn (hJ i) hinj (hc i) hx
 
 open Classical in
 lemma starPhaseLocalParticipation {k D : ℕ} (hk : 2 ≤ k)
     (input : StarPhaseInput m ↪ ι)
-    (H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q)))
+    {H : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))}
+    (J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q)))
     (hH : ∀ i, IsUniform (H i) (k - 1))
     (hX : ∀ i T, T ∈ H i → (T ∩ matchingInput (m i) q).card ≤ 1)
     (hD : ∀ i v, degree (H i) v ≤ D) (i : Fin s) :
@@ -140,11 +139,11 @@ lemma starPhase_ambient_private (input : StarPhaseInput m ↪ ι)
 open Classical in
 /-- The assembled star family refines every globally divisible original
 input, because each center sees exactly its own input labels. -/
-theorem starPhase_isRefiner {k : ℕ} (p : ι → Finset α)
-    (input : StarPhaseInput m ↪ ι) (c : Fin s → α)
-    (g : ∀ i, MatchingTemplateVertex (m i) q → α)
-    (H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q)))
-    (X B : Finset ι) (hB : B ⊆ X)
+theorem starPhase_isRefiner {k : ℕ} {p : ι → Finset α}
+    {input : StarPhaseInput m ↪ ι} {c : Fin s → α}
+    {g : ∀ i, MatchingTemplateVertex (m i) q → α}
+    {H J : ∀ i, Finset (Finset (MatchingTemplateVertex (m i) q))}
+    {X B : Finset ι} (hB : B ⊆ X)
     (hinput : ∀ i, starPhaseInputFiber input i ⊆ X)
     (hcover : X ⊆ B ∪ univ.biUnion (starPhaseInputFiber input))
     (hcenter : ∀ i, X.filter (c i ∈ p ·) = starPhaseInputFiber input i)
@@ -159,7 +158,7 @@ theorem starPhase_isRefiner {k : ℕ} (p : ι → Finset α)
       (B.map Function.Embedding.inl ∪ univ.biUnion (starPhaseLocalRemainder (M := M) input H J))
       (univ.biUnion (starPhaseLocalFamily (M := M) input H)) := by
   classical
-  apply assemble_star_refiners _ univ _ _ _ _ _ _ (fun i _ => hstar i)
+  apply assemble_star_refiners (fun i _ => hstar i)
   · exact fun i _ => map_subset_map.mpr (hinput i)
   · exact map_subset_map.mpr hB
   · intro e he
@@ -171,10 +170,10 @@ theorem starPhase_isRefiner {k : ℕ} (p : ι → Finset α)
   · apply disjoint_left.mpr
     intro e heR heX
     obtain ⟨i, _, hei⟩ := mem_biUnion.mp heR
-    exact disjoint_left.mp (starPhaseReserve_disjoint_old input H J hJ i X) hei heX
+    exact disjoint_left.mp (starPhaseReserve_disjoint_old input H hJ i X) hei heX
   · exact starPhase_ambient_private input H J
   · intro L hL hdiv i _
-    apply star_center_divisibility _ (c i) ?_ hL hdiv
+    apply star_center_divisibility (c := c i) ?_ hL hdiv
     change (X.map Function.Embedding.inl).filter
       (fun e => c i ∈ starPhaseSupport (M := M) p (fun i => starVertexMap (c i) (g i)) e) = _
     rw [filter_map]

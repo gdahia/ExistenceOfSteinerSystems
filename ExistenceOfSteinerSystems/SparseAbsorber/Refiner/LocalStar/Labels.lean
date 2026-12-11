@@ -58,16 +58,16 @@ abbrev LocalStarLabel (β : Type) (M : ℕ) := β ⊕ (Finset β × Fin (M + 1))
     Finset (LocalStarLabel β M) :=
   T.map Function.Embedding.inl ∪ (T.powersetCard 2).map (localStarInternalEmbedding M j)
 
-@[simp] lemma inl_mem_localStarPiece (M : ℕ) (T : Finset β) (j : Fin (M + 1)) (v : β) :
+@[simp] lemma inl_mem_localStarPiece {M : ℕ} (T : Finset β) (j : Fin (M + 1)) (v : β) :
     Sum.inl v ∈ localStarPiece M T j ↔ v ∈ T := by
   simp [localStarPiece, localStarInternalEmbedding]
 
-@[simp] lemma inr_mem_localStarPiece (M : ℕ) (T : Finset β) (j l : Fin (M + 1))
+@[simp] lemma inr_mem_localStarPiece {M : ℕ} (T : Finset β) (j l : Fin (M + 1))
     (e : Finset β) :
     Sum.inr (e, l) ∈ localStarPiece M T j ↔ e ∈ T.powersetCard 2 ∧ l = j := by
   simp [localStarPiece, localStarInternalEmbedding, and_comm, eq_comm]
 
-@[simp] lemma center_mem_localStarSupport (M : ℕ) (x : LocalStarLabel β M) :
+@[simp] lemma center_mem_localStarSupport {M : ℕ} (x : LocalStarLabel β M) :
     none ∈ localStarSupport M x ↔ ∃ v, x = Sum.inl v := by
   cases x with
   | inl v => simp [localStarSupport]
@@ -77,13 +77,13 @@ abbrev LocalStarLabel (β : Type) (M : ℕ) := β ⊕ (Finset β × Fin (M + 1))
     some v ∈ localStarSupport M (Sum.inl w) ↔ v = w := by
   simp [localStarSupport]
 
-@[simp] private lemma leaf_mem_localStarSupport_inr (M : ℕ) (v : β) (e : Finset β)
+@[simp] private lemma leaf_mem_localStarSupport_inr {M : ℕ} (v : β) (e : Finset β)
     (j : Fin (M + 1)) :
     some v ∈ localStarSupport M (Sum.inr (e, j)) ↔ v ∈ e := by
   simp [localStarSupport]
 
 omit [DecidableEq β] in
-private lemma localStarPiece_parts_disjoint (M : ℕ) (T : Finset β) (j : Fin (M + 1)) :
+private lemma localStarPiece_parts_disjoint {M : ℕ} (T : Finset β) (j : Fin (M + 1)) :
     Disjoint (T.map Function.Embedding.inl)
       ((T.powersetCard 2).map (localStarInternalEmbedding M j)) := by
   apply disjoint_left.mpr
@@ -91,9 +91,9 @@ private lemma localStarPiece_parts_disjoint (M : ℕ) (T : Finset β) (j : Fin (
   obtain ⟨v, _, rfl⟩ := mem_map.mp hx
   simp [localStarInternalEmbedding] at hy
 
-lemma card_localStarPiece (M : ℕ) (T : Finset β) (j : Fin (M + 1)) :
+lemma card_localStarPiece {M : ℕ} (T : Finset β) (j : Fin (M + 1)) :
     (localStarPiece M T j).card = (T.card + 1).choose 2 := by
-  rw [localStarPiece, card_union_of_disjoint (localStarPiece_parts_disjoint M T j),
+  rw [localStarPiece, card_union_of_disjoint (localStarPiece_parts_disjoint T j),
     card_map, card_map, card_powersetCard]
   simpa using (Nat.choose_succ_succ T.card 1).symm
 
@@ -104,18 +104,18 @@ lemma labeledPairDegree_map {α ι κ : Type*} [DecidableEq α]
   rw [filter_map, card_map]
   rfl
 
-lemma localStarPiece_center_degree (M : ℕ) (T : Finset β) (j : Fin (M + 1)) :
+lemma localStarPiece_center_degree {M : ℕ} (T : Finset β) (j : Fin (M + 1)) :
     labeledPairDegree (localStarSupport M) (localStarPiece M T j) none = T.card := by
   rw [localStarPiece, labeledPairDegree_union (localStarSupport M)
-    (localStarPiece_parts_disjoint M T j),
+    (localStarPiece_parts_disjoint T j),
     labeledPairDegree_map, labeledPairDegree_map]
   simp [localStarInternalEmbedding, localStarSupport]
 
-lemma localStarPiece_leaf_degree (M : ℕ) (T : Finset β) (j : Fin (M + 1)) (v : β) :
+lemma localStarPiece_leaf_degree {M : ℕ} (T : Finset β) (j : Fin (M + 1)) (v : β) :
     labeledPairDegree (localStarSupport M) (localStarPiece M T j) (some v) =
       if v ∈ T then T.card else 0 := by
   rw [localStarPiece, labeledPairDegree_union (localStarSupport M)
-    (localStarPiece_parts_disjoint M T j),
+    (localStarPiece_parts_disjoint T j),
     labeledPairDegree_map, labeledPairDegree_map]
   change (T.filter (fun w => some v ∈ localStarSupport M (Sum.inl w))).card +
     ((T.powersetCard 2).filter
@@ -138,7 +138,7 @@ lemma localStarPiece_leaf_degree (M : ℕ) (T : Finset β) (j : Fin (M + 1)) (v 
     omega
   · simp [hv]
 
-theorem localStarPiece_divisible {k : ℕ} (hk : 2 ≤ k) (M : ℕ)
+theorem localStarPiece_divisible {k : ℕ} (hk : 2 ≤ k) {M : ℕ}
     {T : Finset β} (hT : T.card = k - 1) (j : Fin (M + 1)) :
     IsLabeledPairDivisible k (localStarSupport M) (localStarPiece M T j) := by
   constructor
@@ -150,17 +150,17 @@ theorem localStarPiece_divisible {k : ℕ} (hk : 2 ≤ k) (M : ℕ)
       rw [localStarPiece_leaf_degree, hT]
       split_ifs <;> simp
 
-lemma localStarPiece_support_card (M : ℕ) (T : Finset β) (j : Fin (M + 1))
-    (e : LocalStarLabel β M) (he : e ∈ localStarPiece M T j) :
+lemma localStarPiece_support_card {M : ℕ} {T : Finset β} {j : Fin (M + 1)}
+    {e : LocalStarLabel β M} (he : e ∈ localStarPiece M T j) :
     (localStarSupport M e).card = 2 := by
   cases e with
   | inl v => simp [localStarSupport]
   | inr e =>
     obtain ⟨e, l⟩ := e
-    have h := (inr_mem_localStarPiece M T j l e).mp he
+    have h := (inr_mem_localStarPiece T j l e).mp he
     simpa [localStarSupport] using (mem_powersetCard.mp h.1).2
 
-lemma leaf_mem_localStarPiece_vertices (M : ℕ) (T : Finset β) (j : Fin (M + 1)) (v : β) :
+lemma leaf_mem_localStarPiece_vertices {M : ℕ} (T : Finset β) (j : Fin (M + 1)) (v : β) :
     some v ∈ (localStarPiece M T j).biUnion (localStarSupport M) ↔ v ∈ T := by
   constructor
   · intro hv
@@ -168,14 +168,14 @@ lemma leaf_mem_localStarPiece_vertices (M : ℕ) (T : Finset β) (j : Fin (M + 1
     cases e with
     | inl w =>
       have h := (leaf_mem_localStarSupport_inl M v w).mp hve
-      exact h ▸ (inl_mem_localStarPiece M T j w).mp he
+      exact h ▸ (inl_mem_localStarPiece T j w).mp he
     | inr e =>
-      exact (mem_powersetCard.mp ((inr_mem_localStarPiece M T j e.2 e.1).mp he).1).1
-        ((leaf_mem_localStarSupport_inr M v e.1 e.2).mp hve)
+      exact (mem_powersetCard.mp ((inr_mem_localStarPiece T j e.2 e.1).mp he).1).1
+        ((leaf_mem_localStarSupport_inr v e.1 e.2).mp hve)
   · intro hv
-    exact mem_biUnion.mpr ⟨Sum.inl v, (inl_mem_localStarPiece M T j v).mpr hv, by simp⟩
+    exact mem_biUnion.mpr ⟨Sum.inl v, (inl_mem_localStarPiece T j v).mpr hv, by simp⟩
 
-lemma localStarPiece_vertices (M : ℕ) (T : Finset β) (j : Fin (M + 1)) (hT : T.Nonempty) :
+lemma localStarPiece_vertices {M : ℕ} {T : Finset β} (j : Fin (M + 1)) (hT : T.Nonempty) :
     (localStarPiece M T j).biUnion (localStarSupport M) =
       insert none (T.map ⟨some, Option.some_injective β⟩) := by
   ext v
@@ -183,29 +183,29 @@ lemma localStarPiece_vertices (M : ℕ) (T : Finset β) (j : Fin (M + 1)) (hT : 
   | none =>
     simp only [mem_insert, true_or, iff_true]
     obtain ⟨v, hv⟩ := hT
-    exact mem_biUnion.mpr ⟨Sum.inl v, (inl_mem_localStarPiece M T j v).mpr hv, by simp⟩
+    exact mem_biUnion.mpr ⟨Sum.inl v, (inl_mem_localStarPiece T j v).mpr hv, by simp⟩
   | some v =>
     rw [leaf_mem_localStarPiece_vertices]
     simp
 
-lemma localStarPiece_inter_input (M : ℕ) (T X : Finset β) (j : Fin (M + 1)) :
+lemma localStarPiece_inter_input {M : ℕ} (T X : Finset β) (j : Fin (M + 1)) :
     localStarPiece M T j ∩ X.map Function.Embedding.inl =
       (T ∩ X).map Function.Embedding.inl := by
   ext e
   cases e <;> simp
 
 lemma localStarPiece_disjoint {T U : Finset β} (hTU : Disjoint T U)
-    (M : ℕ) (j l : Fin (M + 1)) :
+    {M : ℕ} (j l : Fin (M + 1)) :
     Disjoint (localStarPiece M T j) (localStarPiece M U l) := by
   apply disjoint_left.mpr
   intro e heT heU
   cases e with
   | inl v =>
     exact disjoint_left.mp hTU
-      ((inl_mem_localStarPiece M T j v).mp heT) ((inl_mem_localStarPiece M U l v).mp heU)
+      ((inl_mem_localStarPiece T j v).mp heT) ((inl_mem_localStarPiece U l v).mp heU)
   | inr e =>
-    have hT := (inr_mem_localStarPiece M T j e.2 e.1).mp heT
-    have hU := (inr_mem_localStarPiece M U l e.2 e.1).mp heU
+    have hT := (inr_mem_localStarPiece T j e.2 e.1).mp heT
+    have hU := (inr_mem_localStarPiece U l e.2 e.1).mp heU
     have hepos : e.1.Nonempty := card_pos.mp (by
       have := (mem_powersetCard.mp hT.1).2
       omega)

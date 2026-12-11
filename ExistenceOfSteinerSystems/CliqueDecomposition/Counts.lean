@@ -128,6 +128,6 @@ lemma IsCliqueDecomposition.isCliqueDivisible [Finite α] {𝒞 : Set (Finset α
 lemma IsCliqueDecomposition.dvd_of_top {n q : ℕ} {𝒞 : Set (Finset (Fin n))}
     (h : (⊤ : SimpleGraph (Fin n)).IsCliqueDecomposition q 𝒞) (hn : 0 < n) :
     q - 1 ∣ n - 1 ∧ q.choose 2 ∣ n.choose 2 :=
-  (isCliqueDivisible_top_iff q n hn).mp h.isCliqueDivisible
+  (isCliqueDivisible_top_iff q hn).mp h.isCliqueDivisible
 
 end SimpleGraph

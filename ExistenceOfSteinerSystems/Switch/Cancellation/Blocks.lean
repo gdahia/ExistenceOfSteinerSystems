@@ -46,7 +46,7 @@ def sharedVertex1 (q : ℕ) (hq : 2 ≤ q) : Vertex q := left q (⟨1, by grind�
 
 /-- A vertex of the first copy lies in an affine block of that copy exactly when it is the
 block's value at that coordinate. -/
-private lemma mem_left_map_Q₀ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)) :
+private lemma mem_left_map_Q₀ {q : ℕ} (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)) :
     left q (i, v) ∈ (Q₀ q a d).map (left q) ↔ v = a + d * coordinate q i := by
   constructor
   · intro h
@@ -63,7 +63,7 @@ private lemma mem_left_map_Q₀ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZM
 
 /-- A vertex of the first copy lies in a quadratic block of that copy exactly when it is the
 block's value at that coordinate. -/
-private lemma mem_left_map_Q₁ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)) :
+private lemma mem_left_map_Q₁ {q : ℕ} (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)) :
     left q (i, v) ∈ (Q₁ q a d).map (left q) ↔
       v = coordinate q i ^ 2 + a + d * coordinate q i := by
   constructor
@@ -81,7 +81,7 @@ private lemma mem_left_map_Q₁ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZM
 
 /-- A vertex of the first copy lies in an affine block of the second copy only when the
 block vanishes at that coordinate. -/
-private lemma mem_left_map_right_Q₀ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)) :
+private lemma mem_left_map_right_Q₀ {q : ℕ} (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)) :
     left q (i, v) ∈ (Q₀ q a d).map (right q) ↔
       a + d * coordinate q i = 0 ∧ coordinate q i ^ 2 - coordinate q i = v := by
   constructor
@@ -90,17 +90,17 @@ private lemma mem_left_map_right_Q₀ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (
     obtain ⟨w, hw, hwleft⟩ := h
     obtain ⟨j, y⟩ := w
     simp only [mem_Q₀] at hw
-    obtain ⟨hy, hji, hval⟩ := (right_eq_left_iff q j i y v).mp hwleft
+    obtain ⟨hy, hji, hval⟩ := (right_eq_left_iff j i y v).mp hwleft
     grind
   · rintro ⟨hzero, hval⟩
     refine Finset.mem_map.mpr ⟨(i, a + d * coordinate q i), ?_, ?_⟩
     · simp [mem_Q₀]
-    · rw [right_eq_left_iff q i i (a + d * coordinate q i) v]
+    · rw [right_eq_left_iff i i (a + d * coordinate q i) v]
       exact ⟨hzero, rfl, hval⟩
 
 /-- A vertex of the first copy lies in a quadratic block of the second copy only when the
 block vanishes at that coordinate. -/
-private lemma mem_left_map_right_Q₁ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)) :
+private lemma mem_left_map_right_Q₁ {q : ℕ} (a d : ZMod (p q)) (i : Fin q) (v : ZMod (p q)) :
     left q (i, v) ∈ (Q₁ q a d).map (right q) ↔
       coordinate q i ^ 2 + a + d * coordinate q i = 0 ∧
         coordinate q i ^ 2 - coordinate q i = v := by
@@ -110,73 +110,73 @@ private lemma mem_left_map_right_Q₁ (q : ℕ) (a d : ZMod (p q)) (i : Fin q) (
     obtain ⟨w, hw, hwleft⟩ := h
     obtain ⟨j, y⟩ := w
     simp only [mem_Q₁] at hw
-    obtain ⟨hy, hji, hval⟩ := (right_eq_left_iff q j i y v).mp hwleft
+    obtain ⟨hy, hji, hval⟩ := (right_eq_left_iff j i y v).mp hwleft
     grind
   · rintro ⟨hzero, hval⟩
     refine Finset.mem_map.mpr ⟨(i, coordinate q i ^ 2 + a + d * coordinate q i), ?_, ?_⟩
     · simp [mem_Q₁]
-    · rw [right_eq_left_iff q i i (coordinate q i ^ 2 + a + d * coordinate q i) v]
+    · rw [right_eq_left_iff i i (coordinate q i ^ 2 + a + d * coordinate q i) v]
       exact ⟨hzero, rfl, hval⟩
 
 /-- The first shared vertex lies in an affine block of the first copy exactly when the
 constant coefficient vanishes. -/
-private lemma mem_sharedVertex0_map_Q₀_left (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
+private lemma mem_sharedVertex0_map_Q₀_left {q : ℕ} (hq : 2 ≤ q) (a d : ZMod (p q)) :
     sharedVertex0 q hq ∈ (Q₀ q a d).map (left q) ↔ a = 0 := by
   rw [sharedVertex0, mem_left_map_Q₀]
   simp [coordinate, eq_comm]
 
 /-- The second shared vertex lies in an affine block of the first copy exactly when the
 two coefficients cancel at one. -/
-private lemma mem_sharedVertex1_map_Q₀_left (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
+private lemma mem_sharedVertex1_map_Q₀_left {q : ℕ} (hq : 2 ≤ q) (a d : ZMod (p q)) :
     sharedVertex1 q hq ∈ (Q₀ q a d).map (left q) ↔ a + d = 0 := by
   rw [sharedVertex1, mem_left_map_Q₀]
   simp [coordinate, eq_comm]
 
 /-- The first shared vertex lies in an affine block of the second copy exactly when the
 constant coefficient vanishes. -/
-private lemma mem_sharedVertex0_map_Q₀_right (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
+private lemma mem_sharedVertex0_map_Q₀_right {q : ℕ} (hq : 2 ≤ q) (a d : ZMod (p q)) :
     sharedVertex0 q hq ∈ (Q₀ q a d).map (right q) ↔ a = 0 := by
   rw [sharedVertex0, mem_left_map_right_Q₀]
   simp [coordinate, eq_comm]
 
 /-- The second shared vertex lies in an affine block of the second copy exactly when the
 two coefficients cancel at one. -/
-private lemma mem_sharedVertex1_map_Q₀_right (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
+private lemma mem_sharedVertex1_map_Q₀_right {q : ℕ} (hq : 2 ≤ q) (a d : ZMod (p q)) :
     sharedVertex1 q hq ∈ (Q₀ q a d).map (right q) ↔ a + d = 0 := by
   rw [sharedVertex1, mem_left_map_right_Q₀]
   simp [coordinate]
 
 /-- The first shared vertex lies in a quadratic block of the first copy exactly when the
 constant coefficient vanishes. -/
-private lemma mem_sharedVertex0_map_Q₁_left (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
+private lemma mem_sharedVertex0_map_Q₁_left {q : ℕ} (hq : 2 ≤ q) (a d : ZMod (p q)) :
     sharedVertex0 q hq ∈ (Q₁ q a d).map (left q) ↔ a = 0 := by
   rw [sharedVertex0, mem_left_map_Q₁]
   simp [coordinate, eq_comm]
 
 /-- The second shared vertex lies in a quadratic block of the first copy exactly when the
 quadratic vanishes at one. -/
-private lemma mem_sharedVertex1_map_Q₁_left (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
+private lemma mem_sharedVertex1_map_Q₁_left {q : ℕ} (hq : 2 ≤ q) (a d : ZMod (p q)) :
     sharedVertex1 q hq ∈ (Q₁ q a d).map (left q) ↔ 1 + a + d = 0 := by
   rw [sharedVertex1, mem_left_map_Q₁]
   simp [coordinate, eq_comm]
 
 /-- The first shared vertex lies in a quadratic block of the second copy exactly when the
 constant coefficient vanishes. -/
-private lemma mem_sharedVertex0_map_Q₁_right (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
+private lemma mem_sharedVertex0_map_Q₁_right {q : ℕ} (hq : 2 ≤ q) (a d : ZMod (p q)) :
     sharedVertex0 q hq ∈ (Q₁ q a d).map (right q) ↔ a = 0 := by
   rw [sharedVertex0, mem_left_map_right_Q₁]
   simp [coordinate, eq_comm]
 
 /-- The second shared vertex lies in a quadratic block of the second copy exactly when the
 quadratic vanishes at one. -/
-private lemma mem_sharedVertex1_map_Q₁_right (q : ℕ) (hq : 2 ≤ q) (a d : ZMod (p q)) :
+private lemma mem_sharedVertex1_map_Q₁_right {q : ℕ} (hq : 2 ≤ q) (a d : ZMod (p q)) :
     sharedVertex1 q hq ∈ (Q₁ q a d).map (right q) ↔ 1 + a + d = 0 := by
   rw [sharedVertex1, mem_left_map_right_Q₁]
   simp [coordinate, eq_comm]
 
 /-- The only block of the first decomposition containing both shared vertices is the
 positive root. -/
-lemma eq_Qplus_of_mem_both_shared_of_mem_Dplus (q : ℕ) (hq : 2 ≤ q) {b : Finset (Vertex q)}
+lemma eq_Qplus_of_mem_both_shared_of_mem_Dplus {q : ℕ} (hq : 2 ≤ q) {b : Finset (Vertex q)}
     (hb : b ∈ Dplus q) (h0 : sharedVertex0 q hq ∈ b) (h1 : sharedVertex1 q hq ∈ b) :
     b = Qplus q := by
   simp only [Dplus] at hb
@@ -184,8 +184,8 @@ lemma eq_Qplus_of_mem_both_shared_of_mem_Dplus (q : ℕ) (hq : 2 ≤ q) {b : Fin
   · obtain ⟨x, hx, hmap⟩ := (Set.mem_image (Finset.map (left q)) _ b).mp hb
     obtain ⟨a, d, hxd⟩ := Set.mem_ofPred_eq ▸ hx
     subst hxd
-    have ha : a = 0 := (mem_sharedVertex0_map_Q₀_left q hq a d).mp (hmap ▸ h0)
-    have had : a + d = 0 := (mem_sharedVertex1_map_Q₀_left q hq a d).mp (hmap ▸ h1)
+    have ha : a = 0 := (mem_sharedVertex0_map_Q₀_left hq a d).mp (hmap ▸ h0)
+    have had : a + d = 0 := (mem_sharedVertex1_map_Q₀_left hq a d).mp (hmap ▸ h1)
     have hd : d = 0 := by grind
     rw [← hmap]
     simp [ha, hd, Qplus]
@@ -193,14 +193,14 @@ lemma eq_Qplus_of_mem_both_shared_of_mem_Dplus (q : ℕ) (hq : 2 ≤ q) {b : Fin
     obtain ⟨x, hx, hmap⟩ := (Set.mem_image (Finset.map (right q)) _ b).mp hb
     obtain ⟨a, d, hxd⟩ := Set.mem_ofPred_eq ▸ hx
     subst hxd
-    have ha : a = 0 := (mem_sharedVertex0_map_Q₀_right q hq a d).mp (hmap ▸ h0)
-    have had : a + d = 0 := (mem_sharedVertex1_map_Q₀_right q hq a d).mp (hmap ▸ h1)
+    have ha : a = 0 := (mem_sharedVertex0_map_Q₀_right hq a d).mp (hmap ▸ h0)
+    have had : a + d = 0 := (mem_sharedVertex1_map_Q₀_right hq a d).mp (hmap ▸ h1)
     have hd : d = 0 := by grind
     exact (hne' (by rw [← hmap]; simp [ha, hd])).elim
 
 /-- The only block of the second decomposition containing both shared vertices is the
 negative root. -/
-lemma eq_Qminus_of_mem_both_shared_of_mem_Dminus (q : ℕ) (hq : 2 ≤ q) {b : Finset (Vertex q)}
+lemma eq_Qminus_of_mem_both_shared_of_mem_Dminus {q : ℕ} (hq : 2 ≤ q) {b : Finset (Vertex q)}
     (hb : b ∈ Dminus q) (h0 : sharedVertex0 q hq ∈ b) (h1 : sharedVertex1 q hq ∈ b) :
     b = Qminus q := by
   simp only [Dminus] at hb
@@ -209,15 +209,15 @@ lemma eq_Qminus_of_mem_both_shared_of_mem_Dminus (q : ℕ) (hq : 2 ≤ q) {b : F
     obtain ⟨x, hx, hmap⟩ := (Set.mem_image (Finset.map (left q)) _ b).mp hb
     obtain ⟨a, d, hxd⟩ := Set.mem_ofPred_eq ▸ hx
     subst hxd
-    have ha : a = 0 := (mem_sharedVertex0_map_Q₁_left q hq a d).mp (hmap ▸ h0)
-    have had : 1 + a + d = 0 := (mem_sharedVertex1_map_Q₁_left q hq a d).mp (hmap ▸ h1)
+    have ha : a = 0 := (mem_sharedVertex0_map_Q₁_left hq a d).mp (hmap ▸ h0)
+    have had : 1 + a + d = 0 := (mem_sharedVertex1_map_Q₁_left hq a d).mp (hmap ▸ h1)
     have hd : d = -1 := by grind
     exact (hne' (by rw [← hmap]; simp [ha, hd, map_zero_right_eq_map_C_left, C])).elim
   · obtain ⟨x, hx, hmap⟩ := (Set.mem_image (Finset.map (right q)) _ b).mp hb
     obtain ⟨a, d, hxd⟩ := Set.mem_ofPred_eq ▸ hx
     subst hxd
-    have ha : a = 0 := (mem_sharedVertex0_map_Q₁_right q hq a d).mp (hmap ▸ h0)
-    have had : 1 + a + d = 0 := (mem_sharedVertex1_map_Q₁_right q hq a d).mp (hmap ▸ h1)
+    have ha : a = 0 := (mem_sharedVertex0_map_Q₁_right hq a d).mp (hmap ▸ h0)
+    have had : 1 + a + d = 0 := (mem_sharedVertex1_map_Q₁_right hq a d).mp (hmap ▸ h1)
     have hd : d = -1 := by grind
     rw [← hmap]
     simp [ha, hd, Qminus, C]

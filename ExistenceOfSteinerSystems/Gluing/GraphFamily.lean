@@ -63,8 +63,8 @@ lemma card_filter_map_range_left {s : ι → Finset β} (f : ∀ i, s i ↪ α) 
 
 /-- Blocks from distinct copies with the same old vertices intersect in exactly those vertices. -/
 lemma inter_map_eq_of_filter_eq [DecidableEq α] [DecidableEq ι]
-    {s : ι → Finset β} (f : ∀ i, s i ↪ α) {i j : ι} (hij : i ≠ j)
-    (b c : Finset β) (e : Finset (Vertex α s))
+    {s : ι → Finset β} {f : ∀ i, s i ↪ α} {i j : ι} (hij : i ≠ j)
+    {b c : Finset β} {e : Finset (Vertex α s)}
     [DecidablePred (· ∈ Set.range (left (α := α) s))]
     (hb : (b.map (right s f i)).filter (· ∈ Set.range (left s)) = e)
     (hc : (c.map (right s f j)).filter (· ∈ Set.range (left s)) = e) :

@@ -58,7 +58,7 @@ variable {α : Type*} [DecidableEq α] [Fintype α]
     intro b hb
     split_ifs <;> simp
 
-lemma integralCliqueIncidence_single (k : ℕ) {b : Finset α} (hb : b.card = k) :
+lemma integralCliqueIncidence_single {k : ℕ} {b : Finset α} (hb : b.card = k) :
     integralCliqueIncidence k (Pi.single b 1) = ∑ e ∈ b.powersetCard 2, Pi.single e 1 := by
   ext e
   change (∑ c ∈ univ.powersetCard k,
@@ -110,7 +110,7 @@ private lemma edgeDegree_pairVector {L : Finset (Finset α)} (hL : L ⊆ univ.po
 
 private lemma totalEdgeWeight_pairVector {L : Finset (Finset α)}
     (hL : L ⊆ univ.powersetCard 2) : totalEdgeWeight (pairVector L) = L.card := by
-  have h := sum_edgeDegree_eq_twice_totalEdgeWeight (pairVector L) (pairVector_diag hL)
+  have h := sum_edgeDegree_eq_twice_totalEdgeWeight (pairVector_diag hL)
   simp only [edgeDegree_pairVector hL] at h
   rw [← Nat.cast_sum, sum_pair_degrees hL] at h
   grind
@@ -133,7 +133,7 @@ private lemma isCliqueDivisibleVector_pairVector {k : ℕ} {L : Finset (Finset �
 /-- Every divisible pair graph on at least `k + 2` vertices is an integer linear combination of
 the complete graphs on `k` vertices, whose coefficients have absolute values summing to at most
 `2 ^ 8` times the number of edges. -/
-theorem exists_integral_clique_decomposition (k : ℕ) (hk : 3 ≤ k)
+theorem exists_integral_clique_decomposition {k : ℕ} (hk : 3 ≤ k)
     (hn : k + 2 ≤ Fintype.card α) {L : Finset (Finset α)}
     (hL : L ⊆ univ.powersetCard 2) (hdiv : IsPairDivisible k L) :
     ∃ w : Finset α → ℤ, ∑ b ∈ univ.powersetCard k, (w b).natAbs ≤ 2 ^ 8 * L.card ∧
@@ -163,8 +163,8 @@ def HasIntegralDecompositions (k : ℕ) : Prop :=
           (∑ b ∈ univ.powersetCard k, if e ⊆ b then w b else 0) = if e ∈ L then 1 else 0
 
 /-- The integral-decomposition obligation used by the finite absorber construction. -/
-theorem has_integral_decompositions (k : ℕ) (hk : 3 ≤ k) : HasIntegralDecompositions k := by
+theorem has_integral_decompositions {k : ℕ} (hk : 3 ≤ k) : HasIntegralDecompositions k := by
   intro n hn L hL hdiv
-  exact exists_integral_clique_decomposition k hk (by simpa using hn) hL hdiv
+  exact exists_integral_clique_decomposition hk (by simpa using hn) hL hdiv
 
 end ExistenceOfSteinerSystems

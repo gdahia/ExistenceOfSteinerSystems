@@ -144,7 +144,7 @@ private lemma untagMatching_isMatching (L : I → Finset V) {M : Finset (Finset 
   exact disjoint_left.mp hdis
     ((inl_mem_taggedEdge L i v).mpr hvi) ((inl_mem_taggedEdge L j v).mpr hvj)
 
-private lemma mem_untagMatching_union (L : I → Finset V)
+private lemma mem_untagMatching_union {L : I → Finset V}
     {M : Finset (Finset (V ⊕ I))} (hM : M ⊆ taggedCopies L) (v : V) :
     v ∈ (untagMatching L M).biUnion id ↔ Sum.inl v ∈ M.biUnion id := by
   constructor
@@ -159,7 +159,7 @@ private lemma mem_untagMatching_union (L : I → Finset V)
     exact mem_biUnion.mpr ⟨L i, mem_image.mpr ⟨i, mem_filter.mpr ⟨mem_univ _, hQ⟩, rfl⟩,
       (inl_mem_taggedEdge L i v).mp hvQ⟩
 
-private lemma untagMatching_leave_card (L : I → Finset V)
+private lemma untagMatching_leave_card {L : I → Finset V}
     {M : Finset (Finset (V ⊕ I))} (hM : M ⊆ taggedCopies L) (S : Finset V) :
     (S \ (untagMatching L M).biUnion id).card =
       (S.map Function.Embedding.inl \ M.biUnion id).card := by
@@ -170,7 +170,7 @@ private lemma untagMatching_leave_card (L : I → Finset V)
     | inl v =>
       simp only [mem_map, Function.Embedding.inl_apply, Sum.inl.injEq,
         exists_eq_right, mem_sdiff]
-      rw [mem_untagMatching_union L hM v]
+      rw [mem_untagMatching_union hM v]
     | inr i => simp
   rw [← hsets, card_map]
 
@@ -178,15 +178,15 @@ private lemma untagMatching_leave_card (L : I → Finset V)
 `Real.exp (2 ^ 24 * (r + 1) ^ 4 / δ ^ 2)` on. The private vertices increase the uniformity by one;
 only the original vertex sets require lower degree bounds. -/
 theorem exists_matching_of_repeated_edges
-    (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (r : ℕ) (hr : 1 ≤ r) {Δ : ℝ}
+    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) {r : ℕ} (hr : 1 ≤ r) {Δ : ℝ}
     (hΔ : Real.exp (2 ^ 24 * (r + 1 : ℕ) ^ 4 / δ ^ 2) ≤ Δ) :
-    ∀ (V I : Type) [Finite V] [DecidableEq V] [Fintype I] (L : I → Finset V),
+    ∀ {V I : Type} [Finite V] [DecidableEq V] [Fintype I] {L : I → Finset V},
       (∀ i, (L i).card = r) →
       (∀ v, ((univ.filter (fun i => v ∈ L i)).card : ℝ) ≤ Δ) →
       (∀ v w, v ≠ w →
         ((univ.filter (fun i => v ∈ L i ∧ w ∈ L i)).card : ℝ) ≤ Δ ^ (1 - δ)) →
       (Fintype.card I : ℝ) ≤ Real.exp (Δ ^ ((δ / (50 * (r + 1) ^ 2)) ^ 2)) →
-      ∀ (J : Type) [Fintype J] (S : J → Finset V) (η : ℝ),
+      ∀ {J : Type} [Fintype J] {S : J → Finset V} {η : ℝ},
       (∀ j, ∀ v ∈ S j,
         (1 - η) * Δ ≤ ((univ.filter (fun i => v ∈ L i)).card : ℝ)) →
       (Fintype.card J : ℝ) ≤ Real.exp (Δ ^ ((δ / (50 * (r + 1) ^ 2)) ^ 2)) →
@@ -233,12 +233,12 @@ theorem exists_matching_of_repeated_edges
       _ = ∑ _v ∈ T j, (1 - η) * Δ := by simp [T, mul_comm]
       _ ≤ _ := sum_le_sum (fun v hv => htagmin j v hv)
   obtain ⟨M, hMH, hM, hleave⟩ :=
-    exists_matching_with_local_leave_bound δ hδ0 hδ1 (r + 1) (by omega) hΔ (V ⊕ I) (taggedCopies L)
+    exists_matching_with_local_leave_bound hδ0 hδ1 (by omega) hΔ
       (taggedCopies_uniform huni) htagmax htagcode (by simpa using hcard)
-      J T η htagmin (by simpa using hJ) htagmass
+      htagmin (by simpa using hJ) htagmass
   refine ⟨untagMatching L M, untagMatching_subset L M, untagMatching_isMatching L hM, ?_⟩
   intro j
-  rw [untagMatching_leave_card L hMH]
+  rw [untagMatching_leave_card hMH]
   simpa [T] using hleave j
 
 end ExistenceOfSteinerSystems

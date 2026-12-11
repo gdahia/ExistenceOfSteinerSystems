@@ -57,11 +57,11 @@ omit [DecidableEq α] [DecidableEq ι] in
     edgePushLabelEmbedding (α := α) M i none = Sum.inl i := rfl
 
 omit [DecidableEq α] [DecidableEq ι] in
-@[simp] private lemma edgePushLabelEmbedding_some (M : ℕ) (i : ι) (x : Fin M × Finset α) :
+@[simp] private lemma edgePushLabelEmbedding_some {M : ℕ} (i : ι) (x : Fin M × Finset α) :
     edgePushLabelEmbedding M i (some x) = Sum.inr (i, x) := rfl
 
 omit [DecidableEq α] [DecidableEq ι] in
-lemma globalEdgePushSupport_embedding (p : ι → Finset α) (M : ℕ) (i : ι)
+lemma globalEdgePushSupport_embedding (p : ι → Finset α) {M : ℕ} (i : ι)
     (x : EdgePushLabel α M) :
     globalEdgePushSupport p M (edgePushLabelEmbedding M i x) = edgePushSupport M (p i) x := by
   cases x <;> rfl
@@ -72,7 +72,7 @@ lemma globalEdgePushSupport_embedding (p : ι → Finset α) (M : ℕ) (i : ι)
   | Sum.inr x => x.1
 
 omit [DecidableEq α] [DecidableEq ι] in
-@[simp] private lemma edgePushOwner_embedding (M : ℕ) (i : ι) (x : EdgePushLabel α M) :
+@[simp] private lemma edgePushOwner_embedding {M : ℕ} (i : ι) (x : EdgePushLabel α M) :
     edgePushOwner (edgePushLabelEmbedding M i x) = i := by cases x <;> rfl
 
 omit [DecidableEq α] [DecidableEq ι] in
@@ -80,10 +80,10 @@ lemma edgePushOwner_mem_map {M : ℕ} {i : ι} {E : Finset (EdgePushLabel α M)}
     {x : GlobalEdgePushLabel α ι M} (hx : x ∈ E.map (edgePushLabelEmbedding M i)) :
     edgePushOwner x = i := by
   obtain ⟨j, hj, rfl⟩ := mem_map.mp hx
-  exact edgePushOwner_embedding M i j
+  exact edgePushOwner_embedding i j
 
 omit [DecidableEq α] [DecidableEq ι] in
-lemma edgePushLabels_disjoint (M : ℕ) (E : ι → Finset (EdgePushLabel α M)) :
+lemma edgePushLabels_disjoint {M : ℕ} (E : ι → Finset (EdgePushLabel α M)) :
     Pairwise (fun i j => Disjoint ((E i).map (edgePushLabelEmbedding M i))
       ((E j).map (edgePushLabelEmbedding M j))) := by
   intro i j hij
@@ -133,7 +133,7 @@ lemma globalEdgePushReserve_disjoint_input (M : ℕ) (p S : ι → Finset α)
   obtain ⟨i, hi, hxi⟩ := mem_biUnion.mp hx
   exact disjoint_left.mp (edgePushReserve_map_disjoint_input M (S i) (p i) i X) hxi hxX
 
-lemma input_union_untouched {M : ℕ} (I X : Finset ι) (hIX : I ⊆ X) :
+lemma input_union_untouched {M : ℕ} {I X : Finset ι} (hIX : I ⊆ X) :
     (I.map Function.Embedding.inl ∪ (X \ I).map Function.Embedding.inl :
       Finset (GlobalEdgePushLabel α ι M)) = X.map Function.Embedding.inl := by
   rw [← map_union, union_sdiff_of_subset hIX]

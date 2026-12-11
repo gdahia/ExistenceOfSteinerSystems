@@ -28,7 +28,7 @@ open Finset
 
 variable {α ι κ : Type*} [DecidableEq α] [DecidableEq ι] [DecidableEq κ]
 
-lemma filter_biUnion_class_subset (I : Finset κ) (S : κ → Finset ι) (p : ι → κ)
+lemma filter_biUnion_class_subset {I : Finset κ} {S : κ → Finset ι} {p : ι → κ}
     (hS : ∀ e ∈ I, ∀ i ∈ S e, p i = e) (e : κ) :
     ((I.biUnion S).filter (p · = e)) ⊆ S e := by
   intro i hi
@@ -38,8 +38,8 @@ lemma filter_biUnion_class_subset (I : Finset κ) (S : κ → Finset ι) (p : ι
   exact hfe ▸ hif
 
 omit [DecidableEq κ] in
-lemma packet_participation_biUnion_class_le (I : Finset κ)
-    (H : κ → Finset (Finset ι)) (p : ι → κ) (B : ℕ)
+lemma packet_participation_biUnion_class_le {I : Finset κ}
+    {H : κ → Finset (Finset ι)} {p : ι → κ} {B : ℕ}
     (hH : ∀ e ∈ I, ∀ Q ∈ H e, ∀ i ∈ Q, p i = e)
     (hB : ∀ e i, ((H e).filter (i ∈ ·)).card ≤ B) (i : ι) :
     ((I.biUnion H).filter (i ∈ ·)).card ≤ B := by
@@ -52,7 +52,7 @@ lemma packet_participation_biUnion_class_le (I : Finset κ)
   exact (card_le_card hsub).trans (hB (p i) i)
 
 lemma labeled_family_vertex_incidence_le (p : ι → Finset α)
-    (H : Finset (Finset ι)) (E : Finset ι) (B : ℕ)
+    {H : Finset (Finset ι)} {E : Finset ι} {B : ℕ}
     (hsub : ∀ Q ∈ H, Q ⊆ E)
     (hpart : ∀ i ∈ E, (H.filter (i ∈ ·)).card ≤ B) (v : α) :
     (H.filter (fun Q => v ∈ Q.biUnion p)).card ≤ B * labeledPairDegree p E v := by

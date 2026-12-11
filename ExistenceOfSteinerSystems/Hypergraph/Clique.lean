@@ -116,7 +116,7 @@ lemma cliqueHypergraph_codegree {V : Finset α} {k : ℕ} (hk : 2 ≤ k)
 
 /-- Distinct pairs have codegree at most the number of cliques containing a fixed triple. -/
 lemma cliqueHypergraph_codegree_le (V : Finset α) {k : ℕ} (hk : 3 ≤ k)
-    (e f : Finset α) (hne : e ≠ f) :
+    {e f : Finset α} (hne : e ≠ f) :
     Pseudorandom.codegree (cliqueHypergraph V k) e f ≤
       (V.card - 3).choose (k - 3) := by
   by_cases he : e ∈ V.powersetCard 2

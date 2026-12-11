@@ -9,6 +9,7 @@ public import ExistenceOfSteinerSystems.FiniteAbsorber.Size
 public import ExistenceOfSteinerSystems.SparseAbsorber.Refiner.Basic
 import ExistenceOfSteinerSystems.SparseAbsorber.Reduction
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Tactic.Lemma
 
 /-!
@@ -77,7 +78,7 @@ and with at most `δ * n ^ 2` pieces. -/
     HasSparsePairRefinersAt k (2 ^ (2 ^ 6 * k ^ 4)) ((δ / 2 ^ (2 ^ 9 * k ^ 4)) ^ (2 ^ 4 * k ^ 2))
       δ n
 
-private lemma sparse_embedding_floor_bounds (n : ℕ) (τ : ℝ) (_hτ : 0 < τ)
+private lemma sparse_embedding_floor_bounds {n : ℕ} {τ : ℝ} (_hτ : 0 < τ)
     (hn : 8 ≤ (n : ℝ)) (hτn : 2 ≤ τ * n) :
     0 < ⌊τ * n⌋₊ ∧ τ * n / 2 ≤ (⌊τ * n⌋₊ : ℝ) ∧
       (n : ℝ) / 8 ≤ (⌊(n : ℝ) / 4⌋₊ : ℝ) := by
@@ -89,7 +90,7 @@ private lemma sparse_embedding_floor_bounds (n : ℕ) (τ : ℝ) (_hτ : 0 < τ)
 
 /-- The degree and space budgets from constants `τ` and `δ = τ / (64 * (M + 1))`, once `τ * n`
 is at least `2` and at least `M`. -/
-private lemma sparse_embedding_budgets_of_constants (C N M : ℕ) {ε τ δ : ℝ} (hτ : 0 < τ)
+private lemma sparse_embedding_budgets_of_constants {C N M : ℕ} {ε τ δ : ℝ} (hτ : 0 < τ)
     (hδ : 0 < δ) (hτε : 4 * τ ≤ ε) (hτspace : 16 * ((C + N : ℕ) + 1 : ℝ) * τ ≤ 1)
     (hδeq : 64 * ((M : ℝ) + 1) * δ = τ) {n : ℕ} (hn8 : 8 ≤ (n : ℝ)) (hτn : 2 ≤ τ * n)
     (hnC : 4 * ((C + N : ℕ) + 2 * (C + N : ℕ) * M + 1 : ℝ) ≤ n) (hMn : (M : ℝ) ≤ τ * n) :
@@ -99,7 +100,7 @@ private lemma sparse_embedding_budgets_of_constants (C N M : ℕ) {ε τ δ : �
       C + Z + N + 2 * (C + N) * (D + T + M + M * D) < n ∧
       ((D + T + M + M * D : ℕ) : ℝ) ≤ ε * n := by
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  obtain ⟨hTpos, hTlow, hZlow⟩ := sparse_embedding_floor_bounds n τ hτ hn8 hτn
+  obtain ⟨hTpos, hTlow, hZlow⟩ := sparse_embedding_floor_bounds hτ hn8 hτn
   let T := ⌊τ * n⌋₊
   let Z := ⌊(n : ℝ) / 4⌋₊
   let D := ⌊δ * n⌋₊
@@ -130,7 +131,7 @@ private lemma sparse_embedding_budgets_of_constants (C N M : ℕ) {ε τ δ : �
 
 /-- Explicit degree and space budgets for the simultaneous embedding theorem at the relative
 degree `ε / (2 ^ 10 * (C + N + 1) * (M + 1))`, once `16 * (C + N + 1) * (M + 8) ≤ ε * n`. -/
-lemma sparse_embedding_budgets (C N M : ℕ) {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1) {n : ℕ}
+lemma sparse_embedding_budgets {C N M : ℕ} {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1) {n : ℕ}
     (hn : 16 * (C + N + 1) * (M + 8) ≤ ε * n) :
     ∃ T Z D : ℕ, 0 < T ∧
       (∀ a : ℕ, (a : ℝ) ≤ ε / (2 ^ 10 * (C + N + 1) * (M + 1)) * n → a ≤ D) ∧
@@ -142,7 +143,7 @@ lemma sparse_embedding_budgets (C N M : ℕ) {ε : ℝ} (hε : 0 < ε) (hε₁ :
   have hτn : (M : ℝ) + 8 ≤ ε / (16 * (C + N + 1)) * n := by
     rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
     linarith
-  apply sparse_embedding_budgets_of_constants C N M (τ := ε / (16 * (C + N + 1))) (by positivity)
+  apply sparse_embedding_budgets_of_constants (τ := ε / (16 * (C + N + 1))) (by positivity)
     (by positivity) _ _ _ _ (by linarith) _ (by linarith)
   · rw [mul_div_assoc', div_le_iff₀ (by positivity)]
     nlinarith
@@ -229,7 +230,7 @@ theorem HasSparsePairRefiners.hasSparseAbsorbers {k : ℕ} (hk : 0 < k)
     grw [← hn]
     exact le_self_pow₀ ((one_le_div hε).2 (hε₁.trans (one_le_pow₀ one_le_two))) (by positivity)
   obtain ⟨T, Z, D, hT, hD, hTZ, hspace, hεbound⟩ := sparse_embedding_budgets
-    (2 ^ (2 ^ 6 * k ^ 4)) N M hε hε₁ (n := n) (by
+    (C := 2 ^ (2 ^ 6 * k ^ 4)) (N := N) (M := M) hε hε₁ (n := n) (by
       simp only [Nat.cast_pow, Nat.cast_ofNat]
       grw [← hεn, ← pow_le_pow_right₀ one_le_two (by grind : 2 ^ 10 * k ^ 4 ≤ 2 ^ 11 * k ^ 4),
         ← hconst]

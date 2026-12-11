@@ -84,7 +84,7 @@ private lemma pE_cyl_single (hq : 0 < q) (S : Finset (Finset V)) (w : Finset V �
   simp
 
 omit [Fintype V] in
-private lemma cylGap_single_le (S : Finset (Finset V)) (w : Finset V → ℝ) (L : ℝ)
+private lemma cylGap_single_le {S : Finset (Finset V)} {w : Finset V → ℝ} {L : ℝ}
     (hL : 0 ≤ L) (hw : ∀ e ∈ S, w e ≤ L) (v : Finset V) :
     cylGap S w (fun e => {e}) v ≤ L := by
   classical
@@ -100,14 +100,13 @@ private lemma cylGap_single_le (S : Finset (Finset V)) (w : Finset V → ℝ) (L
     rw [this, sum_empty]; exact hL
 
 /-- Tail bound for the weight of a color class. -/
-private lemma single_tail (hq : 0 < q) (S : Finset (Finset V)) (w : Finset V → ℝ)
-    (hw0 : ∀ e ∈ S, 0 ≤ w e) (L Wt : ℝ) (hL : 0 < L) (hwL : ∀ e ∈ S, w e ≤ L)
-    (hWt : ∑ e ∈ S, w e ≤ Wt) (j : Fin q) (t : ℝ) (ht : 0 < t) :
+private lemma single_tail (hq : 0 < q) {S : Finset (Finset V)} {w : Finset V → ℝ}
+    (hw0 : ∀ e ∈ S, 0 ≤ w e) {L Wt : ℝ} (hL : 0 < L) (hwL : ∀ e ∈ S, w e ≤ L)
+    (hWt : ∑ e ∈ S, w e ≤ Wt) (j : Fin q) {t : ℝ} (ht : 0 < t) :
     pProb (unif (Finset V) q) (fun f => t ≤ cyl S w (fun e => {e}) j f -
         pE (unif (Finset V) q) (cyl S w (fun e => {e}) j)) ≤
       Real.exp (-(t ^ 2 / (2 * (L * Wt / q + L * t)))) := by
-  refine cyl_upper hq S w hw0 (fun e => {e}) j L Wt hL
-    (cylGap_single_le S w L hL.le hwL) ?_ t ht
+  refine cyl_upper hq hw0 j hL (cylGap_single_le hL.le hwL) ?_ ht
   simpa using hWt
 
 end Single
@@ -115,7 +114,7 @@ end Single
 /-! ## Degrees and codegrees outside the vertex set of `H` -/
 
 omit [Fintype V] in
-private lemma codegree_eq_zero_of_notMem (A H : Finset (Finset V)) (hA : A ⊆ H) {x y : V}
+private lemma codegree_eq_zero_of_notMem {A H : Finset (Finset V)} (hA : A ⊆ H) {x y : V}
     (h : x ∉ H.biUnion id ∨ y ∉ H.biUnion id) : codegree A x y = 0 := by
   unfold codegree
   rw [card_eq_zero, filter_eq_empty_iff]
@@ -128,16 +127,16 @@ private lemma codegree_eq_zero_of_notMem (A H : Finset (Finset V)) (hA : A ⊆ H
 
 /-- A random edge partition is good with positive probability, and an additional bad event
 `Bad` of probability at most `πB` can be avoided at the same time. -/
-private lemma edge_partition_ext {p q : ℕ} (hq : 0 < q) (H : Finset (Finset V))
-    (A : Fin p → Finset (Finset V)) (hA : ∀ i, A i ⊆ H) (D₁ C t₃ t₄ : ℝ) (ht₃ : 0 < t₃)
+private lemma edge_partition_ext {p q : ℕ} (hq : 0 < q) {H : Finset (Finset V)}
+    {A : Fin p → Finset (Finset V)} (hA : ∀ i, A i ⊆ H) {D₁ C t₃ t₄ : ℝ} (ht₃ : 0 < t₃)
     (ht₄ : 0 < t₄) (hdeg : ∀ i x, (degree (A i) x : ℝ) ≤ D₁)
     (hcod : ∀ i x y, x ≠ y → (codegree (A i) x y : ℝ) ≤ C)
-    {ι : Type*} (W : ι → Finset V → ℝ) (K : Finset ι) (η β γ : ℝ) (hη : 0 < η) (hβ : 0 ≤ β)
+    {ι : Type*} {W : ι → Finset V → ℝ} {K : Finset ι} {η β γ : ℝ} (hη : 0 < η) (hβ : 0 ≤ β)
     (hγ : 0 < γ)
     (hW0 : ∀ k ∈ K, ∀ e ∈ H, 0 ≤ W k e) (hWpos : ∀ k ∈ K, 0 < weight (W k) H)
     (hWmax : ∀ k ∈ K, ∀ e ∈ H, W k e ≤ η * weight (W k) H)
     (hWA : ∀ k ∈ K, ∀ i, weight (W k) (A i) ≤ β * weight (W k) H)
-    (Bad : (Finset V → Fin q) → Prop) (πB : ℝ) (hBad : pProb (unif (Finset V) q) Bad ≤ πB)
+    {Bad : (Finset V → Fin q) → Prop} {πB : ℝ} (hBad : pProb (unif (Finset V) q) Bad ≤ πB)
     (hfail : ((H.biUnion id).card * p * q : ℝ) *
         Real.exp (-(t₃ ^ 2 / (2 * (1 * D₁ / q + 1 * t₃)))) +
       ((H.biUnion id).card ^ 2 * p * q : ℝ) *
@@ -150,7 +149,7 @@ private lemma edge_partition_ext {p q : ℕ} (hq : 0 < q) (H : Finset (Finset V)
         γ * weight (W k) H) ∧ ¬ Bad f := by
   classical
   have hqR : (0 : ℝ) < q := by exact_mod_cast hq
-  have hP := unif_isPMF (ι := Finset V) q hq
+  have hP := unif_isPMF (ι := Finset V) hq
   set U := H.biUnion id with hU
   set Sd : Fin p → V → Finset (Finset V) := fun i x => (A i).filter (fun e => x ∈ e)
   set Sc : Fin p → V × V → Finset (Finset V) :=
@@ -189,8 +188,8 @@ private lemma edge_partition_ext {p q : ℕ} (hq : 0 < q) (H : Finset (Finset V)
   have h3 : pProb (unif (Finset V) q) bad3 ≤
       (U.card * p * q : ℝ) * Real.exp (-(t₃ ^ 2 / (2 * (1 * D₁ / q + 1 * t₃)))) := by
     refine (pProb_exists_le hP _ _).trans ?_
-    refine (sum_le_sum fun a _ => single_tail hq (Sd a.2.1 a.1) (fun _ => 1)
-      (fun _ _ => zero_le_one) 1 D₁ one_pos (fun _ _ => le_rfl) ?_ a.2.2 t₃ ht₃).trans
+    refine (sum_le_sum fun a _ => single_tail hq (S := Sd a.2.1 a.1) (w := fun _ => 1)
+      (fun _ _ => zero_le_one) (Wt := D₁) one_pos (fun _ _ => le_rfl) ?_ a.2.2 ht₃).trans
       (le_of_eq ?_)
     · have := hdeg a.2.1 a.1
       unfold degree at this
@@ -200,8 +199,8 @@ private lemma edge_partition_ext {p q : ℕ} (hq : 0 < q) (H : Finset (Finset V)
   have h4 : pProb (unif (Finset V) q) bad4 ≤
       (U.card ^ 2 * p * q : ℝ) * Real.exp (-(t₄ ^ 2 / (2 * (1 * C / q + 1 * t₄)))) := by
     refine (pProb_exists_le hP _ _).trans ?_
-    refine (sum_le_sum fun a ha => single_tail hq (Sc a.2.1 a.1) (fun _ => 1)
-      (fun _ _ => zero_le_one) 1 C one_pos (fun _ _ => le_rfl) ?_ a.2.2 t₄ ht₄).trans ?_
+    refine (sum_le_sum fun a ha => single_tail hq (S := Sc a.2.1 a.1) (w := fun _ => 1)
+      (fun _ _ => zero_le_one) (Wt := C) one_pos (fun _ _ => le_rfl) ?_ a.2.2 ht₄).trans ?_
     · have hne : a.1.1 ≠ a.1.2 := (mem_filter.mp (mem_product.mp ha).1).2
       have := hcod a.2.1 a.1.1 a.1.2 hne
       unfold codegree at this
@@ -226,9 +225,9 @@ private lemma edge_partition_ext {p q : ℕ} (hq : 0 < q) (H : Finset (Finset V)
     · have hk := (mem_product.mp ha).1
       set ω := weight (W a.1) H
       have hω := hWpos a.1 hk
-      have h := single_tail hq (A a.2.1) (W a.1) (fun e he => hW0 a.1 hk e (hA _ he))
-        (η * ω) (β * ω) (by positivity) (fun e he => hWmax a.1 hk e (hA _ he))
-        (hWA a.1 hk a.2.1) a.2.2 (γ * ω) (by positivity)
+      have h := single_tail hq (fun e he => hW0 a.1 hk e (hA _ he))
+        (L := η * ω) (Wt := β * ω) (by positivity) (fun e he => hWmax a.1 hk e (hA _ he))
+        (hWA a.1 hk a.2.1) a.2.2 (t := γ * ω) (by positivity)
       refine h.trans (le_of_eq ?_)
       have : 0 < β + γ * q := by positivity
       have hω0 : ω ≠ 0 := hω.ne'
@@ -259,7 +258,7 @@ private lemma edge_partition_ext {p q : ℕ} (hq : 0 < q) (H : Finset (Finset V)
       have : (degree (A i) x : ℝ) * (1 / q) ≤ D₁ / q := by
         rw [mul_one_div]; exact div_le_div_of_nonneg_right hd hqR.le
       linarith
-    · rw [degree_eq_zero_of_notMem_biUnion _ H ((cls_subset A f i j).trans (hA i)) hx]
+    · rw [degree_eq_zero_of_notMem_biUnion ((cls_subset A f i j).trans (hA i)) hx]
       have : 0 ≤ D₁ := le_trans (by positivity) (hdeg i x)
       simp only [Nat.cast_zero]
       positivity
@@ -278,7 +277,7 @@ private lemma edge_partition_ext {p q : ℕ} (hq : 0 < q) (H : Finset (Finset V)
         rw [mul_one_div]; exact div_le_div_of_nonneg_right hd hqR.le
       linarith
     · rw [not_and_or] at hU2
-      rw [codegree_eq_zero_of_notMem _ H ((cls_subset A f i j).trans (hA i)) hU2]
+      rw [codegree_eq_zero_of_notMem ((cls_subset A f i j).trans (hA i)) hU2]
       have : 0 ≤ C := le_trans (by positivity) (hcod i x y hxy)
       simp only [Nat.cast_zero]
       positivity
@@ -295,11 +294,11 @@ private lemma edge_partition_ext {p q : ℕ} (hq : 0 < q) (H : Finset (Finset V)
 
 omit [Fintype V] in
 /-- A random edge partition is good with positive probability. -/
-lemma edge_partition [Finite V] {p q : ℕ} (hq : 0 < q) (H : Finset (Finset V))
-    (A : Fin p → Finset (Finset V)) (hA : ∀ i, A i ⊆ H) (D₁ C t₃ t₄ : ℝ) (ht₃ : 0 < t₃)
+lemma edge_partition [Finite V] {p q : ℕ} (hq : 0 < q) {H : Finset (Finset V)}
+    {A : Fin p → Finset (Finset V)} (hA : ∀ i, A i ⊆ H) {D₁ C t₃ t₄ : ℝ} (ht₃ : 0 < t₃)
     (ht₄ : 0 < t₄) (hdeg : ∀ i x, (degree (A i) x : ℝ) ≤ D₁)
     (hcod : ∀ i x y, x ≠ y → (codegree (A i) x y : ℝ) ≤ C)
-    {ι : Type*} (W : ι → Finset V → ℝ) (K : Finset ι) (η β γ : ℝ) (hη : 0 < η) (hβ : 0 ≤ β)
+    {ι : Type*} {W : ι → Finset V → ℝ} {K : Finset ι} {η β γ : ℝ} (hη : 0 < η) (hβ : 0 ≤ β)
     (hγ : 0 < γ)
     (hW0 : ∀ k ∈ K, ∀ e ∈ H, 0 ≤ W k e) (hWpos : ∀ k ∈ K, 0 < weight (W k) H)
     (hWmax : ∀ k ∈ K, ∀ e ∈ H, W k e ≤ η * weight (W k) H)
@@ -315,8 +314,8 @@ lemma edge_partition [Finite V] {p q : ℕ} (hq : 0 < q) (H : Finset (Finset V))
       ∀ k ∈ K, ∀ i j, weight (W k) (cls A f i j) ≤ β * weight (W k) H / q +
         γ * weight (W k) H := by
   have := Fintype.ofFinite V
-  obtain ⟨f, h1, h2, h3, -⟩ := edge_partition_ext hq H A hA D₁ C t₃ t₄ ht₃ ht₄ hdeg hcod W K
-    η β γ hη hβ hγ hW0 hWpos hWmax hWA (fun _ => False) 0 (by unfold pProb pE; simp)
+  obtain ⟨f, h1, h2, h3, -⟩ := edge_partition_ext hq hA ht₃ ht₄ hdeg hcod
+    hη hβ hγ hW0 hWpos hWmax hWA (Bad := fun _ => False) (πB := 0) (by unfold pProb pE; simp)
     (by linarith)
   exact ⟨f, h1, h2, h3⟩
 

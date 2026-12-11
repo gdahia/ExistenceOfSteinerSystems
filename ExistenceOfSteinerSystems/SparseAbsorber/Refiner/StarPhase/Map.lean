@@ -38,13 +38,13 @@ variable {α β γ ι : Type} [DecidableEq α] [DecidableEq β]
 
 lemma IsLabeledStarRefiner.map_vertices {k : ℕ} {p : ι → Finset α}
     {R X Y : Finset ι} {H : Finset (Finset ι)}
-    (h : IsLabeledStarRefiner k p R X Y H) (f : α → β)
+    (h : IsLabeledStarRefiner k p R X Y H) {f : α → β}
     (hf : ∀ i ∈ X ∪ R, Set.InjOn f (p i)) :
     IsLabeledStarRefiner k (fun i => (p i).image f) R X Y H := by
   refine ⟨h.disjoint, h.remainder_subset, ?_, ?_, h.subset, h.refine⟩
-  · exact h.reserve_divisible.map_vertices f (fun i hi => hf i (mem_union_right _ hi))
+  · exact h.reserve_divisible.map_vertices (fun i hi => hf i (mem_union_right _ hi))
   · intro Q hQ
-    exact (h.divisible Q hQ).map_vertices f (fun i hi => hf i (h.subset Q hQ hi))
+    exact (h.divisible hQ).map_vertices (fun i hi => hf i (h.subset hQ hi))
 
 /-- Extend a leaf placement by one center outside its image. -/
 @[expose] def starVertexMap (c : α) (f : β → α) : Option β → α
@@ -52,7 +52,7 @@ lemma IsLabeledStarRefiner.map_vertices {k : ℕ} {p : ι → Finset α}
   | some v => f v
 
 omit [DecidableEq α] in
-private lemma starVertexMap_injOn (c : α) (f : β → α) (S : Finset β)
+private lemma starVertexMap_injOn {c : α} {f : β → α} {S : Finset β}
     (hf : Set.InjOn f S) (hc : ∀ v ∈ S, f v ≠ c) :
     Set.InjOn (starVertexMap c f) (↑(insert none (S.map ⟨some, Option.some_injective β⟩)) : Set
       (Option β)) := by
@@ -80,7 +80,7 @@ private lemma localStarSupport_subset_piece_vertices {M : ℕ} {T : Finset β}
   | none => exact mem_insert_self _ _
   | some v =>
     apply mem_insert_of_mem
-    exact mem_map.mpr ⟨v, (leaf_mem_localStarPiece_vertices M T j v).mp
+    exact mem_map.mpr ⟨v, (leaf_mem_localStarPiece_vertices T j v).mp
       (mem_biUnion.mpr ⟨i, hi, hv⟩), rfl⟩
 
 /-- Every reserve edge lies in the lifted support of one template block. -/
@@ -101,18 +101,18 @@ lemma localStarReserve_support_locality {M : ℕ} {H J : Finset (Finset β)}
 
 omit [DecidableEq α] in
 lemma localStarReserve_injOn {M : ℕ} {H J : Finset (Finset β)}
-    (hJ : J ⊆ H) (c : α) (f : β → α)
+    (hJ : J ⊆ H) {c : α} {f : β → α}
     (hf : ∀ T ∈ H, Set.InjOn f T) (hc : ∀ v, f v ≠ c)
     {i : LocalStarLabel β M} (hi : i ∈ localStarReserve M H J) :
     Set.InjOn (starVertexMap c f) (localStarSupport M i) := by
   obtain ⟨T, hT, hsub⟩ := localStarReserve_support_locality hJ hi
-  exact (starVertexMap_injOn c f T (hf T hT) (fun v _ => hc v)).mono hsub
+  exact (starVertexMap_injOn (hf T hT) (fun v _ => hc v)).mono hsub
 
 omit [DecidableEq α] in
-lemma localStarInput_injOn (M : ℕ) (c : α) (f : β → α)
+lemma localStarInput_injOn (M : ℕ) {c : α} {f : β → α}
     (hc : ∀ v, f v ≠ c) (v : β) :
     Set.InjOn (starVertexMap c f) (localStarSupport M (Sum.inl v)) := by
-  apply (starVertexMap_injOn c f {v} (by
+  apply (starVertexMap_injOn (c := c) (f := f) (S := {v}) (by
     intro a ha b hb _
     simp only [mem_singleton.mp ha, mem_singleton.mp hb]) (by
     intro w _
@@ -122,13 +122,13 @@ lemma localStarInput_injOn (M : ℕ) (c : α) (f : β → α)
 
 /-- The mapped remainder has no center; all of its vertices are mapped leaves. -/
 lemma localStarRemainder_mapped_support {M : ℕ} {H J : Finset (Finset β)}
-    (c : α) (f : β → α) {i : LocalStarLabel β M}
+    {c : α} {f : β → α} {i : LocalStarLabel β M}
     (hi : i ∈ localStarRemainder M H J) {v : α}
     (hv : v ∈ (localStarSupport M i).image (starVertexMap c f)) :
     ∃ w, f w = v := by
   obtain ⟨w, hw, rfl⟩ := mem_image.mp hv
   cases w with
-  | none => exact False.elim ((localStarRemainder_no_center M H J i hi) hw)
+  | none => exact False.elim ((localStarRemainder_no_center hi) hw)
   | some w => exact ⟨w, rfl⟩
 
 end ExistenceOfSteinerSystems

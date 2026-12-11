@@ -56,7 +56,7 @@ omit [DecidableEq β] in
   simp [localStarBase, localStarBaseEmbedding]
 
 omit [DecidableEq β] in
-@[simp] lemma inr_mem_localStarBase (M : ℕ) (G : Finset (Finset β)) (e : Finset β)
+@[simp] lemma inr_mem_localStarBase {M : ℕ} (G : Finset (Finset β)) (e : Finset β)
     (j : Fin (M + 1)) :
     Sum.inr (e, j) ∈ localStarBase M G ↔ e ∈ G ∧ j.val < M := by
   constructor
@@ -106,14 +106,14 @@ private lemma localStarBase_divisible {k M : ℕ} (hMcard : k.choose 2 ∣ M)
       rw [localStarBase_leaf_degree]
       exact dvd_mul_of_dvd_right hMdegree _
 
-lemma localStarPiece_injective (M : ℕ) (j : Fin (M + 1)) :
+lemma localStarPiece_injective {M : ℕ} (j : Fin (M + 1)) :
     Function.Injective (fun T : Finset β => localStarPiece M T j) := by
   intro T U h
   ext v
   have := congrArg (fun E => Sum.inl v ∈ E) h
   simpa using this
 
-lemma inl_mem_localStarPiece_union (M : ℕ) (J : Finset (Finset β))
+lemma inl_mem_localStarPiece_union {M : ℕ} (J : Finset (Finset β))
     (j : Fin (M + 1)) (v : β) :
     Sum.inl v ∈ J.biUnion (fun T => localStarPiece M T j) ↔ v ∈ J.biUnion id := by
   simp only [mem_biUnion, inl_mem_localStarPiece, id_eq]
@@ -126,15 +126,15 @@ private lemma localStarPiece_union_divisible {k M : ℕ} (hk : 2 ≤ k)
       IsLabeledPairDivisible k (localStarSupport M) Q := by
     intro Q hQ
     obtain ⟨T, hT, rfl⟩ := mem_image.mp hQ
-    exact localStarPiece_divisible hk M (hJsize T hT) j
+    exact localStarPiece_divisible hk (hJsize T hT) j
   have hdis : (↑(J.image (fun T => localStarPiece M T j)) :
       Set (Finset (LocalStarLabel β M))).PairwiseDisjoint id := by
     intro Q hQ P hP hQP
     obtain ⟨T, hT, rfl⟩ := mem_image.mp hQ
     obtain ⟨U, hU, rfl⟩ := mem_image.mp hP
     exact localStarPiece_disjoint
-      (hJ T hT U hU (fun h => hQP (congrArg (fun T => localStarPiece M T j) h))) M j j
-  have h := IsLabeledPairDivisible.biUnion _ hdiv hdis
+      (hJ T hT U hU (fun h => hQP (congrArg (fun T => localStarPiece M T j) h))) j j
+  have h := IsLabeledPairDivisible.biUnion hdiv hdis
   simpa only [image_biUnion, Function.comp_def, id_eq] using h
 
 private lemma localStarBase_disjoint_last_pieces (M : ℕ) (G J : Finset (Finset β)) :
@@ -145,8 +145,8 @@ private lemma localStarBase_disjoint_last_pieces (M : ℕ) (G J : Finset (Finset
   cases x with
   | inl v => exact not_inl_mem_localStarBase M G v hx
   | inr e =>
-    have hbase := (inr_mem_localStarBase M G e.1 e.2).mp hx
-    have hlast := (inr_mem_localStarPiece M T (Fin.last M) e.2 e.1).mp hxT
+    have hbase := (inr_mem_localStarBase G e.1 e.2).mp hx
+    have hlast := (inr_mem_localStarPiece T (Fin.last M) e.2 e.1).mp hxT
     rw [hlast.2] at hbase
     exact Nat.lt_irrefl _ hbase.2
 
@@ -170,8 +170,8 @@ lemma inl_mem_localStarReserve (M : ℕ) (H J₀ : Finset (Finset β)) (v : β) 
   simp only [localStarReserve, mem_union, not_inl_mem_localStarBase, false_or,
     inl_mem_localStarPiece_union]
 
-lemma localStarReserve_disjoint_input {M : ℕ} (H J₀ : Finset (Finset β))
-    (X : Finset β) (hX : Disjoint (J₀.biUnion id) X) :
+lemma localStarReserve_disjoint_input {M : ℕ} (H : Finset (Finset β)) {J₀ : Finset (Finset β)}
+    {X : Finset β} (hX : Disjoint (J₀.biUnion id) X) :
     Disjoint (localStarReserve M H J₀) (X.map Function.Embedding.inl) := by
   apply disjoint_left.mpr
   intro x hx hXx
@@ -184,14 +184,14 @@ lemma localStarPiece_subset_reserve {M : ℕ} (hM : 0 < M) {H J₀ : Finset (Fin
   intro x hx
   cases x with
   | inl v =>
-    rcases mem_union.mp (hTX ((inl_mem_localStarPiece M T 0 v).mp hx)) with hvX | hvR
+    rcases mem_union.mp (hTX ((inl_mem_localStarPiece (M := M) T 0 v).mp hx)) with hvX | hvR
     · exact mem_union_left _ (mem_map.mpr ⟨v, hvX, rfl⟩)
     · exact mem_union_right _ ((inl_mem_localStarReserve M H J₀ v).mpr hvR)
   | inr e =>
-    have he := (inr_mem_localStarPiece M T 0 e.2 e.1).mp hx
+    have he := (inr_mem_localStarPiece T 0 e.2 e.1).mp hx
     apply mem_union_right
     apply mem_union_left
-    apply (inr_mem_localStarBase M _ e.1 e.2).mpr
+    apply (inr_mem_localStarBase _ e.1 e.2).mpr
     exact ⟨mem_biUnion.mpr ⟨T, hT, he.1⟩, by simpa [he.2] using hM⟩
 
 end ExistenceOfSteinerSystems

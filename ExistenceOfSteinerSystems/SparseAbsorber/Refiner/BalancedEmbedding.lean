@@ -87,25 +87,25 @@ theorem cyclicRequestMap_load {m N : ℕ} (hN : 0 < N) (n : Fin m → ℕ)
   simpa only [card_range] using card_le_card_of_injOn f hmap hinj
 
 /-- The injective-request specialization of the cyclic load bound. -/
-theorem cyclicRequestEmbedding_load {m N : ℕ} (hN : 0 < N) (n : Fin m → ℕ)
+theorem cyclicRequestEmbedding_load {m N : ℕ} (hN : 0 < N) {n : Fin m → ℕ}
     (hn : ∀ i, n i ≤ N) (v : Fin N) :
     ((univ : Finset (Σ i, Fin (n i))).filter
       (fun x => cyclicRequestEmbedding hN n hn x.1 x.2 = v)).card ≤
       (∑ i, n i) / N + 1 := cyclicRequestMap_load hN n v
 
 /-- Simultaneous balanced injections of a finite list of requests. -/
-theorem exists_balanced_request_embeddings {m N : ℕ} (hN : 0 < N) (n : Fin m → ℕ)
+theorem exists_balanced_request_embeddings {m N : ℕ} (hN : 0 < N) {n : Fin m → ℕ}
     (hn : ∀ i, n i ≤ N) :
     ∃ f : ∀ i, Fin (n i) ↪ Fin N, ∀ v,
       ((univ : Finset (Σ i, Fin (n i))).filter (fun x => f x.1 x.2 = v)).card ≤
         (∑ i, n i) / N + 1 :=
-  ⟨cyclicRequestEmbedding hN n hn, cyclicRequestEmbedding_load hN n hn⟩
+  ⟨cyclicRequestEmbedding hN n hn, cyclicRequestEmbedding_load hN hn⟩
 
 /-- Bounded contributions at each requested vertex remain bounded after the
 balanced placement. -/
 private theorem cyclicRequestEmbedding_weighted_load {m N : ℕ} (hN : 0 < N)
-    (n : Fin m → ℕ) (hn : ∀ i, n i ≤ N) (w : (Σ i, Fin (n i)) → ℕ)
-    (C : ℕ) (hw : ∀ x, w x ≤ C) (v : Fin N) :
+    {n : Fin m → ℕ} (hn : ∀ i, n i ≤ N) {w : (Σ i, Fin (n i)) → ℕ}
+    {C : ℕ} (hw : ∀ x, w x ≤ C) (v : Fin N) :
     (∑ x : Σ i, Fin (n i),
       if cyclicRequestEmbedding hN n hn x.1 x.2 = v then w x else 0) ≤
         C * ((∑ i, n i) / N + 1) := by
@@ -117,7 +117,7 @@ private theorem cyclicRequestEmbedding_weighted_load {m N : ℕ} (hN : 0 < N)
     _ = C * ((univ : Finset (Σ i, Fin (n i))).filter
         (fun x => cyclicRequestEmbedding hN n hn x.1 x.2 = v)).card := by
       simp [Nat.mul_comm]
-    _ ≤ _ := Nat.mul_le_mul_left C (cyclicRequestEmbedding_load hN n hn v)
+    _ ≤ _ := Nat.mul_le_mul_left C (cyclicRequestEmbedding_load hN hn v)
 
 /-- Even a long request is mapped injectively on every window of at most one
 pool length. This is enough for the two-bin matching windows. -/

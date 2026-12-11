@@ -69,7 +69,7 @@ private lemma IsLabeledPairDivisible.sdiff {k : ℕ} {p : ι → Finset α} {E F
     exact Nat.dvd_sub (hE.2 v) (hF.2 v)
 
 lemma IsLabeledPairDivisible.biUnion {k : ℕ} {p : ι → Finset α}
-    (J : Finset (Finset ι)) (hJ : ∀ Q ∈ J, IsLabeledPairDivisible k p Q)
+    {J : Finset (Finset ι)} (hJ : ∀ Q ∈ J, IsLabeledPairDivisible k p Q)
     (hdisj : (J : Set (Finset ι)).PairwiseDisjoint id) :
     IsLabeledPairDivisible k p (J.biUnion id) := by
   induction J using Finset.induction_on with
@@ -91,9 +91,9 @@ structure IsLabeledPairRefinerWithRemainder (k : ℕ) (p : ι → Finset α)
   disjoint : Disjoint R X
   remainder_subset : Y ⊆ X ∪ R
   reserve_divisible : IsLabeledPairDivisible k p R
-  divisible : ∀ Q ∈ H, IsLabeledPairDivisible k p Q
-  subset : ∀ Q ∈ H, Q ⊆ X ∪ R
-  refine : ∀ L ⊆ X, IsLabeledPairDivisible k p L →
+  divisible : ∀ ⦃Q⦄, Q ∈ H → IsLabeledPairDivisible k p Q
+  subset : ∀ ⦃Q⦄, Q ∈ H → Q ⊆ X ∪ R
+  refine : ∀ ⦃L⦄, L ⊆ X → IsLabeledPairDivisible k p L →
     ∃ J ⊆ H, (J : Set (Finset ι)).PairwiseDisjoint id ∧
       J.biUnion id ⊆ L ∪ R ∧ (L ∪ R) \ J.biUnion id ⊆ Y
 
@@ -107,7 +107,7 @@ lemma IsLabeledPairRefinerWithRemainder.leftover_divisible
     (hJsub : J.biUnion id ⊆ L ∪ R) :
     IsLabeledPairDivisible k p ((L ∪ R) \ J.biUnion id) := by
   exact (hL.union h.reserve_divisible (h.disjoint.symm.mono_left hLX)).sdiff
-    (IsLabeledPairDivisible.biUnion J (fun Q hQ => h.divisible Q (hJH hQ)) hJdisj) hJsub
+    (IsLabeledPairDivisible.biUnion (fun Q hQ => h.divisible (hJH hQ)) hJdisj) hJsub
 
 /-- Compose two stages, applying the second one to the first leftover. -/
 theorem IsLabeledPairRefinerWithRemainder.trans
@@ -130,20 +130,20 @@ theorem IsLabeledPairRefinerWithRemainder.trans
   · exact disjoint_union_left.mpr ⟨h₁.disjoint, hnew.mono_right subset_union_left⟩
   · intro Q hQ
     rcases mem_union.mp hQ with hQ | hQ
-    · exact h₁.divisible Q hQ
-    · exact h₂.divisible Q hQ
+    · exact h₁.divisible hQ
+    · exact h₂.divisible hQ
   · intro Q hQ e he
     rcases mem_union.mp hQ with hQ | hQ
-    · have := h₁.subset Q hQ he
+    · have := h₁.subset hQ he
       simp only [mem_union] at *
       tauto
-    · exact hsub₂ (h₂.subset Q hQ he)
+    · exact hsub₂ (h₂.subset hQ he)
   · intro L hLX hL
-    obtain ⟨J₁, hJ₁, hd₁, hsub₁, hrem₁⟩ := h₁.refine L hLX hL
+    obtain ⟨J₁, hJ₁, hd₁, hsub₁, hrem₁⟩ := h₁.refine hLX hL
     let L₁ := (L ∪ R₁) \ J₁.biUnion id
     have hL₁ : IsLabeledPairDivisible k p L₁ :=
       h₁.leftover_divisible hLX hL hJ₁ hd₁ hsub₁
-    obtain ⟨J₂, hJ₂, hd₂, hsub₂', hrem₂⟩ := h₂.refine L₁ hrem₁ hL₁
+    obtain ⟨J₂, hJ₂, hd₂, hsub₂', hrem₂⟩ := h₂.refine hrem₁ hL₁
     have hcross : Disjoint (J₁.biUnion id) (J₂.biUnion id) := by
       apply disjoint_left.mpr
       intro e he₁ he₂
@@ -191,7 +191,7 @@ private lemma IsLabeledPairRefinerWithRemainder.toRefiner
     IsLabeledPairRefiner k p R X H := by
   refine ⟨h.disjoint, h.divisible, h.subset, ?_⟩
   intro L hLX hL
-  obtain ⟨J, hJ, hd, hsub, hrem⟩ := h.refine L hLX hL
+  obtain ⟨J, hJ, hd, hsub, hrem⟩ := h.refine hLX hL
   refine ⟨J, hJ, hd, ?_⟩
   rw [union_comm]
   apply subset_antisymm hsub

@@ -89,7 +89,7 @@ private lemma awaySupport_subtractFourCycle (w : Sym2 α → ℤ) (a c : α) {i 
         simp [edgeVector, hij]
       · simp [edgeVector, he, ha, hc]
 
-private lemma card_awaySupport_subtractFourCycle_lt (w : Sym2 α → ℤ) (a c : α) {i j : α}
+private lemma card_awaySupport_subtractFourCycle_lt {w : Sym2 α → ℤ} {a c : α} {i j : α}
     (hij : i ≠ j) (he : s(i, j) ∈ awaySupport a c w) :
     (awaySupport a c (subtractFourCycle w a c i j)).card < (awaySupport a c w).card := by
   rw [awaySupport_subtractFourCycle w a c hij, card_erase_of_mem he]
@@ -105,7 +105,7 @@ private lemma apply_mk_eq_zero_of_awaySupport_eq_empty {w : Sym2 α → ℤ} {a 
 
 /-- The subtraction removes the absolute weight of the selected edge from the edges avoiding the
 two fixed vertices, and leaves the other such edges unchanged. -/
-private lemma sum_natAbs_awaySupport_subtractFourCycle (w : Sym2 α → ℤ) (a c : α) {i j : α}
+private lemma sum_natAbs_awaySupport_subtractFourCycle {w : Sym2 α → ℤ} {a c : α} {i j : α}
     (hij : i ≠ j) (he : s(i, j) ∈ awaySupport a c w) :
     ∑ e ∈ awaySupport a c (subtractFourCycle w a c i j), (subtractFourCycle w a c i j e).natAbs +
       (w s(i, j)).natAbs = ∑ e ∈ awaySupport a c w, (w e).natAbs := by
@@ -131,7 +131,7 @@ private lemma totalAbsEdgeWeight_subtractFourCycle_le (w : Sym2 α → ℤ) (a c
 subtraction is paid for by the absolute weight of the edge it removes. -/
 private lemma hasBoundedCliqueCombination_of_edgeDegree_eq_zero_of_distinct {q : ℕ}
     (hq : 2 ≤ q) (hcard : q + 2 ≤ Fintype.card α) {a c j : α} (hac : a ≠ c) (hja : j ≠ a)
-    (hjc : j ≠ c) (w : Sym2 α → ℤ) (hdiag : ∀ v, w s(v, v) = 0)
+    (hjc : j ≠ c) {w : Sym2 α → ℤ} (hdiag : ∀ v, w s(v, v) = 0)
     (hdegree : ∀ v, edgeDegree w v = 0) :
     HasBoundedCliqueCombination q
       (4 * (totalAbsEdgeWeight w + 5 * ∑ e ∈ awaySupport a c w, (w e).natAbs)) w := by
@@ -147,17 +147,17 @@ private lemma hasBoundedCliqueCombination_of_edgeDegree_eq_zero_of_distinct {q :
         grind
       have hik : i ≠ k := by grind [List.nodup_cons]
       have hrem := ih (awaySupport a c (subtractFourCycle w a c i k)).card
-        (hn ▸ card_awaySupport_subtractFourCycle_lt w a c hik he) (subtractFourCycle w a c i k)
+        (hn ▸ card_awaySupport_subtractFourCycle_lt hik he) (w := subtractFourCycle w a c i k)
         (by simp [subtractFourCycle_diag, hdiag])
         (by simp [edgeDegree_subtractFourCycle w hdistinct, hdegree]) rfl
       have hcycle := (hasBoundedCliqueCombination_fourCycleVector hq hcard hdistinct).smul
         (w s(i, k))
       have h := (hrem.add hcycle).mono (M' := 4 * (totalAbsEdgeWeight w +
           5 * ∑ e ∈ awaySupport a c w, (w e).natAbs))
-        (by grind [sum_natAbs_awaySupport_subtractFourCycle w a c hik he,
+        (by grind [sum_natAbs_awaySupport_subtractFourCycle hik he,
           totalAbsEdgeWeight_subtractFourCycle_le w a c i k])
       rwa [subtractFourCycle, sub_add_cancel] at h
-    · apply (hasBoundedCliqueCombination_of_edgeDegree_eq_zero_of_supported_on_pair hq hcard w
+    · apply (hasBoundedCliqueCombination_of_edgeDegree_eq_zero_of_supported_on_pair hq hcard
         hac hja hjc hdiag hdegree ?_).mono
       · grind [sum_natAbs_apply_mk_le w a]
       intro x y hxa hxc hya hyc
@@ -167,14 +167,14 @@ private lemma hasBoundedCliqueCombination_of_edgeDegree_eq_zero_of_distinct {q :
 /-- Every loop-free integer vector of zero degrees is a combination of at most
 `24 * totalAbsEdgeWeight w` cliques. -/
 lemma hasBoundedCliqueCombination_of_edgeDegree_eq_zero {q : ℕ} (hq : 2 ≤ q)
-    (hcard : q + 2 ≤ Fintype.card α) (w : Sym2 α → ℤ)
+    (hcard : q + 2 ≤ Fintype.card α) {w : Sym2 α → ℤ}
     (hdiag : ∀ v, w s(v, v) = 0) (hdegree : ∀ v, edgeDegree w v = 0) :
     HasBoundedCliqueCombination q (24 * totalAbsEdgeWeight w) w := by
   obtain ⟨s, _, hs⟩ := exists_subset_card_eq
     (s := (univ : Finset α)) (n := 3) (by simpa using (by grind : 3 ≤ Fintype.card α))
   obtain ⟨a, c, j, hac, haj, hcj, _⟩ := card_eq_three.mp hs
   apply (hasBoundedCliqueCombination_of_edgeDegree_eq_zero_of_distinct hq hcard hac haj.symm
-    hcj.symm w hdiag hdegree).mono
+    hcj.symm hdiag hdegree).mono
   grind [sum_natAbs_le_totalAbsEdgeWeight w (awaySupport a c w)]
 
 end SimpleGraph

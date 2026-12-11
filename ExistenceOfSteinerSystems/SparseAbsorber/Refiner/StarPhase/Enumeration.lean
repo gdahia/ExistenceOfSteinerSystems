@@ -29,7 +29,7 @@ variable {α ι : Type} [DecidableEq α] [DecidableEq ι]
 
 omit [DecidableEq ι] in
 private lemma star_phase_input_count_le {s : ℕ} {m : Fin s → ℕ}
-    (input : StarPhaseInput m ↪ ι) (X : Finset ι)
+    {input : StarPhaseInput m ↪ ι} {X : Finset ι}
     (hinput : ∀ i j, input ⟨i, j⟩ ∈ X) : ∑ i, m i ≤ X.card := by
   have hsub : univ.map input ⊆ X := by
     intro e he
@@ -39,8 +39,8 @@ private lemma star_phase_input_count_le {s : ℕ} {m : Fin s → ℕ}
 
 omit [DecidableEq ι] in
 private lemma star_phase_old_load_le {s : ℕ} {m : Fin s → ℕ}
-    (input : StarPhaseInput m ↪ ι) (p : ι → Finset α) (U : Finset α)
-    (E : Finset ι) (old : ∀ i, Fin (m i) → U)
+    {input : StarPhaseInput m ↪ ι} {p : ι → Finset α} {U : Finset α}
+    {E : Finset ι} {old : ∀ i, Fin (m i) → U}
     (hinput : ∀ i j, input ⟨i, j⟩ ∈ E)
     (hold : ∀ i j, (old i j : α) ∈ p (input ⟨i, j⟩)) (v : α) :
     (∑ i, (univ.filter (fun j => (old i j : α) = v)).card) ≤ labeledPairDegree p E v := by
@@ -61,7 +61,8 @@ private lemma star_phase_old_load_le {s : ℕ} {m : Fin s → ℕ}
 
 /-- Separate edges contained in `U ∪ W` from stars centered outside this union.
 Every input edge meets `U`, so its center outside `U` is unique. -/
-theorem exists_star_phase_enumeration (p : ι → Finset α) (X : Finset ι) (U W : Finset α)
+theorem exists_star_phase_enumeration {p : ι → Finset α} {X : Finset ι} {U : Finset α}
+    (W : Finset α)
     (hX : ∀ e ∈ X, (p e).card = 2) (hmeet : ∀ e ∈ X, ∃ v ∈ p e, v ∈ U) :
     ∃ s : ℕ, ∃ m : Fin s → ℕ, ∃ c : Fin s ↪ α,
     ∃ input : StarPhaseInput m ↪ ι, ∃ old : ∀ i, Fin (m i) → U, ∃ B : Finset ι,
@@ -81,7 +82,7 @@ theorem exists_star_phase_enumeration (p : ι → Finset α) (X : Finset ι) (U 
   classical
   let C := (X.biUnion p) \ (U ∪ W)
   let c : Fin C.card ↪ α := starEnumerationEmbedding C
-  have hc (i : Fin C.card) : c i ∈ C := starEnumerationEmbedding_mem C i
+  have hc (i : Fin C.card) : c i ∈ C := starEnumerationEmbedding_mem i
   have hcnot (i : Fin C.card) : c i ∉ U ∪ W := (mem_sdiff.mp (hc i)).2
   have hcU (i : Fin C.card) : c i ∉ U := fun hi => hcnot i (mem_union_left _ hi)
   let F : Fin C.card → Finset ι := fun i => X.filter (fun e => c i ∈ p e)
@@ -95,7 +96,7 @@ theorem exists_star_phase_enumeration (p : ι → Finset α) (X : Finset ι) (U 
       hcj (hcU j) (hmeet e heX)))
   let input := starFiberEnumeration F hF
   have hinputF (i : Fin C.card) (j : Fin (F i).card) : input ⟨i, j⟩ ∈ F i :=
-    starEnumerationEmbedding_mem (F i) j
+    starEnumerationEmbedding_mem j
   have hinputX (i : Fin C.card) (j : Fin (F i).card) : input ⟨i, j⟩ ∈ X :=
     (mem_filter.mp (hinputF i j)).1
   have hinputc (i : Fin C.card) (j : Fin (F i).card) : c i ∈ p (input ⟨i, j⟩) :=
@@ -107,7 +108,7 @@ theorem exists_star_phase_enumeration (p : ι → Finset α) (X : Finset ι) (U 
   choose old hold using hother
   let B := X.filter (fun e => p e ⊆ U ∪ W)
   have hfiber (i : Fin C.card) : starPhaseInputFiber input i = F i :=
-    starFiberEnumeration_fiber F hF i
+    starFiberEnumeration_fiber hF i
   have hpartition : X = B ∪ univ.biUnion (starPhaseInputFiber input) := by
     ext e
     constructor
@@ -116,7 +117,7 @@ theorem exists_star_phase_enumeration (p : ι → Finset α) (X : Finset ι) (U 
       · exact mem_union_left _ (mem_filter.mpr ⟨heX, heB⟩)
       · obtain ⟨v, hve, hvout⟩ := not_subset.mp heB
         have hvC : v ∈ C := mem_sdiff.mpr ⟨mem_biUnion.mpr ⟨e, heX, hve⟩, hvout⟩
-        obtain ⟨i, hi⟩ := starEnumerationEmbedding_surj C hvC
+        obtain ⟨i, hi⟩ := starEnumerationEmbedding_surj hvC
         apply mem_union_right
         apply mem_biUnion.mpr
         refine ⟨i, mem_univ _, ?_⟩
@@ -136,7 +137,7 @@ theorem exists_star_phase_enumeration (p : ι → Finset α) (X : Finset ι) (U 
     exact hcnot i ((mem_filter.mp heB).2 (mem_filter.mp hei).2)
   refine ⟨C.card, fun i => (F i).card, c, input, old, B, hcnot, hold,
     filter_subset _ _, ?_, hpartition, hdisj, ?_, ?_,
-    star_phase_input_count_le input X hinputX, ?_, ?_, ?_⟩
+    star_phase_input_count_le hinputX, ?_, ?_, ?_⟩
   · intro i
     rw [hfiber]
     exact filter_subset _ _
@@ -147,7 +148,7 @@ theorem exists_star_phase_enumeration (p : ι → Finset α) (X : Finset ι) (U 
   · intro i
     rfl
   · intro v
-    exact star_phase_old_load_le input p U X old hinputX
+    exact star_phase_old_load_le hinputX
       (fun i j => by rw [hold]; exact mem_insert_of_mem (mem_singleton_self _)) v
   · intro i
     exact (mem_sdiff.mp (hc i)).1

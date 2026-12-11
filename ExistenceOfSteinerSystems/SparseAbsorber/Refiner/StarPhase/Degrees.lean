@@ -58,7 +58,7 @@ private lemma localStarReserve_subset_all_copies {M : ℕ} {H J : Finset (Finset
   · obtain ⟨⟨e, j⟩, hej, rfl⟩ := mem_map.mp hi
     obtain ⟨T, hT, heT⟩ := mem_biUnion.mp (mem_product.mp hej).1
     refine mem_biUnion.mpr ⟨T, hT, mem_biUnion.mpr ⟨j.castSucc, mem_univ _, ?_⟩⟩
-    exact (inr_mem_localStarPiece M T j.castSucc j.castSucc e).mpr ⟨heT, rfl⟩
+    exact (inr_mem_localStarPiece T j.castSucc j.castSucc e).mpr ⟨heT, rfl⟩
   · obtain ⟨T, hT, hiT⟩ := mem_biUnion.mp hi
     exact mem_biUnion.mpr ⟨T, hJ hT, mem_biUnion.mpr ⟨Fin.last M, mem_univ _, hiT⟩⟩
 
@@ -104,7 +104,7 @@ lemma localStarReserve_leaf_degree_le {M q : ℕ} {H J : Finset (Finset β)}
 private lemma localStarFamily_inl_degree (M : ℕ) (H : Finset (Finset β)) (v : β) :
     degree (localStarFamily M H) (Sum.inl v) = degree H v := by
   unfold degree localStarFamily
-  rw [filter_image, card_image_of_injective _ (localStarPiece_injective M 0)]
+  rw [filter_image, card_image_of_injective _ (localStarPiece_injective (M := M) 0)]
   simp only [inl_mem_localStarPiece]
 
 lemma localStarFamily_label_degree_le {M D : ℕ} {H : Finset (Finset β)}
@@ -121,14 +121,14 @@ lemma localStarFamily_label_degree_le {M D : ℕ} {H : Finset (Finset β)}
       intro Q hQ
       obtain ⟨hQH, heQ⟩ := mem_filter.mp hQ
       obtain ⟨T, hT, rfl⟩ := mem_image.mp hQH
-      have heT := (inr_mem_localStarPiece M T 0 e.2 e.1).mp heQ
+      have heT := (inr_mem_localStarPiece T 0 e.2 e.1).mp heQ
       exact mem_filter.mpr ⟨mem_image.mpr ⟨T, hT, rfl⟩,
-        (inl_mem_localStarPiece M T 0 v).mpr ((mem_powersetCard.mp heT.1).1 hv)⟩
+        (inl_mem_localStarPiece (M := M) T 0 v).mpr ((mem_powersetCard.mp heT.1).1 hv)⟩
     · have hz : degree (localStarFamily M H) (Sum.inr e) = 0 := by
         apply degree_family_eq_zero
         intro Q hQ heQ
         obtain ⟨T, _, rfl⟩ := mem_image.mp hQ
-        exact he (mem_powersetCard.mp ((inr_mem_localStarPiece M T 0 e.2 e.1).mp heQ).1).2
+        exact he (mem_powersetCard.mp ((inr_mem_localStarPiece T 0 e.2 e.1).mp heQ).1).2
       rw [hz]
       exact Nat.zero_le _
 
@@ -149,7 +149,7 @@ lemma localStarFamily_participation {k M D : ℕ} (hk : 2 ≤ k)
     intro i hi _
     obtain ⟨hiX, hiY⟩ := mem_inter.mp hi
     obtain ⟨v, _, rfl⟩ := mem_map.mp hiX
-    exact localStarRemainder_no_center M H J _ hiY (by simp)
+    exact localStarRemainder_no_center hiY (by simp)
   · intro i _
     exact (localStarFamily_label_degree_le hD i).trans (le_max_right _ _)
   · intro i _

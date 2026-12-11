@@ -70,7 +70,7 @@ private lemma eq_and_eq_of_affine_eq {u v a d b e : F} (huv : u ≠ v)
 
 omit [DecidableEq F] in
 /-- Interpolation at two distinct coordinates gives an affine function. -/
-private lemma exists_affine_eq (u v y z : F) (huv : u ≠ v) :
+private lemma exists_affine_eq {u v : F} (y z : F) (huv : u ≠ v) :
     ∃ a d : F, a + d * u = y ∧ a + d * v = z := by
   refine ⟨y - (z - y) / (v - u) * u, (z - y) / (v - u), ?_, ?_⟩
   · ring
@@ -87,7 +87,7 @@ lemma isCliqueDecomposition_affineBlocks {x : ι → F} (hx : Function.Injective
     exact isNClique_affineBlock x f a d
   · rintro ⟨i, y⟩ ⟨j, z⟩ hij
     have hixj : x i ≠ x j := hx.ne hij
-    obtain ⟨a, d, ha, hd⟩ := exists_affine_eq (x i) (x j) (y - f i) (z - f j) hixj
+    obtain ⟨a, d, ha, hd⟩ := exists_affine_eq (y - f i) (z - f j) hixj
     refine ⟨affineBlock x f a d, ⟨⟨a, d, rfl⟩, ?_, ?_⟩, ?_⟩
     · rw [mem_affineBlock]
       linear_combination -ha

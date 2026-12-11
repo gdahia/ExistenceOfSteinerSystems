@@ -33,13 +33,13 @@ namespace ExistenceOfSteinerSystems
 open Finset
 
 private lemma labeled_pair_card_le_real_degree {α ι : Type*}
-    [DecidableEq α] (p : ι → Finset α)
-    (X : Finset ι) (S : Finset α) (d : ℝ)
+    [DecidableEq α] {p : ι → Finset α}
+    {X : Finset ι} {S : Finset α} {d : ℝ}
     (hs : ∀ i ∈ X, p i ∈ S.powersetCard 2)
     (hd : ∀ v ∈ S, (labeledPairDegree p X v : ℝ) ≤ d) :
     (X.card : ℝ) ≤ S.card * d := by
   have hsum : (X.card : ℝ) * 2 = ∑ v ∈ S, (labeledPairDegree p X v : ℝ) := by
-    exact_mod_cast (sum_labeled_pair_degrees p X S hs).symm
+    exact_mod_cast (sum_labeled_pair_degrees hs).symm
   have hle : (∑ v ∈ S, (labeledPairDegree p X v : ℝ)) ≤ S.card * d := by
     calc
       _ ≤ ∑ _v ∈ S, d := sum_le_sum hd
@@ -58,7 +58,7 @@ private lemma multiplicityPacketSize_mul_choose_le {k : ℕ} (hk : 3 ≤ k) :
   have hchoose : (8 * k + 8).choose 2 = (4 * k + 4) * (8 * k + 7) := by
     rw [Nat.choose_two_right, (by omega : 8 * k + 8 - 1 = 8 * k + 7)]
     exact Nat.div_eq_of_eq_mul_left (by norm_num) (by ring)
-  grw [hchoose, multiplicityPacketSize_le k hk]
+  grw [hchoose, multiplicityPacketSize_le hk]
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ k)
   simp only [Nat.add_sub_cancel]
   nlinarith [Nat.zero_le j, pow_pos (by omega : 0 < j) 4]
@@ -99,7 +99,7 @@ private lemma refinerPotential_weakRefinementConstant_le {k n d : ℕ} {ρ η : 
     nlinarith [Nat.cast_nonneg (α := ℝ) n]
   have hC₂ : C + 2 ≤ 2 ^ (8 * k ^ 2) := weakRefinementConstant_add_two_le hk
   have hq : q + 1 ≤ 2 ^ k ^ 2 := by
-    have hq₀ : q ≤ k * (k - 1) := multiplicityPacketSize_le k hk
+    have hq₀ : q ≤ k * (k - 1) := multiplicityPacketSize_le hk
     grw [hq₀, ← (Nat.lt_two_pow_self : k ^ 2 < 2 ^ k ^ 2)]
     obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ k)
     simp only [Nat.add_sub_cancel]
@@ -233,12 +233,12 @@ private lemma HasWeakPairRefineDown.hasSparseLabeledPairRefinersAt {k n : ℕ} {
       intro f hf
       exact mem_singleton.mpr (mem_filter.mp hf).2
     have hle := card_le_card hsub
-    have hpos := multiplicityPacketSize_pos k hk
+    have hpos := multiplicityPacketSize_pos hk
     change 0 < q at hpos
     simpa only [card_singleton] using hle.trans
       (show ({e} : Finset (Finset (Fin n))).card ≤ q by simp only [card_singleton]; omega)
-  obtain ⟨r⟩ := exists_bounded_refinement (weakRefinementConstant_pos k) (by omega) h n (Fin n)
-    (Finset (Fin n)) id X univ d (by simp) (fun e he => hX he) hq hd
+  obtain ⟨r⟩ := exists_bounded_refinement (weakRefinementConstant_pos k) (by omega) h (s := n)
+    (p := id) (by simp) (fun e he => hX he) hq hd
   let E := X.map (Function.Embedding.inl : Finset (Fin n) ↪
     Finset (Fin n) ⊕ Fin r.m) ∪ r.reserve
   let H := r.family ∪ terminalRefinerFamily k r.support r.remainder
@@ -248,12 +248,12 @@ private lemma HasWeakPairRefineDown.hasSparseLabeledPairRefinersAt {k n : ℕ} {
     intro i hi
     have ht := terminal_refiner_label_degree (k := k) (p := r.support)
       r.family r.remainder_card i
-    exact ht.trans ((Nat.add_le_add_right (r.participation.degree i hi) _).trans hpartD)
+    exact ht.trans ((Nat.add_le_add_right (r.participation.degree hi) _).trans hpartD)
   have hEdegree (v : Fin n) : (labeledPairDegree r.support E v : ℝ) ≤ η * n := by
     change (labeledPairDegree r.support
       (X.map Function.Embedding.inl ∪ r.reserve) v : ℝ) ≤ _
     rw [labeledPairDegree_union _ r.refiner.disjoint.symm,
-      labeledPairDegree_map_preserving_support id r.support Function.Embedding.inl
+      labeledPairDegree_map_preserving_support (f := Function.Embedding.inl)
         r.old_support, Nat.cast_add]
     have hR := (r.degree_bound v).trans
       (refinerPotential_weakRefinementConstant_le hk hη hη₁ hρη hn hdr)
@@ -261,15 +261,15 @@ private lemma HasWeakPairRefineDown.hasSparseLabeledPairRefinersAt {k n : ℕ} {
     change (labeledPairDegree id X v : ℝ) ≤ ρ * n at hxx
     nlinarith
   have hEcard : (E.card : ℝ) ≤ η * (n : ℝ) ^ 2 := by
-    have hh := labeled_pair_card_le_real_degree r.support E univ (η * n)
+    have hh := labeled_pair_card_le_real_degree
       r.supported (fun v _ => hEdegree v)
     simp only [card_univ, Fintype.card_fin] at hh
     exact hh.trans_eq (by ring)
   refine ⟨r.m, r.support, r.reserve, H, r.old_support, hfull, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro i hi
-    exact (mem_powersetCard.mp (r.supported i hi)).2
+    exact (mem_powersetCard.mp (r.supported hi)).2
   · intro Q hQ
-    exact (terminal_refiner_piece_card r.participation.piece_card r.remainder_card Q hQ).trans
+    exact (terminal_refiner_piece_card r.participation.piece_card r.remainder_card hQ).trans
       (max_le hCD hBD)
   · exact hparts
   · intro v
@@ -280,7 +280,7 @@ private lemma HasWeakPairRefineDown.hasSparseLabeledPairRefinersAt {k n : ℕ} {
     grw [hRc, hEcard]
     gcongr
     linarith
-  · have hHc := family_card_le_one_add_participation H E D hfull.subset hparts
+  · have hHc := family_card_le_one_add_participation hfull.subset hparts
     have hHcr : (H.card : ℝ) ≤ 1 + (E.card : ℝ) * D := by exact_mod_cast hHc
     have hEc := mul_le_mul_of_nonneg_right hEcard (Nat.cast_nonneg D)
     have hDc := mul_le_mul_of_nonneg_right hDη (sq_nonneg (n : ℝ))

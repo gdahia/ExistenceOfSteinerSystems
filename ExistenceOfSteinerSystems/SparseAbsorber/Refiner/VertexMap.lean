@@ -31,7 +31,7 @@ open Finset
 variable {α β ι : Type*} [DecidableEq α] [DecidableEq β] [DecidableEq ι]
 
 omit [DecidableEq α] in
-private lemma card_filter_fiber_of_injOn (S : Finset α) (f : α → β)
+private lemma card_filter_fiber_of_injOn {S : Finset α} {f : α → β}
     (hf : Set.InjOn f S) (v : β) :
     (S.filter (f · = v)).card = if v ∈ S.image f then 1 else 0 := by
   by_cases hv : v ∈ S.image f
@@ -56,8 +56,8 @@ private lemma card_filter_fiber_of_injOn (S : Finset α) (f : α → β)
 omit [DecidableEq ι] in
 /-- Degrees of labeled graphs add over the fibers of an edgewise injective
 vertex map. -/
-theorem labeledPairDegree_map_vertices (p : ι → Finset α) (E : Finset ι)
-    (f : α → β) (hf : ∀ i ∈ E, Set.InjOn f (p i)) (v : β) :
+theorem labeledPairDegree_map_vertices {p : ι → Finset α} {E : Finset ι}
+    {f : α → β} (hf : ∀ i ∈ E, Set.InjOn f (p i)) (v : β) :
     labeledPairDegree (fun i => (p i).image f) E v =
       ∑ a ∈ (E.biUnion p).filter (f · = v), labeledPairDegree p E a := by
   let V := (E.biUnion p).filter (f · = v)
@@ -71,7 +71,7 @@ theorem labeledPairDegree_map_vertices (p : ι → Finset α) (E : Finset ι)
     _ = ∑ i ∈ E, ((p i).filter (f · = v)).card := by
       apply sum_congr rfl
       intro i hi
-      exact (card_filter_fiber_of_injOn (p i) f (hf i hi) v).symm
+      exact (card_filter_fiber_of_injOn (hf i hi) v).symm
     _ = ∑ i ∈ E, ∑ a ∈ V, if a ∈ p i then 1 else 0 := by
       apply sum_congr rfl
       intro i hi
@@ -83,11 +83,11 @@ omit [DecidableEq ι] in
 /-- Vertex identification preserves pair divisibility whenever no edge is
 collapsed. Edge labels themselves are retained. -/
 theorem IsLabeledPairDivisible.map_vertices {k : ℕ} {p : ι → Finset α}
-    {E : Finset ι} (h : IsLabeledPairDivisible k p E) (f : α → β)
+    {E : Finset ι} (h : IsLabeledPairDivisible k p E) {f : α → β}
     (hf : ∀ i ∈ E, Set.InjOn f (p i)) :
     IsLabeledPairDivisible k (fun i => (p i).image f) E := by
   refine ⟨h.1, fun v => ?_⟩
-  rw [labeledPairDegree_map_vertices p E f hf v]
+  rw [labeledPairDegree_map_vertices hf v]
   exact dvd_sum (fun a _ => h.2 a)
 
 end ExistenceOfSteinerSystems

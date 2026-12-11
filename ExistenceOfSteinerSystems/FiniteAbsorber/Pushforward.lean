@@ -68,8 +68,8 @@ lemma integerPushforward_indicator (f : α ↪ β) (E : Finset (Finset α)) :
   exact integerPushforward_single f e
 
 omit [Fintype α] in
-lemma integerIndicator_biUnion (I : Finset ι)
-    (E : ι → Finset α) (hd : (I : Set ι).PairwiseDisjoint E) :
+lemma integerIndicator_biUnion {I : Finset ι}
+    {E : ι → Finset α} (hd : (I : Set ι).PairwiseDisjoint E) :
     integerIndicator (I.biUnion E) = ∑ i ∈ I, integerIndicator (E i) := by
   rw [integerIndicator_eq_sum_single, sum_biUnion hd]
   exact sum_congr rfl (fun i _ => (integerIndicator_eq_sum_single (E i)).symm)
@@ -97,7 +97,7 @@ lemma map_graph_map {δ : Type*} (E : Finset (Finset α)) (f : α ↪ β) (g : �
 
 omit [DecidableEq α] [Fintype α] in
 lemma fresh_graph_disjoint_old {δ : Type*}
-    (H : Finset (Finset (α ⊕ δ))) (F : Finset (Finset α))
+    {H : Finset (Finset (α ⊕ δ))} (F : Finset (Finset α))
     (hfresh : ∀ q ∈ H, ∃ v, Sum.inr v ∈ q) :
     Disjoint H (F.map (mapEmbedding Function.Embedding.inl).toEmbedding) := by
   apply disjoint_left.mpr

@@ -25,7 +25,7 @@ namespace ExistenceOfSteinerSystems
 open Finset
 variable {α : Type*} [DecidableEq α]
 
-lemma exists_refiner_pools (k : ℕ) (S : Finset α) (hS : 8 * k + 8 ≤ S.card) :
+lemma exists_refiner_pools {k : ℕ} {S : Finset α} (hS : 8 * k + 8 ≤ S.card) :
     ∃ U W : Finset α,
       U ⊆ S ∧ W ⊆ S ∧ Disjoint U W ∧
       k - 2 ≤ U.card ∧ 2 * (k - 1) ≤ W.card ∧

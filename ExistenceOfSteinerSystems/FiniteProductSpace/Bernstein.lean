@@ -48,7 +48,7 @@ open Finset
 
 open Nat in
 /-- `e^x ≤ 1 + x + x²/(2(1-r))` whenever `|x| ≤ r < 1`. -/
-lemma exp_le_one_add_add_sq_div (x r : ℝ) (hx : |x| ≤ r) (hr : r < 1) :
+lemma exp_le_one_add_add_sq_div {x r : ℝ} (hx : |x| ≤ r) (hr : r < 1) :
     Real.exp x ≤ 1 + x + x ^ 2 / (2 * (1 - r)) := by
   have hE : HasSum (fun n : ℕ => x ^ n / (n ! : ℝ)) (Real.exp x) := by
     rw [Real.exp_eq_exp_ℝ]; exact NormedSpace.expSeries_div_hasSum_exp x
@@ -85,8 +85,8 @@ lemma exp_le_one_add_add_sq_div (x r : ℝ) (hx : |x| ≤ r) (hr : r < 1) :
           apply div_le_div_of_nonneg_left (by positivity) (by norm_num) hf
 
 /-- One-coordinate exponential bound. -/
-private lemma coord_exp_bound {α : Type*} [Fintype α] (p : α → ℝ) (hp0 : ∀ a, 0 ≤ p a)
-    (hp1 : ∑ a, p a = 1) (M : α → ℝ) (c L lam q : ℝ) (R : Finset α)
+private lemma coord_exp_bound {α : Type*} [Fintype α] {p : α → ℝ} (hp0 : ∀ a, 0 ≤ p a)
+    (hp1 : ∑ a, p a = 1) {M : α → ℝ} {c L lam q : ℝ} {R : Finset α}
     (hgap : ∀ a b, |M a - M b| ≤ c) (hR : ∀ a b, a ∉ R → b ∉ R → M a = M b)
     (hq : ∑ a ∈ R, p a ≤ q) (hcL : c ≤ L) (hlam : 0 ≤ lam) (hlamL : lam * L < 1) :
     ∑ a, p a * Real.exp (lam * (M a - ∑ b, p b * M b)) ≤
@@ -148,7 +148,7 @@ private lemma coord_exp_bound {α : Type*} [Fintype α] (p : α → ℝ) (hp0 : 
   have hpt : ∀ a, Real.exp (lam * (M a - m)) ≤
       1 + lam * (M a - m) + (lam * (M a - m)) ^ 2 / (2 * (1 - lam * L)) := by
     intro a
-    apply exp_le_one_add_add_sq_div _ _ _ hlamL
+    apply exp_le_one_add_add_sq_div _ hlamL
     rw [abs_mul, abs_of_nonneg hlam]
     exact mul_le_mul_of_nonneg_left ((hY a).trans hcL) hlam
   calc ∑ a, p a * Real.exp (lam * (M a - m))
@@ -249,8 +249,8 @@ private lemma IsPMF.tail {n : ℕ} {P : Fin (n + 1) → α → ℝ} (hP : IsPMF 
   ⟨fun _ a => hP.1 _ a, fun _ => hP.2 _⟩
 
 /-- Exponential moment bound for the centered function. -/
-private lemma rmean_mgf_le : ∀ {n : ℕ} (P : Fin n → α → ℝ) (_hP : IsPMF P)
-    (f : (Fin n → α) → ℝ) (c q : Fin n → ℝ) (R : Fin n → Finset α) (L lam : ℝ)
+private lemma rmean_mgf_le : ∀ {n : ℕ} {P : Fin n → α → ℝ} (_hP : IsPMF P)
+    {f : (Fin n → α) → ℝ} {c q : Fin n → ℝ} {R : Fin n → Finset α} {L lam : ℝ}
     (_hcL : ∀ i, c i ≤ L) (_hf : CoordGap f c) (_hfR : CoordRare f R)
     (_hq : ∀ i, ∑ a ∈ R i, P i a ≤ q i) (_hlam : 0 ≤ lam) (_hlamL : lam * L < 1),
     rmean P (fun ω => Real.exp (lam * (f ω - rmean P f))) ≤
@@ -275,8 +275,7 @@ private lemma rmean_mgf_le : ∀ {n : ℕ} (P : Fin n → α → ℝ) (_hP : IsP
         ring_nf
       rw [hsplit, rmean_eq_pE, pE_const_mul, ← rmean_eq_pE]
       apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
-      exact rmean_mgf_le P' hP.tail _ (fun i => c i.succ) (fun i => q i.succ)
-        (fun i => R i.succ) L lam (fun i => hcL i.succ) (hf.tail b) (hfR.tail b)
+      exact rmean_mgf_le hP.tail (fun i => hcL i.succ) (hf.tail b) (hfR.tail b)
         (fun i => hq i.succ) hlam hlamL
     have hgap : ∀ a b, |M a - M b| ≤ c 0 := by
       intro a b
@@ -313,8 +312,7 @@ private lemma rmean_mgf_le : ∀ {n : ℕ} (P : Fin n → α → ℝ) (_hP : IsP
           rw [sum_mul, hmean]; congr 1; funext a; ring
       _ ≤ Real.exp (lam ^ 2 * (q 0 * c 0 ^ 2) / K) * Real.exp (lam ^ 2 * V' / K) := by
           gcongr
-          exact coord_exp_bound (P 0) (hP.1 0) (hP.2 0) M (c 0) L lam (q 0) (R 0) hgap hRM
-            (hq 0) (hcL 0) hlam hlamL
+          exact coord_exp_bound (hP.1 0) (hP.2 0) hgap hRM (hq 0) (hcL 0) hlam hlamL
       _ = _ := by
           rw [← Real.exp_add, Fin.sum_univ_succ]
           congr 1
@@ -329,8 +327,8 @@ section Tail
 
 variable {ι α : Type*} [Fintype ι] [DecidableEq ι] [Fintype α]
 
-private lemma pE_tail_le_of_lam_fin {n : ℕ} (P : Fin n → α → ℝ) (hP : IsPMF P)
-    (f : (Fin n → α) → ℝ) (c q : Fin n → ℝ) (R : Fin n → Finset α) (L lam t : ℝ)
+private lemma pE_tail_le_of_lam_fin {n : ℕ} {P : Fin n → α → ℝ} (hP : IsPMF P)
+    {f : (Fin n → α) → ℝ} {c q : Fin n → ℝ} {R : Fin n → Finset α} {L lam : ℝ} (t : ℝ)
     (hcL : ∀ i, c i ≤ L) (hf : CoordGap f c) (hfR : CoordRare f R)
     (hq : ∀ i, ∑ a ∈ R i, P i a ≤ q i) (hlam : 0 ≤ lam) (hlamL : lam * L < 1) :
     pProb P (fun ω => t ≤ f ω - pE P f) ≤
@@ -352,15 +350,15 @@ private lemma pE_tail_le_of_lam_fin {n : ℕ} (P : Fin n → α → ℝ) (hP : I
     _ ≤ Real.exp (-(lam * t)) *
           Real.exp (lam ^ 2 * (∑ i, q i * c i ^ 2) / (2 * (1 - lam * L))) := by
         gcongr
-        have := rmean_mgf_le P hP f c q R L lam hcL hf hfR hq hlam hlamL
+        have := rmean_mgf_le hP hcL hf hfR hq hlam hlamL
         simp only [rmean_eq_pE] at this
         exact this
     _ = _ := (Real.exp_add _ _).symm
 
-private lemma pE_upper_tail_fin {n : ℕ} (P : Fin n → α → ℝ) (hP : IsPMF P)
-    (f : (Fin n → α) → ℝ) (c q : Fin n → ℝ) (R : Fin n → Finset α) (L : ℝ) (hL : 0 < L)
+private lemma pE_upper_tail_fin {n : ℕ} {P : Fin n → α → ℝ} (hP : IsPMF P)
+    {f : (Fin n → α) → ℝ} {c q : Fin n → ℝ} {R : Fin n → Finset α} {L : ℝ} (hL : 0 < L)
     (hc : ∀ i, 0 ≤ c i ∧ c i ≤ L) (hf : CoordGap f c) (hfR : CoordRare f R)
-    (hq : ∀ i, ∑ a ∈ R i, P i a ≤ q i) (t : ℝ) (ht : 0 < t) :
+    (hq : ∀ i, ∑ a ∈ R i, P i a ≤ q i) {t : ℝ} (ht : 0 < t) :
     pProb P (fun ω => t ≤ f ω - pE P f) ≤
       Real.exp (-(t ^ 2 / (2 * ((∑ i, q i * c i ^ 2) + L * t)))) := by
   set V := ∑ i, q i * c i ^ 2 with hVdef
@@ -373,7 +371,7 @@ private lemma pE_upper_tail_fin {n : ℕ} (P : Fin n → α → ℝ) (hP : IsPMF
     have hlam : 0 ≤ lam := by positivity
     have hlamL : lam * L < 1 := by
       rw [div_mul_eq_mul_div, div_lt_one hD]; nlinarith
-    refine (pE_tail_le_of_lam_fin P hP f c q R L lam t hcL hf hfR hq hlam hlamL).trans
+    refine (pE_tail_le_of_lam_fin hP t hcL hf hfR hq hlam hlamL).trans
       (le_of_eq (congrArg Real.exp ?_))
     have h1 : 1 - lam * L = V / (V + L * t) := by
       simp only [lam]; field_simp; ring
@@ -383,18 +381,18 @@ private lemma pE_upper_tail_fin {n : ℕ} (P : Fin n → α → ℝ) (hP : IsPMF
     ring
   · have hlamL : 1 / (2 * L) * L < 1 := by
       rw [div_mul_eq_mul_div, one_mul, div_lt_one (by positivity)]; linarith
-    refine (pE_tail_le_of_lam_fin P hP f c q R L (1 / (2 * L)) t hcL hf hfR hq
-      (by positivity) hlamL).trans (le_of_eq (congrArg Real.exp ?_))
+    refine (pE_tail_le_of_lam_fin hP t hcL hf hfR hq (by positivity) hlamL).trans
+      (le_of_eq (congrArg Real.exp ?_))
     rw [← hVdef, ← hV]
     field_simp
     ring
 
 /-- **Bernstein-type bounded differences, upper tail**, on a product space over any
 finite index type. -/
-lemma pE_upper_tail (P : ι → α → ℝ) (hP : IsPMF P)
-    (f : (ι → α) → ℝ) (c q : ι → ℝ) (R : ι → Finset α) (L : ℝ) (hL : 0 < L)
+lemma pE_upper_tail {P : ι → α → ℝ} (hP : IsPMF P)
+    {f : (ι → α) → ℝ} {c q : ι → ℝ} {R : ι → Finset α} {L : ℝ} (hL : 0 < L)
     (hc : ∀ i, 0 ≤ c i ∧ c i ≤ L) (hf : CoordGap f c) (hfR : CoordRare f R)
-    (hq : ∀ i, ∑ a ∈ R i, P i a ≤ q i) (t : ℝ) (ht : 0 < t) :
+    (hq : ∀ i, ∑ a ∈ R i, P i a ≤ q i) {t : ℝ} (ht : 0 < t) :
     pProb P (fun ω => t ≤ f ω - pE P f) ≤
       Real.exp (-(t ^ 2 / (2 * ((∑ i, q i * c i ^ 2) + L * t)))) := by
   set e := Fintype.equivFin ι
@@ -403,9 +401,8 @@ lemma pE_upper_tail (P : ι → α → ℝ) (hP : IsPMF P)
   have hV : ∑ i, q i * c i ^ 2 = ∑ j, q (e.symm j) * c (e.symm j) ^ 2 :=
     (Fintype.sum_equiv e.symm _ _ (fun j => rfl)).symm
   rw [hV]
-  apply pE_upper_tail_fin _ hP' (fun ω' => f (ω' ∘ e)) (fun j => c (e.symm j))
-    (fun j => q (e.symm j)) (fun j => R (e.symm j)) L hL (fun j => hc _) _ _
-    (fun j => hq _) t ht
+  apply pE_upper_tail_fin hP' (c := fun j => c (e.symm j)) (q := fun j => q (e.symm j))
+    (R := fun j => R (e.symm j)) hL (fun j => hc _) _ _ (fun j => hq _) ht
   · intro j ω' a b
     have := hf (e.symm j) (ω' ∘ e) a b
     simpa [Function.update_comp_equiv] using this
@@ -414,13 +411,13 @@ lemma pE_upper_tail (P : ι → α → ℝ) (hP : IsPMF P)
     simpa [Function.update_comp_equiv] using this
 
 /-- **Bernstein-type bounded differences, lower tail.** -/
-lemma pE_lower_tail (P : ι → α → ℝ) (hP : IsPMF P)
-    (f : (ι → α) → ℝ) (c q : ι → ℝ) (R : ι → Finset α) (L : ℝ) (hL : 0 < L)
+lemma pE_lower_tail {P : ι → α → ℝ} (hP : IsPMF P)
+    {f : (ι → α) → ℝ} {c q : ι → ℝ} {R : ι → Finset α} {L : ℝ} (hL : 0 < L)
     (hc : ∀ i, 0 ≤ c i ∧ c i ≤ L) (hf : CoordGap f c) (hfR : CoordRare f R)
-    (hq : ∀ i, ∑ a ∈ R i, P i a ≤ q i) (t : ℝ) (ht : 0 < t) :
+    (hq : ∀ i, ∑ a ∈ R i, P i a ≤ q i) {t : ℝ} (ht : 0 < t) :
     pProb P (fun ω => t ≤ pE P f - f ω) ≤
       Real.exp (-(t ^ 2 / (2 * ((∑ i, q i * c i ^ 2) + L * t)))) := by
-  have h := pE_upper_tail P hP (fun ω => -f ω) c q R L hL hc hf.neg hfR.neg hq t ht
+  have h := pE_upper_tail hP hL hc hf.neg hfR.neg hq ht
   rw [pE_neg] at h
   convert h using 3
   constructor <;> intro h' <;> linarith

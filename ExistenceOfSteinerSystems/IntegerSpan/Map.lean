@@ -50,7 +50,7 @@ noncomputable def mapEdgeVector (f : α ↪ β) : (Sym2 α → ℤ) →ₗ[ℤ] 
   simp [mapEdgeVector, Finset.sum_apply, Pi.single_apply,
     (Sym2.map.injective f.injective).eq_iff]
 
-private lemma mapEdgeVector_apply_of_not_mem_range (f : α ↪ β) (w : Sym2 α → ℤ)
+private lemma mapEdgeVector_apply_of_not_mem_range {f : α ↪ β} (w : Sym2 α → ℤ)
     {e : Sym2 β} (he : e ∉ Set.range f.sym2Map) : mapEdgeVector f w e = 0 := by
   classical
   change (∑ d, (Pi.single (f.sym2Map d) (w d) : Sym2 β → ℤ)) e = 0
@@ -71,7 +71,7 @@ variable [DecidableEq α] [DecidableEq β]
     simp only [Function.Embedding.sym2Map_apply, mapEdgeVector_apply_map]
     simp [cliqueVector, Finset.sym2_map, Sym2.isDiag_map, f.injective,
       (Sym2.map.injective f.injective).eq_iff]
-  · rw [mapEdgeVector_apply_of_not_mem_range f _ he]
+  · rw [mapEdgeVector_apply_of_not_mem_range _ he]
     have hnot : e ∉ (s.map f).sym2 := by
       rw [Finset.sym2_map]
       grind
@@ -87,7 +87,7 @@ omit [DecidableEq α] [DecidableEq β] in
   · obtain ⟨d, rfl⟩ := he
     simp only [Function.Embedding.sym2Map_apply, mapEdgeVector_apply_map]
     simp [graphVector, edgeSet_map, (Sym2.map.injective f.injective).eq_iff]
-  · rw [mapEdgeVector_apply_of_not_mem_range f _ he]
+  · rw [mapEdgeVector_apply_of_not_mem_range _ he]
     have hnot : e ∉ (G.map f).edgeSet := by
       rw [edgeSet_map]
       grind

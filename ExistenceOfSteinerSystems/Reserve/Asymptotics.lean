@@ -43,7 +43,7 @@ private lemma clique_degree_codegree_ratio {n k : ℕ} (hk : 3 ≤ k) (hn : k �
   exact_mod_cast h.symm
 
 private lemma reserve_completion_exponent {D C p m : ℝ} (hD : 0 < D) (hC : 0 < C)
-    (hp : 0 < p) (hm : 0 < m) (r : ℝ) (hr : 0 ≤ r) :
+    (hp : 0 < p) (hm : 0 < m) {r : ℝ} (hr : 0 ≤ r) :
     (D * p / 2) ^ 2 / (2 * (C * (D * r) / m + C * (D * p / 2))) =
       (D / C) * (p ^ 2 / (4 * (2 * r / m + p))) := by
   have h1 : 0 < 2 * (C * (D * r) / m + C * (D * p / 2)) := by positivity
@@ -192,13 +192,13 @@ theorem exists_cliqueReserve {k m n : ℕ} (hk : 3 ≤ k) (hm : 0 < m)
   have hcompletion :
       (D * p / 2) ^ 2 / (2 * (C * (D * (r : ℝ)) / m + C * (D * p / 2))) =
         a * ((n - 2 : ℕ) : ℝ) := by
-    rw [reserve_completion_exponent hD hC hp hmpos (r : ℝ) (Nat.cast_nonneg r),
+    rw [reserve_completion_exponent hD hC hp hmpos (Nat.cast_nonneg r),
       clique_degree_codegree_ratio hk hkn]
     dsimp [a]
     ring
   have hvertex : (s / m) ^ 2 / (2 * (s / m + s / m)) = 1 / (4 * m) * s :=
     reserve_vertex_exponent hs hmpos
-  apply exists_cliqueReserve_of_probability_bound n k m hk hkn hm
+  apply exists_cliqueReserve_of_probability_bound hk hkn hm
   change (n.choose 2 : ℝ) *
       (2 * Real.exp (-((D * p / 2) ^ 2 /
         (2 * (C * (D * (r : ℝ)) / m + C * (D * p / 2)))))) +

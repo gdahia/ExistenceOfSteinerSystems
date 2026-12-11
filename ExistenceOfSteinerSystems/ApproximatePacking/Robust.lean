@@ -36,7 +36,7 @@ namespace ExistenceOfSteinerSystems
 
 open Finset Pseudorandom
 
-private lemma sum_ite_le_card_mul {I : Type} [Fintype I] (w : I → ℝ) {W : ℝ}
+private lemma sum_ite_le_card_mul {I : Type} [Fintype I] {w : I → ℝ} {W : ℝ}
     (hw : ∀ i, w i ≤ W) (p : I → Prop) [DecidablePred p] :
     (∑ i, if p i then w i else 0) ≤ ((univ.filter p).card : ℝ) * W := by
   rw [← sum_filter]
@@ -63,7 +63,7 @@ private lemma dense_pair_star_bounds {n : ℕ} (hn : 4 ≤ n)
 /-- Finite numerical matching reduction for bounded fractional template weights, at a scale `Δ` of
 at least `Real.exp (2 ^ 24 * (k.choose 2 + 1) ^ 4 / δ ^ 2)`. -/
 theorem exists_cliquePacking_of_fractional_boost
-    (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (k : ℕ) (hk : 3 ≤ k) {n : ℕ} (hn : 4 ≤ n) {Δ : ℝ}
+    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) {k : ℕ} (hk : 3 ≤ k) {n : ℕ} (hn : 4 ≤ n) {Δ : ℝ}
     (hΔ : Real.exp (2 ^ 24 * (k.choose 2 + 1 : ℕ) ^ 4 / δ ^ 2) ≤ Δ) :
       let r : ℝ := k.choose 2
       let s : ℝ := (k + 2).choose 2
@@ -99,13 +99,13 @@ theorem exists_cliquePacking_of_fractional_boost
     exact_mod_cast (Nat.zero_lt_of_lt hr)
   have hW : 0 ≤ 2 / (D * r) := by positivity
   have huniform : ∀ i : TemplateIndices 𝒯, (L i).card = k.choose 2 :=
-    templateLabel_uniform (cliqueTemplates_uniform univ k F)
+    templateLabel_uniform (cliqueTemplates_uniform (V := univ) (k := k) (F := F))
   have hcodes : ∀ e f, e ≠ f →
       Δ * (∑ i : TemplateIndices 𝒯, if e ∈ L i ∧ f ∈ L i then w i else 0) ≤
         Δ ^ (1 - δ) := by
     intro e f hef
     have hc := templateLabel_clique_codegree_le (V := (univ : Finset (Fin n)))
-      (F := F) (by omega : 1 ≤ k) e f hef
+      (F := F) (by omega : 1 ≤ k) hef
     simp only [card_univ, Fintype.card_fin] at hc
     have hc' : ((univ.filter (fun i : TemplateIndices 𝒯 => e ∈ L i ∧ f ∈ L i)).card : ℝ) ≤
         ((n - 3).choose (k - 1) : ℝ) * s := by
@@ -114,14 +114,14 @@ theorem exists_cliquePacking_of_fractional_boost
     calc
       _ ≤ Δ * (((univ.filter (fun i : TemplateIndices 𝒯 => e ∈ L i ∧ f ∈ L i)).card : ℝ) *
           (2 / (D * r))) :=
-        mul_le_mul_of_nonneg_left (sum_ite_le_card_mul w (fun i => (hw i).2) _) hΔpos.le
+        mul_le_mul_of_nonneg_left (sum_ite_le_card_mul (fun i => (hw i).2) _) hΔpos.le
       _ ≤ Δ * ((((n - 3).choose (k - 1) : ℝ) * s) * (2 / (D * r))) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hc' hW) hΔpos.le
       _ = Δ * (2 / (D * r)) * s * ((n - 3).choose (k - 1) : ℝ) := by ring
       _ ≤ _ := hcode
   have hcards : Δ * (∑ i : TemplateIndices 𝒯, w i) ≤
       Real.exp (Δ ^ ((δ / (50 * (k.choose 2 + 1 : ℝ) ^ 2)) ^ 2)) := by
-    have hc := templateIndices_card 𝒯 (cliqueTemplates_uniform univ k F)
+    have hc := templateIndices_card (cliqueTemplates_uniform (V := univ) (k := k) (F := F))
     have ht := cliqueTemplates_card_le (univ : Finset (Fin n)) k F
     simp only [card_univ, Fintype.card_fin] at ht
     have hc' : (Fintype.card (TemplateIndices 𝒯) : ℝ) ≤
@@ -161,10 +161,9 @@ theorem exists_cliquePacking_of_fractional_boost
       mul_le_mul hhalf (hstars v).1 (by positivity) (by linarith)
     nlinarith
   obtain ⟨M, hMsub, hM, hleave⟩ :=
-    exists_matching_of_fractional_edges δ hδ0 hδ1 (k.choose 2) hr hΔ (Finset (Fin n))
-      (TemplateIndices 𝒯) L w (r * D) huniform
+    exists_matching_of_fractional_edges hδ0 hδ1 hr hΔ huniform
       (fun i => (hw i).1) hmax hcodes hcards
-      (Fin n) S
+      (S := S)
       (fun _ e he => hexact e (mem_filter.mp he).1)
       hdegrees (by simpa using hnsize) hmass'
   have hMH : M ⊆ cliqueHypergraph (univ : Finset (Fin n)) k := by
@@ -176,7 +175,7 @@ theorem exists_cliquePacking_of_fractional_boost
   · intro e he
     obtain ⟨Q, hQ, heQ⟩ := mem_biUnion.mp he
     obtain ⟨i, _, rfl⟩ := mem_image.mp (hMsub hQ)
-    exact templateLabel_vertex i heQ
+    exact templateLabel_vertex heQ
   · intro v
     have hsets : (E \ M.biUnion id).filter (v ∈ ·) = S v \ M.biUnion id := by
       ext e
@@ -199,7 +198,7 @@ a circular choice of reserve density and error. -/
 
 /-- The deletion tolerance `robustPackingTolerance k` works for every positive local leftover
 tolerance `η` from the order `robustPackingThreshold k η` on. -/
-theorem has_robust_clique_packings (k : ℕ) (hk : 3 ≤ k) :
+theorem has_robust_clique_packings {k : ℕ} (hk : 3 ≤ k) :
     HasRobustCliquePackings k := by
   intro η hη n hn F hF hdeg
   let δ : ℝ := 1 / (2 * ((k : ℝ) + 2))
@@ -215,7 +214,7 @@ theorem has_robust_clique_packings (k : ℕ) (hk : 3 ≤ k) :
     grw [hdeg v, robustPackingTolerance_le (by omega)]
     linarith
   obtain ⟨P, B, hP, hB, hleave⟩ :=
-    exists_cliquePacking_of_fractional_boost δ hδ0 hδ1 k hk (by omega) hΔ hD hround hcode hsize
+    exists_cliquePacking_of_fractional_boost hδ0 hδ1 hk (by omega) hΔ hD hround hcode hsize
       hnsize hmass F hF hdeg' w hw hmax hexact
   refine ⟨P, B, hP, hB, ?_⟩
   intro v

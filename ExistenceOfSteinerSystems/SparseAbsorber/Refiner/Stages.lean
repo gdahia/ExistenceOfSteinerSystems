@@ -51,14 +51,14 @@ lemma HasRefinementParticipation.identity (C : ℕ) (X : Finset ι) :
 lemma HasRefinementParticipation.mono {C D : ℕ} {R X Y : Finset ι}
     {H : Finset (Finset ι)} (h : HasRefinementParticipation C R X Y H) (hCD : C ≤ D) :
     HasRefinementParticipation D R X Y H := by
-  exact ⟨fun Q hQ => (h.piece_card Q hQ).trans hCD, h.old_card, h.old_remainder,
-    fun i hi => (h.old_degree i hi).trans hCD,
-    fun i hi => (h.remainder_degree i hi).trans hCD,
-    fun i hi => (h.degree i hi).trans (Nat.mul_le_mul_left 2 hCD)⟩
+  exact ⟨fun Q hQ => (h.piece_card hQ).trans hCD, h.old_card, h.old_remainder,
+    fun i hi => (h.old_degree hi).trans hCD,
+    fun i hi => (h.remainder_degree hi).trans hCD,
+    fun i hi => (h.degree hi).trans (Nat.mul_le_mul_left 2 hCD)⟩
 
 /-- Assemble finitely many stages, retaining their common participation bound. -/
-theorem iterate_labeled_refiners (k C : ℕ) (p : ι → Finset α)
-    (X R : ℕ → Finset ι) (H : ℕ → Finset (Finset ι)) (t : ℕ)
+theorem iterate_labeled_refiners {k C : ℕ} {p : ι → Finset α}
+    {X R : ℕ → Finset ι} {H : ℕ → Finset (Finset ι)} {t : ℕ}
     (hstep : ∀ i < t, IsLabeledPairRefinerWithRemainder k p (R i) (X i) (X (i + 1)) (H i))
     (hpart : ∀ i < t, HasRefinementParticipation C (R i) (X i) (X (i + 1)) (H i))
     (hnew : ∀ i < t, Disjoint (R i) (X 0 ∪ (range i).biUnion R)) :
@@ -111,8 +111,8 @@ private lemma sum_refinementVertexDegree [Fintype α] (p : ι → Finset α)
 
 omit [DecidableEq ι] in
 /-- Nonempty pieces turn a vertex participation bound into a family-size bound. -/
-private lemma card_le_sum_refinementVertexDegree [Fintype α] (p : ι → Finset α)
-    (H : Finset (Finset ι)) (hne : ∀ Q ∈ H, (Q.biUnion p).Nonempty) :
+private lemma card_le_sum_refinementVertexDegree [Fintype α] {p : ι → Finset α}
+    {H : Finset (Finset ι)} (hne : ∀ Q ∈ H, (Q.biUnion p).Nonempty) :
     H.card ≤ ∑ v : α, refinementVertexDegree p H v := by
   rw [sum_refinementVertexDegree]
   calc
@@ -120,12 +120,12 @@ private lemma card_le_sum_refinementVertexDegree [Fintype α] (p : ι → Finset
     _ ≤ ∑ Q ∈ H, (Q.biUnion p).card := sum_le_sum (fun Q hQ => (hne Q hQ).card_pos)
 
 omit [DecidableEq ι] in
-private lemma card_le_card_mul_refinementDegree [Fintype α] (p : ι → Finset α)
-    (H : Finset (Finset ι)) (hne : ∀ Q ∈ H, (Q.biUnion p).Nonempty)
-    (d : ℕ) (hd : ∀ v, refinementVertexDegree p H v ≤ d) :
+private lemma card_le_card_mul_refinementDegree [Fintype α] {p : ι → Finset α}
+    {H : Finset (Finset ι)} (hne : ∀ Q ∈ H, (Q.biUnion p).Nonempty)
+    {d : ℕ} (hd : ∀ v, refinementVertexDegree p H v ≤ d) :
     H.card ≤ Fintype.card α * d := by
   calc
-    H.card ≤ ∑ v : α, refinementVertexDegree p H v := card_le_sum_refinementVertexDegree p H hne
+    H.card ≤ ∑ v : α, refinementVertexDegree p H v := card_le_sum_refinementVertexDegree hne
     _ ≤ ∑ _v : α, d := sum_le_sum (fun v _ => hd v)
     _ = Fintype.card α * d := by simp
 

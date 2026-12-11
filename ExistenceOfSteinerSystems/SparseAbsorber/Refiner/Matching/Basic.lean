@@ -35,7 +35,7 @@ open Finset
 variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 
 /-- One step of the chain matching construction. -/
-theorem matching_step_with_remainder (q : ℕ) (_hq : 0 < q) (A B : Finset α)
+theorem matching_step_with_remainder {q : ℕ} (_hq : 0 < q) {A B : Finset α}
     (hA : A.card ≤ q) (hB : B.card = q) (hAB : Disjoint A B) :
     ∃ M : Finset (Finset α), ∃ T ⊆ B,
       Pseudorandom.IsUniform M q ∧ Pseudorandom.IsMatching M ∧
@@ -112,7 +112,7 @@ lemma matching_remainder_empty_of_divisible {q : ℕ} {V T : Finset α}
 omit [DecidableEq ι] in
 /-- A family of bounded windows gives a bounded-degree matching template.
 Only windows containing the given vertex contribute to its degree. -/
-theorem degree_window_template_le (I : Finset ι) (W : ι → Finset α) (q b d : ℕ)
+theorem degree_window_template_le {I : Finset ι} {W : ι → Finset α} (q : ℕ) {b d : ℕ}
     (hW : ∀ i ∈ I, (W i).card ≤ b)
     (hd : ∀ v, (I.filter (v ∈ W ·)).card ≤ d) :
     ∀ v, Pseudorandom.degree (I.biUnion (fun i => (W i).powersetCard q)) v ≤ d * 2 ^ b := by

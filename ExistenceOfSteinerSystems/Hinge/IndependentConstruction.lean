@@ -33,8 +33,8 @@ variable {α : Type*} [DecidableEq α]
 
 /-- Construct an independent hinge through an intermediate clique whose
 intersection with either endpoint is the shared pair. -/
-theorem exists_independent_hinge_with_middle (k : ℕ) (hk : 3 ≤ k)
-    (s m t e : Finset α) (hs : s.card = k) (hm : m.card = k) (ht : t.card = k)
+theorem exists_independent_hinge_with_middle {k : ℕ} (hk : 3 ≤ k)
+    {s m t e : Finset α} (hs : s.card = k) (hm : m.card = k) (ht : t.card = k)
     (he : e.card = 2) (hsm : s ∩ m = e) (hmt : m ∩ t = e) (hst : s ∩ t = e) :
     ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p ≤ 2 * k ∧ q ≤ 2 * k ∧
       ∃ H : Finset (Finset ((α ⊕ (Fin k × ZMod p)) ⊕ (Fin k × ZMod q))),
@@ -44,10 +44,10 @@ theorem exists_independent_hinge_with_middle (k : ℕ) (hk : 3 ≤ k)
           ((e.map Function.Embedding.inl).map Function.Embedding.inl) H ∧
         ∀ f ∈ H, ∀ a, Sum.inl (Sum.inl a) ∈ f → a ∈ s ∪ m ∪ t := by
   classical
-  obtain ⟨p, hp, hpk, H₁, h₁, h₁V⟩ := exists_rooted_hinge k hk s m e hs hm he hsm
+  obtain ⟨p, hp, hpk, H₁, h₁, h₁V⟩ := exists_rooted_hinge hk hs hm he hsm
   let j : α ↪ α ⊕ (Fin k × ZMod p) := Function.Embedding.inl
   obtain ⟨q, hq, hqk, H₂, h₂, h₂V⟩ :=
-    exists_rooted_hinge k hk (m.map j) (t.map j) (e.map j)
+    exists_rooted_hinge hk (s := m.map j) (t := t.map j) (e := e.map j)
       (by simpa using hm) (by simpa using ht) (by simpa using he)
       (by rw [← map_inter, hmt])
   let l : (α ⊕ (Fin k × ZMod p)) ↪

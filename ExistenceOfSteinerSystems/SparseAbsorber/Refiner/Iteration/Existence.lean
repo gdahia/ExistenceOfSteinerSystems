@@ -24,7 +24,7 @@ namespace ExistenceOfSteinerSystems
 
 /-- Every clique size at least three admits bounded-degree refinement steps
 that halve the vertex set supporting a bounded-multiplicity remainder. -/
-theorem has_weak_pair_refine_down (k : ℕ) (hk : 3 ≤ k) : HasWeakPairRefineDown k :=
-  weak_refine_down_of_star_phase k hk (pairStarRefinementStep k hk)
+theorem has_weak_pair_refine_down {k : ℕ} (hk : 3 ≤ k) : HasWeakPairRefineDown k :=
+  weak_refine_down_of_star_phase hk (pairStarRefinementStep hk)
 
 end ExistenceOfSteinerSystems

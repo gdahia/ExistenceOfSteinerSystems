@@ -31,32 +31,32 @@ open SplittingSwitch
 
 variable {α ι : Type*} [Fintype α] [DecidableEq α] [DecidableEq ι] {q : ℕ}
 
-private lemma card_map_block_inter_oldVertices_le (C : ι → Finset α)
-    (hC : ∀ i, (C i).card = q) (i : ι) (positive : Bool)
+private lemma card_map_block_inter_oldVertices_le {C : ι → Finset α}
+    (hC : ∀ i, (C i).card = q) (i : ι) {positive : Bool}
     {s : Finset (Fin q × ZMod (p q))} (hs : s ∈ blocks q positive) :
     (s.map (embedding C hC i) ∩ oldVertices α ι q).card ≤ if positive then 2 else 1 := by
   cases positive
   · obtain ⟨hne, a, d, rfl⟩ := (by simpa [blocks] using hs :
       s ≠ Q₀ q 0 0 ∧ ∃ a d, Q₀ q a d = s)
-    exact card_map_Q₀_inter_oldVertices_le_one C hC i a d hne
+    exact card_map_Q₀_inter_oldVertices_le_one hC i hne
   · obtain ⟨a, d, rfl⟩ := mem_D₁.mp (by simpa [blocks] using hs)
-    exact card_map_Q₁_inter_oldVertices_le_two C hC i a d
+    exact card_map_Q₁_inter_oldVertices_le_two hC i a d
 
-private lemma card_splitClique_inter_oldVertices_le_two (C : ι → Finset α)
+private lemma card_splitClique_inter_oldVertices_le_two {C : ι → Finset α}
     (hC : ∀ i, (C i).card = q) {positive : ι → Bool} (b : BlockCopies q positive) :
     (splitClique C hC b ∩ oldVertices α ι q).card ≤ 2 := by
   obtain ⟨i, s, hs⟩ := b
-  exact (card_map_block_inter_oldVertices_le C hC i (positive i) hs).trans (by grind)
+  exact (card_map_block_inter_oldVertices_le hC i hs).trans (by grind)
 
 /-- Opposite signs from one attachment cannot both be near cliques. -/
-lemma not_two_le_card_inter_of_opposite_blocks (C : ι → Finset α)
-    (hC : ∀ i, (C i).card = q) (i : ι) (positive : Bool)
+lemma not_two_le_card_inter_of_opposite_blocks {C : ι → Finset α}
+    (hC : ∀ i, (C i).card = q) {i : ι} {positive : Bool}
     {s t : Finset (Fin q × ZMod (p q))} (hs : s ∈ blocks q positive)
     (ht : t ∈ blocks q (!positive))
     (hs₂ : 2 ≤ (s.map (embedding C hC i) ∩ oldVertices α ι q).card) :
     ¬2 ≤ (t.map (embedding C hC i) ∩ oldVertices α ι q).card := by
-  have hs₁ := card_map_block_inter_oldVertices_le C hC i positive hs
-  have ht₁ := card_map_block_inter_oldVertices_le C hC i (!positive) ht
+  have hs₁ := card_map_block_inter_oldVertices_le hC i hs
+  have ht₁ := card_map_block_inter_oldVertices_le hC i ht
   cases positive <;> grind
 
 end SimpleGraph.SplittingFamily

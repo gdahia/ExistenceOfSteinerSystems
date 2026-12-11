@@ -74,12 +74,13 @@ private lemma pE_degP (v : V) :
   simp_rw [degP_eq_sum]
   rw [pE_sum]
   refine sum_congr rfl fun e _ => ?_
-  exact (pProb_eq_pE _ _ (fun ω h => ite_eq_left h) (fun ω h => ite_eq_right h)).symm
+  exact (pProb_eq_pE (fun ω h => ite_eq_left h) (fun ω h => ite_eq_right h)).symm
 
+variable {A D} in
 /-- The expectation of `degP A ω v` is at most
 `D * Real.exp (-(a * ((r - 1) * D - (r - 1) ^ 2 * K)))`. -/
-lemma pE_degP_le (ha : 0 ≤ a) (r : ℕ) (huni : IsUniform A r)
-    (hdeg : ∀ u, (degree A u : ℝ) ≤ D) (K : ℝ) (hK : 0 ≤ K)
+lemma pE_degP_le (ha : 0 ≤ a) {r : ℕ} (huni : IsUniform A r)
+    (hdeg : ∀ u, (degree A u : ℝ) ≤ D) {K : ℝ} (hK : 0 ≤ K)
     (hcod : ∀ u w, u ≠ w → (codegree A u w : ℝ) ≤ K) (v : V) :
     pE (roundP A a D) (fun ω => (degP A ω v : ℝ)) ≤
       D * Real.exp (-(a * (((r - 1 : ℕ) : ℝ) * D - ((r - 1 : ℕ) : ℝ) ^ 2 * K))) := by
@@ -90,7 +91,7 @@ lemma pE_degP_le (ha : 0 ≤ a) (r : ℕ) (huni : IsUniform A r)
     intro e he
     rw [mem_filter] at he
     have hc : (e.erase v).card = r - 1 := by rw [card_erase_of_mem he.2, huni e he.1]
-    have := prob_notDead_le A D ha (e.erase v) (fun u _ => hdeg u) K hK
+    have := prob_notDead_le (T := e.erase v) ha (fun u _ => hdeg u) hK
       (fun u _ w _ huw => hcod u w huw)
     rwa [hc] at this
   calc _ ≤ ∑ e ∈ A.filter (v ∈ ·),
@@ -108,8 +109,8 @@ end Expectation
 section Gap
 
 omit [Fintype V] in
-private lemma dead_update_inl (A : Finset (Finset V)) (ω : Coin V → Bool) (g : Finset V) (b : Bool)
-    (u : V) (h : g ∉ A ∨ u ∉ g) :
+private lemma dead_update_inl {A : Finset (Finset V)} (ω : Coin V → Bool) {g : Finset V} (b : Bool)
+    {u : V} (h : g ∉ A ∨ u ∉ g) :
     Dead A (Function.update ω (Sum.inl g) b) u ↔ Dead A ω u := by
   unfold Dead
   have h2 : Function.update ω (Sum.inl g) b (Sum.inr u) = ω (Sum.inr u) :=
@@ -128,8 +129,8 @@ private lemma dead_update_inl (A : Finset (Finset V)) (ω : Coin V → Bool) (g 
     · exact Or.inr h3
 
 omit [Fintype V] in
-private lemma dead_update_inr (A : Finset (Finset V)) (ω : Coin V → Bool) (w : V) (b : Bool)
-    (u : V) (h : u ≠ w) :
+private lemma dead_update_inr (A : Finset (Finset V)) (ω : Coin V → Bool) {w : V} (b : Bool)
+    {u : V} (h : u ≠ w) :
     Dead A (Function.update ω (Sum.inr w) b) u ↔ Dead A ω u := by
   unfold Dead
   have h2 : Function.update ω (Sum.inr w) b (Sum.inr u) = ω (Sum.inr u) :=
@@ -139,7 +140,7 @@ private lemma dead_update_inr (A : Finset (Finset V)) (ω : Coin V → Bool) (w 
   simp only [h2, h3]
 
 omit [Fintype V] [DecidableEq V] in
-private lemma degP_pred_congr (A : Finset (Finset V)) (ω₁ ω₂ : Coin V → Bool) (v : V) (e : Finset V)
+private lemma degP_pred_congr {A : Finset (Finset V)} {ω₁ ω₂ : Coin V → Bool} {v : V} {e : Finset V}
     (h : v ∈ e → ∀ u ∈ e, u ≠ v → (Dead A ω₁ u ↔ Dead A ω₂ u)) :
     (v ∈ e ∧ ∀ u ∈ e, u ≠ v → ¬ Dead A ω₁ u) ↔ (v ∈ e ∧ ∀ u ∈ e, u ≠ v → ¬ Dead A ω₂ u) := by
   constructor
@@ -165,21 +166,21 @@ private lemma degP_coordGap (A : Finset (Finset V)) (v : V) :
       apply degP_pred_congr
       intro hve u hu huv
       have hug : u ∉ g := fun hug => heB (mem_filter.mpr ⟨heA, hve, u, hu, huv, hug⟩)
-      rw [dead_update_inl A ω g b u (Or.inr hug), dead_update_inl A ω g b' u (Or.inr hug)]
+      rw [dead_update_inl ω b (Or.inr hug), dead_update_inl ω b' (Or.inr hug)]
     · simp only [cDeg, hg, ite_false]
-      have := abs_card_filter_sub_le A _ _ (∅ : Finset (Finset V))
-        (fun e _ _ => degP_pred_congr A (Function.update ω (Sum.inl g) b)
-          (Function.update ω (Sum.inl g) b') v e (fun _ u _ _ => by
-            rw [dead_update_inl A ω g b u (Or.inl hg), dead_update_inl A ω g b' u (Or.inl hg)]))
+      have := abs_card_filter_sub_le (s := A) (B := (∅ : Finset (Finset V)))
+        (fun e _ _ => degP_pred_congr (A := A) (ω₁ := Function.update ω (Sum.inl g) b)
+          (ω₂ := Function.update ω (Sum.inl g) b') (v := v) (e := e) (fun _ u _ _ => by
+            rw [dead_update_inl ω b (Or.inl hg), dead_update_inl ω b' (Or.inl hg)]))
       simpa using this
   | inr w =>
     by_cases hw : w = v
     · subst hw
       simp only [cDeg, ite_true]
-      have := abs_card_filter_sub_le A _ _ (∅ : Finset (Finset V))
-        (fun e _ _ => degP_pred_congr A (Function.update ω (Sum.inr w) b)
-          (Function.update ω (Sum.inr w) b') w e (fun _ u _ huv => by
-            rw [dead_update_inr A ω w b u huv, dead_update_inr A ω w b' u huv]))
+      have := abs_card_filter_sub_le (s := A) (B := (∅ : Finset (Finset V)))
+        (fun e _ _ => degP_pred_congr (A := A) (ω₁ := Function.update ω (Sum.inr w) b)
+          (ω₂ := Function.update ω (Sum.inr w) b') (v := w) (e := e) (fun _ u _ huv => by
+            rw [dead_update_inr A ω b huv, dead_update_inr A ω b' huv]))
       simpa using this
     · simp only [cDeg, hw, ite_false]
       unfold codegree
@@ -190,7 +191,7 @@ private lemma degP_coordGap (A : Finset (Finset V)) (v : V) :
       have huw : u ≠ w := by
         rintro rfl
         exact heB (mem_filter.mpr ⟨heA, hve, hu⟩)
-      rw [dead_update_inr A ω w b u huw, dead_update_inr A ω w b' u huw]
+      rw [dead_update_inr A ω b huw, dead_update_inr A ω b' huw]
 
 end Gap
 
@@ -198,14 +199,15 @@ end Gap
 
 section Tail
 
-variable (A : Finset (Finset V)) {a : ℝ} (D : ℝ)
+variable (A : Finset (Finset V)) {a : ℝ} {D : ℝ}
 
 omit [Fintype V] in
 private lemma cDeg_nonneg (v : V) (i : Coin V) : 0 ≤ cDeg A v i := by
   cases i <;> simp only [cDeg] <;> split_ifs <;> positivity
 
 omit [Fintype V] in
-private lemma cDeg_le (r : ℕ) (huni : IsUniform A r) (hr : 1 ≤ r) (K : ℝ) (hK : 0 ≤ K)
+variable {A} in
+private lemma cDeg_le {r : ℕ} (huni : IsUniform A r) (hr : 1 ≤ r) {K : ℝ} (hK : 0 ≤ K)
     (hcod : ∀ u w, u ≠ w → (codegree A u w : ℝ) ≤ K) (v : V) (i : Coin V) :
     cDeg A v i ≤ r * K := by
   cases i with
@@ -241,7 +243,8 @@ private lemma cDeg_le (r : ℕ) (huni : IsUniform A r) (hr : 1 ≤ r) (K : ℝ) 
       nlinarith
 
 omit [Fintype V] in
-private lemma sum_card_filter_meet_le (r : ℕ) (huni : IsUniform A r)
+variable {A} in
+private lemma sum_card_filter_meet_le {r : ℕ} (huni : IsUniform A r)
     (hdeg : ∀ u, (degree A u : ℝ) ≤ D) (v : V) :
     ∑ g ∈ A, ((A.filter (fun e => v ∈ e ∧ ∃ u ∈ e, u ≠ v ∧ u ∈ g)).card : ℝ) ≤ r * D * D := by
   have hswap : ∑ g ∈ A, ((A.filter (fun e => v ∈ e ∧ ∃ u ∈ e, u ≠ v ∧ u ∈ g)).card : ℝ) =
@@ -282,11 +285,12 @@ private lemma sum_card_filter_meet_le (r : ℕ) (huni : IsUniform A r)
         exact mul_le_mul_of_nonneg_right (hdeg v) (by positivity)
     _ = r * D * D := by ring
 
-private lemma sum_q_cDeg_sq_le (ha : 0 ≤ a) (hD : 0 ≤ D) (r : ℕ) (huni : IsUniform A r) (hr : 1 ≤ r)
-    (hdeg : ∀ u, (degree A u : ℝ) ≤ D) (K : ℝ) (hK : 0 ≤ K)
+variable {A} in
+private lemma sum_q_cDeg_sq_le (ha : 0 ≤ a) (hD : 0 ≤ D) {r : ℕ} (huni : IsUniform A r) (hr : 1 ≤ r)
+    (hdeg : ∀ u, (degree A u : ℝ) ≤ D) {K : ℝ} (hK : 0 ≤ K)
     (hcod : ∀ u w, u ≠ w → (codegree A u w : ℝ) ≤ K) (v : V) :
     ∑ i, qTrue A a D i * cDeg A v i ^ 2 ≤ 2 * a * r ^ 2 * K * D ^ 2 := by
-  have hcle := cDeg_le A r huni hr K hK hcod v
+  have hcle := cDeg_le huni hr hK hcod v
   have hc0 := cDeg_nonneg A v
   rw [Fintype.sum_sum_type]
   have h1 : ∑ g : Finset V, qTrue A a D (Sum.inl g) * cDeg A v (Sum.inl g) ^ 2 ≤
@@ -314,7 +318,7 @@ private lemma sum_q_cDeg_sq_le (ha : 0 ≤ a) (hD : 0 ≤ D) (r : ℕ) (huni : I
         rw [← sum_filter]
         simp
       rw [this]
-      exact sum_card_filter_meet_le A D r huni hdeg v
+      exact sum_card_filter_meet_le huni hdeg v
     calc _ ≤ ∑ g : Finset V, a * (r * K) * cDeg A v (Sum.inl g) := sum_le_sum fun g _ => hpt g
       _ = a * (r * K) * ∑ g : Finset V, cDeg A v (Sum.inl g) := by rw [mul_sum]
       _ ≤ _ := mul_le_mul_of_nonneg_left hsum (by positivity)
@@ -343,7 +347,7 @@ private lemma sum_q_cDeg_sq_le (ha : 0 ≤ a) (hD : 0 ≤ D) (r : ℕ) (huni : I
         refine sum_congr rfl fun w hw => ?_
         rw [ite_eq_right (ne_of_mem_erase hw)]
       rw [this]
-      have h3 := sum_codegree_erase A r huni v
+      have h3 := sum_codegree_erase huni v
       have h4 : ∑ w ∈ univ.erase v, (codegree A v w : ℝ) = ((r - 1 : ℕ) : ℝ) * degree A v := by
         exact_mod_cast h3
       rw [h4]
@@ -357,25 +361,26 @@ private lemma sum_q_cDeg_sq_le (ha : 0 ≤ a) (hD : 0 ≤ D) (r : ℕ) (huni : I
   calc _ ≤ a * (r * K) * (r * D * D) + (a * D) * (r * K) * (r * D) := add_le_add h1 h2
     _ = 2 * a * r ^ 2 * K * D ^ 2 := by ring
 
+variable {A} in
 /-- **Upper tail of `degP`**: the probability that `degP A ω v` exceeds its expectation by `lam`
 is at most `Real.exp (-(lam ^ 2 / (2 * (2 * a * r ^ 2 * K * D ^ 2 + r * K * lam))))`. -/
-lemma degP_tail (ha : 0 ≤ a) (hD : 0 ≤ D) (r : ℕ) (hr : 1 ≤ r) (huni : IsUniform A r)
-    (hdeg : ∀ u, (degree A u : ℝ) ≤ D) (K : ℝ) (hK : 0 < K)
-    (hcod : ∀ u w, u ≠ w → (codegree A u w : ℝ) ≤ K) (v : V) (lam : ℝ) (hlam : 0 < lam) :
+lemma degP_tail (ha : 0 ≤ a) (hD : 0 ≤ D) {r : ℕ} (hr : 1 ≤ r) (huni : IsUniform A r)
+    (hdeg : ∀ u, (degree A u : ℝ) ≤ D) {K : ℝ} (hK : 0 < K)
+    (hcod : ∀ u w, u ≠ w → (codegree A u w : ℝ) ≤ K) (v : V) {lam : ℝ} (hlam : 0 < lam) :
     pProb (roundP A a D) (fun ω => lam ≤ (degP A ω v : ℝ) -
         pE (roundP A a D) (fun ω => (degP A ω v : ℝ))) ≤
       Real.exp (-(lam ^ 2 / (2 * (2 * a * r ^ 2 * K * D ^ 2 + r * K * lam)))) := by
   have hrpos : (0 : ℝ) < r := by exact_mod_cast hr
-  have h := pE_upper_tail (roundP A a D) (roundP_isPMF A ha D) (fun ω => (degP A ω v : ℝ))
-    (cDeg A v) (qTrue A a D) (fun _ => {true}) (r * K) (by positivity)
-    (fun i => ⟨cDeg_nonneg A v i, cDeg_le A r huni hr K hK.le hcod v i⟩) (degP_coordGap A v)
+  have h := pE_upper_tail (q := qTrue A a D) (R := fun _ => {true}) (roundP_isPMF A ha D)
+    (by positivity)
+    (fun i => ⟨cDeg_nonneg A v i, cDeg_le huni hr hK.le hcod v i⟩) (degP_coordGap A v)
     (by
       intro i ω b b' hb hb'
       simp only [mem_singleton] at hb hb'
       rw [Bool.eq_false_iff.mpr hb, Bool.eq_false_iff.mpr hb'])
-    (fun i => by simp [roundP]) lam hlam
+    (fun i => by simp [roundP]) hlam
   refine h.trans (Real.exp_le_exp.mpr (neg_le_neg ?_))
-  have hV := sum_q_cDeg_sq_le A D ha hD r huni hr hdeg K hK.le hcod v
+  have hV := sum_q_cDeg_sq_le ha hD huni hr hdeg hK.le hcod v
   have hV0 : 0 ≤ ∑ i, qTrue A a D i * cDeg A v i ^ 2 :=
     sum_nonneg fun i _ => mul_nonneg (qTrue_mem A ha D i).1 (sq_nonneg _)
   apply div_le_div_of_nonneg_left (sq_nonneg _) (by positivity)
