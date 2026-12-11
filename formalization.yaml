@@ -31,7 +31,10 @@ sources:
     type: "paper"
     location: "https://arxiv.org/abs/2412.09710"
     relationship: "adapts"
-    note: "The absorber construction used for the sufficiency direction, specialized to pairs."
+    note: >-
+      The construction of the finite absorbers, specialized to pairs: an integral clique
+      combination, orthogonal boosters and private hinges. The development places these
+      absorbers in a reserve-based absorption argument of its own, described under status.
   - title: "Pseudorandom hypergraph matchings"
     authors: ["Stefan Ehard", "Stefan Glock", "Felix Joos"]
     id: "arXiv:1907.09946"
@@ -42,6 +45,22 @@ sources:
       Theorem 1.2 gives the matching with a small leftover in every prescribed vertex set that
       the approximate packing uses. Its formalization comes from the related formalization of
       Juan Pablo Traverso Gianini listed below.
+  - title: "A condition for matchability in hypergraphs"
+    authors: ["Penny E. Haxell"]
+    id: "doi:10.1007/BF01793010"
+    type: "paper"
+    location: "https://doi.org/10.1007/BF01793010"
+    relationship: "background"
+    note: >-
+      Haxell's theorem gives a matching of a hypergraph that saturates a prescribed vertex set A
+      when the edges at every subset of A have large vertex-cover number. The reserve argument
+      applies it with one demand for each leftover edge and with the reserve edges as resources:
+      each leftover edge has many sets of reserve edges that complete it to a q-clique, and each
+      reserve edge lies in few of these sets. The theorem then chooses one completion for every
+      leftover edge, pairwise disjoint, so the completed cliques are edge-disjoint
+      (exists_disjoint_representatives_of_degree_bound and exists_matching_covering_demands in
+      Reserve/Matching.lean). Its Lean proof is the port of the formalization of Shengtong Zhang
+      listed below.
 
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
@@ -69,29 +88,29 @@ related_formalizations:
       ExistenceOfSteinerSystems/Hypergraph/Haxell.lean adapts the proof of Haxell's hypergraph
       matching theorem in Lovasz/Haxell.lean at commit
       ee0085ddec79996279c7b52044659032e5cf8431 to the module system. The reserve covering
-      uses it to cover the leftover pairs with reserve cliques.
+      uses it to choose disjoint clique completions of the leftover pairs inside the reserve.
 
 status:
   scope: >-
     The target is Wilson's theorem for clique decompositions with the explicit threshold
     2^(2^(2^10 q^3)), and it is proved in full.
-    The necessity is a counting argument on the blocks of a clique decomposition.
-    The sufficiency follows an absorption approach.
-    An integral lattice argument represents every q-divisible graph as a signed sum of
-    q-cliques, and orthogonal boosters with private hinges turn the representation into
-    a finite graph that decomposes both alone and together with the divisible graph.
-    Efficient refiners place such absorbers inside the same complete graph with
-    arbitrarily small relative maximum degree, so they absorb every sparse graph.
-    A robust approximate packing of the complete graph outside the absorber leaves a
-    graph of small maximum degree, a random reserve covers every such leftover with
-    reserve edges, and the absorber absorbs the reserve. The case q of two is the
-    decomposition into single edges.
-    Every constant of the sufficiency proof is explicit: the degree threshold of the
-    pseudorandom matching theorem, the tolerance and threshold of the approximate packing,
-    the density and threshold of the random reserve, the size of the finite absorbers,
-    which comes from an integer clique combination with a bounded sum of absolute
-    coefficients, and the density and threshold of the sparse absorbers. Together they
-    give the threshold 2^(2^(2^10 q^3)).
+    The necessity is a counting argument on the blocks of a clique decomposition. The
+    sufficiency uses an absorption argument with a reserve, adapted for this development; the
+    divergences under fidelity describe it and how it differs from Wilson's proof.
+    The sparse absorbers have the following scope: for every prescribed host graph of
+    sufficiently small relative maximum degree, the construction gives an absorber of small
+    relative maximum degree, edge-disjoint from the host, that decomposes together with every
+    q-divisible subgraph of that host. Sparsity alone does not suffice for absorption; the
+    absorbed subgraph must also be q-divisible. In the final proof the host is the reserve, and
+    the subgraph absorbed is the q-divisible set of reserve edges left unused after the reserve
+    cliques cover the leftover of the approximate packing.
+    Every constant of the argument is explicit: the degree threshold of the pseudorandom
+    matching theorem, the tolerance and threshold of the approximate packing, the density and
+    threshold of the random reserve, the size of the finite absorbers, which comes from an
+    integer clique combination with a bounded sum of absolute coefficients, and the density and
+    threshold of the sparse absorbers. Together they give the threshold 2^(2^(2^10 q^3)), which
+    is therefore a property of the argument implemented in Lean rather than a constant taken
+    from a published proof.
     Challenge.lean states the main theorem only. The sorry counts refer to the library and
     Solution.lean; Challenge.lean has one placeholder for its statement.
   sorry_count: 0
@@ -132,7 +151,8 @@ automation:
         asked the agent to make implicit, in the entire library, every argument that a later
         explicit argument determines, the second to update the library to the Lean and Mathlib
         versions of the latest TauCeti, so that it can be imported next to TauCeti, and the
-        third to split the two proofs that the new Mathlib flags as too long.
+        third to split the two proofs that the new Mathlib flags as too long. Later, one
+        instruction to address a Palomar registry review of README.md and this file.
   notes: >-
     Codex and Claude Code agents, directed by Gabriel Dahia, wrote the library,
     Challenge.lean, Solution.lean, the README and this file. Later, the agent moved
@@ -185,17 +205,50 @@ automation:
     deprecated names. Finally, it moved steps of the two long proofs into lemmas of their own:
     three numerical estimates of the nibble marginals, and the choice of the class counts, the
     exponent estimates, the thinning of the class distributions and the disjointness of the
-    classes in the fixed-degree matching theorem. Every proof is checked by Lean.
+    classes in the fixed-degree matching theorem. Later, after a registry review, the agent
+    revised README.md and this file: it recorded under the divergences the reserve-based
+    absorption argument and how it differs from Wilson's proof and from iterative absorption
+    over nested vertex sets, stated the scope of the sparse absorbers as the q-divisible
+    subgraphs of a prescribed sparse host, attributed the explicit threshold to the argument
+    implemented in Lean, and added Haxell's paper to the sources. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
-    Wilson's theorem asserts only the existence of a threshold n_0(q). The Lean statement uses
-    the explicit threshold 2^(2^(2^10 q^3)).
+    The development formalizes Wilson's theorem. Wilson's theorem asserts only the existence of
+    a threshold n_0(q); the Lean statement uses the explicit threshold 2^(2^(2^10 q^3)), which
+    the constants of the Lean sufficiency argument give.
+    The proof also differs from Wilson's, which works with pairwise balanced designs and
+    recursive constructions. The Lean proof of sufficiency is an absorption argument with a
+    reserve, in four steps for q ≥ 3; for q = 2 the single edges form the decomposition.
+    First, finite absorbers: following Delcourt, Kelly and Postle, an integral clique
+    combination, orthogonal boosters and private hinges give, for every q-divisible graph L, a
+    finite graph A such that both A and A ∪ L have K_q-decompositions.
+    Second, sparse absorbers: efficient refiners place finite absorbers inside K_n, so that for
+    every prescribed host graph X of sufficiently small relative maximum degree there is a
+    sparse graph A, edge-disjoint from X, such that A ∪ L decomposes for every q-divisible
+    subgraph L of X.
+    Third, a reserve: a random sparse graph R in which every edge of K_n has many completions to
+    a q-clique whose other edges lie in R.
+    Fourth, the assembly: choose R, then a sparse absorber A with host R, then a robust
+    approximate packing of K_n outside A ∪ R whose leftover has small maximum degree. Haxell's
+    matching theorem chooses pairwise edge-disjoint completions of the leftover edges to
+    q-cliques with all other edges in R. The reserve edges that these cliques leave unused form
+    a subgraph of R that is q-divisible, because K_n, A, the packing and the completion cliques
+    are, so A absorbs it.
+    Iterative absorption, the usual form of absorption for designs, packs along a nested
+    sequence of vertex sets so that the leftover is confined to a bounded vertex set, where an
+    absorber takes it. The Lean proof has no such iteration: the reserve and Haxell's theorem
+    take the place of the nested sets.
 
 review:
-  status: "unchecked"
-  reviewers: []
-  notes: "Unreviewed"
+  status: "self-assessed"
+  reviewers: ["Gabriel Dahia"]
+  notes: >-
+    Gabriel Dahia reviewed the statements in Challenge.lean and Solution.lean for correctness:
+    the definition SimpleGraph.IsCliqueDecomposition and the main theorem
+    SimpleGraph.exists_isCliqueDecomposition_iff_dvd' with the explicit threshold
+    2^(2^(2^10 q^3)). The review covers the statements, not the library proofs, which Lean
+    checks and which comparator matches against the statement in Challenge.lean.
 
 alignment:
   namespace: "SimpleGraph"

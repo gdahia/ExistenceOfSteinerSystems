@@ -18,10 +18,11 @@ where a $K_q$-decomposition of a graph $G$ is a family of $q$-cliques of $G$ suc
 of $G$ lies in exactly one of them (`SimpleGraph.IsCliqueDecomposition`), and $K_n$ is the
 complete graph on `Fin n`.
 
-Wilson's theorem asserts the equivalence for every $n$ beyond some threshold $n_0(q)$. The library makes every constant of the sufficiency proof explicit: the degree threshold
-of the pseudorandom matching theorem, the tolerance and threshold of the approximate packing, the
-density and threshold of the random reserve, the size of the finite absorbers and the density of
-the sparse absorbers. Together they give the threshold $2^{2^{2^{10} q^3}}$.
+Wilson's theorem asserts the equivalence for every $n$ beyond some threshold $n_0(q)$. The
+library proves sufficiency by an absorption argument with a reserve, adapted for this development
+and different from Wilson's proof, and the threshold $2^{2^{2^{10} q^3}}$ comes from the explicit
+constants of that argument as implemented in Lean. [formalization.yaml](formalization.yaml)
+describes the argument under `fidelity.divergences`.
 
 ## Files
 
